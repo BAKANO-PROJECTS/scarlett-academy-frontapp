@@ -5,7 +5,7 @@ defineProps<{ size?: 'sm' | 'md' | 'lg'; variant?: 'full' | 'mono' }>()
 <template>
   <span class="wordmark" :class="[`wordmark--${size ?? 'md'}`, `wordmark--${variant ?? 'full'}`]" aria-label="Scarlett Cordova">
     <div v-if="variant !== 'mono'" class="wordmark__full">
-      <span class="wordmark__name wordmark__name--italic">Scarlett </span>
+      <span class="wordmark__name wordmark__name--bold">Scarlett </span>
       <span class="wordmark__name wordmark__name--bold">Cordova</span>
       <div class="wordmark__line" aria-hidden="true" />
     </div>
@@ -36,12 +36,8 @@ defineProps<{ size?: 'sm' | 'md' | 'lg'; variant?: 'full' | 'mono' }>()
   font-family: $font-display;
   letter-spacing: -0.02em;
 
-  &--italic {
-    font-style: italic;
-    font-weight: 400;
-  }
-
   &--bold {
+    font-style: normal;
     font-weight: 600;
   }
 }
