@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { buildEbookUrl, buildRetoUrl, EBOOK_PRICE } from '@/config/site'
+import { buildMethodEnrollmentUrl, METHOD_SK } from '@/config/site'
 import AuthLayout from '@/components/auth/AuthLayout.vue'
 
 // El registro abierto queda en pausa: la comunidad todavía no está disponible.
@@ -34,15 +34,15 @@ import AuthLayout from '@/components/auth/AuthLayout.vue'
 
       <ul class="soon__links">
         <li>
-          <a :href="buildRetoUrl('registro-pausa')" target="_blank" rel="noopener noreferrer">
-            <strong>Reto Método SK</strong>
-            <span>3 meses de plan, entrenamiento y nutrición ↗</span>
+          <a :href="buildMethodEnrollmentUrl('registro-pausa')" target="_blank" rel="noopener noreferrer">
+            <strong>SK Recomposición</strong>
+            <span>Reducir grasa y construir músculo · 3 meses ↗</span>
           </a>
         </li>
         <li>
-          <a :href="buildEbookUrl('registro-pausa')" target="_blank" rel="noopener noreferrer">
-            <strong>Ebook Quema Grasa, Construye Músculo</strong>
-            <span>Empieza hoy por ${{ EBOOK_PRICE }} ↗</span>
+          <a :href="buildMethodEnrollmentUrl('registro-pausa-volumen')" target="_blank" rel="noopener noreferrer">
+            <strong>SK Volumen</strong>
+            <span>Gana masa muscular · ${{ METHOD_SK.price }} por 3 meses ↗</span>
           </a>
         </li>
       </ul>
