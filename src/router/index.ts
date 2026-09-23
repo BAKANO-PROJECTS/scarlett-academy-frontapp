@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } from 'vue-router'
+import { getLenis } from '@/composables/useSmoothScroll'
 import { useUserStore } from '@/stores/user'
-import { SITE_URL } from '@/config/site'
+import { SITE_URL, METHOD_SK } from '@/config/site'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -20,10 +21,8 @@ const SITE = SITE_URL
 const OG_IMAGE =
   'https://res.cloudinary.com/kyt3rjjz/image/upload/w_1200,h_630,c_fill,g_face,q_auto,f_jpg/metodosk/sk-14'
 
-const BRAND_TITLE =
-  'Scarlett Cordova | Nutrición y entrenamiento con método'
-const BRAND_DESC =
-  'Dos formas de empezar: el ebook Quema Grasa, Construye Músculo y el Reto Método SK de 3 meses. Ciencia, estrategia y cero castigo.'
+const BRAND_TITLE = METHOD_SK.title
+const BRAND_DESC = METHOD_SK.description
 
 const routes: RouteRecordRaw[] = [
   {
@@ -391,10 +390,20 @@ const router = createRouter({
   scrollBehavior: (to, _from, savedPosition) => {
     if (savedPosition) return savedPosition
     if (to.hash) {
+      const offset = window.innerWidth <= 700 ? 76 : 88
+      const element = document.getElementById(to.hash.slice(1))
+      const smooth = getLenis()
+      if (element && smooth && !smooth.isStopped) {
+        // One scroll controller: native smooth scrolling competes with Lenis
+        // when a fullscreen menu restores the previous scroll position.
+        smooth.resize()
+        smooth.scrollTo(element.getBoundingClientRect().top + window.scrollY - offset, { duration: 0.95 })
+        return false
+      }
       return {
         el: to.hash,
-        behavior: 'smooth',
-        top: 80,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        top: offset,
       }
     }
     return { top: 0, behavior: 'instant' }
