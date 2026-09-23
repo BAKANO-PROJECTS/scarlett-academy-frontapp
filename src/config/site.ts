@@ -1,15 +1,5 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// Configuración central del sitio de marca: scarlettcordova.com
-//
-// El sitio es la casa de la marca: PRESENTA los dos productos, pero NO cobra.
-// Cada compra ocurre en el funnel propio de cada producto:
-//   1. Ebook  — "Quema Grasa, Construye Músculo", $33 pago único.
-//               Se compra en ebook.scarlettcordova.com.
-//   2. Reto SK — Método SK, 3 meses.
-//               Se compra en metodosk.ec.
-// El precio del reto se sigue leyendo de GET /api/presale/status solo para
-// mostrarlo actualizado; aquí no hay pasarela de pago.
-// ─────────────────────────────────────────────────────────────────────────────
+// Configuración pública. Contenido del Método SK verificado en metodosk.ec el 23/09/2026.
+// Los enlaces del ebook se conservan para componentes heredados; la portada presenta los dos retos SK.
 
 export const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
 export const INSTAGRAM_URL = import.meta.env.VITE_INSTAGRAM_URL || 'https://www.instagram.com/scarlettcordova9/'
@@ -119,3 +109,58 @@ export const PRODUCTS: ProductCard[] = [
 
 export const EBOOK = PRODUCTS[0]
 export const RETO = PRODUCTS[1]
+
+/** Oferta publicada en metodosk.ec; revisar este importe cuando cambie su oferta. */
+export const METHOD_SK = {
+  name: 'Método SK',
+  title: 'Scarlett Córdova | Método SK · Entrenamiento y nutrición',
+  description: 'Entrena con Scarlett Córdova durante 3 meses. Elige SK Recomposición o SK Volumen: entrenamiento en casa o gimnasio, nutrición y 3 masterclasses. Un solo pago de $111.',
+  price: 111,
+  accessMonths: 3,
+  nutritionWeeks: 12,
+  masterclasses: 3,
+  source: 'https://metodosk.ec/',
+  verifiedAt: '2026-09-23',
+  karenInstagram: 'https://www.instagram.com/nutricionistakarenlopez',
+  storeUrl: 'https://www.amazon.com/shop/scarlettcordova9',
+  email: 'hola@metodosk.com',
+  challenges: [
+    { id: 'recomposicion', name: 'SK Recomposición', goal: 'Quema grasa y construye músculo', description: 'Entrenamiento de fuerza y nutrición enfocados en reducir grasa y construir músculo.', forWho: 'Para verte más definida y firme.', photo: 'heroine' },
+    { id: 'volumen', name: 'SK Volumen', goal: 'Aumenta músculo con estrategia', description: 'Progresión de cargas y alimentación orientadas a la ganancia de masa muscular.', forWho: 'Para ganar músculo y desarrollar tus curvas.', photo: 'warm' },
+  ],
+  includes: [
+    { title: 'Casa o gimnasio', text: 'Las dos versiones de las rutinas para entrenar donde puedas.' },
+    { title: 'Movilidad y técnica', text: 'Calentamiento guiado y variantes para tres niveles.' },
+    { title: 'Progresión mes a mes', text: 'Series, repeticiones y descansos organizados durante los 3 meses.' },
+    { title: 'Nutrición con objetivo', text: 'Porciones, opciones de comidas e intercambios según tu reto.' },
+    { title: '3 masterclasses', text: 'Una clase de nutrición por mes, más videos educativos y recomendaciones de suplementación.' },
+    { title: 'Guía de seguimiento', text: 'Registra tus cargas, medidas y avances en la guía del Método SK.' },
+  ],
+  stages: [
+    { month: '01', title: 'Base y técnica', text: 'Aprende los movimientos, organiza tus comidas y construye el hábito.' },
+    { month: '02', title: 'Progresión', text: 'Avanza en las cargas y en el volumen de entrenamiento.' },
+    { month: '03', title: 'Consolidación', text: 'Afina tu proceso y registra los avances de tu reto.' },
+  ],
+} as const
+
+export const METHOD_FAQ = [
+  { q: '¿Cuál reto elijo?', a: 'SK Recomposición si tu objetivo es reducir grasa y construir músculo. SK Volumen si buscas aumentar masa muscular. Ambos incluyen entrenamiento y nutrición durante 3 meses.' },
+  { q: '¿Necesito ir al gimnasio?', a: 'No. Las rutinas tienen una versión para casa con equipo mínimo y otra para gimnasio. Puedes cambiar según tu semana.' },
+  { q: '¿Puedo empezar sin experiencia?', a: 'Sí. El método incluye niveles principiante, intermedio y avanzado, con variantes de los ejercicios, movilidad y calentamiento.' },
+  { q: '¿Qué incluye la nutrición?', a: 'Planes de alimentación para los 3 meses, porciones y opciones de comidas, fotos de productos según tu país y ciudad, recomendaciones de suplementación, videos educativos y 3 masterclasses: una por mes.' },
+  { q: '¿Cuánto dura cada sesión?', a: 'Entre 45 y 60 minutos, incluyendo la movilidad y el calentamiento.' },
+  { q: '¿Cómo recibo mi acceso?', a: 'Cuando se confirma el pago, recibes el acceso y las instrucciones para empezar en tu correo electrónico.' },
+  { q: '¿Cuánto cuesta?', a: 'La oferta vigente del Método SK es de $111 en un solo pago por los 3 meses completos. La inscripción y el pago se realizan en metodosk.ec mediante PayPhone.' },
+] as const
+
+export const buildMethodEnrollmentUrl = (placement?: string): string => {
+  const url = new URL(buildRetoUrl(placement))
+  url.hash = 'precio'
+  return url.toString()
+}
+
+/** Completar únicamente con las fotos reales y confirmadas de la transformación de Scarlett. */
+export const SCARLETT_TRANSFORMATION = {
+  beforeSrc: '',
+  afterSrc: '',
+} as const
