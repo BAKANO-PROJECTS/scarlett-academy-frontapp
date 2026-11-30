@@ -10,7 +10,10 @@ const loading = ref(false)
 const error = ref('')
 const success = ref('')
 const filters = reactive({ status: '', alerts: false })
-const prices = reactive<Record<PlanId, number>>({ monthly: 37, semester: 185, annual: 397 })
+const prices = reactive<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 397 })
+const presalePrices = reactive<Record<PlanId, number | ''>>({ monthly: '', semester: '', annual: 297 })
+const presaleUntil = ref('2027-01-15')
+const presaleActive = ref(false)
 const savingPrices = ref(false)
 const selected = ref<CoachingIntake | null>(null)
 
@@ -46,7 +49,14 @@ async function load() {
       coachingService.plans(),
     ])
     intakes.value = list.data.data.intakes
-    for (const p of plans.data.data.plans) prices[p.id] = p.price
+    const res = plans.data.data
+    for (const p of res.plans) {
+      prices[p.id] = p.regularPrice
+      presalePrices[p.id] = res.presale.prices[p.id] ?? ''
+    }
+    presaleActive.value = res.presale.active
+    // La preventa cierra a las 23:59 de Ecuador del día elegido.
+    presaleUntil.value = new Date(new Date(res.presale.deadline).getTime() - 5 * 3600_000).toISOString().slice(0, 10)
   } catch (err: unknown) {
     error.value = (err as { message?: string }).message || 'Error al cargar los formularios'
   } finally {
@@ -59,8 +69,12 @@ async function savePrices() {
   error.value = ''
   success.value = ''
   try {
-    await coachingService.adminUpdatePrices({ ...prices })
-    success.value = 'Precios actualizados. Se aplican al próximo pago.'
+    const { data } = await coachingService.adminUpdatePrices({
+      regular: { ...prices },
+      presale: { deadline: `${presaleUntil.value}T23:59:59-05:00`, prices: { ...presalePrices } },
+    })
+    presaleActive.value = data.data.presale.active
+    success.value = 'Precios guardados. Se aplican desde el próximo pago y ya se ven en la página.'
   } catch (err: unknown) {
     error.value = (err as { message?: string }).message || 'No se pudieron guardar los precios'
   } finally {
@@ -95,9 +109,21 @@ onMounted(load)
     <section class="coach__card">
       <h2 class="coach__card-title">Precios (USD)</h2>
       <form class="coach__prices" @submit.prevent="savePrices">
-        <div v-for="p in PLAN_COPY" :key="p.id" class="coach__field">
-          <label :for="`price-${p.id}`">{{ p.name }} {{ p.period }}</label>
-          <input :id="`price-${p.id}`" v-model.number="prices[p.id]" type="number" min="1" max="10000" step="0.01" required />
+        <div v-for="p in PLAN_COPY" :key="p.id" class="coach__plan">
+          <p class="coach__plan-name">{{ p.name }} <small>{{ p.period }}</small></p>
+          <div class="coach__field">
+            <label :for="`price-${p.id}`">Precio normal</label>
+            <input :id="`price-${p.id}`" v-model.number="prices[p.id]" type="number" inputmode="decimal" min="1" max="10000" step="0.01" required />
+          </div>
+          <div class="coach__field">
+            <label :for="`presale-${p.id}`">Preventa (vacío = sin preventa)</label>
+            <input :id="`presale-${p.id}`" v-model.number="presalePrices[p.id]" type="number" inputmode="decimal" min="1" max="10000" step="0.01" />
+          </div>
+        </div>
+        <div class="coach__field coach__field--date">
+          <label for="presale-until">La preventa termina el (23:59, hora Ecuador)</label>
+          <input id="presale-until" v-model="presaleUntil" type="date" required />
+          <small>{{ presaleActive ? 'Preventa activa ahora.' : 'Preventa terminada: se cobran los precios normales.' }}</small>
         </div>
         <button type="submit" class="coach__btn" :disabled="savingPrices">{{ savingPrices ? 'Guardando…' : 'Guardar precios' }}</button>
       </form>
@@ -210,6 +236,9 @@ onMounted(load)
   &__card-title { font-size: 1.05rem; color: $lpb-black; margin: 0 0 1rem; display: flex; align-items: center; gap: .75rem; }
   &__badge { background: $lpb-green; color: $lpb-white; font-size: .75rem; padding: .2rem .6rem; border-radius: 999px; }
   &__prices { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+  &__plan { flex: 1 1 220px; display: flex; flex-direction: column; gap: .6rem; background: $lpb-cream; border-radius: .75rem; padding: 1rem; }
+  &__plan-name { font-weight: 600; color: $lpb-black; margin: 0; small { color: $lpb-muted; font-weight: 400; } }
+  &__field--date { flex-basis: 100%; small { color: $lpb-muted; font-size: .78rem; } }
   &__field { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 160px;
     label { font-size: .8rem; font-weight: 600; }
     input { font: inherit; font-size: max(1rem, 1em); padding: .6rem .75rem; min-height: 44px; border: 1px solid #8a827a; border-radius: .5rem; } }

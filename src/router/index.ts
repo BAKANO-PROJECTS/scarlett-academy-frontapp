@@ -40,6 +40,20 @@ const routes: RouteRecordRaw[] = [
     } satisfies RouteMeta,
   },
   {
+    path: '/terminos',
+    name: 'terms',
+    component: () => import('@/views/TermsView.vue'),
+    meta: {
+      title: 'Términos y condiciones | Scarlett Córdova',
+      description: 'Términos y condiciones de las asesorías online de Scarlett Córdova.',
+      canonical: `${SITE}/terminos`,
+      ogTitle: 'Términos y condiciones | Scarlett Córdova',
+      ogDescription: 'Términos y condiciones de las asesorías online de Scarlett Córdova.',
+      ogUrl: `${SITE}/terminos`,
+      ogImage: OG_IMAGE,
+    } satisfies RouteMeta,
+  },
+  {
     path: '/politicas-privacidad',
     name: 'privacy-policy',
     component: () => import('@/views/PrivacyPolicyView.vue'),

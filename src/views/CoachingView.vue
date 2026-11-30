@@ -12,7 +12,12 @@ const DRAFT_KEY = 'coaching-intake-draft'
 const TOTAL = QUESTIONS.length
 
 // Solo para mostrar mientras carga la API: el precio que se cobra lo decide el servidor.
-const prices = ref<Record<PlanId, number>>({ monthly: 37, semester: 185, annual: 397 })
+const prices = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 297 })
+const regular = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 397 })
+const presale = ref({ active: true, deadline: '2027-01-15T23:59:59-05:00' })
+const MONTHS: Record<PlanId, number> = { monthly: 1, semester: 6, annual: 12 }
+const acceptedTerms = ref(false)
+const termsBox = ref<HTMLInputElement | null>(null)
 
 const basics = reactive<IntakeBasics>({ name: '', age: null, heightCm: null, weightKg: null, city: '', country: '', whatsapp: '', email: '' })
 const answers = reactive<IntakeAnswers>({ goal: '', bodyResponse: '', experience: '', place: '', days: '', conditions: [], otherCondition: '', injuryDescription: '', hasMedicalAuthorization: false, food: '', blocker: '' })
@@ -42,7 +47,11 @@ onMounted(async () => {
   } catch { /* sin almacenamiento: se empieza en blanco */ }
   try {
     const { data } = await coachingService.plans()
-    for (const p of data.data.plans) prices.value[p.id] = p.price
+    presale.value = data.data.presale
+    for (const p of data.data.plans) {
+      prices.value[p.id] = p.price
+      regular.value[p.id] = p.regularPrice
+    }
   } catch { /* se quedan los precios de referencia */ }
 })
 
@@ -111,11 +120,16 @@ async function submitIntake() {
 
 async function preparePayment() {
   if (!intakeId.value || sending.value) return
+  if (!acceptedTerms.value) {
+    error.value = 'Acepta los términos y condiciones para continuar.'
+    termsBox.value?.focus()
+    return
+  }
   sending.value = true
   error.value = ''
   box.value = null
   try {
-    const { data } = await coachingService.checkout(intakeId.value, plan.value)
+    const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value)
     box.value = data.data
     try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
     if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
@@ -128,7 +142,13 @@ async function preparePayment() {
 
 watch(plan, () => { box.value = null })
 
-const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
+const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`
+const isPresale = (id: PlanId) => presale.value.active && prices.value[id] < regular.value[id]
+const perMonth = (id: PlanId) => money(Math.round((prices.value[id] / MONTHS[id]) * 100) / 100)
+const dateLabel = (d: Date) => d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
+const deadlineLabel = computed(() => dateLabel(new Date(presale.value.deadline)))
+const afterLabel = computed(() => dateLabel(new Date(new Date(presale.value.deadline).getTime() + 60_000)))
+const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
 </script>
 
 <template>
@@ -140,6 +160,10 @@ const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
       <div class="hero__copy">
         <h1>Asesorías<br /><em>online.</em></h1>
         <p>Entrena con Scarlett. Antes de armar tu plan, 7 preguntas para conocerte.</p>
+        <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
+          <strong>Preventa hasta el {{ deadlineLabel }}</strong>
+          {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} vuelve a su precio normal.
+        </p>
         <a href="#formulario" class="solid-link" @click.prevent="startWith()">Empezar <span aria-hidden="true">↓</span></a>
       </div>
     </section>
@@ -151,7 +175,12 @@ const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
         <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual' }">
           <p class="plan__tag">{{ p.tagline }}</p>
           <h3>{{ p.name }}</h3>
-          <p class="plan__price">{{ money(prices[p.id]) }} <small>{{ p.period }}</small></p>
+          <p v-if="isPresale(p.id)" class="plan__badge">Precio de preventa · hasta el {{ deadlineLabel }}</p>
+          <p class="plan__price"><s v-if="isPresale(p.id)">{{ money(regular[p.id]) }}</s> {{ money(prices[p.id]) }} <small>{{ p.period }}</small></p>
+          <p class="plan__month">
+            {{ p.id === 'monthly' ? 'Pagas mes a mes' : `Sale a ${perMonth(p.id)} al mes` }}<template v-if="isPresale(p.id)"> · ahorras {{ money(regular[p.id] - prices[p.id]) }}</template>
+          </p>
+          <p v-if="isPresale(p.id)" class="plan__after">Desde el {{ afterLabel }}: {{ money(regular[p.id]) }} {{ p.period }}</p>
           <p class="plan__for">{{ p.forWho }}</p>
           <ul><li v-for="item in p.includes" :key="item">{{ item }}</li></ul>
           <button type="button" class="plan__cta" @click="startWith(p.id)">Quiero el {{ p.name }}</button>
@@ -278,13 +307,17 @@ const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
               <template v-for="p in PLAN_COPY" :key="p.id">
                 <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" />
                 <label :for="`plan-${p.id}`" class="option option--plan">
-                  <span>{{ p.name }}<em v-if="p.id === suggestedPlan"> · recomendado</em></span>
+                  <span>{{ p.name }}<em v-if="p.id === suggestedPlan"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · antes {{ money(regular[p.id]) }}</small></span>
                   <strong>{{ money(prices[p.id]) }} <small>{{ p.period }}</small></strong>
                 </label>
               </template>
             </div>
           </fieldset>
 
+          <div v-if="!box" class="terms">
+            <input id="f-terms" ref="termsBox" v-model="acceptedTerms" type="checkbox" name="acceptedTerms" required />
+            <label for="f-terms">Acepto los <RouterLink :to="{ name: 'terms' }" target="_blank">términos y condiciones</RouterLink></label>
+          </div>
           <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
           <div v-if="!box" class="intake__actions">
             <button type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
@@ -407,6 +440,19 @@ input:checked + .option { background: $lpb-black; color: $lpb-paper; em { color:
 
 .visually-hidden { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.hero__presale { background: $lpb-black; color: $lpb-paper; padding: 1rem 1.1rem; max-width: 42ch; font-size: .92rem; line-height: 1.55;
+  strong { display: block; color: $lpb-gold; font-family: $font-mono; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .25rem; } s { opacity: .7; } }
+.plan__badge { align-self: flex-start; margin-top: 1rem; background: $lpb-green; color: $lpb-white; font-size: .72rem; font-weight: 600; padding: .3rem .7rem; }
+.plan__price s { font-size: .55em; opacity: .55; margin-right: .2em; }
+.plan__month { font-size: .88rem; font-weight: 600; margin-top: .25rem; }
+.plan__after { font-size: .8rem; color: $lpb-muted; }
+.plan--vip .plan__after { color: rgba($lpb-white, .65); }
+.option__presale { display: block; font-size: .75rem; color: $lpb-green; margin-top: .15rem; }
+input:checked + .option .option__presale { color: $lpb-gold; }
+.terms { display: flex; align-items: center; gap: .6rem; font-size: .92rem;
+  input { width: 22px; height: 22px; flex-shrink: 0; accent-color: $lpb-black; }
+  label { padding-block: .6rem; } a { text-decoration: underline; } }
 
 // Celular: acciones a todo el ancho, al alcance del pulgar.
 @media (max-width: 700px) {

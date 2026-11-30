@@ -3,7 +3,9 @@ import type { ApiResponse } from './authService'
 import type { PaymentBoxConfig } from './paymentService'
 import type { PlanId } from '@/config/coaching'
 
-export interface CoachingPlan { id: PlanId; name: string; months: number; price: number }
+export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean }
+export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>> }
+export interface PlansResponse { presale: CoachingPresale; plans: CoachingPlan[] }
 
 export interface IntakeBasics {
   name: string
@@ -46,15 +48,15 @@ export interface CoachingIntake {
 
 class CoachingService extends APIBase {
   plans() {
-    return this.get<ApiResponse<{ plans: CoachingPlan[] }>>('coaching/plans')
+    return this.get<ApiResponse<PlansResponse>>('coaching/plans')
   }
 
   submit(payload: { basics: IntakeBasics; answers: IntakeAnswers; website: string }) {
     return this.post<ApiResponse<{ intakeId: string; suggestedPlan: PlanId }>>('coaching/intakes', payload)
   }
 
-  checkout(intakeId: string, plan: PlanId) {
-    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan })
+  checkout(intakeId: string, plan: PlanId, acceptedTerms: boolean) {
+    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, acceptedTerms })
   }
 
   adminList(filters: { status?: string; alerts?: string } = {}) {
@@ -65,8 +67,8 @@ class CoachingService extends APIBase {
     return this.put<ApiResponse<{ intake: CoachingIntake }>>(`admin/coaching/intakes/${id}/review`, { reviewed })
   }
 
-  adminUpdatePrices(prices: Record<PlanId, number>) {
-    return this.put<ApiResponse<{ plans: CoachingPlan[] }>>('admin/coaching/prices', prices)
+  adminUpdatePrices(payload: { regular: Record<PlanId, number>; presale: { deadline: string; prices: Partial<Record<PlanId, number | ''>> } }) {
+    return this.put<ApiResponse<PlansResponse>>('admin/coaching/prices', payload)
   }
 }
 

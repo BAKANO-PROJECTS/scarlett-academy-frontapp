@@ -104,7 +104,7 @@ export const PLAN_COPY: PlanCopy[] = [
     note: 'Pago de 1 mes',
   },
   {
-    id: 'semester', name: 'Semestral', tagline: 'Paga 5, recibe 6', period: '/ 6 meses',
+    id: 'semester', name: 'Semestral', tagline: 'Todo abierto desde el día 1', period: '/ 6 meses',
     forWho: 'Para quien ya decidió y no quiere esperar.',
     includes: [
       'Todo el contenido desbloqueado desde el día 1',
