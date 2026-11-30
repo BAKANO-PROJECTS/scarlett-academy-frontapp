@@ -99,7 +99,7 @@ const FAQS = computed(() => [
         </p>
       </div>
       <figure class="hero__photo">
-        <img :src="img('heroine', 1000, 1250)" alt="Scarlett Córdova" width="1000" height="1250" fetchpriority="high" />
+        <img :src="img('warm', 1000, 1250)" alt="Scarlett Córdova sonriendo" width="1000" height="1250" fetchpriority="high" />
         <p v-if="annualIsPresale" class="blob" aria-hidden="true"><strong>{{ money(price.annual) }}</strong><span>Anual<br />preventa</span></p>
       </figure>
     </section>
@@ -145,26 +145,27 @@ const FAQS = computed(() => [
             <h3>Mensual</h3>
             <p class="plan__price">{{ money(price.monthly) }} <small>/ mes</small></p>
             <p>El contenido se desbloquea mes a mes, con un premio por cada etapa que cumples.</p>
-            <RouterLink :to="{ name: 'coaching' }" class="pill pill--dark">Elegir mensual</RouterLink>
+            <p class="plan__locked">Precio normal · se abre después de la preventa</p>
           </article>
           <article class="plan reveal">
             <h3>Semestral</h3>
             <p class="plan__price">{{ money(price.semester) }} <small>/ 6 meses</small></p>
             <p>Todo el contenido desde el día 1 y reunión grupal con Scarlett todos los meses.</p>
-            <RouterLink :to="{ name: 'coaching' }" class="pill pill--dark">Elegir semestral</RouterLink>
+            <p class="plan__locked">Precio normal · se abre después de la preventa</p>
           </article>
           <article class="plan plan--vip reveal">
             <p v-if="annualIsPresale" class="plan__badge">Preventa hasta el {{ deadline }}</p>
             <h3>Anual VIP</h3>
             <p class="plan__price"><s v-if="annualIsPresale">{{ money(price.annualRegular) }}</s> {{ money(price.annual) }} <small>/ año</small></p>
             <p>Reunión personal con Scarlett cada 2 meses, acceso directo a ella y entrada gratis a sus eventos.</p>
-            <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero el anual VIP <span aria-hidden="true">↘</span></RouterLink>
+            <p v-if="annualIsPresale" class="plan__save">Ahorras {{ money(price.annualRegular - price.annual) }} · única opción abierta ahora</p>
+            <RouterLink :to="{ name: 'presale' }" class="pill">Asegurar mi preventa <span aria-hidden="true">↘</span></RouterLink>
           </article>
         </div>
         <RouterLink :to="{ name: 'coaching' }" class="text-cta">Comparar los planes completos <span aria-hidden="true">→</span></RouterLink>
 
         <article class="ebook reveal">
-          <img :src="img('warm', 600, 600)" alt="" width="600" height="600" loading="lazy" />
+          <img :src="img('editorial', 600, 600)" alt="" width="600" height="600" loading="lazy" />
           <div>
             <p class="kicker kicker--lime">¿Prefieres un programa ya armado?</p>
             <h3>Reto {{ METHOD_SK.name }}</h3>
@@ -316,6 +317,8 @@ $display: 'Montserrat', $font-sans;
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; margin-bottom: .2rem; }
   p { color: rgba($ink, .72); font-size: .95rem; }
 }
+.plan__locked { margin-top: auto; font-size: .82rem; font-weight: 700; color: rgba($ink, .55) !important; }
+.plan__save { font-weight: 700; color: $lime !important; }
 .ebook {
   display: flex; flex-direction: column; gap: 1.25rem; margin-top: 3rem; background: $ink; color: $paper; border-radius: 28px; padding: 1.25rem;
   img { width: 100%; aspect-ratio: 16 / 10; border-radius: 20px; object-fit: cover; object-position: center 25%; }

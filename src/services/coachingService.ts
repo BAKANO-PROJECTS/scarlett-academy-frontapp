@@ -3,8 +3,8 @@ import type { ApiResponse } from './authService'
 import type { PaymentBoxConfig } from './paymentService'
 import type { PlanId } from '@/config/coaching'
 
-export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean }
-export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>> }
+export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean; available?: boolean }
+export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>>; onlyPresale?: boolean }
 export interface MyCoaching {
   name: string
   accessUntil: string | null
@@ -95,7 +95,7 @@ class CoachingService extends APIBase {
     return this.put<ApiResponse<{ intake: CoachingIntake }>>(`admin/coaching/intakes/${id}/review`, { reviewed })
   }
 
-  adminUpdatePrices(payload: { regular: Record<PlanId, number>; presale: { deadline: string; prices: Partial<Record<PlanId, number | ''>> } }) {
+  adminUpdatePrices(payload: { regular: Record<PlanId, number>; presale: { deadline: string; prices: Partial<Record<PlanId, number | ''>>; onlyPresale?: boolean } }) {
     return this.put<ApiResponse<PlansResponse>>('admin/coaching/prices', payload)
   }
 }

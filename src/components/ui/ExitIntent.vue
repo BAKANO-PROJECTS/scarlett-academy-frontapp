@@ -1,0 +1,53 @@
+<script setup lang="ts">
+/**
+ * "No te vayas": aparece una sola vez por visita cuando el mouse sale por arriba
+ * de la ventana (escritorio). En el celular no hay forma fiable de detectarlo
+ * sin trucos con el botón atrás, así que no se intenta.
+ */
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { usePresale } from '@/composables/usePresale'
+
+const props = defineProps<{ to?: string }>()
+const { prices, regular, deadlineLabel, saveVsAnnual, presaleOnly, money } = usePresale()
+const dialog = ref<HTMLDialogElement | null>(null)
+const KEY = 'exit-intent-seen'
+
+function onLeave(e: MouseEvent) {
+  if (e.clientY > 0 || e.relatedTarget) return
+  try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1') } catch { /* sin storage: se muestra igual una vez */ }
+  if (!presaleOnly.value || dialog.value?.open) return
+  dialog.value?.showModal()
+}
+
+onMounted(() => {
+  if (window.matchMedia('(pointer: fine)').matches) document.documentElement.addEventListener('mouseleave', onLeave)
+})
+onBeforeUnmount(() => document.documentElement.removeEventListener('mouseleave', onLeave))
+</script>
+
+<template>
+  <dialog ref="dialog" class="exit" aria-labelledby="exit-title" @click.self="dialog?.close()">
+    <div class="exit__card">
+      <p class="exit__tag">Preventa limitada</p>
+      <h2 id="exit-title">¡Espera! <span>No te vayas todavía.</span></h2>
+      <p>El Anual VIP está a <strong>{{ money(prices.annual) }}</strong> solo hasta el {{ deadlineLabel }}. Después vuelve a {{ money(regular.annual) }}: si esperas, pagas <strong>{{ money(saveVsAnnual) }} más</strong>.</p>
+      <p>Tus respuestas quedan guardadas en este dispositivo.</p>
+      <RouterLink :to="props.to ?? '/asesorias'" class="exit__cta" @click="dialog?.close()">Seguir con mi preventa →</RouterLink>
+      <button type="button" class="exit__close" @click="dialog?.close()">Salir igual</button>
+    </div>
+  </dialog>
+</template>
+
+<style scoped lang="scss">
+.exit {
+  border: 0; padding: 0; background: transparent; max-width: min(460px, calc(100% - 32px));
+  &::backdrop { background: rgba(#12110f, .75); }
+  &__card { background: $lpb-paper; color: #12110f; border-radius: 28px; padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: .9rem; text-align: center; p { margin: 0; line-height: 1.6; } }
+  &__tag { font-family: 'Montserrat', $font-sans; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: $lpb-green; }
+  h2 { margin: 0; font-family: 'Montserrat', $font-sans; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: 2rem; span { display: block; color: $lpb-green; } }
+  &__cta { display: inline-flex; justify-content: center; min-height: 54px; align-items: center; border-radius: 999px; background: $lpb-green; color: $lpb-white; text-decoration: none;
+    font-family: 'Montserrat', $font-sans; font-weight: 800; font-size: .88rem; text-transform: uppercase; letter-spacing: .04em; }
+  &__close { background: none; border: 0; min-height: 44px; font: inherit; color: rgba(#12110f, .6); text-decoration: underline; cursor: pointer; }
+}
+</style>

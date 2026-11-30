@@ -6,16 +6,19 @@ import { QUESTIONS, PLAN_COPY, INJURY_IDS, type PlanId, type Question } from '@/
 import { coachingService, type Coupon, type IntakeAnswers, type IntakeBasics } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
+import ExitIntent from '@/components/ui/ExitIntent.vue'
+import { usePresale } from '@/composables/usePresale'
 
 const { scarlett } = useCloudinary()
 
 const DRAFT_KEY = 'coaching-intake-draft'
 const TOTAL = QUESTIONS.length
 
-// Solo para mostrar mientras carga la API: el precio que se cobra lo decide el servidor.
-const prices = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 297 })
-const regular = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 397 })
-const presale = ref({ active: true, deadline: '2027-01-15T23:59:59-05:00' })
+// Precios compartidos con home y /preventa; el que se cobra lo decide el servidor.
+const { prices, regular, presale, available, presaleOnly, saveVsAnnual } = usePresale()
+const SAVED_KEY = 'coaching-intake-saved'
+/** Modo enfocado: al empezar, el formulario ocupa la pantalla y se esconden hero y planes. */
+const flowOpen = ref(false)
 const MONTHS: Record<PlanId, number> = { monthly: 1, semester: 6, annual: 12 }
 const acceptedTerms = ref(false)
 const route = useRoute()
@@ -69,15 +72,34 @@ onMounted(async () => {
     if (saved?.basics) Object.assign(basics, saved.basics)
     if (saved?.answers) Object.assign(answers, saved.answers)
   } catch { /* sin almacenamiento: se empieza en blanco */ }
-  try {
-    const { data } = await coachingService.plans()
-    presale.value = data.data.presale
-    for (const p of data.data.plans) {
-      prices.value[p.id] = p.price
-      regular.value[p.id] = p.regularPrice
-    }
-  } catch { /* se quedan los precios de referencia */ }
+  if (route.query.empezar) startWith()
+  // Sesión guardada: si ya envió el formulario y se fue antes de pagar, vuelve a "Tu plan".
+  if (!route.query.f) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null')
+      if (saved?.intakeId) {
+        intakeId.value = saved.intakeId
+        suggestedPlan.value = saved.suggestedPlan
+        plan.value = bestPlan(saved.suggestedPlan)
+        if (saved.name) basics.name = saved.name
+        resumed.value = true
+        flowOpen.value = true
+        goTo(TOTAL + 1)
+      }
+    } catch { /* sin almacenamiento */ }
+  }
 })
+
+/** Plan a preseleccionar: el sugerido si se puede comprar; si no, el de preventa. */
+function bestPlan(id: PlanId): PlanId {
+  return available.value[id] ? id : (PLAN_COPY.find((p) => available.value[p.id])?.id ?? id)
+}
+
+function exitFlow() {
+  flowOpen.value = false
+  step.value = 0
+  nextTick(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+}
 
 watch([basics, answers], () => {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ basics, answers })) } catch { /* ignorar */ }
@@ -92,7 +114,8 @@ async function goTo(next: number) {
 }
 
 function startWith(id?: PlanId) {
-  if (id) plan.value = id
+  if (id && available.value[id]) plan.value = id
+  flowOpen.value = true
   goTo(step.value)
 }
 
@@ -131,8 +154,9 @@ async function submitIntake() {
     })
     intakeId.value = data.data.intakeId
     suggestedPlan.value = data.data.suggestedPlan
-    plan.value = data.data.suggestedPlan
+    plan.value = bestPlan(data.data.suggestedPlan)
     box.value = null
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify({ intakeId: data.data.intakeId, suggestedPlan: data.data.suggestedPlan, name: basics.name })) } catch { /* ignorar */ }
     if (typeof fbq !== 'undefined') fbq('track', 'Lead', { content_name: 'Asesorías online — formulario' })
     goTo(TOTAL + 1)
   } catch (err: unknown) {
@@ -158,7 +182,9 @@ async function preparePayment() {
     try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
     if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
   } catch (err: unknown) {
-    error.value = (err as { message?: string }).message || 'No pudimos abrir el pago. Inténtalo otra vez.'
+    const e = err as { message?: string; status?: number }
+    if (e.status === 409) { try { localStorage.removeItem(SAVED_KEY) } catch { /* ignorar */ } }
+    error.value = e.message || 'No pudimos abrir el pago. Inténtalo otra vez.'
   } finally {
     sending.value = false
   }
@@ -173,6 +199,8 @@ const hasCoupon = (id: PlanId) => Boolean(coupon.value) && !isPresale(id)
 const finalPrice = (id: PlanId) => hasCoupon(id) ? Math.round(prices.value[id] * (100 - coupon.value!.percent)) / 100 : prices.value[id]
 const couponUntil = computed(() => coupon.value ? new Date(coupon.value.validUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }) : '')
 const perMonth = (id: PlanId) => money(Math.round((prices.value[id] / MONTHS[id]) * 100) / 100)
+const started = computed(() => flowOpen.value || step.value > 0)
+const suggestedUnavailable = computed(() => Boolean(suggestedPlan.value && !available.value[suggestedPlan.value]))
 const dateLabel = (d: Date) => d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
 const deadlineLabel = computed(() => dateLabel(new Date(presale.value.deadline)))
 const afterLabel = computed(() => dateLabel(new Date(new Date(presale.value.deadline).getTime() + 60_000)))
@@ -181,7 +209,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
 
 <template>
   <div class="coaching">
-    <section class="hero" aria-labelledby="hero-title">
+    <section v-if="!started" class="hero" aria-labelledby="hero-title">
       <div class="hero__copy">
         <p class="kicker">Asesorías online con Scarlett Córdova</p>
         <h1 id="hero-title" class="display">Tu plan.<br /><span>Hecho para ti.</span></h1>
@@ -197,11 +225,11 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
       </figure>
     </section>
 
-    <section class="plans section" aria-labelledby="plans-title">
+    <section v-if="!started" class="plans section" aria-labelledby="plans-title">
       <h2 id="plans-title" class="display display--md">Elige<br /><span>tu plan.</span></h2>
       <p class="plans__lead">Mensual para probar, semestral para avanzar, anual para tener a Scarlett cerca.</p>
       <div class="plans__list">
-        <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual' }">
+        <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual', 'plan--off': !available[p.id] }">
           <p class="plan__tag">{{ p.tagline }}</p>
           <h3>{{ p.name }}</h3>
           <p v-if="isPresale(p.id)" class="plan__badge">Precio de preventa · hasta el {{ deadlineLabel }}</p>
@@ -212,12 +240,15 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
           <p v-if="isPresale(p.id)" class="plan__after">Desde el {{ afterLabel }}: {{ money(regular[p.id]) }} {{ p.period }}</p>
           <p class="plan__for">{{ p.forWho }}</p>
           <ul><li v-for="item in p.includes" :key="item">{{ item }}</li></ul>
-          <button type="button" class="plan__cta" @click="startWith(p.id)">Quiero el {{ p.name }}</button>
+          <p v-if="!available[p.id]" class="plan__locked">Precio normal · se abre después de la preventa</p>
+          <button v-if="available[p.id]" type="button" class="plan__cta" @click="startWith(p.id)">Quiero el {{ p.name }}</button>
+          <button v-else type="button" class="plan__cta plan__cta--off" disabled>Disponible después del {{ afterLabel }}</button>
         </article>
       </div>
     </section>
 
-    <section id="formulario" ref="formSection" class="intake section" aria-labelledby="intake-title">
+    <section id="formulario" ref="formSection" class="intake section" :class="{ 'intake--focus': started }" aria-labelledby="intake-title">
+      <button v-if="started && step === 0 && !resumed" type="button" class="intake__exit" @click="exitFlow">← Ver los planes</button>
       <div class="intake__card">
         <div v-if="step >= 1 && step <= TOTAL" class="intake__progress">
           <label for="intake-progress">Pregunta {{ step }} de {{ TOTAL }}</label>
@@ -330,6 +361,12 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
           <p v-if="suggestedPlan" class="intake__lead">
             Según tus respuestas te recomendamos el plan <strong>{{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}</strong>. Puedes elegir otro.
           </p>
+          <div v-if="presaleOnly" class="only" role="note">
+            <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
+            <p v-if="suggestedUnavailable">Te recomendamos el plan {{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}, pero por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>, que incluye todo eso y más.</p>
+            <p v-else>Por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>.</p>
+            <p>Después vuelve a {{ money(regular.annual) }}: si compras hoy, <strong>ahorras {{ money(saveVsAnnual) }}</strong>.</p>
+          </div>
           <div v-if="coupon" class="coupon" role="note">
             <p class="coupon__tag">Tu cupón · {{ coupon.percent }}% de descuento</p>
             <p class="coupon__code">{{ coupon.code }}</p>
@@ -339,9 +376,9 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             <legend class="visually-hidden">Elige tu plan</legend>
             <div class="options">
               <template v-for="p in PLAN_COPY" :key="p.id">
-                <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" />
+                <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" :disabled="!available[p.id]" />
                 <label :for="`plan-${p.id}`" class="option option--plan">
-                  <span>{{ p.name }}<em v-if="p.id === suggestedPlan"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · antes {{ money(regular[p.id]) }}</small></span>
+                  <span>{{ p.name }}<em v-if="p.id === suggestedPlan"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
                   <strong><s v-if="hasCoupon(p.id)" class="option__was">{{ money(prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
                 </label>
               </template>
@@ -367,6 +404,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
         </div>
       </div>
     </section>
+    <ExitIntent :to="'/asesorias?empezar=1'" />
   </div>
 </template>
 
@@ -490,6 +528,16 @@ input:checked + .option { background: $ink; border-color: $ink; color: $paper; e
 .option__presale { display: block; font-size: .75rem; font-weight: 600; color: $orange; margin-top: .15rem; }
 input:checked + .option .option__presale { color: $lime; }
 
+.intake--focus { padding-top: 1.25rem; min-height: calc(100svh - var(--header-h)); }
+.intake__exit { display: inline-flex; align-items: center; min-height: 44px; margin: 0 auto 1rem; max-width: 680px; width: 100%; background: none; border: 0; padding: 0;
+  color: rgba($paper, .75); font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; &:hover { color: $lime; } }
+.only { background: rgba($orange, .1); border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .4rem; font-size: .95rem;
+  &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: $orange; } strong { color: $ink; } }
+.plan--off { opacity: .72; }
+.plan__locked { font-size: .82rem; font-weight: 700; color: rgba($ink, .6); }
+.plan__cta--off { background: rgba($ink, .12) !important; color: rgba($ink, .55) !important; cursor: not-allowed; }
+.option__presale--off { color: rgba($ink, .5) !important; }
+input:disabled + .option { opacity: .55; cursor: not-allowed; &:hover { border-color: transparent; } }
 .coupon { background: $ink; color: $paper; border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .35rem;
   &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: $lime; }
   &__code { font-family: $display; font-weight: 900; font-size: 1.6rem; letter-spacing: .02em; }

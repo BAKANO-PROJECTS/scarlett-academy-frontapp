@@ -40,7 +40,8 @@ onMounted(async () => {
 onBeforeUnmount(() => scrollObserver?.disconnect())
 const account = computed(() => ({ name: user.isAuthenticated ? (user.role === 'admin' ? 'admin-users' : 'dashboard') : 'login' }))
 const links = [
-  { label: 'Asesorías', hash: '', photo: 0, to: { name: 'coaching' } as { name: string } | undefined },
+  { label: 'Preventa', hash: '', photo: 0, to: { name: 'presale' } as { name: string } | undefined },
+  { label: 'Asesorías', hash: '', photo: 1, to: { name: 'coaching' } as { name: string } | undefined },
   { label: 'Tu plan', hash: '#programas', photo: 2, to: undefined },
   { label: 'Planes', hash: '#planes', photo: 1, to: undefined },
   { label: 'Sobre Scarlett', hash: '#scarlett', photo: 2, to: undefined },
@@ -125,7 +126,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
 <template>
   <div ref="sentinel" class="site-nav__sentinel" aria-hidden="true" />
   <header class="site-nav" :class="{ 'is-scrolled': scrolled }">
-    <RouterLink :to="{ name: 'coaching' }" class="site-nav__bar">
+    <RouterLink :to="{ name: 'presale' }" class="site-nav__bar">
       <span>{{ announcement }}</span><strong>Empezar <span aria-hidden="true">→</span></strong>
     </RouterLink>
     <div class="site-nav__inner">
@@ -136,7 +137,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
       <div class="site-nav__actions">
         <RouterLink :to="account" class="site-nav__account">Mi cuenta</RouterLink>
         <button v-if="user.isAuthenticated" type="button" class="site-nav__logout" @click="logout">Salir</button>
-        <RouterLink :to="{ name: 'coaching' }" class="site-nav__cta">Empezar <span aria-hidden="true">↘</span></RouterLink>
+        <RouterLink :to="{ name: 'coaching', query: { empezar: '1' } }" class="site-nav__cta">Empezar <span aria-hidden="true">↘</span></RouterLink>
         <button ref="toggleButton" type="button" class="site-nav__toggle" :aria-expanded="open" aria-controls="mobile-navigation" aria-haspopup="dialog" aria-label="Abrir menú" @click="open = true"><span class="site-nav__menu-icon" aria-hidden="true"><i /><i /></span></button>
       </div>
     </div>

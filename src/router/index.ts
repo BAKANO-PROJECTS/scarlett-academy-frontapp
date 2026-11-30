@@ -40,6 +40,20 @@ const routes: RouteRecordRaw[] = [
     } satisfies RouteMeta,
   },
   {
+    path: '/preventa',
+    name: 'presale',
+    component: () => import('@/views/PresaleView.vue'),
+    meta: {
+      title: 'Preventa Anual VIP | Scarlett Córdova',
+      description: 'Preventa del Anual VIP de las asesorías online de Scarlett Córdova, con precio especial por tiempo limitado.',
+      canonical: `${SITE}/preventa`,
+      ogTitle: 'Preventa Anual VIP | Scarlett Córdova',
+      ogDescription: 'El Anual VIP con precio especial de preventa, por tiempo limitado.',
+      ogUrl: `${SITE}/preventa`,
+      ogImage: OG_IMAGE,
+    } satisfies RouteMeta,
+  },
+  {
     path: '/terminos',
     name: 'terms',
     component: () => import('@/views/TermsView.vue'),

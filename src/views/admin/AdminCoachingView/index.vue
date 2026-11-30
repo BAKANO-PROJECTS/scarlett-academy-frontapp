@@ -14,6 +14,7 @@ const prices = reactive<Record<PlanId, number>>({ monthly: 37, semester: 246, an
 const presalePrices = reactive<Record<PlanId, number | ''>>({ monthly: '', semester: '', annual: 297 })
 const presaleUntil = ref('2027-01-15')
 const presaleActive = ref(false)
+const onlyPresale = ref(true)
 const savingPrices = ref(false)
 const selected = ref<CoachingIntake | null>(null)
 
@@ -55,6 +56,7 @@ async function load() {
       presalePrices[p.id] = res.presale.prices[p.id] ?? ''
     }
     presaleActive.value = res.presale.active
+    onlyPresale.value = res.presale.active ? Boolean(res.presale.onlyPresale) : true
     // La preventa cierra a las 23:59 de Ecuador del día elegido.
     presaleUntil.value = new Date(new Date(res.presale.deadline).getTime() - 5 * 3600_000).toISOString().slice(0, 10)
   } catch (err: unknown) {
@@ -71,7 +73,7 @@ async function savePrices() {
   try {
     const { data } = await coachingService.adminUpdatePrices({
       regular: { ...prices },
-      presale: { deadline: `${presaleUntil.value}T23:59:59-05:00`, prices: { ...presalePrices } },
+      presale: { deadline: `${presaleUntil.value}T23:59:59-05:00`, prices: { ...presalePrices }, onlyPresale: onlyPresale.value },
     })
     presaleActive.value = data.data.presale.active
     success.value = 'Precios guardados. Se aplican desde el próximo pago y ya se ven en la página.'
@@ -132,6 +134,7 @@ onMounted(load)
           <input id="presale-until" v-model="presaleUntil" type="date" required />
           <small>{{ presaleActive ? 'Preventa activa ahora.' : 'Preventa terminada: se cobran los precios normales.' }}</small>
         </div>
+        <label class="coach__check coach__field--date"><input v-model="onlyPresale" type="checkbox" /> Mientras dure la preventa, solo se pueden comprar los planes con precio de preventa</label>
         <button type="submit" class="coach__btn" :disabled="savingPrices">{{ savingPrices ? 'Guardando…' : 'Guardar precios' }}</button>
       </form>
     </section>
