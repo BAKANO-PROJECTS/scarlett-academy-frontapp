@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } from 'vue-router'
 import { getLenis } from '@/composables/useSmoothScroll'
 import { useUserStore } from '@/stores/user'
-import { SITE_URL, METHOD_SK } from '@/config/site'
+import { SITE_URL } from '@/config/site'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -21,8 +21,9 @@ const SITE = SITE_URL
 const OG_IMAGE =
   'https://res.cloudinary.com/kyt3rjjz/image/upload/w_1200,h_630,c_fill,g_face,q_auto,f_jpg/metodosk/sk-14'
 
-const BRAND_TITLE = METHOD_SK.title
-const BRAND_DESC = METHOD_SK.description
+const BRAND_TITLE = 'Scarlett Córdova | Asesorías online personalizadas'
+const BRAND_DESC =
+  'Entrena con Scarlett Córdova. Respondes 7 preguntas y tu plan se arma según tus respuestas. Mensual, semestral o anual VIP.'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -88,10 +89,10 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/LoginView.vue'),
     meta: {
       title: 'Iniciar sesión | Scarlett Cordova',
-      description: 'Accede a tu cuenta del Reto Método SK y continúa con tu proceso.',
+      description: 'Accede a tu cuenta de Scarlett Córdova y continúa con tu proceso.',
       canonical: `${SITE}/login`,
       ogTitle: 'Iniciar sesión | Scarlett Cordova',
-      ogDescription: 'Accede a tu cuenta del Reto Método SK y continúa con tu proceso.',
+      ogDescription: 'Accede a tu cuenta de Scarlett Córdova y continúa con tu proceso.',
       ogUrl: `${SITE}/login`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
@@ -172,10 +173,10 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/PaymentResultView.vue'),
     meta: {
       title: 'Confirmación de pago | Scarlett Cordova',
-      description: 'Resultado de tu pago del Reto Método SK.',
+      description: 'Resultado de tu pago en Scarlett Córdova.',
       canonical: `${SITE}/pago/confirmar`,
       ogTitle: 'Confirmación de pago | Scarlett Cordova',
-      ogDescription: 'Resultado de tu pago del Reto Método SK.',
+      ogDescription: 'Resultado de tu pago en Scarlett Córdova.',
       ogUrl: `${SITE}/pago/confirmar`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
@@ -186,10 +187,10 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/PaymentResultView.vue'),
     meta: {
       title: 'Confirmación de pago | Scarlett Cordova',
-      description: 'Resultado de tu pago del Reto Método SK.',
+      description: 'Resultado de tu pago en Scarlett Córdova.',
       canonical: `${SITE}/pay-response`,
       ogTitle: 'Confirmación de pago | Scarlett Cordova',
-      ogDescription: 'Resultado de tu pago del Reto Método SK.',
+      ogDescription: 'Resultado de tu pago en Scarlett Córdova.',
       ogUrl: `${SITE}/pay-response`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
@@ -369,10 +370,10 @@ const routes: RouteRecordRaw[] = [
         name: 'admin-vips',
         component: () => import('@/views/admin/AdminVipsView/index.vue'),
         meta: {
-          title: 'Admin - VIPs | Metodo SK',
+          title: 'Admin - VIPs | Scarlett Cordova',
           description: 'Acceso VIP al reto sin pago.',
           canonical: `${SITE}/admin/vips`,
-          ogTitle: 'Admin - VIPs | Metodo SK',
+          ogTitle: 'Admin - VIPs | Scarlett Cordova',
           ogDescription: 'Acceso VIP al reto sin pago.',
           ogUrl: `${SITE}/admin/vips`,
           ogImage: OG_IMAGE,

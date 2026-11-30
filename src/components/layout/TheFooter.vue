@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
-import { INSTAGRAM_URL, METHOD_SK } from '@/config/site'
+import { INSTAGRAM_URL } from '@/config/site'
 </script>
 <template>
   <footer class="site-footer">
     <div class="site-footer__top"><RouterLink :to="{ name: 'home' }" aria-label="Scarlett Cordova, inicio"><BrandWordmark size="md" /></RouterLink><p>Entrena con Scarlett.</p><a :href="INSTAGRAM_URL" target="_blank" rel="noopener noreferrer">Scarlett en Instagram ↗</a></div>
-    <div class="site-footer__bottom"><span>© {{ new Date().getFullYear() }} Scarlett Cordova</span><nav aria-label="Enlaces del sitio"><a :href="`mailto:${METHOD_SK.email}`">{{ METHOD_SK.email }}</a><RouterLink :to="{ name: 'terms' }">Términos</RouterLink><RouterLink :to="{ name: 'privacy-policy' }">Privacidad</RouterLink><RouterLink :to="{ name: 'legal-notice' }">Aviso legal</RouterLink><RouterLink :to="{ name: 'login' }">Mi cuenta ↗</RouterLink></nav></div>
+    <div class="site-footer__bottom"><span>© {{ new Date().getFullYear() }} Scarlett Cordova</span><nav aria-label="Enlaces del sitio"><a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a><RouterLink :to="{ name: 'terms' }">Términos</RouterLink><RouterLink :to="{ name: 'privacy-policy' }">Privacidad</RouterLink><RouterLink :to="{ name: 'legal-notice' }">Aviso legal</RouterLink><RouterLink :to="{ name: 'login' }">Mi cuenta ↗</RouterLink></nav></div>
   </footer>
 </template>
 <style scoped lang="scss">

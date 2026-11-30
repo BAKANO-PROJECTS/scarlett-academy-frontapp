@@ -159,7 +159,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
       </figure>
       <div class="hero__copy">
         <h1>Asesorías<br /><em>online.</em></h1>
-        <p>Entrena con Scarlett. Antes de armar tu plan, 7 preguntas para conocerte.</p>
+        <p>Entrena con Scarlett. Respondes 7 preguntas y tu plan se arma según tus respuestas: nada es igual para todas.</p>
         <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
           <strong>Preventa hasta el {{ deadlineLabel }}</strong>
           {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} vuelve a su precio normal.

@@ -19,7 +19,7 @@ const { scarlett } = useCloudinary()
 const account = computed(() => ({ name: user.isAuthenticated ? (user.role === 'admin' ? 'admin-users' : 'dashboard') : 'login' }))
 const links = [
   { label: 'Asesorías', hash: '', photo: 0, to: { name: 'coaching' } as { name: string } | undefined },
-  { label: 'Programas', hash: '#programas', photo: 2, to: undefined },
+  { label: 'Tu plan', hash: '#programas', photo: 2, to: undefined },
   { label: 'Planes', hash: '#planes', photo: 1, to: undefined },
   { label: 'Sobre Scarlett', hash: '#scarlett', photo: 2, to: undefined },
   { label: 'Preguntas', hash: '#preguntas', photo: 0, to: undefined },

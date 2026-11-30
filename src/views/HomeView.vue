@@ -2,12 +2,12 @@
 /**
  * Home de scarlettcordova.com. Estilo del funnel del ebook (fondo oscuro cálido,
  * titulares en mayúsculas, naranja + lima). Textos sacados de su material:
- * planes de suscripción, formulario de ingreso, ebook y Método SK.
+ * planes de suscripción, formulario de ingreso y ebook. Nada de Método SK: es otro proyecto.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
-import { EBOOK as EBOOK_MAYBE, EBOOK_PRICE, METHOD_SK, INSTAGRAM_URL, buildEbookUrl, buildMethodEnrollmentUrl } from '@/config/site'
+import { EBOOK as EBOOK_MAYBE, EBOOK_PRICE, INSTAGRAM_URL, buildEbookUrl } from '@/config/site'
 import { coachingService } from '@/services/coachingService'
 
 const { scarlett } = useCloudinary()
@@ -60,13 +60,25 @@ const STEPS = [
   { title: 'Scarlett arma tu Fase 1', text: 'Revisa tu formulario y recibes tus primeras 4 semanas, en casa o en el gimnasio.' },
 ]
 
+/** Las 7 preguntas del formulario y lo que cada una decide en el plan. */
+const ANSWERS = [
+  { q: 'Tu objetivo', a: 'Bajar grasa, ganar músculo, las dos cosas o ganar fuerza.' },
+  { q: 'Cómo responde tu cuerpo', a: 'Si te cuesta subir de peso, si subes en abdomen o en cadera y piernas.' },
+  { q: 'Tu experiencia con pesas', a: 'Desde cero hasta más de 2 años entrenando constante.' },
+  { q: 'Dónde y cuántos días', a: 'Gimnasio, casa con mancuernas o bandas, o casa sin equipo. De 2 a 5 o más días.' },
+  { q: 'Lesiones y salud', a: 'Rodilla, espalda, hombro, embarazo o postparto, condición hormonal. Scarlett lo revisa antes.' },
+  { q: 'Tu relación con la comida', a: 'Para acompañarte sin dietas extremas ni culpa.' },
+  { q: 'Lo que te ha frenado', a: 'Tiempo, constancia, miedo a las pesas o un estancamiento.' },
+]
+
 const FAQS = computed(() => [
+  { q: '¿Es un plan igual para todas?', a: 'No. Tu plan se arma según lo que respondas en el formulario: tu objetivo, tu experiencia, dónde y cuántos días entrenas, y cualquier lesión o condición de salud.' },
   { q: '¿Cuál plan elijo?', a: 'Al terminar el formulario te recomendamos un plan según tus respuestas. Siempre puedes elegir otro.' },
   { q: '¿Necesito ir al gimnasio?', a: 'No. Tu plan puede ser para gimnasio completo, para casa con mancuernas o bandas, o para casa sin equipo.' },
   { q: '¿Y si tengo una lesión o una condición de salud?', a: 'La marcas en el formulario y Scarlett la revisa antes de enviarte tu plan. En embarazo o postparto se pide la autorización de tu médico.' },
   { q: '¿Hasta cuándo es la preventa?', a: `Hasta el ${deadline.value}. Después, el Anual VIP vuelve a ${money(price.value.annualRegular)} al año.` },
   { q: '¿Cómo pago?', a: 'Con tarjeta a través de PayPhone: Visa, Mastercard, Diners y Discover.' },
-  { q: '¿En qué se diferencia del Reto Método SK?', a: `El reto es un programa de ${METHOD_SK.accessMonths} meses con su versión para casa y gimnasio. La asesoría es tu plan, armado a partir de tus respuestas.` },
+
 ])
 </script>
 
@@ -78,7 +90,7 @@ const FAQS = computed(() => [
         <p class="kicker">Scarlett Córdova</p>
         <p class="kicker kicker--lime">Nutrición + entrenamiento + amor propio</p>
         <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>Todo el año.</span></h1>
-        <p class="hero__lead">Asesorías online: respondes 7 preguntas, eliges tu plan y Scarlett arma tu entrenamiento.</p>
+        <p class="hero__lead">Asesorías online <strong>100% personalizadas</strong>: respondes 7 preguntas y tu plan se arma según tus respuestas.</p>
         <div class="hero__actions">
           <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
           <a href="#planes" class="pill pill--ghost">Ver planes</a>
@@ -93,42 +105,19 @@ const FAQS = computed(() => [
       </figure>
     </section>
 
-    <!-- Formas de entrenar -->
-    <section id="programas" class="band band--light" aria-labelledby="programas-title">
+    <!-- Personalizado -->
+    <section id="programas" class="band band--light" aria-labelledby="personal-title">
       <div class="wrap">
-        <h2 id="programas-title" class="display display--md">Tres formas de<br /><span>entrenar conmigo.</span></h2>
-        <div class="offers">
-          <article class="offer offer--main reveal">
-            <img :src="img('portrait', 800, 600)" alt="" width="800" height="600" loading="lazy" />
-            <div class="offer__body">
-              <p class="kicker kicker--lime">Nuevo · Asesorías online</p>
-              <h3>Tu plan, hecho para ti</h3>
-              <p>Scarlett arma tu entrenamiento a partir de tus respuestas. Mensual, semestral o anual VIP.</p>
-              <p class="offer__price">Desde {{ money(price.monthly) }} <small>/ mes</small></p>
-              <RouterLink :to="{ name: 'coaching' }" class="pill">Empezar mi asesoría <span aria-hidden="true">↘</span></RouterLink>
-            </div>
-          </article>
-          <article class="offer reveal">
-            <img :src="img('warm', 800, 600)" alt="" width="800" height="600" loading="lazy" />
-            <div class="offer__body">
-              <p class="kicker">Reto {{ METHOD_SK.name }} · {{ METHOD_SK.accessMonths }} meses</p>
-              <h3>SK Recomposición o SK Volumen</h3>
-              <p>{{ METHOD_SK.accessMonths }} meses de entrenamiento y nutrición, en casa o gimnasio.</p>
-              <p class="offer__price">{{ money(METHOD_SK.price) }} <small>un solo pago</small></p>
-              <a :href="buildMethodEnrollmentUrl('home-programas')" class="pill pill--dark" target="_blank" rel="noopener noreferrer">Ver el reto <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-          <article class="offer reveal">
-            <img :src="img('editorial', 800, 600)" alt="" width="800" height="600" loading="lazy" />
-            <div class="offer__body">
-              <p class="kicker">Ebook digital</p>
-              <h3>{{ EBOOK.name }}</h3>
-              <p>{{ EBOOK.claim }} {{ EBOOK.forWho }}</p>
-              <p class="offer__price">{{ money(EBOOK_PRICE) }} <small>pago único</small></p>
-              <a :href="buildEbookUrl('home-programas')" class="pill pill--dark" target="_blank" rel="noopener noreferrer">Ver el ebook <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-        </div>
+        <p class="kicker kicker--lime">Nada es igual para todas</p>
+        <h2 id="personal-title" class="display display--md">Tu plan sale de<br /><span>tus respuestas.</span></h2>
+        <p class="band__lead">Antes de armar tu entrenamiento, Scarlett conoce estas 7 cosas de ti. Con eso decide tus ejercicios, tus días, tus cargas y cómo avanzas.</p>
+        <ol class="answers">
+          <li v-for="(x, i) in ANSWERS" :key="x.q" class="answer reveal">
+            <span class="answer__n" aria-hidden="true">{{ i + 1 }}</span>
+            <div><h3>{{ x.q }}</h3><p>{{ x.a }}</p></div>
+          </li>
+        </ol>
+        <RouterLink :to="{ name: 'coaching' }" class="pill">Responder mis 7 preguntas <span aria-hidden="true">↘</span></RouterLink>
       </div>
     </section>
 
@@ -174,6 +163,16 @@ const FAQS = computed(() => [
           </article>
         </div>
         <RouterLink :to="{ name: 'coaching' }" class="text-cta">Comparar los planes completos <span aria-hidden="true">→</span></RouterLink>
+
+        <article class="ebook reveal">
+          <img :src="img('editorial', 600, 600)" alt="" width="600" height="600" loading="lazy" />
+          <div>
+            <p class="kicker kicker--lime">¿Prefieres empezar por tu cuenta?</p>
+            <h3>Ebook {{ EBOOK.name }}</h3>
+            <p>{{ EBOOK.claim }} {{ money(EBOOK_PRICE) }}, pago único.</p>
+            <a :href="buildEbookUrl('home-planes')" class="text-cta" target="_blank" rel="noopener noreferrer">Ver el ebook <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -200,7 +199,6 @@ const FAQS = computed(() => [
         <p>Organizo tus rutinas, la progresión de cargas y la técnica de cada ejercicio, para que sepas qué entrenar y cómo avanzar desde tu nivel.</p>
         <dl class="stats">
           <div><dt>Seguidores en Instagram</dt><dd>226 mil</dd></div>
-          <div><dt>Alumnas en la preventa del Método SK</dt><dd>158</dd></div>
         </dl>
         <a :href="INSTAGRAM_URL" class="text-cta" target="_blank" rel="noopener noreferrer">Sígueme en Instagram <span aria-hidden="true">↗</span></a>
       </div>
@@ -312,15 +310,19 @@ $display: 'Montserrat', $font-sans;
 .band--light { background: $paper; color: $ink; .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; } }
 .band__lead { margin: -1rem 0 2rem; color: rgba($ink, .7); max-width: 50ch; }
 
-.offers { display: flex; flex-direction: column; gap: 1.25rem; }
-.offer {
-  display: flex; flex-direction: column; background: $lpb-cream; border-radius: 28px; overflow: hidden;
-  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 15%; display: block; }
-  &__body { display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem; flex: 1; .pill { margin-top: auto; align-self: flex-start; } }
-  h3 { font-family: $display; font-weight: 900; font-size: 1.5rem; line-height: 1.05; text-transform: uppercase; letter-spacing: -.02em; }
-  p { color: rgba($ink, .75); }
-  &__price { font-family: $display; font-weight: 900; font-size: 2rem; color: $ink !important; small { font-family: $font-sans; font-weight: 500; font-size: .85rem; color: rgba($ink, .6); } }
-  &--main { background: $ink; color: $paper; p { color: rgba($paper, .8); } .offer__price { color: $paper !important; small { color: rgba($paper, .6); } } }
+.answers { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: .75rem; }
+.answer {
+  display: flex; gap: 1rem; align-items: flex-start; background: $lpb-cream; border-radius: 22px; padding: 1.25rem;
+  &__n { flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: $ink; color: $lime; font-family: $display; font-weight: 900; display: grid; place-items: center; }
+  h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; margin-bottom: .2rem; }
+  p { color: rgba($ink, .72); font-size: .95rem; }
+}
+.ebook {
+  display: flex; gap: 1.25rem; align-items: center; margin-top: 3rem; background: $ink; color: $paper; border-radius: 28px; padding: 1.25rem;
+  img { width: 6.5rem; height: 6.5rem; border-radius: 20px; object-fit: cover; flex-shrink: 0; }
+  h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.1rem; margin: .35rem 0; }
+  p:not(.kicker) { color: rgba($paper, .78); font-size: .92rem; }
+  .text-cta { margin-top: .5rem; }
 }
 
 .pillars { display: flex; flex-direction: column; gap: 1rem; }
@@ -397,7 +399,9 @@ $display: 'Montserrat', $font-sans;
 
 /* Tablet y escritorio */
 @media (min-width: 760px) {
-  .offers, .plans { flex-direction: row; align-items: stretch; > * { flex: 1 1 0; } }
+  .plans { flex-direction: row; align-items: stretch; > * { flex: 1 1 0; } }
+  .answers { flex-direction: row; flex-wrap: wrap; > * { flex: 1 1 calc(50% - .75rem); } }
+  .ebook img { width: 9rem; height: 9rem; }
   .pillars { flex-direction: row; flex-wrap: wrap; > * { flex: 1 1 calc(50% - 1rem); } }
   .bar { padding-inline: max(16px, calc((100% - 1200px) / 2)); }
 }
