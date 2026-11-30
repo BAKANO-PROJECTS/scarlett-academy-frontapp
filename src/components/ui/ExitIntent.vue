@@ -41,7 +41,9 @@ onBeforeUnmount(() => document.documentElement.removeEventListener('mouseleave',
 
 <style scoped lang="scss">
 .exit {
-  border: 0; padding: 0; background: transparent; max-width: min(460px, calc(100% - 32px));
+  // El reset global quita el margin:auto con el que el navegador centra el <dialog>.
+  position: fixed; inset: 0; margin: auto; height: fit-content;
+  border: 0; padding: 0; background: transparent; width: min(460px, calc(100% - 32px)); max-width: none;
   &::backdrop { background: rgba(#12110f, .75); }
   &__card { background: $lpb-paper; color: #12110f; border-radius: 28px; padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: .9rem; text-align: center; p { margin: 0; line-height: 1.6; } }
   &__tag { font-family: 'Montserrat', $font-sans; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: $lpb-green; }
@@ -49,5 +51,7 @@ onBeforeUnmount(() => document.documentElement.removeEventListener('mouseleave',
   &__cta { display: inline-flex; justify-content: center; min-height: 54px; align-items: center; border-radius: 999px; background: $lpb-green; color: $lpb-white; text-decoration: none;
     font-family: 'Montserrat', $font-sans; font-weight: 800; font-size: .88rem; text-transform: uppercase; letter-spacing: .04em; }
   &__close { background: none; border: 0; min-height: 44px; font: inherit; color: rgba(#12110f, .6); text-decoration: underline; cursor: pointer; }
+  &__cta:focus-visible, &__close:focus-visible { outline: 3px solid rgba($lpb-green, .45); outline-offset: 3px; }
+  &__cta:focus:not(:focus-visible) { outline: none; }
 }
 </style>
