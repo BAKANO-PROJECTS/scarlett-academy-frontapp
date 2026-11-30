@@ -52,12 +52,7 @@ function dismissToast(id: number) {
 
 const menuItems = computed(() => {
   const items = [
-    { name: 'dashboard', label: 'Inicio', icon: 'home' },
-    { name: 'courses', label: 'Mis cursos', icon: 'book-open' },
-    { name: 'live-classes', label: 'Clases en vivo', icon: 'video' },
-    { name: 'schedule', label: 'Horario', icon: 'calendar' },
-    { name: 'recipes', label: 'Recetas', icon: 'utensils' },
-    { name: 'achievements', label: 'Logros', icon: 'trophy' },
+    { name: 'dashboard', label: 'Mi asesoría', icon: 'home' },
     { name: 'payments', label: 'Pagos', icon: 'credit-card' },
   ]
 

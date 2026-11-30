@@ -204,7 +204,7 @@ const routes: RouteRecordRaw[] = [
         name: 'dashboard',
         component: () => import('@/views/dashboard/DashboardView.vue'),
         meta: {
-          title: 'Mi cuenta | Scarlett Cordova',
+          title: 'Mi asesoría | Scarlett Cordova',
           description: 'Tu espacio personal de aprendizaje y transformación.',
           canonical: `${SITE}/app`,
           ogTitle: 'Mi cuenta | Scarlett Cordova',
@@ -443,7 +443,11 @@ const router = createRouter({
   },
 })
 
+// Secciones con contenido de ejemplo: no se muestran hasta tener contenido real.
+const PLACEHOLDER_ROUTES = new Set(['courses', 'course-detail', 'lesson', 'live-classes', 'schedule', 'recipes', 'achievements'])
+
 router.beforeEach((to) => {
+  if (PLACEHOLDER_ROUTES.has(String(to.name))) return { name: 'dashboard' }
   const userStore = useUserStore()
   if (to.meta.requiresAuth && !userStore.isAuthenticated) {
     return { name: 'login' }

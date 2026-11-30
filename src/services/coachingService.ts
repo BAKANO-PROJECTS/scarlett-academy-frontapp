@@ -5,6 +5,19 @@ import type { PlanId } from '@/config/coaching'
 
 export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean }
 export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>> }
+export interface MyCoaching {
+  name: string
+  accessUntil: string | null
+  intake: {
+    status: 'submitted' | 'checkout' | 'paid'
+    plan: string | null
+    suggestedPlan: string
+    paidAt: string | null
+    reviewed: boolean
+    createdAt: string
+    answers: { goal: string; place: string; days: string }
+  } | null
+}
 export interface Coupon { code: string; percent: number; validUntil: string }
 export interface PlansResponse { presale: CoachingPresale; plans: CoachingPlan[] }
 
@@ -60,6 +73,11 @@ class CoachingService extends APIBase {
 
   checkout(intakeId: string, plan: PlanId, acceptedTerms: boolean, coupon?: string) {
     return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, acceptedTerms, coupon })
+  }
+
+  /** "Mi asesoría" de la clienta con sesión. */
+  mine() {
+    return this.get<ApiResponse<MyCoaching>>('coaching/mine')
   }
 
   /** Retomar el plan desde un correo de seguimiento. */
