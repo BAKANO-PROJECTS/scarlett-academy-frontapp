@@ -8,6 +8,7 @@ import type { PaymentBoxConfig } from '@/services/paymentService'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 import ExitIntent from '@/components/ui/ExitIntent.vue'
 import { usePresale } from '@/composables/usePresale'
+import { COUNTRIES, countryByCode, guessCountry, e164, nationalNumber, emailSuggestion } from '@/config/countries'
 
 const { scarlett } = useCloudinary()
 
@@ -30,6 +31,51 @@ const termsBox = ref<HTMLInputElement | null>(null)
 const basics = reactive<IntakeBasics>({ name: '', age: null, heightCm: null, weightKg: null, city: '', country: '', whatsapp: '', email: '' })
 const answers = reactive<IntakeAnswers>({ goal: '', bodyResponse: '', experience: '', place: '', days: '', conditions: [], otherCondition: '', injuryDescription: '', hasMedicalAuthorization: false, food: '', blocker: '' })
 const website = ref('') // honeypot
+
+// País → código de WhatsApp y ciudades. El número se guarda siempre como +593995254965.
+const countryCode = ref(guessCountry())
+const country = computed(() => countryByCode(countryCode.value))
+const QUICK_COUNTRIES = ['EC', 'CO', 'PE', 'MX', 'US', 'ES'].map(countryByCode)
+const phoneRaw = ref('')
+const phoneTouched = ref(false)
+const phoneInput = ref<HTMLInputElement | null>(null)
+const phoneE164 = computed(() => e164(phoneRaw.value, country.value))
+const phonePreview = computed(() => {
+  if (phoneE164.value) {
+    const n = nationalNumber(phoneRaw.value, country.value)
+    // Grupos naturales: 9 → 99 525 4965 · 10 → 300 123 4567 · 8 → 1234 5678
+    const groups = n.length === 9 ? [2, 3, 4] : n.length === 10 ? [3, 3, 4] : n.length === 11 ? [1, 2, 4, 4] : [4, 4]
+    let i = 0
+    const pretty = groups.map((g) => n.slice(i, (i += g))).filter(Boolean).join(' ') + n.slice(i)
+    return `Se guardará como +${country.value.dial} ${pretty}`
+  }
+  if (phoneTouched.value && phoneRaw.value) {
+    return `Revisa tu número: en ${country.value.name} son ${country.value.min === country.value.max ? country.value.min : `${country.value.min} a ${country.value.max}`} dígitos sin el 0 inicial.`
+  }
+  return 'Con o sin el 0 inicial, o con el código del país: lo ordenamos por ti.'
+})
+watch(country, (c) => { basics.country = c.name }, { immediate: true })
+
+/** Si pega un número con +código de otro país, se elige ese país solo. */
+function onPhoneInput() {
+  phoneInput.value?.setCustomValidity('')
+  const raw = phoneRaw.value.trim()
+  if (!raw.startsWith('+') && !raw.startsWith('00')) return
+  const digits = raw.replace(/\D/g, '').replace(/^00/, '')
+  if (digits.startsWith(country.value.dial)) return
+  const match = [...COUNTRIES].sort((a, b) => b.dial.length - a.dial.length).find((c) => digits.startsWith(c.dial))
+  if (match) countryCode.value = match.code
+}
+
+const emailHint = ref<string | null>(null)
+function onEmailBlur() {
+  basics.email = basics.email.trim().toLowerCase()
+  emailHint.value = emailSuggestion(basics.email)
+}
+function useEmailHint() {
+  if (emailHint.value) basics.email = emailHint.value
+  emailHint.value = null
+}
 
 /** 0 = datos básicos, 1..7 = preguntas, 8 = plan y pago */
 const step = ref(0)
@@ -71,6 +117,8 @@ onMounted(async () => {
     const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
     if (saved?.basics) Object.assign(basics, saved.basics)
     if (saved?.answers) Object.assign(answers, saved.answers)
+    if (saved?.countryCode) countryCode.value = saved.countryCode
+    if (saved?.phoneRaw) phoneRaw.value = saved.phoneRaw
   } catch { /* sin almacenamiento: se empieza en blanco */ }
   if (route.query.empezar) startWith()
   // Sesión guardada: si ya envió el formulario y se fue antes de pagar, vuelve a "Tu plan".
@@ -102,8 +150,11 @@ function exitFlow() {
 }
 
 watch([basics, answers], () => {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ basics, answers })) } catch { /* ignorar */ }
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ basics, answers, countryCode: countryCode.value, phoneRaw: phoneRaw.value })) } catch { /* ignorar */ }
 }, { deep: true })
+watch([countryCode, phoneRaw], () => {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ basics, answers, countryCode: countryCode.value, phoneRaw: phoneRaw.value })) } catch { /* ignorar */ }
+})
 
 async function goTo(next: number) {
   error.value = ''
@@ -128,6 +179,12 @@ function toggleCondition(id: string, checked: boolean) {
 
 function onStepSubmit(event: Event) {
   const form = event.target as HTMLFormElement
+  if (step.value === 0) {
+    phoneTouched.value = true
+    phoneInput.value?.setCustomValidity(phoneE164.value ? '' : phonePreview.value)
+    if (phoneE164.value) basics.whatsapp = phoneE164.value
+    basics.email = basics.email.trim().toLowerCase()
+  }
   if (!form.reportValidity()) return
   if (step.value === 5 && answers.conditions.length === 0) {
     error.value = 'Marca al menos una opción (o «Ninguna»).'
@@ -281,23 +338,39 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             </div>
           </div>
           <div class="field-row">
-            <div class="field">
-              <label for="f-city">Ciudad</label>
-              <input id="f-city" v-model.trim="basics.city" name="city" autocomplete="address-level2" required enterkeyhint="next" />
-            </div>
-            <div class="field">
+            <div class="field field--wide">
               <label for="f-country">País</label>
-              <input id="f-country" v-model.trim="basics.country" name="country" autocomplete="country-name" required enterkeyhint="next" />
+              <div class="flags" role="group" aria-label="Países más elegidos">
+                <button v-for="c in QUICK_COUNTRIES" :key="c.code" type="button" class="flags__btn" :class="{ 'is-on': countryCode === c.code }" :aria-pressed="countryCode === c.code" @click="countryCode = c.code">
+                  <span class="flags__flag" aria-hidden="true">{{ c.flag }}</span><span>{{ c.name }}</span>
+                </button>
+              </div>
+              <div class="select">
+                <select id="f-country" v-model="countryCode" name="country" autocomplete="country" required>
+                  <option v-for="c in COUNTRIES" :key="c.code" :value="c.code">{{ c.flag }}  {{ c.name }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="field field--wide">
+              <label for="f-city">Ciudad</label>
+              <input id="f-city" v-model.trim="basics.city" name="city" list="f-city-list" autocomplete="address-level2" placeholder="Escribe y elige" required enterkeyhint="next" aria-describedby="f-city-hint" />
+              <datalist id="f-city-list"><option v-for="c in country.cities" :key="c" :value="c" /></datalist>
+              <small id="f-city-hint">¿No está tu ciudad? Escríbela igual.</small>
             </div>
           </div>
           <div class="field">
             <label for="f-whatsapp">WhatsApp</label>
-            <input id="f-whatsapp" v-model.trim="basics.whatsapp" name="whatsapp" type="tel" autocomplete="tel" required minlength="7" enterkeyhint="next" />
+            <div class="phone">
+              <span class="phone__code" aria-hidden="true">{{ country.flag }} +{{ country.dial }}</span>
+              <input id="f-whatsapp" ref="phoneInput" v-model="phoneRaw" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required enterkeyhint="next" :aria-invalid="phoneTouched && !!phoneRaw && !phoneE164" aria-describedby="f-whatsapp-hint" @input="onPhoneInput" @blur="phoneTouched = true" />
+            </div>
+            <small id="f-whatsapp-hint" :class="{ 'is-ok': phoneE164, 'is-bad': phoneTouched && phoneRaw && !phoneE164 }" aria-live="polite">{{ phonePreview }}</small>
           </div>
           <div class="field">
             <label for="f-email">Correo</label>
-            <input id="f-email" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" />
-            <small>Aquí te llega tu acceso cuando se confirme el pago.</small>
+            <input id="f-email" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" aria-describedby="f-email-hint" @blur="onEmailBlur" @input="emailHint = null" />
+            <p v-if="emailHint" class="email-hint" role="status">¿Quisiste decir <strong>{{ emailHint }}</strong>? <button type="button" @click="useEmailHint">Usar este</button></p>
+            <small id="f-email-hint">Aquí te llega tu acceso cuando se confirme el pago.</small>
           </div>
           <div class="intake__actions">
             <button type="submit" class="solid-link">Siguiente <span aria-hidden="true">→</span></button>
@@ -508,6 +581,28 @@ $display: 'Montserrat', $font-sans;
   textarea { resize: vertical; }
 }
 .field-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.field--wide { flex-basis: 220px; }
+.field small.is-ok { color: #2f7a3a; font-weight: 600; }
+.field small.is-bad { color: $alert-error; font-weight: 600; }
+.flags { display: flex; gap: .5rem; overflow-x: auto; padding: .15rem .1rem .5rem; scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+  &__btn { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .2rem; min-width: 76px; min-height: 76px; padding: .55rem .5rem; border-radius: 18px;
+    background: $cream; border: 2px solid transparent; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 700; color: $ink; transition: transform .15s, border-color .15s, background .15s;
+    &:hover { transform: translateY(-2px); border-color: rgba($orange, .4); }
+    &.is-on { background: $ink; color: $paper; border-color: $ink; box-shadow: 0 10px 22px -12px rgba($ink, .8); }
+    &:focus-visible { outline: 3px solid rgba($orange, .5); outline-offset: 2px; } }
+  &__flag { font-size: 1.9rem; line-height: 1; } }
+@media (prefers-reduced-motion: reduce) { .flags__btn { transition: none; } }
+.select { position: relative;
+  select { appearance: none; width: 100%; min-height: 54px; padding: .85rem 2.75rem .85rem 1rem; border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; color: $ink;
+    font: inherit; font-size: max(1rem, 1em); cursor: pointer;
+    &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; } }
+  &::after { content: ''; position: absolute; right: 1.1rem; top: 50%; width: .6rem; height: .6rem; border-right: 2px solid $ink; border-bottom: 2px solid $ink; transform: translateY(-70%) rotate(45deg); pointer-events: none; } }
+.phone { display: flex; align-items: stretch; border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; overflow: hidden;
+  &:focus-within { outline: 3px solid rgba($orange, .35); border-color: $orange; }
+  &__code { display: flex; align-items: center; padding: 0 .9rem; background: $cream; font-weight: 700; white-space: nowrap; font-size: .98rem; }
+  input { border: 0 !important; border-radius: 0 !important; outline: none !important; min-width: 0; flex: 1; } }
+.email-hint { margin: .15rem 0 0 !important; font-size: .88rem; background: rgba($orange, .1); border-radius: 12px; padding: .55rem .75rem;
+  button { background: none; border: 0; padding: .25rem; min-height: 32px; font: inherit; font-weight: 700; color: $orange; text-decoration: underline; cursor: pointer; } }
 
 .question { border: 0; padding: 0; margin: 0; min-width: 0;
   legend { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; padding: 0; }
