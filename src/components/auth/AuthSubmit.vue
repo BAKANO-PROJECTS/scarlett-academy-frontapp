@@ -15,6 +15,14 @@ defineProps<{
 .auth-submit {
   @include btn-primary;
   width: 100%;
+  min-height: 56px;
+  border-radius: 999px;
+  background: $lpb-green;
+  color: $lpb-white;
+  font-family: 'Montserrat', $font-sans;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
 }
 
 .auth-submit__spinner {

@@ -30,7 +30,7 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
       />
       <div class="auth__aside-veil" />
       <blockquote class="auth__quote">
-        Tu cuerpo cambia cuando el plan <em>tiene método.</em>
+        Fuerza <em>con ciencia.</em>
       </blockquote>
     </aside>
 
@@ -57,7 +57,7 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  background: $lpb-paper;
+  background: radial-gradient(120% 70% at 80% 0%, #2a1612 0%, #12110f 60%);
 
   @include mq-down($bp-lg) {
     grid-template-columns: 1fr;
@@ -112,12 +112,17 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
   position: absolute;
   inset: auto clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4rem);
   margin: 0;
-  @include display(1.6rem, 2.5rem);
+  font-family: 'Montserrat', $font-sans;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.04em;
+  line-height: 1;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
   color: $lpb-light;
-  max-width: 16ch;
+  max-width: 12ch;
 
   em {
-    font-style: italic;
+    font-style: normal;
     color: $lpb-green;
   }
 
@@ -141,7 +146,10 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
 
 .auth__card {
   width: 100%;
-  max-width: 430px;
+  max-width: 440px;
+  background: $lpb-paper;
+  border-radius: 28px;
+  padding: clamp(1.75rem, 5vw, 2.75rem);
 
   // Sobre la foto necesita superficie propia para que el formulario se lea.
   @include mq-down($bp-lg) {
@@ -149,8 +157,7 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
     background: rgba($lpb-paper, 0.94);
     backdrop-filter: blur(20px) saturate(1.1);
     -webkit-backdrop-filter: blur(20px) saturate(1.1);
-    border: 1px solid rgba($lpb-light, 0.22);
-    border-radius: $r-lg;
+    border-radius: 28px;
     padding: clamp(1.6rem, 6vw, 2.4rem);
     box-shadow: 0 40px 90px rgba($lpb-black, 0.5);
     animation: auth-card-in 0.7s $ease-out both;
@@ -173,7 +180,12 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
 }
 
 .auth__title {
-  @include display(1.9rem, 2.7rem);
+  font-family: 'Montserrat', $font-sans;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.03em;
+  line-height: 1;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
   margin: 0 0 0.6rem;
   color: $lpb-black;
   text-wrap: balance;
@@ -186,6 +198,7 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
 }
 
 .auth__back {
+  color: rgba($lpb-light, 0.75) !important;
   font-family: $font-mono;
   font-size: 0.72rem;
   font-weight: 600;

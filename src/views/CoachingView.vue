@@ -153,23 +153,24 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
 
 <template>
   <div class="coaching">
-    <section class="hero">
-      <figure class="hero__photo">
-        <img :src="scarlett('heroine', { w: 1200 })" alt="Scarlett Córdova" width="1200" height="1500" fetchpriority="high" />
-      </figure>
+    <section class="hero" aria-labelledby="hero-title">
       <div class="hero__copy">
-        <h1>Asesorías<br /><em>online.</em></h1>
-        <p>Entrena con Scarlett. Respondes 7 preguntas y tu plan se arma según tus respuestas: nada es igual para todas.</p>
+        <p class="kicker">Asesorías online con Scarlett Córdova</p>
+        <h1 id="hero-title" class="display">Tu plan.<br /><span>Hecho para ti.</span></h1>
+        <p class="hero__lead">Respondes 7 preguntas y tu plan se arma según tus respuestas: nada es igual para todas.</p>
+        <a href="#formulario" class="pill" @click.prevent="startWith()">Empezar ahora <span aria-hidden="true">↘</span></a>
         <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
           <strong>Preventa hasta el {{ deadlineLabel }}</strong>
           {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} vuelve a su precio normal.
         </p>
-        <a href="#formulario" class="solid-link" @click.prevent="startWith()">Empezar <span aria-hidden="true">↓</span></a>
       </div>
+      <figure class="hero__photo">
+        <img :src="scarlett('heroine', { w: 900, h: 1125, crop: 'fill', gravity: 'face' })" alt="Scarlett Córdova" width="900" height="1125" fetchpriority="high" />
+      </figure>
     </section>
 
     <section class="plans section" aria-labelledby="plans-title">
-      <h2 id="plans-title">Tres planes.</h2>
+      <h2 id="plans-title" class="display display--md">Elige<br /><span>tu plan.</span></h2>
       <p class="plans__lead">Mensual para probar, semestral para avanzar, anual para tener a Scarlett cerca.</p>
       <div class="plans__list">
         <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual' }">
@@ -337,134 +338,144 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
 </template>
 
 <style scoped lang="scss">
+$ink: #12110f;
+$warm: #2a1612;
+$orange: $lpb-green; // #FF4B2B
+$lime: $lpb-gold; // #D7FF45
+$paper: $lpb-paper;
+$cream: $lpb-cream;
+$display: 'Montserrat', $font-sans;
+
 .coaching {
-  background: $lpb-paper;
-  color: $lpb-black;
-  padding-top: 88px;
-  h1, h2, h3 { font-family: $font-display; font-weight: 400; letter-spacing: -.045em; line-height: 1.05; text-wrap: balance; }
-  em { font-weight: 350; }
-  p { line-height: 1.7; }
+  background: $ink; color: $paper; font-family: $font-sans; padding-top: 88px;
+  p { line-height: 1.6; margin: 0; }
+  h3 { margin: 0; }
 }
+.section { width: min(1200px, 100% - 32px); margin-inline: auto; padding-block: clamp(3.5rem, 9vw, 6.5rem); }
 
-.section { width: min(1180px, 100% - 32px); margin-inline: auto; padding-block: clamp(4rem, 8vw, 7rem); }
-
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  background: $lpb-cream;
-  &__photo { flex: 1 1 420px; margin: 0; img { display: block; width: 100%; height: clamp(420px, 70vh, 760px); object-fit: cover; object-position: center 20%; } }
-  &__copy {
-    flex: 1 1 380px;
-    padding: clamp(2.5rem, 6vw, 6rem) clamp(16px, 5vw, 5rem);
-    h1 { font-size: clamp(3.6rem, 8vw, 7.5rem); }
-    p { max-width: 38ch; margin-block: 1.5rem 2rem; color: $lpb-graphite; }
-  }
+.kicker { font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: $lime; }
+.display {
+  font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
+  font-size: clamp(2.9rem, 12vw, 5.6rem); text-wrap: balance;
+  span { color: $orange; }
 }
+.display--md { font-size: clamp(2.3rem, 9vw, 4.2rem); }
 
-.solid-link {
-  display: inline-flex; align-items: center; justify-content: space-between; gap: 2rem;
-  background: $lpb-black; color: $lpb-paper; border: 0; padding: 1rem 1.4rem; min-height: 52px;
-  font: inherit; font-size: .9rem; cursor: pointer; transition: background .25s;
-  &:hover:not(:disabled) { background: $lpb-green; }
+/* Botones */
+.pill, .solid-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
+  min-height: 56px; padding: 1rem 1.75rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  box-shadow: 0 14px 34px -14px rgba($orange, .7); transition: background .2s ease, transform .2s ease;
+  &:hover:not(:disabled) { background: #ff6a4f; transform: translateY(-2px); }
   &:disabled { opacity: .6; cursor: progress; }
 }
-.ghost-link { background: none; border: 0; font: inherit; font-size: .9rem; color: $lpb-graphite; min-height: 48px; padding-inline: .5rem; cursor: pointer; &:hover { color: $lpb-black; } }
-:is(.solid-link, .ghost-link, .plan__cta, .option):focus-visible,
-input:focus-visible + .option { outline: 2px solid $lpb-green; outline-offset: 3px; }
+.ghost-link { background: none; border: 0; font: inherit; font-weight: 600; font-size: .95rem; color: rgba($ink, .7); min-height: 48px; padding-inline: .25rem; cursor: pointer; &:hover { color: $ink; } }
+:is(.pill, .solid-link, .ghost-link, .plan__cta):focus-visible, input:focus-visible + .option { outline: 3px solid $lime; outline-offset: 3px; }
 
+/* Hero */
+.hero {
+  display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem;
+  background: radial-gradient(120% 80% at 20% 0%, $warm 0%, $ink 60%);
+  &__copy { display: flex; flex-direction: column; gap: 1.1rem; align-items: flex-start; }
+  &__lead { font-size: clamp(1.05rem, 3.8vw, 1.3rem); font-weight: 600; max-width: 34ch; }
+  .pill { align-self: stretch; }
+  &__presale { background: rgba($paper, .06); border-radius: 20px; padding: 1rem 1.15rem; font-size: .92rem; color: rgba($paper, .85); max-width: 44ch;
+    strong { display: block; color: $lime; font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .25rem; } s { opacity: .6; } }
+  &__photo { margin: 0; align-self: center; width: min(100%, 440px);
+    img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 28px 28px; } }
+}
+
+/* Planes */
 .plans {
-  h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); }
-  &__lead { color: $lpb-muted; margin-top: .75rem; max-width: 52ch; }
-  &__list { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 3rem; }
+  width: 100%; max-width: none; padding-inline: max(16px, calc((100% - 1200px) / 2)); background: $paper; color: $ink;
+  &__lead { color: rgba($ink, .7); margin: 1rem 0 2rem; max-width: 50ch; }
+  &__list { display: flex; flex-direction: column; gap: 1rem; }
 }
 .plan {
-  flex: 1 1 300px;
-  display: flex; flex-direction: column;
-  background: $lpb-cream; padding: clamp(1.5rem, 3vw, 2.25rem);
-  &__tag { font-family: $font-mono; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: $lpb-muted; }
-  h3 { font-size: clamp(2rem, 3vw, 2.6rem); margin-top: .5rem; }
-  &__price { font-family: $font-display; font-size: clamp(2.6rem, 4vw, 3.4rem); margin-top: 1rem; small { font-family: $font-sans; font-size: .9rem; color: $lpb-muted; } }
-  &__for { color: $lpb-graphite; font-size: .92rem; }
-  ul { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: flex; flex-direction: column; gap: .6rem; font-size: .9rem; color: $lpb-graphite;
-    li { padding-left: 1.4rem; position: relative; &::before { content: '✓'; position: absolute; left: 0; color: $lpb-green; } } }
-  &__cta { margin-top: auto; align-self: flex-start; background: $lpb-black; color: $lpb-paper; border: 0; padding: .9rem 1.3rem; min-height: 48px; font: inherit; font-size: .88rem; cursor: pointer; &:hover { background: $lpb-green; } }
-  &--vip { background: $lpb-black; color: $lpb-paper;
-    .plan__tag, .plan__price small { color: $lpb-gold; }
-    .plan__for, ul { color: rgba($lpb-white, .78); }
-    .plan__cta { background: $lpb-gold; color: $lpb-black; &:hover { background: $lpb-white; } } }
+  display: flex; flex-direction: column; gap: .5rem; background: $cream; border-radius: 28px; padding: 1.75rem 1.5rem;
+  &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: $orange; }
+  h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.6rem; letter-spacing: -.02em; }
+  &__badge { align-self: flex-start; background: $lime; color: $ink; font-family: $display; font-weight: 800; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; margin-top: .25rem; }
+  &__price { font-family: $display; font-weight: 900; font-size: 2.8rem; letter-spacing: -.03em; line-height: 1.1; margin-top: .25rem !important;
+    small { font-family: $font-sans; font-weight: 500; font-size: .9rem; } s { font-size: .45em; opacity: .5; margin-right: .2em; } }
+  &__month { font-weight: 700; font-size: .92rem; }
+  &__after { font-size: .82rem; color: rgba($ink, .6); }
+  &__for { color: rgba($ink, .75); }
+  ul { list-style: none; padding: 0; margin: .75rem 0 1.5rem; display: flex; flex-direction: column; gap: .55rem; font-size: .92rem; color: rgba($ink, .8);
+    li { position: relative; padding-left: 1.5rem; &::before { content: '✓'; position: absolute; left: 0; color: $orange; font-weight: 800; } } }
+  &__cta { margin-top: auto; min-height: 54px; border: 0; border-radius: 999px; background: $ink; color: $paper; cursor: pointer;
+    font-family: $display; font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; &:hover { background: #2b2926; } }
+  &--vip { background: $ink; color: $paper;
+    .plan__tag { color: $lime; } .plan__after, .plan__for, ul { color: rgba($paper, .78); } ul li::before { color: $lime; }
+    .plan__cta { background: $orange; color: $lpb-white; &:hover { background: #ff6a4f; } } }
 }
 
+/* Formulario */
 .intake {
   scroll-margin-top: 88px;
-  &__card { max-width: 680px; margin-inline: auto; background: $lpb-white; padding: clamp(1.5rem, 5vw, 3rem); box-shadow: 0 24px 60px -30px rgba($lpb-black, .25); }
-  &__form { display: flex; flex-direction: column; gap: 1.25rem; h2 { font-size: clamp(2rem, 4vw, 2.8rem); outline: none; } }
-  &__progress { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.5rem; font-family: $font-mono; font-size: .75rem; color: $lpb-muted;
-    progress { width: 100%; height: 4px; appearance: none; border: 0; background: $lpb-cream; accent-color: $lpb-green;
-      &::-webkit-progress-bar { background: $lpb-cream; } &::-webkit-progress-value { background: $lpb-green; transition: width .3s; } &::-moz-progress-bar { background: $lpb-green; } } }
-  &__actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .5rem; flex-wrap: wrap; > .solid-link:only-child { margin-left: auto; } }
-  &__lead { color: $lpb-graphite; }
-  &__error { color: $alert-error; background: $alert-error-bg; padding: .75rem 1rem; font-size: .9rem; }
-  &__pay { display: flex; flex-direction: column; gap: 1rem; small { color: $lpb-muted; font-size: .78rem; } }
+  &__card { max-width: 680px; margin-inline: auto; background: $paper; color: $ink; border-radius: 28px; padding: 1.75rem 1.25rem 2rem; }
+  &__form { display: flex; flex-direction: column; gap: 1.15rem;
+    h2 { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; font-size: clamp(1.9rem, 7vw, 2.6rem); line-height: 1; outline: none; } }
+  &__progress { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.25rem; font-family: $display; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: $orange;
+    progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: $cream; accent-color: $orange;
+      &::-webkit-progress-bar { background: $cream; } &::-webkit-progress-value { background: $orange; border-radius: 999px; transition: width .3s; } &::-moz-progress-bar { background: $orange; } } }
+  &__actions { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-top: .5rem;
+    > .solid-link { flex: 1 1 auto; } > .solid-link:only-child { width: 100%; } }
+  &__lead { color: rgba($ink, .75); }
+  &__error { color: $alert-error; background: $alert-error-bg; padding: .8rem 1rem; border-radius: 14px; font-size: .92rem; }
+  &__pay { display: flex; flex-direction: column; gap: 1rem; small { color: rgba($ink, .6); font-size: .8rem; } }
 }
 
 .field { display: flex; flex-direction: column; gap: .35rem; flex: 1 1 90px; min-width: 0;
-  label { font-size: .85rem; font-weight: 600; }
-  small { color: $lpb-muted; font-size: .78rem; }
-  input, textarea { font: inherit; font-size: max(1rem, 1em); padding: .8rem .9rem; min-height: 48px; border: 1px solid #8a827a; background: $lpb-paper; color: $lpb-black; border-radius: 0;
-    &:focus-visible { outline: 2px solid $lpb-green; outline-offset: 1px; border-color: $lpb-black; }
+  label { font-size: .88rem; font-weight: 700; }
+  small { color: rgba($ink, .6); font-size: .8rem; }
+  input, textarea { font: inherit; font-size: max(1rem, 1em); padding: .85rem 1rem; min-height: 54px; width: 100%; box-sizing: border-box;
+    border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; color: $ink;
+    &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; }
     &:user-invalid { border-color: $alert-error; } }
+  textarea { resize: vertical; }
 }
-.field-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+.field-row { display: flex; flex-wrap: wrap; gap: .75rem; }
 
 .question { border: 0; padding: 0; margin: 0; min-width: 0;
   legend { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; padding: 0; }
-  &__title { font-family: $font-display; font-size: clamp(1.7rem, 3.6vw, 2.4rem); letter-spacing: -.035em; line-height: 1.1; outline: none; }
-  &__hint { font-size: .8rem; color: $lpb-muted; }
-  & + & { margin-top: 1rem; }
+  &__title { font-family: $display; font-weight: 900; font-size: clamp(1.45rem, 6vw, 2rem); letter-spacing: -.02em; line-height: 1.12; outline: none; }
+  &__hint { font-size: .85rem; color: rgba($ink, .6); }
+  & + & { margin-top: 1.25rem; }
 }
 .options { display: flex; flex-direction: column; gap: .6rem; }
 .option {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  min-height: 56px; padding: .9rem 1.1rem; background: $lpb-cream; cursor: pointer; font-size: .95rem; line-height: 1.4;
-  transition: background .18s, color .18s;
-  &:hover { background: #ebe3d8; }
-  &--plan { strong { font-family: $font-display; font-size: 1.5rem; font-weight: 400; white-space: nowrap; small { font-family: $font-sans; font-size: .75rem; } } em { font-style: normal; color: $lpb-green; } }
+  min-height: 58px; padding: .95rem 1.15rem; border-radius: 18px; background: $cream; border: 2px solid transparent;
+  cursor: pointer; font-size: 1rem; font-weight: 600; line-height: 1.35; -webkit-tap-highlight-color: transparent;
+  transition: background .15s, color .15s, border-color .15s;
+  &:hover { border-color: rgba($orange, .45); }
+  &--plan { strong { font-family: $display; font-weight: 900; font-size: 1.45rem; white-space: nowrap; small { font-family: $font-sans; font-weight: 500; font-size: .75rem; } } em { font-style: normal; color: $orange; } }
 }
-input:checked + .option { background: $lpb-black; color: $lpb-paper; em { color: $lpb-gold; } }
+input:checked + .option { background: $ink; border-color: $ink; color: $paper; em { color: $lime; } }
+.option__presale { display: block; font-size: .75rem; font-weight: 600; color: $orange; margin-top: .15rem; }
+input:checked + .option .option__presale { color: $lime; }
 
-.notice { background: $lpb-cream; padding: 1rem 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
-  p { flex-basis: 100%; font-size: .9rem; margin: 0 0 .25rem; }
-  input { width: 22px; height: 22px; accent-color: $lpb-black; }
-  label { font-size: .9rem; padding-block: .5rem; } }
+.notice { background: rgba($orange, .1); border-radius: 18px; padding: 1rem 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  p { flex-basis: 100%; font-size: .92rem; margin: 0 0 .25rem; }
+  input { width: 24px; height: 24px; accent-color: $ink; }
+  label { font-size: .95rem; padding-block: .5rem; } }
+.terms { display: flex; align-items: center; gap: .65rem; font-size: .95rem;
+  input { width: 24px; height: 24px; flex-shrink: 0; accent-color: $orange; }
+  label { padding-block: .6rem; } a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; } }
 
 .visually-hidden { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-.hero__presale { background: $lpb-black; color: $lpb-paper; padding: 1rem 1.1rem; max-width: 42ch; font-size: .92rem; line-height: 1.55;
-  strong { display: block; color: $lpb-gold; font-family: $font-mono; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .25rem; } s { opacity: .7; } }
-.plan__badge { align-self: flex-start; margin-top: 1rem; background: $lpb-green; color: $lpb-white; font-size: .72rem; font-weight: 600; padding: .3rem .7rem; }
-.plan__price s { font-size: .55em; opacity: .55; margin-right: .2em; }
-.plan__month { font-size: .88rem; font-weight: 600; margin-top: .25rem; }
-.plan__after { font-size: .8rem; color: $lpb-muted; }
-.plan--vip .plan__after { color: rgba($lpb-white, .65); }
-.option__presale { display: block; font-size: .75rem; color: $lpb-green; margin-top: .15rem; }
-input:checked + .option .option__presale { color: $lpb-gold; }
-.terms { display: flex; align-items: center; gap: .6rem; font-size: .92rem;
-  input { width: 22px; height: 22px; flex-shrink: 0; accent-color: $lpb-black; }
-  label { padding-block: .6rem; } a { text-decoration: underline; } }
-
-// Celular: acciones a todo el ancho, al alcance del pulgar.
-@media (max-width: 700px) {
-  .coaching { padding-top: 76px; }
-  .hero__photo img { height: 62vh; }
-  .section { width: calc(100% - 32px); }
-  .intake { width: 100%; padding-top: 1rem; }
-  .intake__card { padding: 1.5rem 16px 2rem; box-shadow: none; }
-  .intake__actions { flex-wrap: nowrap; > .solid-link { flex: 1 1 auto; justify-content: center; gap: 1rem; } }
-  .plan__cta, .hero__copy .solid-link { width: 100%; justify-content: center; }
-  .option { min-height: 58px; font-size: 1rem; }
+@media (min-width: 760px) {
+  .plans__list { flex-direction: row; align-items: stretch; > * { flex: 1 1 0; } }
+  .intake__card { padding: 2.75rem; }
+  .intake__actions > .solid-link { flex: 0 0 auto; }
 }
-
-@media (prefers-reduced-motion: reduce) { .option, .solid-link, progress::-webkit-progress-value { transition: none; } }
+@media (min-width: 1000px) {
+  .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - 88px); gap: 3rem; padding: 3rem max(16px, calc((100% - 1200px) / 2));
+    &__copy { flex: 1 1 55%; } &__photo { flex: 0 1 420px; } .pill { align-self: flex-start; } }
+}
+@media (prefers-reduced-motion: reduce) { .option, .pill, .solid-link, progress::-webkit-progress-value { transition: none; } }
 </style>

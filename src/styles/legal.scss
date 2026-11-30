@@ -1,0 +1,31 @@
+// Páginas legales (términos, privacidad, aviso legal) con el estilo del sitio.
+$ink: #12110f;
+$display: 'Montserrat', $font-sans;
+
+.legal {
+  background: radial-gradient(120% 40% at 20% 0%, #2a1612 0%, $ink 55%);
+  color: $lpb-paper;
+  padding: calc(88px + 2.5rem) 16px clamp(4rem, 8vw, 6rem);
+  min-height: 100vh;
+}
+.legal__container {
+  display: flex; flex-direction: column; gap: 1.25rem;
+  width: min(820px, 100%); margin-inline: auto;
+  background: $lpb-paper; color: $ink; border-radius: 28px; padding: 1.75rem 1.25rem 2.25rem;
+}
+.legal__header { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .5rem; }
+.legal__back {
+  display: inline-flex; align-items: center; gap: .5rem; width: max-content; min-height: 44px;
+  font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: $lpb-green;
+  text-decoration: none; transition: gap .2s ease; &:hover { gap: .8rem; }
+}
+h1 { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(2rem, 8vw, 3.2rem); margin: .25rem 0 0; }
+.legal__updated { color: rgba($ink, .6); font-size: .82rem; margin: 0; }
+section { background: $lpb-cream; border-radius: 20px; padding: 1.25rem; }
+h2 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; letter-spacing: -.01em; margin: 0 0 .6rem; }
+p, li { color: rgba($ink, .8); line-height: 1.65; font-size: .98rem; margin: 0 0 .6rem; }
+p:last-child { margin-bottom: 0; }
+strong { color: $ink; font-weight: 700; }
+a { color: $lpb-green; text-decoration: underline; text-underline-offset: 3px; }
+em { background: rgba($lpb-green, .12); padding: .1rem .45rem; border-radius: .25rem; font-style: normal; color: $lpb-green-deep; font-size: .85em; }
+@media (min-width: 760px) { .legal__container { padding: 3rem; } section { padding: 1.5rem 1.75rem; } }
