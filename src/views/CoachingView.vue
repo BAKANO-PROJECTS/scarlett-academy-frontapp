@@ -599,15 +599,41 @@ $display: 'Montserrat', $font-sans;
   &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; } }
 @supports (appearance: base-select) {
   .country, .country::picker(select) { appearance: base-select; }
-  .country { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1rem; }
-  .country::picker-icon { color: $ink; transition: rotate .2s; }
+  .country { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1rem; transition: border-color .2s ease, box-shadow .2s ease; }
+  .country:open { border-color: $orange; box-shadow: 0 0 0 4px rgba($orange, .15); }
+  .country::picker-icon { color: $ink; transition: rotate .32s cubic-bezier(.16, 1, .3, 1); }
   .country:open::picker-icon { rotate: 180deg; }
   .country__button { display: contents; }
   .country selectedcontent { display: flex; align-items: center; gap: .75rem; font-weight: 700; }
   .country selectedcontent .country__dial { margin-left: auto; }
-  .country::picker(select) { border: 0; border-radius: 22px; padding: .5rem; margin-top: .4rem; background: $lpb-white;
-    box-shadow: 0 24px 60px -18px rgba($ink, .45); max-height: min(60vh, 440px); width: anchor-size(width); }
-  .country__option { display: flex; align-items: center; gap: .85rem; padding: .7rem .85rem; border-radius: 14px; font-weight: 600; cursor: pointer;
+  .country::picker(select) { border: 0; border-radius: 22px; padding: .5rem; margin-top: .4rem; background: $lpb-white; color: $ink;
+    box-shadow: 0 24px 60px -18px rgba($ink, .45); max-height: min(60vh, 440px); width: anchor-size(width);
+    overscroll-behavior: contain; scroll-padding-block: .5rem;
+    /* Entrada y salida suaves: solo opacidad y transform (compositor), sin animar alturas. */
+    opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: top center;
+    transition: opacity .22s ease, transform .32s cubic-bezier(.16, 1, .3, 1), display .32s, overlay .32s;
+    transition-behavior: allow-discrete; }
+  .country:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { .country:open::picker(select) { opacity: 0; transform: translateY(-8px) scale(.98); } }
+
+  /* Celular: hoja que sube desde abajo, a todo el ancho y al alcance del pulgar. */
+  @media (max-width: 600px) {
+    .country::picker(select) {
+      position-area: none; inset: auto 0 0 0; margin: 0; width: 100%; max-height: 72svh;
+      border-radius: 26px 26px 0 0; padding: .75rem .75rem calc(.75rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -20px 60px -10px rgba($ink, .55);
+      transform: translateY(100%); transform-origin: bottom center;
+      transition: opacity .2s ease, transform .42s cubic-bezier(.16, 1, .3, 1), display .42s, overlay .42s;
+      transition-behavior: allow-discrete; }
+    .country:open::picker(select) { transform: none; }
+    @starting-style { .country:open::picker(select) { opacity: 0; transform: translateY(100%); } }
+    .country__option { min-height: 56px; padding: .8rem 1rem; font-size: 1.02rem; }
+    .country__flag { font-size: 1.8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .country::picker(select), .country::picker-icon { transition: none !important; }
+  }
+  .country__option { display: flex; align-items: center; gap: .85rem; padding: .7rem .85rem; border-radius: 14px; font-weight: 600; cursor: pointer; transition: background .15s ease, color .15s ease;
     &:hover, &:focus-visible { background: $cream; outline: none; }
     &:checked { background: $ink; color: $paper; .country__dial { color: $lime; } }
     &::checkmark { display: none; } }
