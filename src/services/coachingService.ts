@@ -1,5 +1,4 @@
 import APIBase from './httpBase'
-import { resolveAcademyApiUrl } from '@/config/api'
 import type { ApiResponse } from './authService'
 import type { PaymentBoxConfig } from './paymentService'
 import type { PlanId } from '@/config/coaching'
@@ -46,10 +45,6 @@ export interface CoachingIntake {
 }
 
 class CoachingService extends APIBase {
-  constructor() {
-    super(resolveAcademyApiUrl())
-  }
-
   plans() {
     return this.get<ApiResponse<{ plans: CoachingPlan[] }>>('coaching/plans')
   }

@@ -6,9 +6,9 @@ class APIBase {
   private baseUrl: string
   private axiosInstance = axios.create()
 
-  // El backend se elige por el origin actual (localhost / túnel / producción).
-  constructor(baseUrl: string = resolveApiBaseUrl()) {
-    this.baseUrl = baseUrl
+  constructor() {
+    // El backend se elige por el origin actual (localhost / túnel / producción).
+    this.baseUrl = resolveApiBaseUrl()
     this.setupInterceptors()
   }
 
