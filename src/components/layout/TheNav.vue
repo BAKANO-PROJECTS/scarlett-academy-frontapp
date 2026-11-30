@@ -47,6 +47,9 @@ const links = [
   { label: 'Sobre Scarlett', hash: '#scarlett', photo: 2, to: undefined },
   { label: 'Preguntas', hash: '#preguntas', photo: 0, to: undefined },
 ]
+/** Vue Router ignora el #hash al marcar links activos: en la home se encendían todos a la vez. */
+const isActive = (link: (typeof links)[number]) =>
+  link.to ? route.name === link.to.name : route.name === 'home' && route.hash === link.hash
 const photos = (['heroine', 'editorial', 'warm'] as const).map(key => scarlett(key, { w: 1200 }))
 let animation: gsap.core.Timeline | null = null
 let previousOverflow = ''
@@ -132,7 +135,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
     <div class="site-nav__inner">
       <RouterLink :to="{ name: 'home' }" class="site-nav__brand" aria-label="Scarlett Cordova, inicio" @click="close"><BrandWordmark size="sm" /></RouterLink>
       <nav class="site-nav__links" aria-label="Navegación principal">
-        <RouterLink v-for="link in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }" class="site-nav__link">{{ link.label }}</RouterLink>
+        <RouterLink v-for="link in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }" class="site-nav__link" active-class="" exact-active-class="" :class="{ 'is-active': isActive(link) }" :aria-current="isActive(link) ? 'page' : undefined">{{ link.label }}</RouterLink>
       </nav>
       <div class="site-nav__actions">
         <RouterLink :to="account" class="site-nav__account">Mi cuenta</RouterLink>
@@ -193,7 +196,7 @@ $nav-display: 'Montserrat', $font-sans;
   position: relative; padding-block: .5rem; color: rgba($lpb-paper, .78); text-decoration: none;
   font-family: $nav-display; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; transition: color .2s;
   &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: $lpb-green; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
-  &:hover, &.router-link-exact-active { color: $lpb-paper; &::after { transform: scaleX(1); } }
+  &:hover, &.is-active { color: $lpb-paper; &::after { transform: scaleX(1); } }
 }
 .site-nav__actions { display: flex; align-items: center; gap: .75rem; }
 .site-nav__account, .site-nav__logout { background: none; border: 0; padding: .5rem .25rem; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer;
