@@ -1,4 +1,5 @@
 import APIBase from './httpBase'
+import { resolveAcademyApiUrl } from '@/config/api'
 import type { ApiResponse } from './authService'
 
 export interface PreparePaymentResponse {
@@ -41,7 +42,12 @@ export interface ConfirmPaymentResponse {
   email?: string
 }
 
+// Los pagos de este sitio (asesorías) los crea y confirma el backend de la academia.
 class PaymentService extends APIBase {
+  constructor() {
+    super(resolveAcademyApiUrl())
+  }
+
   /**
    * Redirección a la pasarela de Payphone.
    * El precio y las credenciales las decide el backend según el Origin.
