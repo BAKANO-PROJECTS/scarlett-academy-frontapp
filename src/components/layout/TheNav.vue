@@ -18,7 +18,8 @@ const user = useUserStore()
 const { scarlett } = useCloudinary()
 const account = computed(() => ({ name: user.isAuthenticated ? (user.role === 'admin' ? 'admin-users' : 'dashboard') : 'login' }))
 const links = [
-  { label: 'Los retos', hash: '#productos', photo: 0, to: undefined as { name: string } | undefined },
+  { label: 'Asesorías', hash: '', photo: 0, to: { name: 'coaching' } as { name: string } | undefined },
+  { label: 'Los retos', hash: '#productos', photo: 0, to: undefined },
   { label: 'Qué incluye', hash: '#incluye', photo: 2 },
   { label: 'Nutrición', hash: '#nutricion', photo: 1 },
   { label: 'Sobre Scarlett', hash: '#scarlett', photo: 2 },

@@ -408,5 +408,17 @@ input:checked + .option { background: $lpb-black; color: $lpb-paper; em { color:
 .visually-hidden { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+// Celular: acciones a todo el ancho, al alcance del pulgar.
+@media (max-width: 700px) {
+  .coaching { padding-top: 76px; }
+  .hero__photo img { height: 62vh; }
+  .section { width: calc(100% - 32px); }
+  .intake { width: 100%; padding-top: 1rem; }
+  .intake__card { padding: 1.5rem 16px 2rem; box-shadow: none; }
+  .intake__actions { flex-wrap: nowrap; > .solid-link { flex: 1 1 auto; justify-content: center; gap: 1rem; } }
+  .plan__cta, .hero__copy .solid-link { width: 100%; justify-content: center; }
+  .option { min-height: 58px; font-size: 1rem; }
+}
+
 @media (prefers-reduced-motion: reduce) { .option, .solid-link, progress::-webkit-progress-value { transition: none; } }
 </style>
