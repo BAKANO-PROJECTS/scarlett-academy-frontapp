@@ -12,9 +12,6 @@ export interface TrainingData {
     id: string
     status: 'review' | 'active'
     title: string
-    summary: string
-    why: string
-    extra: string | null
     reason: string
     place: 'gym' | 'home'
     days: PlanDay[]

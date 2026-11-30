@@ -73,9 +73,6 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
       </article>
 
       <section class="card">
-        <h2 class="sub">Por qué así</h2>
-        <p>{{ plan.why }}</p>
-        <p v-if="plan.extra">{{ plan.extra }}</p>
         <h2 class="sub">Reglas de la Fase 1</h2>
         <ul class="rules">
           <li><strong>Progresión:</strong> cuando completas todas las series en el tope del rango al RIR indicado, subes la carga la siguiente sesión (2–5 %).</li>
