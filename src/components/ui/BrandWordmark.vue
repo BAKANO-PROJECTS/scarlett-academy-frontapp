@@ -5,9 +5,8 @@ defineProps<{ size?: 'sm' | 'md' | 'lg'; variant?: 'full' | 'mono' }>()
 <template>
   <span class="wordmark" :class="[`wordmark--${size ?? 'md'}`, `wordmark--${variant ?? 'full'}`]" aria-label="Scarlett Cordova">
     <div v-if="variant !== 'mono'" class="wordmark__full">
-      <span class="wordmark__name wordmark__name--bold">Scarlett </span>
-      <span class="wordmark__name wordmark__name--bold">Cordova</span>
-      <div class="wordmark__line" aria-hidden="true" />
+      <span class="wordmark__name">Scarlett</span>
+      <span class="wordmark__name wordmark__name--accent">Cordova</span>
     </div>
 
     <div v-else class="wordmark__mono">
@@ -27,27 +26,18 @@ defineProps<{ size?: 'sm' | 'md' | 'lg'; variant?: 'full' | 'mono' }>()
 
 .wordmark__full {
   display: flex;
-  flex-direction: column;
-  position: relative;
+  align-items: baseline;
+  gap: .3em;
   line-height: 1;
 }
 
 .wordmark__name {
-  font-family: $font-display;
-  letter-spacing: -0.02em;
+  font-family: 'Montserrat', $font-sans;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
 
-  &--bold {
-    font-style: normal;
-    font-weight: 600;
-  }
-}
-
-.wordmark__line {
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.3;
-  margin-top: 0.2em;
+  &--accent { color: $lpb-green; }
 }
 
 .wordmark__mono {

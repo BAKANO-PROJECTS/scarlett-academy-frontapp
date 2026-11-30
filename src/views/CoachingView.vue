@@ -380,7 +380,7 @@ $cream: $lpb-cream;
 $display: 'Montserrat', $font-sans;
 
 .coaching {
-  background: $ink; color: $paper; font-family: $font-sans; padding-top: 88px;
+  background: $ink; color: $paper; font-family: $font-sans; padding-top: var(--header-h);
   p { line-height: 1.6; margin: 0; }
   h3 { margin: 0; }
 }
@@ -446,7 +446,7 @@ $display: 'Montserrat', $font-sans;
 
 /* Formulario */
 .intake {
-  scroll-margin-top: 88px;
+  scroll-margin-top: var(--header-h);
   &__card { max-width: 680px; margin-inline: auto; background: $paper; color: $ink; border-radius: 28px; padding: 1.75rem 1.25rem 2rem; }
   &__form { display: flex; flex-direction: column; gap: 1.15rem;
     h2 { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; font-size: clamp(1.9rem, 7vw, 2.6rem); line-height: 1; outline: none; } }
@@ -513,7 +513,7 @@ input:checked + .option .option__presale { color: $lime; }
   .intake__actions > .solid-link { flex: 0 0 auto; }
 }
 @media (min-width: 1000px) {
-  .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - 88px); gap: 3rem; padding: 3rem max(16px, calc((100% - 1200px) / 2));
+  .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - var(--header-h)); gap: 3rem; padding: 3rem max(16px, calc((100% - 1200px) / 2));
     &__copy { flex: 1 1 55%; } &__photo { flex: 0 1 420px; } .pill { align-self: flex-start; } }
 }
 @media (prefers-reduced-motion: reduce) { .option, .pill, .solid-link, progress::-webkit-progress-value { transition: none; } }

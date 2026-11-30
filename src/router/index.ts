@@ -432,7 +432,7 @@ const router = createRouter({
   scrollBehavior: (to, _from, savedPosition) => {
     if (savedPosition) return savedPosition
     if (to.hash) {
-      const offset = window.innerWidth <= 700 ? 76 : 88
+      const offset = 96 // altura del header (--header-h)
       return {
         el: to.hash,
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',

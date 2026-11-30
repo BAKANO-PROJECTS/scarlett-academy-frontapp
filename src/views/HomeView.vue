@@ -249,7 +249,7 @@ $display: 'Montserrat', $font-sans;
   background: $ink;
   color: $paper;
   font-family: $font-sans;
-  padding-top: 88px;
+  padding-top: var(--header-h);
   p { line-height: 1.6; margin: 0; }
   h3 { margin: 0; }
 }
@@ -406,7 +406,7 @@ $display: 'Montserrat', $font-sans;
   .bar { padding-inline: max(16px, calc((100% - 1200px) / 2)); }
 }
 @media (min-width: 1000px) {
-  .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - 88px); padding: 3rem max(16px, calc((100% - 1200px) / 2)); gap: 3rem;
+  .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - var(--header-h)); padding: 3rem max(16px, calc((100% - 1200px) / 2)); gap: 3rem;
     &__copy { flex: 1 1 55%; } &__photo { flex: 0 1 420px; } &__actions > .pill { flex: 0 0 auto; } }
   .pillars > * { flex-basis: calc(25% - 1rem); }
   .steps { flex-direction: row; > * { flex: 1 1 0; } }

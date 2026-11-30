@@ -12,6 +12,7 @@
 }
 
 :root {
+  --header-h: 96px; // franja de anuncio (32px) + menú (64px), ver TheNav
   --bg:          #{$lpb-paper};
   --bg-dark:     #{$lpb-black};
   --text:        #{$lpb-black};
@@ -36,6 +37,7 @@
 }
 
 html {
+  scroll-padding-top: var(--header-h);
   scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

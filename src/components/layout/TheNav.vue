@@ -3,6 +3,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
+import { coachingService } from '@/services/coachingService'
 import { useUserStore } from '@/stores/user'
 import { useCloudinary } from '@/composables/useCloudinary'
 
@@ -15,6 +16,28 @@ const route = useRoute()
 const router = useRouter()
 const user = useUserStore()
 const { scarlett } = useCloudinary()
+
+// Franja de anuncio: la preventa vigente, o el mensaje de siempre si ya terminó.
+const announcement = ref('Asesorías online 100% personalizadas')
+const sentinel = ref<HTMLElement | null>(null)
+const scrolled = ref(false)
+let scrollObserver: IntersectionObserver | undefined
+onMounted(async () => {
+  // Sin escuchar el scroll: un marcador arriba de la página dice si ya se bajó.
+  if (sentinel.value) {
+    scrollObserver = new IntersectionObserver(([e]) => { scrolled.value = !e?.isIntersecting })
+    scrollObserver.observe(sentinel.value)
+  }
+  try {
+    const { data } = await coachingService.plans()
+    const annual = data.data.plans.find((p) => p.id === 'annual')
+    if (data.data.presale.active && annual?.isPresale) {
+      const until = new Date(data.data.presale.deadline).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
+      announcement.value = `Preventa: Anual VIP $${annual.price} hasta el ${until}`
+    }
+  } catch { /* queda el mensaje de siempre */ }
+})
+onBeforeUnmount(() => scrollObserver?.disconnect())
 const account = computed(() => ({ name: user.isAuthenticated ? (user.role === 'admin' ? 'admin-users' : 'dashboard') : 'login' }))
 const links = [
   { label: 'Asesorías', hash: '', photo: 0, to: { name: 'coaching' } as { name: string } | undefined },
@@ -100,15 +123,22 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
 </script>
 
 <template>
-  <header class="site-nav">
+  <div ref="sentinel" class="site-nav__sentinel" aria-hidden="true" />
+  <header class="site-nav" :class="{ 'is-scrolled': scrolled }">
+    <RouterLink :to="{ name: 'coaching' }" class="site-nav__bar">
+      <span>{{ announcement }}</span><strong>Empezar <span aria-hidden="true">→</span></strong>
+    </RouterLink>
     <div class="site-nav__inner">
       <RouterLink :to="{ name: 'home' }" class="site-nav__brand" aria-label="Scarlett Cordova, inicio" @click="close"><BrandWordmark size="sm" /></RouterLink>
-      <button ref="toggleButton" type="button" class="site-nav__toggle" :aria-expanded="open" aria-controls="mobile-navigation" aria-haspopup="dialog" @click="open = true">Menú <span class="site-nav__menu-icon" aria-hidden="true"><i /><i /></span></button>
       <nav class="site-nav__links" aria-label="Navegación principal">
-        <RouterLink v-for="link in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }">{{ link.label }}</RouterLink>
-        <RouterLink :to="account" class="site-nav__account">Mi cuenta <span aria-hidden="true">↗</span></RouterLink>
-        <button v-if="user.isAuthenticated" type="button" class="site-nav__logout" @click="logout">Salir</button>
+        <RouterLink v-for="link in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }" class="site-nav__link">{{ link.label }}</RouterLink>
       </nav>
+      <div class="site-nav__actions">
+        <RouterLink :to="account" class="site-nav__account">Mi cuenta</RouterLink>
+        <button v-if="user.isAuthenticated" type="button" class="site-nav__logout" @click="logout">Salir</button>
+        <RouterLink :to="{ name: 'coaching' }" class="site-nav__cta">Empezar <span aria-hidden="true">↘</span></RouterLink>
+        <button ref="toggleButton" type="button" class="site-nav__toggle" :aria-expanded="open" aria-controls="mobile-navigation" aria-haspopup="dialog" aria-label="Abrir menú" @click="open = true"><span class="site-nav__menu-icon" aria-hidden="true"><i /><i /></span></button>
+      </div>
     </div>
   </header>
 
@@ -142,13 +172,41 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
 </template>
 
 <style scoped lang="scss">
-.site-nav { position: fixed; inset: 0 0 auto; z-index: 1000; background: #12110f; color: $lpb-paper; }
-.site-nav__inner { width: min(1440px, 88%); height: 88px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-.site-nav__brand { display: inline-flex; align-items: center; }
-.site-nav__links { display: flex; align-items: center; gap: clamp(1rem, 1.8vw, 2rem); font-size: .76rem; a:not(.site-nav__account):hover, button:hover { color: $lpb-gold; } }
-.site-nav__account { border: 1px solid rgba($lpb-paper, .5); border-radius: 999px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; transition: background .2s, color .2s; white-space: nowrap; &:hover { background: $lpb-paper; color: #12110f; } }
+$nav-ink: #12110f;
+$nav-display: 'Montserrat', $font-sans;
+.site-nav__sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 8px; pointer-events: none; }
+.site-nav { position: fixed; inset: 0 0 auto; z-index: 1000; color: $lpb-paper; background: rgba($nav-ink, .97); transition: box-shadow .25s ease, background .25s ease;
+  &.is-scrolled { background: $nav-ink; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); } }
+.site-nav__bar {
+  display: flex; align-items: center; justify-content: center; gap: .6rem; height: 32px; padding-inline: 16px;
+  background: $lpb-green; color: $lpb-white; text-decoration: none; overflow: hidden;
+  font-family: $nav-display; font-weight: 700; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  > span { overflow: hidden; text-overflow: ellipsis; }
+  strong { flex-shrink: 0; font-weight: 900; color: $lpb-gold; }
+  &:hover strong { text-decoration: underline; }
+}
+.site-nav__inner { width: min(1320px, 100% - 32px); height: 64px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.site-nav__brand { display: inline-flex; align-items: center; color: $lpb-paper; text-decoration: none; }
+.site-nav__links { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2rem); }
+.site-nav__link {
+  position: relative; padding-block: .5rem; color: rgba($lpb-paper, .78); text-decoration: none;
+  font-family: $nav-display; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; transition: color .2s;
+  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: $lpb-green; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+  &:hover, &.router-link-exact-active { color: $lpb-paper; &::after { transform: scaleX(1); } }
+}
+.site-nav__actions { display: flex; align-items: center; gap: .75rem; }
+.site-nav__account, .site-nav__logout { background: none; border: 0; padding: .5rem .25rem; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer;
+  color: rgba($lpb-paper, .78); text-decoration: none; font-family: $nav-display; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; &:hover { color: $lpb-gold; } }
+.site-nav__cta {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .6rem 1.15rem; border-radius: 999px;
+  background: $lpb-green; color: $lpb-white; text-decoration: none; white-space: nowrap;
+  font-family: $nav-display; font-weight: 800; font-size: .76rem; letter-spacing: .05em; text-transform: uppercase;
+  box-shadow: 0 10px 24px -12px rgba($lpb-green, .9); transition: background .2s, transform .2s;
+  &:hover { background: #ff6a4f; transform: translateY(-1px); }
+}
 .site-nav__toggle { display: none; }
-.site-nav a:focus-visible, .site-nav button:focus-visible { outline: 2px solid $lpb-gold; outline-offset: 5px; }
+.site-nav a:focus-visible, .site-nav button:focus-visible { outline: 2px solid $lpb-gold; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .site-nav, .site-nav__link::after, .site-nav__cta { transition: none; } }
 .mobile-menu {
   position: fixed; inset: 0; z-index: 2000; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: $lpb-black; color: $lpb-paper; isolation: isolate; display: flex; flex-direction: column;
   a { color: inherit; text-decoration: none; }
@@ -168,12 +226,19 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
   &__links a:hover &__arrow, &__links a:focus-visible &__arrow { opacity: 1; transform: none; }
   &__footer { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 24px; justify-content: space-between; border-top: 1px solid rgba($lpb-paper,.25); margin-top: 30px; padding-top: 20px; > a, > button { display: inline-flex; gap: 36px; align-items: center; min-height: 44px; font-size: 12px; } > p { margin: 0; font-size: 9px; line-height: 1.8; text-align: right; color: rgba($lpb-paper,.6); > span { color: $lpb-paper; } } }
 }
-@media (max-width: 879px) {
-  .site-nav__toggle { display: flex; gap: 1.5rem; align-items: center; min-height: 44px; font-size: .8rem; }
-  .site-nav__menu-icon { width: 22px; display: grid; gap: 6px; i { display: block; height: 1px; width: 22px; background: currentColor; } i:last-child { width: 15px; margin-left: auto; } }
-  .site-nav__links { display: none; }
+@media (max-width: 979px) {
+  .site-nav__toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba($lpb-paper, .08); border: 0; color: $lpb-paper; cursor: pointer; }
+  .site-nav__menu-icon { width: 20px; display: grid; gap: 5px; i { display: block; height: 2px; border-radius: 2px; width: 20px; background: currentColor; } i:last-child { width: 13px; margin-left: auto; } }
+  .site-nav__links, .site-nav__account, .site-nav__logout { display: none; }
 }
-@media (max-width: 700px) { .site-nav__inner, .mobile-menu__header { height: 76px; min-height: 76px; } }
+@media (max-width: 600px) {
+  .site-nav__inner { gap: .75rem; }
+  .site-nav__actions { gap: .5rem; }
+  .site-nav__brand :deep(.wordmark__name) { font-size: .95rem; }
+  .site-nav__cta { padding: .55rem .9rem; font-size: .7rem; }
+  .site-nav__bar { font-size: .62rem; letter-spacing: .03em; gap: .4rem; }
+}
+@media (max-width: 360px) { .site-nav__cta span { display: none; } }
 @media (max-height: 650px) { .mobile-menu__body { padding-top: 24px; } .mobile-menu__eyebrow { margin-bottom: 12px; } .mobile-menu__link-content { font-size: 32px; padding-block: 4px; } .mobile-menu__footer { margin-top: 18px; padding-top: 10px; } }
 @media (prefers-reduced-motion: reduce) { .mobile-menu__photos img, .mobile-menu__arrow { transition: none; } }
 </style>
