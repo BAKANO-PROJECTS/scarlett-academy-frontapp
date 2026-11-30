@@ -5,6 +5,7 @@ import type { PlanId } from '@/config/coaching'
 
 export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean }
 export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>> }
+export interface Coupon { code: string; percent: number; validUntil: string }
 export interface PlansResponse { presale: CoachingPresale; plans: CoachingPlan[] }
 
 export interface IntakeBasics {
@@ -43,6 +44,8 @@ export interface CoachingIntake {
   status: 'submitted' | 'checkout' | 'paid'
   paidAt: string | null
   reviewedAt: string | null
+  couponUsed?: string | null
+  followUp?: { lastDay: number; unsubscribedAt: string | null; coupons: Coupon[] }
   createdAt: string
 }
 
@@ -55,8 +58,15 @@ class CoachingService extends APIBase {
     return this.post<ApiResponse<{ intakeId: string; suggestedPlan: PlanId }>>('coaching/intakes', payload)
   }
 
-  checkout(intakeId: string, plan: PlanId, acceptedTerms: boolean) {
-    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, acceptedTerms })
+  checkout(intakeId: string, plan: PlanId, acceptedTerms: boolean, coupon?: string) {
+    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, acceptedTerms, coupon })
+  }
+
+  /** Retomar el plan desde un correo de seguimiento. */
+  resume(intakeId: string, token: string) {
+    return this.get<ApiResponse<{ intakeId: string; name: string; suggestedPlan: PlanId; coupon: Coupon | null }>>(
+      `coaching/intakes/${intakeId}/retomar`, undefined, { params: { t: token } },
+    )
   }
 
   adminList(filters: { status?: string; alerts?: string } = {}) {

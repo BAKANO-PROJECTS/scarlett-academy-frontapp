@@ -91,6 +91,13 @@ async function toggleReviewed(intake: CoachingIntake) {
   }
 }
 
+function followUpLabel(i: CoachingIntake) {
+  if (i.status === 'paid') return i.couponUsed ? `Pagó con cupón ${i.couponUsed}` : 'Pagó sin cupón'
+  if (i.followUp?.unsubscribedAt) return 'Se dio de baja de los correos'
+  const day = i.followUp?.lastDay ?? 0
+  return day ? `Seguimiento: correo ${day} de 15` : 'Seguimiento: empieza mañana'
+}
+
 const whatsappLink = (n: string) => `https://wa.me/${n.replace(/\D/g, '')}`
 
 onMounted(load)
@@ -154,7 +161,7 @@ onMounted(load)
           <tbody>
             <tr v-for="i in intakes" :key="i._id">
               <td><strong>{{ i.basics.name }}</strong><br /><small>{{ i.basics.email }}</small></td>
-              <td><span class="coach__status" :class="`coach__status--${i.status}`">{{ STATUS_LABELS[i.status] }}</span></td>
+              <td><span class="coach__status" :class="`coach__status--${i.status}`">{{ STATUS_LABELS[i.status] }}</span><br /><small>{{ followUpLabel(i) }}</small></td>
               <td>{{ planName(i.chosenPlan) }}<br /><small>Sugerido: {{ planName(i.suggestedPlan) }}</small></td>
               <td>{{ i.archetype ? ARCHETYPE_LABELS[i.archetype] : 'Sin arquetipo claro' }}</td>
               <td>

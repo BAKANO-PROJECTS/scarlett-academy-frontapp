@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
 import { QUESTIONS, PLAN_COPY, INJURY_IDS, type PlanId, type Question } from '@/config/coaching'
-import { coachingService, type IntakeAnswers, type IntakeBasics } from '@/services/coachingService'
+import { coachingService, type Coupon, type IntakeAnswers, type IntakeBasics } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 
@@ -17,6 +18,10 @@ const regular = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual
 const presale = ref({ active: true, deadline: '2027-01-15T23:59:59-05:00' })
 const MONTHS: Record<PlanId, number> = { monthly: 1, semester: 6, annual: 12 }
 const acceptedTerms = ref(false)
+const route = useRoute()
+/** Llegó desde un correo de seguimiento: su formulario ya está guardado. */
+const resumed = ref(false)
+const coupon = ref<Coupon | null>(null)
 const termsBox = ref<HTMLInputElement | null>(null)
 
 const basics = reactive<IntakeBasics>({ name: '', age: null, heightCm: null, weightKg: null, city: '', country: '', whatsapp: '', email: '' })
@@ -39,7 +44,26 @@ const needsInjury = computed(() => answers.conditions.some((c) => INJURY_IDS.inc
 const isPostpartum = computed(() => answers.conditions.includes('pregnancy_postpartum'))
 const selectedPlanCopy = computed(() => PLAN_COPY.find((p) => p.id === plan.value)!)
 
+async function resumeFromEmail() {
+  const f = route.query.f, t = route.query.t
+  if (typeof f !== 'string' || typeof t !== 'string') return
+  try {
+    const { data } = await coachingService.resume(f, t)
+    intakeId.value = data.data.intakeId
+    suggestedPlan.value = data.data.suggestedPlan
+    plan.value = data.data.suggestedPlan
+    basics.name = data.data.name
+    coupon.value = data.data.coupon
+    resumed.value = true
+    goTo(TOTAL + 1)
+  } catch (err: unknown) {
+    const e = err as { status?: number }
+    if (e.status === 409) error.value = 'Este formulario ya tiene un pago aprobado. Revisa tu correo para entrar a tu cuenta.'
+  }
+}
+
 onMounted(async () => {
+  resumeFromEmail()
   try {
     const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
     if (saved?.basics) Object.assign(basics, saved.basics)
@@ -129,7 +153,7 @@ async function preparePayment() {
   error.value = ''
   box.value = null
   try {
-    const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value)
+    const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, coupon.value?.code)
     box.value = data.data
     try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
     if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
@@ -144,6 +168,10 @@ watch(plan, () => { box.value = null })
 
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`
 const isPresale = (id: PlanId) => presale.value.active && prices.value[id] < regular.value[id]
+/** El cupón no se suma a un plan que ya está en preventa (el servidor aplica la misma regla). */
+const hasCoupon = (id: PlanId) => Boolean(coupon.value) && !isPresale(id)
+const finalPrice = (id: PlanId) => hasCoupon(id) ? Math.round(prices.value[id] * (100 - coupon.value!.percent)) / 100 : prices.value[id]
+const couponUntil = computed(() => coupon.value ? new Date(coupon.value.validUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }) : '')
 const perMonth = (id: PlanId) => money(Math.round((prices.value[id] / MONTHS[id]) * 100) / 100)
 const dateLabel = (d: Date) => d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
 const deadlineLabel = computed(() => dateLabel(new Date(presale.value.deadline)))
@@ -302,6 +330,11 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
           <p v-if="suggestedPlan" class="intake__lead">
             Según tus respuestas te recomendamos el plan <strong>{{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}</strong>. Puedes elegir otro.
           </p>
+          <div v-if="coupon" class="coupon" role="note">
+            <p class="coupon__tag">Tu cupón · {{ coupon.percent }}% de descuento</p>
+            <p class="coupon__code">{{ coupon.code }}</p>
+            <p>Válido hasta el {{ couponUntil }}. Es único e intransferible: solo funciona con tu formulario.<template v-if="isPresale('annual')"> El Anual VIP ya está en preventa, así que el cupón aplica al Mensual y al Semestral.</template></p>
+          </div>
           <fieldset class="question">
             <legend class="visually-hidden">Elige tu plan</legend>
             <div class="options">
@@ -309,7 +342,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
                 <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" />
                 <label :for="`plan-${p.id}`" class="option option--plan">
                   <span>{{ p.name }}<em v-if="p.id === suggestedPlan"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · antes {{ money(regular[p.id]) }}</small></span>
-                  <strong>{{ money(prices[p.id]) }} <small>{{ p.period }}</small></strong>
+                  <strong><s v-if="hasCoupon(p.id)" class="option__was">{{ money(prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
                 </label>
               </template>
             </div>
@@ -321,9 +354,9 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
           </div>
           <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
           <div v-if="!box" class="intake__actions">
-            <button type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
+            <button v-if="!resumed" type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
             <button type="button" class="solid-link" :disabled="sending" @click="preparePayment">
-              {{ sending ? 'Abriendo pago…' : `Pagar ${money(prices[plan])}` }} <span aria-hidden="true">→</span>
+              {{ sending ? 'Abriendo pago…' : `Pagar ${money(finalPrice(plan))}` }} <span aria-hidden="true">→</span>
             </button>
           </div>
           <div v-else class="intake__pay" role="status">
@@ -457,6 +490,11 @@ input:checked + .option { background: $ink; border-color: $ink; color: $paper; e
 .option__presale { display: block; font-size: .75rem; font-weight: 600; color: $orange; margin-top: .15rem; }
 input:checked + .option .option__presale { color: $lime; }
 
+.coupon { background: $ink; color: $paper; border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .35rem;
+  &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: $lime; }
+  &__code { font-family: $display; font-weight: 900; font-size: 1.6rem; letter-spacing: .02em; }
+  p:last-child { font-size: .88rem; color: rgba($paper, .8); } }
+.option__was { font-size: .6em; opacity: .5; margin-right: .2em; }
 .notice { background: rgba($orange, .1); border-radius: 18px; padding: 1rem 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
   p { flex-basis: 100%; font-size: .92rem; margin: 0 0 .25rem; }
   input { width: 24px; height: 24px; accent-color: $ink; }
