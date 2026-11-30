@@ -145,6 +145,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
         <h2 class="sub">Antes de empezar</h2>
         <p><strong>Calentamiento:</strong> 5 minutos de movimiento suave y 1–2 series ligeras del primer ejercicio.</p>
         <p><strong>RIR {{ weekInfo?.rir }}:</strong> termina cada serie sintiendo que podías hacer {{ weekInfo?.rir }} repeticiones más con buena técnica.</p>
+        <p v-if="plan.coachNote" class="ex__coach"><strong>Scarlett:</strong> {{ plan.coachNote }}</p>
         <ol class="list">
           <li v-for="(e, i) in exercises" :key="e.id"><span>{{ i + 1 }}</span>{{ e.name }} <small>{{ e.doseLabel }}</small></li>
         </ol>
@@ -157,6 +158,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
         <h2 class="ex__name">{{ ex.name }}</h2>
         <p class="ex__dose">{{ ex.doseLabel }} · descanso {{ ex.big ? '2–3 min' : '1–2 min' }}</p>
         <p v-if="ex.note" class="ex__note">{{ ex.note }}</p>
+        <p v-if="ex.coachNote" class="ex__coach"><strong>Scarlett:</strong> {{ ex.coachNote }}</p>
         <div v-if="sug" class="tip">
           <p class="tip__tag">Tu carga de hoy</p>
           <p>{{ sug.text }}</p>
@@ -241,6 +243,7 @@ $ink: #12110f; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream
   span { font-family: $display; font-weight: 900; color: $orange; } small { margin-left: auto; color: rgba($ink, .6); font-weight: 500; white-space: nowrap; } }
 .ex__name { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; font-size: clamp(1.4rem, 6vw, 1.9rem); line-height: 1.1; }
 .ex__dose { font-weight: 700; color: rgba($ink, .7); }
+.ex__coach { background: rgba($lime, .35); border-radius: 14px; padding: .7rem .9rem; font-size: .92rem; strong { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: .72rem; letter-spacing: .06em; } }
 .ex__note { background: rgba($orange, .1); border-radius: 14px; padding: .7rem .9rem; font-size: .92rem; }
 .tip { background: $ink; color: $paper; border-radius: 18px; padding: 1rem; display: flex; flex-direction: column; gap: .35rem;
   &__tag { font-family: $display; font-weight: 800; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: $lime; } &__last { font-size: .82rem; color: rgba($paper, .7); } }

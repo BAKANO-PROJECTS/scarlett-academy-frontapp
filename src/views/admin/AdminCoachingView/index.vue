@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { coachingService, type CoachingIntake } from '@/services/coachingService'
-import { trainingService } from '@/services/trainingService'
+import { trainingService, dayTitle, type AdminPlanData } from '@/services/trainingService'
 import { ALERT_LABELS, ARCHETYPE_LABELS, PLAN_COPY, QUESTIONS, optionLabel, type PlanId, type Question } from '@/config/coaching'
 import { TEMPLATES, TEMPLATE_RULES } from '@/config/coachingTemplates'
 import AdminModal from '@/components/admin/AdminModal.vue'
@@ -101,13 +101,35 @@ function followUpLabel(i: CoachingIntake) {
   return day ? `Seguimiento: correo ${day} de 15` : 'Seguimiento: empieza mañana'
 }
 
-async function approvePlan(i: CoachingIntake) {
+// ---------- Plan de la clienta: Scarlett edita ejercicios y deja comentarios ----------
+const planData = ref<AdminPlanData | null>(null)
+const planLoading = ref(false)
+const planSaving = ref(false)
+const planMsg = ref('')
+watch(selected, async (i) => {
+  planData.value = null
+  planMsg.value = ''
+  if (!i || i.status !== 'paid') return
+  planLoading.value = true
+  try { planData.value = (await trainingService.adminPlan(i._id)).data.data } catch { planMsg.value = 'No se pudo cargar el plan.' }
+  finally { planLoading.value = false }
+})
+async function savePlan() {
+  const i = selected.value, p = planData.value?.plan
+  if (!i || !p || planSaving.value) return
+  planSaving.value = true
+  planMsg.value = ''
   try {
-    await trainingService.approvePlan(i._id)
-    i.plan = { ...(i.plan ?? { title: '', place: 'gym' }), status: 'active' }
-    success.value = `Plan de ${i.basics.name} aprobado: ya puede entrenar.`
+    const res = await trainingService.adminSavePlan(i._id, {
+      coachNote: p.coachNote,
+      days: p.days.map((d) => ({ key: d.key, exercises: d.exercises.map(({ id, name, doseLabel, note, coachNote }) => ({ id, name, doseLabel, note, coachNote })) })),
+    })
+    planData.value = res.data.data
+    planMsg.value = 'Plan guardado. La clienta ya ve los cambios.'
   } catch (err: unknown) {
-    error.value = (err as { message?: string }).message || 'No se pudo aprobar el plan'
+    planMsg.value = (err as { message?: string }).message || 'No se pudo guardar el plan.'
+  } finally {
+    planSaving.value = false
   }
 }
 
@@ -214,13 +236,27 @@ onMounted(load)
           </button>
         </div>
 
-        <div v-if="selected.plan" class="detail__plan">
-          <h3>Plan en la app: {{ selected.plan.title }} · {{ selected.plan.place === 'gym' ? 'Gimnasio' : 'Casa' }}</h3>
-          <p v-if="selected.plan.status === 'active'">✓ Activo: la clienta ya puede entrenar.</p>
-          <template v-else>
-            <p>En revisión: la clienta no puede entrenar hasta que lo apruebes.</p>
-            <button type="button" class="coach__btn" @click="approvePlan(selected)">Aprobar plan</button>
+        <div v-if="selected.status === 'paid'" class="detail__plan">
+          <h3>Su plan en la app</h3>
+          <p v-if="planLoading">Cargando el plan…</p>
+          <template v-else-if="planData?.plan">
+            <p><strong>{{ planData.plan.title }}</strong> · {{ planData.sessions ?? 0 }} sesiones registradas. Sale automático del algoritmo; aquí puedes editar ejercicios y dejarle comentarios.</p>
+            <label class="pe__field pe__field--wide">Comentario general para la clienta
+              <textarea v-model="planData.plan.coachNote" rows="3" maxlength="1000" placeholder="Ej.: Esta semana prioriza la técnica en el hip thrust." />
+            </label>
+            <details v-for="d in planData.plan.days" :key="d.key" class="pe__day">
+              <summary>{{ dayTitle(d) }} · {{ d.exercises.length }} ejercicios</summary>
+              <div v-for="e in d.exercises" :key="e.id" class="pe__ex">
+                <label class="pe__field">Ejercicio<input v-model="e.name" maxlength="120" /></label>
+                <label class="pe__field pe__field--short">Series × reps<input v-model="e.doseLabel" maxlength="40" placeholder="3 × 10–12" /></label>
+                <label class="pe__field pe__field--wide">Nota de técnica<input v-model="e.note" maxlength="300" /></label>
+                <label class="pe__field pe__field--wide">Comentario para ella<input v-model="e.coachNote" maxlength="500" placeholder="Opcional" /></label>
+              </div>
+            </details>
+            <button type="button" class="coach__btn" :disabled="planSaving" @click="savePlan">{{ planSaving ? 'Guardando…' : 'Guardar cambios del plan' }}</button>
           </template>
+          <p v-else>La clienta todavía no tiene cuenta: el plan se arma cuando se confirma su pago.</p>
+          <p v-if="planMsg" role="status" class="pe__msg">{{ planMsg }}</p>
         </div>
 
         <h3>Respuestas</h3>
@@ -255,6 +291,13 @@ onMounted(load)
 </template>
 
 <style lang="scss" scoped>
+.pe__day { width: 100%; background: $lpb-paper; border-radius: .75rem; padding: .6rem .85rem;
+  summary { cursor: pointer; font-weight: 700; min-height: 36px; display: flex; align-items: center; } }
+.pe__ex { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 0; & + & { border-top: 1px dashed rgba($lpb-black, .12); } }
+.pe__field { flex: 1 1 200px; display: flex; flex-direction: column; gap: .25rem; font-size: .75rem; font-weight: 700; color: $lpb-graphite;
+  input, textarea { font: inherit; font-size: max(1rem, 1em); font-weight: 400; padding: .55rem .7rem; min-height: 44px; border: 1px solid #8a827a; border-radius: .5rem; background: $lpb-white; color: $lpb-black; width: 100%; box-sizing: border-box; }
+  &--short { flex: 0 1 140px; } &--wide { flex-basis: 100%; } }
+.pe__msg { font-weight: 600; }
 .coach {
   display: flex; flex-direction: column; gap: 1.5rem; font-family: $font-sans; color: $lpb-graphite;
   &__title { font-family: 'Montserrat', $font-sans; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(1.8rem, 7vw, 2.4rem); color: $lpb-black; margin: 0; }
@@ -296,7 +339,7 @@ onMounted(load)
   &__meta { line-height: 1.7; }
   &__alerts { background: $alert-error-bg; padding: 1rem; border-radius: .75rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start;
     h3 { margin: 0; color: $alert-error; } ul { margin: 0; padding-left: 1.2rem; } p { margin: 0; } }
-  &__plan { background: $lpb-cream; border-radius: .75rem; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; h3 { margin: 0; } p { margin: 0; } }
+  &__plan { width: 100%; box-sizing: border-box; background: $lpb-cream; border-radius: .75rem; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; h3 { margin: 0; } p { margin: 0; } }
   &__answers { margin: 0; display: flex; flex-direction: column; gap: .6rem;
     dt { font-size: .78rem; color: $lpb-muted; } dd { margin: 0; color: $lpb-black; } }
   &__variant { background: $lpb-cream; border-radius: .75rem; padding: .75rem 1rem;

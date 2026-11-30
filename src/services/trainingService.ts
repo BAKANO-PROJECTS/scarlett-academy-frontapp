@@ -2,7 +2,7 @@ import APIBase from './httpBase'
 import type { ApiResponse } from './authService'
 
 export interface Dose { sets: number; min: number; max: number; unit: 'reps' | 's' | 'm' | 'pasos'; perSide: boolean; each: boolean }
-export interface PlanExercise { id: string; name: string; dose: Dose; doseLabel: string; note: string | null; big: boolean; restSeconds: number }
+export interface PlanExercise { id: string; name: string; dose: Dose; doseLabel: string; note: string | null; big: boolean; restSeconds: number; coachNote?: string | null }
 export interface PlanDay { key: string; label: string; exercises: PlanExercise[] }
 export interface LoggedSet { weight: number | null; reps: number | null; rir: number | null }
 export interface WeekInfo { week: number; rir: string; target: number; focus: string }
@@ -13,6 +13,7 @@ export interface TrainingData {
     status: 'review' | 'active'
     title: string
     reason: string
+    coachNote?: string | null
     place: 'gym' | 'home'
     days: PlanDay[]
     schedule: string[][]
@@ -41,9 +42,22 @@ class TrainingService extends APIBase {
     return this.get<ApiResponse<ProgressData>>('training/progress')
   }
 
+  adminPlan(intakeId: string) {
+    return this.get<ApiResponse<AdminPlanData>>(`admin/coaching/intakes/${intakeId}/plan`)
+  }
+
+  adminSavePlan(intakeId: string, payload: { coachNote: string | null; days: { key: string; exercises: Pick<PlanExercise, 'id' | 'name' | 'doseLabel' | 'note' | 'coachNote'>[] }[] }) {
+    return this.put<ApiResponse<AdminPlanData>>(`admin/coaching/intakes/${intakeId}/plan`, payload)
+  }
+
   approvePlan(intakeId: string) {
     return this.put<ApiResponse<{ status: string }>>(`admin/coaching/intakes/${intakeId}/approve-plan`, {})
   }
+}
+
+export interface AdminPlanData {
+  plan: { title: string; place: 'gym' | 'home'; coachNote: string | null; days: PlanDay[]; schedule: string[][]; editedAt: string | null } | null
+  sessions?: number
 }
 
 export const trainingService = new TrainingService()

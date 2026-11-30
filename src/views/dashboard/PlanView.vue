@@ -47,6 +47,7 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
           <span :style="{ width: `${totalCount ? (doneCount / totalCount) * 100 : 0}%` }" />
         </div>
         <p class="small">{{ doneCount }} de {{ totalCount }} sesiones hechas</p>
+        <p v-if="plan.coachNote" class="coach"><strong>Scarlett:</strong> {{ plan.coachNote }}</p>
         <p v-if="plan.status === 'review'" class="review">Scarlett está revisando tu plan antes de que empieces. Te avisamos cuando esté listo.</p>
         <RouterLink v-else-if="data?.next" :to="{ name: 'training-session' }" class="pill">Entrenar ahora <span aria-hidden="true">→</span></RouterLink>
       </section>
@@ -65,7 +66,7 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
           <span v-else-if="isNext(week, s.i)" class="chip">Siguiente</span>
         </header>
         <ul>
-          <li v-for="e in s.day.exercises" :key="e.id"><span>{{ e.name }}</span><small>{{ e.doseLabel }}</small></li>
+          <li v-for="e in s.day.exercises" :key="e.id"><span>{{ e.name }}<em v-if="e.coachNote" class="ex-coach">Scarlett: {{ e.coachNote }}</em></span><small>{{ e.doseLabel }}</small></li>
         </ul>
         <RouterLink v-if="plan.status === 'active'" :to="{ name: 'training-session', query: { semana: week, sesion: s.i } }" class="link">
           {{ isDone(week, s.i) ? 'Repetir o corregir' : 'Entrenar esta sesión' }} →
@@ -95,6 +96,8 @@ $ink: #12110f; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream
 .hero { background: radial-gradient(120% 90% at 20% 0%, #2a1612 0%, $ink 65%); color: $paper; border-radius: 26px; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .7rem; align-items: flex-start;
   > p:not(.kicker) { color: rgba($paper, .85); } .small { font-size: .82rem; color: rgba($paper, .65) !important; } }
 .meter { width: 100%; height: 8px; border-radius: 999px; background: rgba($paper, .15); overflow: hidden; span { display: block; height: 100%; background: $lime; } }
+.coach { background: rgba($lime, .14); color: $paper !important; border-radius: 14px; padding: .7rem .9rem; strong { color: $lime; } }
+.ex-coach { display: block; font-style: normal; font-size: .8rem; color: $orange; margin-top: .15rem; }
 .review { background: rgba($lime, .12); color: $lime !important; border-radius: 14px; padding: .7rem .9rem; font-weight: 600; }
 .pill { display: inline-flex; align-items: center; gap: .5rem; min-height: 52px; padding: .85rem 1.4rem; border-radius: 999px; background: $orange; color: $lpb-white;
   font-family: $display; font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; text-decoration: none; }
