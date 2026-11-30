@@ -144,3 +144,19 @@ export const ARCHETYPE_LABELS: Record<string, string> = {
   estancada: 'Se estancó',
   mas_40_salud: '+40 por salud',
 }
+
+/**
+ * Un dato por paso del formulario (0 = tus datos, 1..7 = preguntas, 8 = plan):
+ * por qué se pregunta, con criterios de los planes de Scarlett.
+ */
+export const STEP_INSIGHTS: string[] = [
+  'Con tu edad, estatura y peso, Scarlett decide desde qué cargas empiezas y cómo vas a progresar. Tu WhatsApp es por donde te llega el plan.',
+  'Tu objetivo cambia la estructura del plan: bajar grasa prioriza cuerpo completo y pasos diarios; ganar pierna y glúteo, más volumen en tren inferior.',
+  'Si te cuesta subir de peso, entrenar sin comer más rinde poco. Por eso el entrenamiento se coordina con la nutrición.',
+  'La primera semana siempre es para aprender la técnica y encontrar tus cargas. Si ya entrenas, el avance depende de progresar la carga.',
+  'Con 2 o 3 días, cuerpo completo te da más frecuencia por músculo que dividir por zonas. En casa se progresa con bandas, más repeticiones y bajadas lentas.',
+  'Si marcas una lesión, Scarlett la revisa antes de enviarte tu plan. La regla del dolor: hasta 3 de 10 durante el ejercicio, siempre que no aumente al día siguiente.',
+  'El cardio es salud y gasto diario, nunca un castigo por lo que comiste. Esta respuesta solo la ve Scarlett.',
+  'Lo que saca del estancamiento es registrar tus cargas y progresar con un plan, no cambiar de ejercicios cada semana.',
+  'Tu plan empieza con la Fase 1: cuatro semanas, de aprender la técnica a la semana más exigente. Después se ajusta con lo que reportes.',
+]

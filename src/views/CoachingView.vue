@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
-import { QUESTIONS, PLAN_COPY, INJURY_IDS, type PlanId, type Question } from '@/config/coaching'
+import { QUESTIONS, PLAN_COPY, INJURY_IDS, STEP_INSIGHTS, type PlanId, type Question } from '@/config/coaching'
 import { coachingService, type Coupon, type IntakeAnswers, type IntakeBasics } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
@@ -312,8 +312,15 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
           <progress id="intake-progress" :max="TOTAL" :value="step" />
         </div>
 
+        <Transition name="insight" mode="out-in">
+          <aside :key="`insight-${step}`" class="insight" aria-label="Por qué te lo preguntamos">
+            <span class="insight__icon" aria-hidden="true">✦</span>
+            <p><strong>Por qué te lo preguntamos.</strong> {{ STEP_INSIGHTS[Math.min(step, STEP_INSIGHTS.length - 1)] }}</p>
+          </aside>
+        </Transition>
+
         <!-- Paso 0: datos básicos -->
-        <form v-if="step === 0" class="intake__form" novalidate @submit.prevent="onStepSubmit">
+        <form v-if="step === 0" key="datos" class="intake__form" novalidate @submit.prevent="onStepSubmit">
           <h2 id="intake-title" ref="stepHeading" tabindex="-1">Tus datos</h2>
           <div class="hp" aria-hidden="true">
             <label for="website">No llenar</label>
@@ -379,7 +386,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
         </form>
 
         <!-- Pasos 1..7: preguntas -->
-        <form v-else-if="step <= TOTAL" :key="step" class="intake__form" @submit.prevent="onStepSubmit">
+        <form v-else-if="step <= TOTAL" :key="`pregunta-${step}`" class="intake__form" @submit.prevent="onStepSubmit">
           <fieldset v-for="(q, qi) in questionGroup" :key="q.key" class="question">
             <legend>
               <span :ref="qi === 0 ? (el) => (stepHeading = el as HTMLElement) : undefined" tabindex="-1" class="question__title">{{ q.title }}</span>
@@ -430,7 +437,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
         </form>
 
         <!-- Paso final: plan y pago -->
-        <div v-else class="intake__form">
+        <div v-else key="plan" class="intake__form">
           <h2 ref="stepHeading" tabindex="-1">Tu plan, {{ basics.name.split(' ')[0] }}.</h2>
           <p v-if="suggestedPlan" class="intake__lead">
             Según tus respuestas te recomendamos el plan <strong>{{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}</strong>. Puedes elegir otro.
@@ -666,6 +673,13 @@ input:checked + .option { background: $ink; border-color: $ink; color: $paper; e
 .option__presale { display: block; font-size: .75rem; font-weight: 600; color: $orange; margin-top: .15rem; }
 input:checked + .option .option__presale { color: $lime; }
 
+.insight { display: flex; gap: .85rem; align-items: flex-start; background: $ink; color: $paper; border-radius: 20px; padding: 1rem 1.1rem; margin-bottom: 1.25rem;
+  p { margin: 0; font-size: .9rem; line-height: 1.55; color: rgba($paper, .85); } strong { color: $lime; font-weight: 700; }
+  &__icon { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: rgba($lime, .15); color: $lime; font-size: .95rem; } }
+.insight-enter-active, .insight-leave-active { transition: opacity .25s ease, transform .3s cubic-bezier(.16, 1, .3, 1); }
+.insight-enter-from { opacity: 0; transform: translateY(6px); }
+.insight-leave-to { opacity: 0; transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .insight-enter-active, .insight-leave-active { transition: none; } }
 .intake--focus { padding-top: 1.25rem; min-height: calc(100svh - var(--header-h)); }
 .intake__exit { display: inline-flex; align-items: center; min-height: 44px; margin: 0 auto 1rem; max-width: 680px; width: 100%; background: none; border: 0; padding: 0;
   color: rgba($paper, .75); font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; &:hover { color: $lime; } }
