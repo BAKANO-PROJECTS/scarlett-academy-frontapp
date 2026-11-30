@@ -484,7 +484,7 @@ $display: 'Montserrat', $font-sans;
   cursor: pointer; font-size: 1rem; font-weight: 600; line-height: 1.35; -webkit-tap-highlight-color: transparent;
   transition: background .15s, color .15s, border-color .15s;
   &:hover { border-color: rgba($orange, .45); }
-  &--plan { strong { font-family: $display; font-weight: 900; font-size: 1.45rem; white-space: nowrap; small { font-family: $font-sans; font-weight: 500; font-size: .75rem; } } em { font-style: normal; color: $orange; } }
+  &--plan { strong { font-family: $display; font-weight: 900; font-size: 1.45rem; text-align: right; flex-shrink: 0; max-width: 60%; small { font-family: $font-sans; font-weight: 500; font-size: .75rem; } } em { font-style: normal; color: $orange; } }
 }
 input:checked + .option { background: $ink; border-color: $ink; color: $paper; em { color: $lime; } }
 .option__presale { display: block; font-size: .75rem; font-weight: 600; color: $orange; margin-top: .15rem; }
@@ -495,6 +495,7 @@ input:checked + .option .option__presale { color: $lime; }
   &__code { font-family: $display; font-weight: 900; font-size: 1.6rem; letter-spacing: .02em; }
   p:last-child { font-size: .88rem; color: rgba($paper, .8); } }
 .option__was { font-size: .6em; opacity: .5; margin-right: .2em; }
+.option--plan strong small { display: block; }
 .notice { background: rgba($orange, .1); border-radius: 18px; padding: 1rem 1.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
   p { flex-basis: 100%; font-size: .92rem; margin: 0 0 .25rem; }
   input { width: 24px; height: 24px; accent-color: $ink; }
