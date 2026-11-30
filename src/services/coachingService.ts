@@ -58,6 +58,7 @@ export interface CoachingIntake {
   paidAt: string | null
   reviewedAt: string | null
   couponUsed?: string | null
+  plan?: { status: 'review' | 'active'; title: string; place: 'gym' | 'home' } | null
   followUp?: { lastDay: number; unsubscribedAt: string | null; coupons: Coupon[] }
   createdAt: string
 }

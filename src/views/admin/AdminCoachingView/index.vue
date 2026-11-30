@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { coachingService, type CoachingIntake } from '@/services/coachingService'
+import { trainingService } from '@/services/trainingService'
 import { ALERT_LABELS, ARCHETYPE_LABELS, PLAN_COPY, QUESTIONS, optionLabel, type PlanId, type Question } from '@/config/coaching'
 import { TEMPLATES, TEMPLATE_RULES } from '@/config/coachingTemplates'
 import AdminModal from '@/components/admin/AdminModal.vue'
@@ -98,6 +99,16 @@ function followUpLabel(i: CoachingIntake) {
   if (i.followUp?.unsubscribedAt) return 'Se dio de baja de los correos'
   const day = i.followUp?.lastDay ?? 0
   return day ? `Seguimiento: correo ${day} de 15` : 'Seguimiento: empieza mañana'
+}
+
+async function approvePlan(i: CoachingIntake) {
+  try {
+    await trainingService.approvePlan(i._id)
+    i.plan = { ...(i.plan ?? { title: '', place: 'gym' }), status: 'active' }
+    success.value = `Plan de ${i.basics.name} aprobado: ya puede entrenar.`
+  } catch (err: unknown) {
+    error.value = (err as { message?: string }).message || 'No se pudo aprobar el plan'
+  }
 }
 
 const whatsappLink = (n: string) => `https://wa.me/${n.replace(/\D/g, '')}`
@@ -203,6 +214,15 @@ onMounted(load)
           </button>
         </div>
 
+        <div v-if="selected.plan" class="detail__plan">
+          <h3>Plan en la app: {{ selected.plan.title }} · {{ selected.plan.place === 'gym' ? 'Gimnasio' : 'Casa' }}</h3>
+          <p v-if="selected.plan.status === 'active'">✓ Activo: la clienta ya puede entrenar.</p>
+          <template v-else>
+            <p>En revisión: la clienta no puede entrenar hasta que lo apruebes.</p>
+            <button type="button" class="coach__btn" @click="approvePlan(selected)">Aprobar plan</button>
+          </template>
+        </div>
+
         <h3>Respuestas</h3>
         <dl class="detail__answers">
           <div v-for="r in answerRows" :key="r.title"><dt>{{ r.title }}</dt><dd>{{ r.value }}</dd></div>
@@ -276,6 +296,7 @@ onMounted(load)
   &__meta { line-height: 1.7; }
   &__alerts { background: $alert-error-bg; padding: 1rem; border-radius: .75rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start;
     h3 { margin: 0; color: $alert-error; } ul { margin: 0; padding-left: 1.2rem; } p { margin: 0; } }
+  &__plan { background: $lpb-cream; border-radius: .75rem; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; h3 { margin: 0; } p { margin: 0; } }
   &__answers { margin: 0; display: flex; flex-direction: column; gap: .6rem;
     dt { font-size: .78rem; color: $lpb-muted; } dd { margin: 0; color: $lpb-black; } }
   &__variant { background: $lpb-cream; border-radius: .75rem; padding: .75rem 1rem;

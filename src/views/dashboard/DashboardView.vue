@@ -6,6 +6,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { coachingService, type MyCoaching } from '@/services/coachingService'
+import { trainingService, dayTitle, type TrainingData } from '@/services/trainingService'
 import { optionLabel } from '@/config/coaching'
 import { useCloudinary } from '@/composables/useCloudinary'
 
@@ -13,6 +14,12 @@ const { scarlett } = useCloudinary()
 const photo = scarlett('portrait', { w: 200, h: 200, crop: 'fill', gravity: 'face' })
 
 const data = ref<MyCoaching | null>(null)
+const training = ref<TrainingData | null>(null)
+const nextDay = computed(() => {
+  const t = training.value
+  if (!t?.plan || !t.next) return null
+  return t.plan.days.find((d) => d.key === t.next!.dayKey) ?? null
+})
 const loading = ref(true)
 const error = ref('')
 
@@ -36,6 +43,9 @@ onMounted(async () => {
   try {
     const res = await coachingService.mine()
     data.value = res.data.data
+    if (res.data.data.intake?.status === 'paid') {
+      try { training.value = (await trainingService.plan()).data.data } catch { /* el plan se verá en Mi plan */ }
+    }
   } catch (err: unknown) {
     error.value = (err as { message?: string }).message || 'No pudimos cargar tu asesoría.'
   } finally {
@@ -57,6 +67,26 @@ onMounted(async () => {
         <p v-else-if="intake && !paid">Tu formulario está guardado. Elige tu plan para que Scarlett empiece a armarlo.</p>
         <p v-else>Todavía no tienes una asesoría activa.</p>
         <RouterLink v-if="!paid" :to="{ name: 'coaching' }" class="pill">{{ intake ? 'Elegir mi plan' : 'Empezar mi asesoría' }} <span aria-hidden="true">↘</span></RouterLink>
+      </section>
+
+      <section v-if="training?.plan" class="next" aria-labelledby="next-title">
+        <template v-if="training.plan.status === 'review'">
+          <p class="kicker">Tu plan</p>
+          <h2 id="next-title">Scarlett lo está revisando</h2>
+          <p>Por lo que marcaste en tu formulario, lo revisa antes de que empieces. Te avisamos cuando esté listo.</p>
+        </template>
+        <template v-else-if="nextDay && training.next">
+          <p class="kicker">Tu próxima sesión · Semana {{ training.next.week }}</p>
+          <h2 id="next-title">{{ dayTitle(nextDay) }}</h2>
+          <p>{{ nextDay.exercises.length }} ejercicios · {{ training.plan.place === 'gym' ? 'Gimnasio' : 'Casa' }}</p>
+          <RouterLink :to="{ name: 'training-session' }" class="pill">Entrenar ahora <span aria-hidden="true">→</span></RouterLink>
+          <RouterLink :to="{ name: 'training-plan' }" class="next__link">Ver mi plan completo</RouterLink>
+        </template>
+        <template v-else>
+          <p class="kicker">Fase 1</p>
+          <h2 id="next-title">¡Completaste tus 4 semanas!</h2>
+          <p>Scarlett ajusta tu Fase 2 con lo que registraste.</p>
+        </template>
       </section>
 
       <section v-if="intake" class="block" aria-labelledby="etapa">
@@ -104,6 +134,9 @@ $display: 'Montserrat', $font-sans;
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 54px; padding: .9rem 1.5rem; border-radius: 999px; margin-top: .25rem;
   background: $lpb-green; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; text-decoration: none; &:hover { background: #ff6a4f; } }
 
+.next { background: $lpb-paper; border: 2px solid $lpb-green; border-radius: 24px; padding: 1.25rem; display: flex; flex-direction: column; gap: .6rem; align-items: flex-start;
+  .kicker { color: $lpb-green; } h2 { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.3rem; } p { color: rgba($ink, .75); }
+  &__link { color: $ink; font-weight: 700; text-decoration: underline; min-height: 40px; display: inline-flex; align-items: center; } }
 .block { background: $lpb-paper; border-radius: 24px; padding: 1.25rem;
   h2 { margin: 0 0 1rem; font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; } }
 .steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .65rem;

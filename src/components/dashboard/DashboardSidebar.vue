@@ -53,6 +53,9 @@ function dismissToast(id: number) {
 const menuItems = computed(() => {
   const items = [
     { name: 'dashboard', label: 'Mi asesoría', icon: 'home' },
+    { name: 'training-session', label: 'Entrenar', icon: 'dumbbell' },
+    { name: 'training-plan', label: 'Mi plan', icon: 'calendar' },
+    { name: 'training-progress', label: 'Mi progreso', icon: 'chart' },
     { name: 'payments', label: 'Pagos', icon: 'credit-card' },
   ]
 
@@ -159,6 +162,8 @@ function logout() {
               'fa-utensils': item.icon === 'utensils',
               'fa-trophy': item.icon === 'trophy',
               'fa-credit-card': item.icon === 'credit-card',
+              'fa-dumbbell': item.icon === 'dumbbell',
+              'fa-chart-line': item.icon === 'chart',
               'fa-user-shield': item.icon === 'user-shield',
             }"
           />

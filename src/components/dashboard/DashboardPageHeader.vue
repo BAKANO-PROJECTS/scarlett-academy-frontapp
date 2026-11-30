@@ -30,6 +30,9 @@ const pageTitle = computed(() => {
     achievements: 'Logros',
     settings: 'Configuración',
     payments: 'Pagos',
+    'training-plan': 'Mi plan',
+    'training-session': 'Entrenar',
+    'training-progress': 'Mi progreso',
   }
   return titles[route.name as string] || 'Mi cuenta'
 })
