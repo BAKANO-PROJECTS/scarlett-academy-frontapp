@@ -2,16 +2,15 @@
 /**
  * Home de scarlettcordova.com. Estilo del funnel del ebook (fondo oscuro cálido,
  * titulares en mayúsculas, naranja + lima). Textos sacados de su material:
- * planes de suscripción, formulario de ingreso y ebook. Nada de Método SK: es otro proyecto.
+ * planes de suscripción y formulario de ingreso. Método SK (otro proyecto) solo como enlace externo.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
-import { EBOOK as EBOOK_MAYBE, EBOOK_PRICE, INSTAGRAM_URL, buildEbookUrl } from '@/config/site'
+import { METHOD_SK, INSTAGRAM_URL, buildMethodEnrollmentUrl } from '@/config/site'
 import { coachingService } from '@/services/coachingService'
 
 const { scarlett } = useCloudinary()
-const EBOOK = EBOOK_MAYBE!
 const img = (key: Parameters<typeof scarlett>[0], w: number, h: number) => scarlett(key, { w, h, crop: 'fill', gravity: 'face' })
 
 // Referencia mientras responde la API; los precios reales los decide el servidor.
@@ -165,12 +164,12 @@ const FAQS = computed(() => [
         <RouterLink :to="{ name: 'coaching' }" class="text-cta">Comparar los planes completos <span aria-hidden="true">→</span></RouterLink>
 
         <article class="ebook reveal">
-          <img :src="img('editorial', 600, 600)" alt="" width="600" height="600" loading="lazy" />
+          <img :src="img('warm', 600, 600)" alt="" width="600" height="600" loading="lazy" />
           <div>
-            <p class="kicker kicker--lime">¿Prefieres empezar por tu cuenta?</p>
-            <h3>Ebook {{ EBOOK.name }}</h3>
-            <p>{{ EBOOK.claim }} {{ money(EBOOK_PRICE) }}, pago único.</p>
-            <a :href="buildEbookUrl('home-planes')" class="text-cta" target="_blank" rel="noopener noreferrer">Ver el ebook <span aria-hidden="true">↗</span></a>
+            <p class="kicker kicker--lime">¿Prefieres un programa ya armado?</p>
+            <h3>Reto {{ METHOD_SK.name }}</h3>
+            <p>{{ METHOD_SK.accessMonths }} meses de entrenamiento y nutrición: SK Recomposición o SK Volumen, en casa o gimnasio. {{ money(METHOD_SK.price) }}, un solo pago.</p>
+            <a :href="buildMethodEnrollmentUrl('home-planes')" class="text-cta" target="_blank" rel="noopener noreferrer">Ver el reto en metodosk.ec <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </div>
