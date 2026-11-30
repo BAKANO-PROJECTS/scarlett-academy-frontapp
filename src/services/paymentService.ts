@@ -69,7 +69,7 @@ class PaymentService extends APIBase {
     return this.get<ApiResponse<{ history: Array<{
       id: string
       type: 'manual' | 'payphone'
-      plan: 'reto' | 'monthly' | 'annual'
+      plan: 'reto' | 'monthly' | 'semester' | 'annual'
       amount: number
       currency: 'USD'
       status: string

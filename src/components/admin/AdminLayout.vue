@@ -13,6 +13,7 @@ const mobileMenuOpen = ref(false)
 const showLogoutConfirm = ref(false)
 
 const menuItems = [
+  { name: 'admin-coaching', label: 'Asesorías', icon: 'clipboard-list' },
   { name: 'admin-users', label: 'Usuarios', icon: 'users' },
   { name: 'admin-vips', label: 'VIPs', icon: 'crown' },
   { name: 'admin-payments', label: 'Pagos manuales', icon: 'money-bill' },

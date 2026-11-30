@@ -18,6 +18,7 @@ const user = useUserStore()
 const { scarlett } = useCloudinary()
 const account = computed(() => ({ name: user.isAuthenticated ? (user.role === 'admin' ? 'admin-users' : 'dashboard') : 'login' }))
 const links = [
+  { label: 'Asesorías', hash: '', photo: 0, to: { name: 'coaching' } },
   { label: 'Los retos', hash: '#productos', photo: 0 },
   { label: 'Qué incluye', hash: '#incluye', photo: 2 },
   { label: 'Nutrición', hash: '#nutricion', photo: 1 },
@@ -111,7 +112,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
       <RouterLink :to="{ name: 'home' }" class="site-nav__brand" aria-label="Scarlett Cordova, inicio" @click="close"><BrandWordmark size="sm" /></RouterLink>
       <button ref="toggleButton" type="button" class="site-nav__toggle" :aria-expanded="open" aria-controls="mobile-navigation" aria-haspopup="dialog" @click="open = true">Menú <span class="site-nav__menu-icon" aria-hidden="true"><i /><i /></span></button>
       <nav class="site-nav__links" aria-label="Navegación principal">
-        <RouterLink v-for="link in links" :key="link.hash" :to="{ name: 'home', hash: link.hash }">{{ link.label }}</RouterLink>
+        <RouterLink v-for="link in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }">{{ link.label }}</RouterLink>
         <RouterLink :to="account" class="site-nav__account">Mi cuenta <span aria-hidden="true">↗</span></RouterLink>
         <button v-if="user.isAuthenticated" type="button" class="site-nav__logout" @click="logout">Salir</button>
       </nav>
@@ -132,7 +133,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
         <div class="mobile-menu__body">
           <p class="mobile-menu__eyebrow">Tu siguiente capítulo</p>
           <nav class="mobile-menu__links" aria-label="Explora Scarlett Cordova">
-            <RouterLink v-for="(link, index) in links" :key="link.hash" :to="{ name: 'home', hash: link.hash }" @click="close" @mouseenter="activePhoto = link.photo" @focus="activePhoto = link.photo">
+            <RouterLink v-for="(link, index) in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }" @click="close" @mouseenter="activePhoto = link.photo" @focus="activePhoto = link.photo">
               <span class="mobile-menu__link-content"><span class="mobile-menu__number" aria-hidden="true">0{{ index + 1 }}</span><span>{{ link.label }}</span><span class="mobile-menu__arrow" aria-hidden="true">↗</span></span>
             </RouterLink>
           </nav>

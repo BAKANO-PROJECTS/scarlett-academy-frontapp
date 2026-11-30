@@ -1,7 +1,7 @@
 <script setup lang="ts">
 export interface PaymentItem {
   id: string
-  plan: 'reto' | 'monthly' | 'annual'
+  plan: 'reto' | 'monthly' | 'semester' | 'annual'
   amount: number
   status: string
   createdAt: string
@@ -53,7 +53,7 @@ function formatDate(iso: string) {
           </tr>
           <tr v-for="item in items" :key="item.id">
             <td>{{ formatDate(item.createdAt) }}</td>
-            <td>{{ item.plan === 'annual' ? 'Anualidad' : 'Mensualidad' }}</td>
+            <td>{{ item.plan === 'annual' ? 'Anualidad' : item.plan === 'semester' ? 'Semestral' : item.plan === 'reto' ? 'Reto' : 'Mensualidad' }}</td>
             <td>USD {{ item.amount }}</td>
             <td>
               <span class="history__badge" :class="`history__badge--${item.status}`">
