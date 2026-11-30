@@ -19,11 +19,10 @@ const { scarlett } = useCloudinary()
 const account = computed(() => ({ name: user.isAuthenticated ? (user.role === 'admin' ? 'admin-users' : 'dashboard') : 'login' }))
 const links = [
   { label: 'Asesorías', hash: '', photo: 0, to: { name: 'coaching' } as { name: string } | undefined },
-  { label: 'Los retos', hash: '#productos', photo: 0, to: undefined },
-  { label: 'Qué incluye', hash: '#incluye', photo: 2 },
-  { label: 'Nutrición', hash: '#nutricion', photo: 1 },
-  { label: 'Sobre Scarlett', hash: '#scarlett', photo: 2 },
-  { label: 'Precio', hash: '#precio', photo: 0 },
+  { label: 'Programas', hash: '#programas', photo: 2, to: undefined },
+  { label: 'Planes', hash: '#planes', photo: 1, to: undefined },
+  { label: 'Sobre Scarlett', hash: '#scarlett', photo: 2, to: undefined },
+  { label: 'Preguntas', hash: '#preguntas', photo: 0, to: undefined },
 ]
 const photos = (['heroine', 'editorial', 'warm'] as const).map(key => scarlett(key, { w: 1200 }))
 let animation: gsap.core.Timeline | null = null
@@ -149,13 +148,13 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
 </template>
 
 <style scoped lang="scss">
-.site-nav { position: fixed; inset: 0 0 auto; z-index: 1000; background: $lpb-paper; color: $lpb-black; border-bottom: 1px solid $lpb-line; }
+.site-nav { position: fixed; inset: 0 0 auto; z-index: 1000; background: #12110f; color: $lpb-paper; }
 .site-nav__inner { width: min(1440px, 88%); height: 88px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
 .site-nav__brand { display: inline-flex; align-items: center; }
-.site-nav__links { display: flex; align-items: center; gap: clamp(1rem, 1.8vw, 2rem); font-size: .76rem; a:not(.site-nav__account):hover, button:hover { color: $lpb-green-deep; } }
-.site-nav__account { border: 1px solid $lpb-black; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; transition: background .2s, color .2s; white-space: nowrap; &:hover { background: $lpb-black; color: $lpb-paper; } }
+.site-nav__links { display: flex; align-items: center; gap: clamp(1rem, 1.8vw, 2rem); font-size: .76rem; a:not(.site-nav__account):hover, button:hover { color: $lpb-gold; } }
+.site-nav__account { border: 1px solid rgba($lpb-paper, .5); border-radius: 999px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; transition: background .2s, color .2s; white-space: nowrap; &:hover { background: $lpb-paper; color: #12110f; } }
 .site-nav__toggle { display: none; }
-.site-nav a:focus-visible, .site-nav button:focus-visible { outline: 2px solid $lpb-green-deep; outline-offset: 5px; }
+.site-nav a:focus-visible, .site-nav button:focus-visible { outline: 2px solid $lpb-gold; outline-offset: 5px; }
 .mobile-menu {
   position: fixed; inset: 0; z-index: 2000; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: $lpb-black; color: $lpb-paper; isolation: isolate; display: flex; flex-direction: column;
   a { color: inherit; text-decoration: none; }

@@ -10,11 +10,11 @@ import { INSTAGRAM_URL, METHOD_SK } from '@/config/site'
   </footer>
 </template>
 <style scoped lang="scss">
-.site-footer { padding: 3.5rem 6% 1.8rem; background: $lpb-paper; color: $lpb-black; }
+.site-footer { padding: 3.5rem 6% calc(5.5rem + env(safe-area-inset-bottom)); background: #12110f; color: $lpb-paper; }
 .site-footer__top, .site-footer__bottom { max-width: 1280px; margin-inline: auto; display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
-.site-footer__top { padding-bottom: 3rem; p { font-family: $font-display; font-size: 1.2rem; font-style: italic; color: $lpb-muted; } > a:last-child { font-size: .8rem; } }
-.site-footer__bottom { border-top: 1px solid $lpb-line; padding-top: 1.6rem; font-size: .65rem; color: $lpb-muted; nav { display: flex; gap: 2rem; flex-wrap: wrap; } }
-.site-footer a:hover { color: $lpb-green-deep; }
-.site-footer a:focus-visible { outline: 2px solid $lpb-green-deep; outline-offset: 5px; }
+.site-footer__top { padding-bottom: 3rem; p { font-family: $font-display; font-size: 1.2rem; font-style: italic; color: rgba($lpb-paper, .6); } > a:last-child { font-size: .8rem; } }
+.site-footer__bottom { padding-top: 1.6rem; font-size: .7rem; color: rgba($lpb-paper, .6); nav { display: flex; gap: 2rem; flex-wrap: wrap; } }
+.site-footer a:hover { color: $lpb-gold; }
+.site-footer a:focus-visible { outline: 2px solid $lpb-gold; outline-offset: 5px; }
 @media (max-width: 700px) { .site-footer__top, .site-footer__bottom { flex-direction: column; align-items: flex-start; gap: 1.5rem; } .site-footer__bottom nav { gap: 1.5rem; } }
 </style>

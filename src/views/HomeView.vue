@@ -1,115 +1,413 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref } from 'vue'
-import { usePhotoScrollMotion } from '@/composables/usePhotoScrollMotion'
+/**
+ * Home de scarlettcordova.com. Estilo del funnel del ebook (fondo oscuro cálido,
+ * titulares en mayúsculas, naranja + lima). Textos sacados de su material:
+ * planes de suscripción, formulario de ingreso, ebook y Método SK.
+ */
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
-import { METHOD_SK, METHOD_FAQ, SCARLETT_TRANSFORMATION, buildMethodEnrollmentUrl, INSTAGRAM_URL } from '@/config/site'
-import PhotoMotionStory from '@/components/home/PhotoMotionStory.vue'
-import TransformationSection from '@/components/home/TransformationSection.vue'
+import { EBOOK as EBOOK_MAYBE, EBOOK_PRICE, METHOD_SK, INSTAGRAM_URL, buildEbookUrl, buildMethodEnrollmentUrl } from '@/config/site'
+import { coachingService } from '@/services/coachingService'
 
 const { scarlett } = useCloudinary()
-const root = ref<HTMLElement | null>(null)
-usePhotoScrollMotion(root)
+const EBOOK = EBOOK_MAYBE!
+const img = (key: Parameters<typeof scarlett>[0], w: number, h: number) => scarlett(key, { w, h, crop: 'fill', gravity: 'face' })
+
+// Referencia mientras responde la API; los precios reales los decide el servidor.
+const price = ref({ monthly: 37, semester: 246, annual: 297, annualRegular: 397 })
+const presale = ref({ active: true, deadline: '2027-01-15T23:59:59-05:00' })
+const deadline = computed(() => new Date(presale.value.deadline).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }))
+const annualIsPresale = computed(() => presale.value.active && price.value.annual < price.value.annualRegular)
+const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`
+
+const hero = ref<HTMLElement | null>(null)
+const finalCta = ref<HTMLElement | null>(null)
+const showBar = ref(false)
 let observer: IntersectionObserver | undefined
-const photo = (key: Parameters<typeof scarlett>[0], w = 1000) => scarlett(key, { w })
-const faqs = METHOD_FAQ
-onMounted(() => {
-  if (typeof fbq !== 'undefined') fbq('track', 'ViewContent', { content_name: 'Método SK — Home', content_type: 'product_group' })
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
-  observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible')
-      observer?.unobserve(entry.target)
-    }
-  }), { threshold: 0.08 })
-  root.value?.querySelectorAll<HTMLElement>('[data-enter]').forEach(el => {
-    el.classList.add('will-enter')
-    observer?.observe(el)
+
+onMounted(async () => {
+  if (typeof fbq !== 'undefined') fbq('track', 'ViewContent', { content_name: 'Scarlett Córdova — Home', content_type: 'product_group' })
+  // La barra de compra aparece al dejar atrás el hero y se esconde en el cierre, que ya tiene su botón.
+  const seen = new Map<Element, boolean>()
+  observer = new IntersectionObserver((entries) => {
+    for (const e of entries) seen.set(e.target, e.isIntersecting)
+    showBar.value = !seen.get(hero.value!) && !seen.get(finalCta.value!)
   })
+  if (hero.value) observer.observe(hero.value)
+  if (finalCta.value) observer.observe(finalCta.value)
+  try {
+    const { data } = await coachingService.plans()
+    presale.value = data.data.presale
+    for (const p of data.data.plans) {
+      price.value[p.id] = p.price
+      if (p.id === 'annual') price.value.annualRegular = p.regularPrice
+    }
+  } catch { /* quedan los precios de referencia */ }
 })
 onBeforeUnmount(() => observer?.disconnect())
+
+const PILLARS = [
+  { title: 'Contenido', text: 'Módulos de entrenamiento y estilo de vida de Scarlett, en video, para casa o gimnasio.' },
+  { title: 'Eventos', text: 'Eventos exclusivos solo para alumnas y descuento o entrada gratis a los eventos que organiza Scarlett.' },
+  { title: 'Marcas', text: 'Descuentos en las marcas con las que trabaja Scarlett: ropa deportiva, suplementos, implementos.' },
+  { title: 'Scarlett en vivo', text: 'Reuniones grupales, y en el anual reuniones personales y un canal directo con ella.' },
+]
+
+const STEPS = [
+  { title: 'Respondes 7 preguntas', text: 'Tu objetivo, tu experiencia, dónde entrenas y cualquier lesión. Te toma 2 minutos.' },
+  { title: 'Eliges tu plan', text: 'Según tus respuestas te recomendamos uno. Pagas con tarjeta a través de PayPhone.' },
+  { title: 'Scarlett arma tu Fase 1', text: 'Revisa tu formulario y recibes tus primeras 4 semanas, en casa o en el gimnasio.' },
+]
+
+const FAQS = computed(() => [
+  { q: '¿Cuál plan elijo?', a: 'Al terminar el formulario te recomendamos un plan según tus respuestas. Siempre puedes elegir otro.' },
+  { q: '¿Necesito ir al gimnasio?', a: 'No. Tu plan puede ser para gimnasio completo, para casa con mancuernas o bandas, o para casa sin equipo.' },
+  { q: '¿Y si tengo una lesión o una condición de salud?', a: 'La marcas en el formulario y Scarlett la revisa antes de enviarte tu plan. En embarazo o postparto se pide la autorización de tu médico.' },
+  { q: '¿Hasta cuándo es la preventa?', a: `Hasta el ${deadline.value}. Después, el Anual VIP vuelve a ${money(price.value.annualRegular)} al año.` },
+  { q: '¿Cómo pago?', a: 'Con tarjeta a través de PayPhone: Visa, Mastercard, Diners y Discover.' },
+  { q: '¿En qué se diferencia del Reto Método SK?', a: `El reto es un programa de ${METHOD_SK.accessMonths} meses con su versión para casa y gimnasio. La asesoría es tu plan, armado a partir de tus respuestas.` },
+])
 </script>
 
 <template>
-  <div ref="root" class="editorial-home">
-    <PhotoMotionStory />
-    <TransformationSection v-if="SCARLETT_TRANSFORMATION.beforeSrc && SCARLETT_TRANSFORMATION.afterSrc"
-      :before-src="SCARLETT_TRANSFORMATION.beforeSrc" :after-src="SCARLETT_TRANSFORMATION.afterSrc" />
+  <div class="home">
+    <!-- Hero -->
+    <section ref="hero" class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="kicker">Scarlett Córdova</p>
+        <p class="kicker kicker--lime">Nutrición + entrenamiento + amor propio</p>
+        <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>Todo el año.</span></h1>
+        <p class="hero__lead">Asesorías online: respondes 7 preguntas, eliges tu plan y Scarlett arma tu entrenamiento.</p>
+        <div class="hero__actions">
+          <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
+          <a href="#planes" class="pill pill--ghost">Ver planes</a>
+        </div>
+        <p v-if="annualIsPresale" class="hero__note">
+          Preventa hasta el {{ deadline }}: Anual VIP a <strong>{{ money(price.annual) }}</strong> <s>{{ money(price.annualRegular) }}</s>
+        </p>
+      </div>
+      <figure class="hero__photo">
+        <img :src="img('heroine', 1000, 1250)" alt="Scarlett Córdova" width="1000" height="1250" fetchpriority="high" />
+        <p v-if="annualIsPresale" class="blob" aria-hidden="true"><strong>{{ money(price.annual) }}</strong><span>Anual<br />preventa</span></p>
+      </figure>
+    </section>
 
-    <section id="productos" class="section-wrap paths" aria-labelledby="paths-title">
-      <header class="section-heading" data-enter>
-        <p class="overline">01 / Elige tu reto</p>
-        <h2 id="paths-title">Dos caminos.<br />El mismo método.</h2>
-        <p>3 meses de entrenamiento y nutrición. Tú eliges el objetivo.</p>
-      </header>
-      <div class="paths__grid">
-        <a v-for="challenge in METHOD_SK.challenges" :key="challenge.id" href="#precio" class="path" data-enter>
-          <div class="path__image" data-photo-motion><img :src="photo(challenge.photo)" :alt="challenge.name + ' · Entrenamiento con Scarlett Córdova'" width="1000" height="1200" loading="lazy" /><span class="photo-progress" aria-hidden="true" /></div>
-          <div class="path__caption"><div><p class="overline">{{ challenge.goal }}</p><h3>{{ challenge.name }}</h3></div><span class="round-arrow" aria-hidden="true">↗</span></div>
-          <p>{{ challenge.description }}</p>
-          <p>{{ challenge.forWho }}</p>
-        </a>
+    <!-- Formas de entrenar -->
+    <section id="programas" class="band band--light" aria-labelledby="programas-title">
+      <div class="wrap">
+        <h2 id="programas-title" class="display display--md">Tres formas de<br /><span>entrenar conmigo.</span></h2>
+        <div class="offers">
+          <article class="offer offer--main reveal">
+            <img :src="img('portrait', 800, 600)" alt="" width="800" height="600" loading="lazy" />
+            <div class="offer__body">
+              <p class="kicker kicker--lime">Nuevo · Asesorías online</p>
+              <h3>Tu plan, hecho para ti</h3>
+              <p>Scarlett arma tu entrenamiento a partir de tus respuestas. Mensual, semestral o anual VIP.</p>
+              <p class="offer__price">Desde {{ money(price.monthly) }} <small>/ mes</small></p>
+              <RouterLink :to="{ name: 'coaching' }" class="pill">Empezar mi asesoría <span aria-hidden="true">↘</span></RouterLink>
+            </div>
+          </article>
+          <article class="offer reveal">
+            <img :src="img('warm', 800, 600)" alt="" width="800" height="600" loading="lazy" />
+            <div class="offer__body">
+              <p class="kicker">Reto {{ METHOD_SK.name }} · {{ METHOD_SK.accessMonths }} meses</p>
+              <h3>SK Recomposición o SK Volumen</h3>
+              <p>{{ METHOD_SK.accessMonths }} meses de entrenamiento y nutrición, en casa o gimnasio.</p>
+              <p class="offer__price">{{ money(METHOD_SK.price) }} <small>un solo pago</small></p>
+              <a :href="buildMethodEnrollmentUrl('home-programas')" class="pill pill--dark" target="_blank" rel="noopener noreferrer">Ver el reto <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="offer reveal">
+            <img :src="img('editorial', 800, 600)" alt="" width="800" height="600" loading="lazy" />
+            <div class="offer__body">
+              <p class="kicker">Ebook digital</p>
+              <h3>{{ EBOOK.name }}</h3>
+              <p>{{ EBOOK.claim }} {{ EBOOK.forWho }}</p>
+              <p class="offer__price">{{ money(EBOOK_PRICE) }} <small>pago único</small></p>
+              <a :href="buildEbookUrl('home-programas')" class="pill pill--dark" target="_blank" rel="noopener noreferrer">Ver el ebook <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="reto" class="feature" aria-labelledby="reto-title">
-      <div class="feature__photo" data-photo-motion><img :src="photo('editorial', 1200)" alt="Scarlett Córdova, entrenamiento del Método SK" loading="lazy" width="1200" height="1800" /><span class="photo-progress" aria-hidden="true" /></div>
-      <div class="feature__copy" data-enter>
-        <p class="overline">02 / Un plan completo</p>
-        <h2 id="reto-title">Tu cuerpo cambia.<br />Con <em>método.</em></h2>
-        <p>Entrenamiento y nutrición organizados desde el primer día, con progresión mes a mes y opciones para tu nivel.</p>
-        <dl class="facts"><div><dt>Duración</dt><dd>{{ METHOD_SK.accessMonths }} meses</dd></div><div><dt>Tu espacio</dt><dd>Casa o gimnasio</dd></div><div><dt>Tu nivel</dt><dd>Principiante, intermedio o avanzado</dd></div></dl>
-        <a href="#incluye" class="text-link">Ver qué incluye <span aria-hidden="true">↓</span></a>
+    <!-- Qué incluye -->
+    <section class="band" aria-labelledby="incluye-title">
+      <div class="wrap">
+        <p class="kicker kicker--lime">Asesorías online</p>
+        <h2 id="incluye-title" class="display display--md">Cuatro cosas que<br /><span>solo da Scarlett.</span></h2>
+        <div class="pillars">
+          <article v-for="(p, i) in PILLARS" :key="p.title" class="pillar reveal">
+            <span class="pillar__n" aria-hidden="true">0{{ i + 1 }}</span>
+            <h3>{{ p.title }}</h3>
+            <p>{{ p.text }}</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="incluye" class="section-wrap includes" aria-labelledby="includes-title">
-      <header class="section-heading" data-enter><p class="overline">03 / Todo conectado</p><h2 id="includes-title">El plan.<br />Y las herramientas.</h2></header>
-      <div class="includes__grid"><article v-for="(item, index) in METHOD_SK.includes" :key="item.title" data-enter><span class="overline">0{{ index + 1 }}</span><h3>{{ item.title }}</h3><p>{{ item.text }}</p></article></div>
-    </section>
-
-    <section id="nutricion" class="nutrition section-wrap" aria-labelledby="nutrition-title">
-      <div class="nutrition__copy" data-enter>
-        <p class="overline">04 / Nutrición para tu objetivo</p>
-        <h2 id="nutrition-title">Aprende a nutrir<br />tu <em>proceso.</em></h2>
-        <p>12 semanas de alimentación orientada a tu objetivo: pérdida de grasa o ganancia de masa muscular.</p>
-        <p>El plan de nutrición, desarrollado por Karen López, incluye porciones, opciones prácticas, recomendaciones de suplementación y una masterclass cada mes.</p>
-        <a href="#precio" class="text-link">Conoce el plan completo <span aria-hidden="true">↗</span></a>
-      </div>
-      <figure class="nutrition__visual" data-photo-motion><img :src="photo('warm', 900)" alt="Scarlett Córdova, Método SK" width="900" height="1350" loading="lazy" /><span class="photo-progress" aria-hidden="true" /></figure>
-    </section>
-
-    <section class="section-wrap stages" aria-labelledby="stages-title">
-      <header class="section-heading" data-enter><p class="overline">05 / Paso a paso</p><h2 id="stages-title">Tres meses.<br />Una dirección.</h2></header>
-      <div class="stages__grid"><article v-for="stage in METHOD_SK.stages" :key="stage.month" data-enter><p class="overline">Mes {{ stage.month }}</p><h3>{{ stage.title }}</h3><p>{{ stage.text }}</p></article></div>
-    </section>
-
-    <section id="scarlett" class="about section-wrap" aria-labelledby="about-title">
-      <figure class="about__photo" data-photo-motion><img :src="photo('portrait', 900)" alt="Retrato de Scarlett Córdova" width="900" height="1350" loading="lazy" /><span class="photo-progress" aria-hidden="true" /></figure>
-      <div class="about__copy" data-enter>
-        <p class="overline">06 / Sobre Scarlett</p>
-        <h2 id="about-title">Entrena<br /><em>conmigo.</em></h2>
-        <p>Soy <strong>Scarlett Córdova</strong>. En el Método SK organizo tus rutinas, la progresión de cargas y la técnica de cada ejercicio.</p>
-        <p>Un plan de tres meses con opciones para casa y gimnasio, pensado para que sepas qué entrenar y cómo avanzar desde tu nivel.</p>
-        <a :href="INSTAGRAM_URL" class="text-link" target="_blank" rel="noopener noreferrer">Sígueme en Instagram ↗</a>
+    <!-- Planes -->
+    <section id="planes" class="band band--light" aria-labelledby="planes-title">
+      <div class="wrap">
+        <h2 id="planes-title" class="display display--md">Elige<br /><span>tu plan.</span></h2>
+        <p class="band__lead">Mensual para probar, semestral para avanzar, anual para tener a Scarlett cerca.</p>
+        <div class="plans">
+          <article class="plan reveal">
+            <h3>Mensual</h3>
+            <p class="plan__price">{{ money(price.monthly) }} <small>/ mes</small></p>
+            <p>El contenido se desbloquea mes a mes, con un premio por cada etapa que cumples.</p>
+            <RouterLink :to="{ name: 'coaching' }" class="pill pill--dark">Elegir mensual</RouterLink>
+          </article>
+          <article class="plan reveal">
+            <h3>Semestral</h3>
+            <p class="plan__price">{{ money(price.semester) }} <small>/ 6 meses</small></p>
+            <p>Todo el contenido desde el día 1 y reunión grupal con Scarlett todos los meses.</p>
+            <RouterLink :to="{ name: 'coaching' }" class="pill pill--dark">Elegir semestral</RouterLink>
+          </article>
+          <article class="plan plan--vip reveal">
+            <p v-if="annualIsPresale" class="plan__badge">Preventa hasta el {{ deadline }}</p>
+            <h3>Anual VIP</h3>
+            <p class="plan__price"><s v-if="annualIsPresale">{{ money(price.annualRegular) }}</s> {{ money(price.annual) }} <small>/ año</small></p>
+            <p>Reunión personal con Scarlett cada 2 meses, acceso directo a ella y entrada gratis a sus eventos.</p>
+            <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero el anual VIP <span aria-hidden="true">↘</span></RouterLink>
+          </article>
+        </div>
+        <RouterLink :to="{ name: 'coaching' }" class="text-cta">Comparar los planes completos <span aria-hidden="true">→</span></RouterLink>
       </div>
     </section>
 
-    <section id="tienda" class="store section-wrap" aria-labelledby="store-title">
-      <div data-enter><p class="overline">La tienda de Scarlett</p><h2 id="store-title">Lo que usa.<br />En un solo lugar.</h2><p>Equipo para entrenar, accesorios de cocina y favoritos del día a día.</p></div>
-      <div class="store__action" data-enter><a :href="METHOD_SK.storeUrl" class="text-link" target="_blank" rel="noopener noreferrer sponsored">Explorar su tienda en Amazon ↗</a><small>Scarlett recibe una comisión por las compras realizadas desde su tienda, sin costo adicional para ti.</small></div>
+    <!-- Cómo funciona -->
+    <section id="como-funciona" class="band" aria-labelledby="pasos-title">
+      <div class="wrap">
+        <h2 id="pasos-title" class="display display--md">Así<br /><span>empiezas.</span></h2>
+        <ol class="steps">
+          <li v-for="(s, i) in STEPS" :key="s.title" class="step reveal">
+            <span class="step__n" aria-hidden="true">{{ i + 1 }}</span>
+            <div><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>
+          </li>
+        </ol>
+        <RouterLink :to="{ name: 'coaching' }" class="pill">Responder las 7 preguntas <span aria-hidden="true">↘</span></RouterLink>
+      </div>
     </section>
 
-    <section id="precio" class="enrollment section-wrap" aria-labelledby="price-title">
-      <div data-enter><p class="overline">07 / Inscripciones abiertas</p><h2 id="price-title">Tu próximo<br /><em>comienzo.</em></h2><p>Elige SK Recomposición o SK Volumen.<br />Los 3 meses completos, con entrenamiento y nutrición.</p></div>
-      <div class="enrollment__card" data-enter><p class="overline">Un solo pago · USD</p><p class="enrollment__price">${{ METHOD_SK.price }}</p><p>Por los {{ METHOD_SK.accessMonths }} meses completos.</p><a :href="buildMethodEnrollmentUrl('home-precio')" class="solid-link" target="_blank" rel="noopener noreferrer">Elegir mi reto e inscribirme <span aria-hidden="true">↗</span></a><small>Pago en metodosk.ec con PayPhone.<br />Visa · Mastercard · Diners · Discover</small></div>
+    <!-- Sobre Scarlett -->
+    <section id="scarlett" class="about" aria-labelledby="about-title">
+      <figure class="about__photo"><img :src="img('editorial', 900, 1100)" alt="Retrato de Scarlett Córdova" width="900" height="1100" loading="lazy" /></figure>
+      <div class="about__copy">
+        <p class="kicker kicker--lime">Fuerza con ciencia</p>
+        <h2 id="about-title" class="display display--md">Soy<br /><span>Scarlett.</span></h2>
+        <p>Organizo tus rutinas, la progresión de cargas y la técnica de cada ejercicio, para que sepas qué entrenar y cómo avanzar desde tu nivel.</p>
+        <dl class="stats">
+          <div><dt>Seguidores en Instagram</dt><dd>226 mil</dd></div>
+          <div><dt>Alumnas en la preventa del Método SK</dt><dd>158</dd></div>
+        </dl>
+        <a :href="INSTAGRAM_URL" class="text-cta" target="_blank" rel="noopener noreferrer">Sígueme en Instagram <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
 
-    <section id="preguntas" class="questions section-wrap" aria-labelledby="questions-title">
-      <header data-enter><p class="overline">08 / Resolvamos tus dudas</p><h2 id="questions-title">Antes de empezar.</h2></header>
-      <div class="questions__list" data-enter><details v-for="item in faqs" :key="item.q"><summary>{{ item.q }}<span aria-hidden="true">+</span></summary><p>{{ item.a }}</p></details></div>
+    <!-- Preguntas -->
+    <section id="preguntas" class="band band--light" aria-labelledby="faq-title">
+      <div class="wrap wrap--narrow">
+        <h2 id="faq-title" class="display display--md">Preguntas<br /><span>frecuentes.</span></h2>
+        <div class="faq">
+          <details v-for="f in FAQS" :key="f.q" name="faq">
+            <summary>{{ f.q }}<span aria-hidden="true">+</span></summary>
+            <p>{{ f.a }}</p>
+          </details>
+        </div>
+      </div>
     </section>
-    <section class="closing" data-enter><p class="overline">3 meses. Tu constancia. Un método.</p><h2>Empieza <em>por ti.</em></h2><a href="#precio" class="solid-link">Quiero mi cupo <span aria-hidden="true">↗</span></a></section>
+
+    <!-- Cierre -->
+    <section ref="finalCta" class="closing" aria-labelledby="closing-title">
+      <img :src="img('heroine', 1600, 1000)" alt="" width="1600" height="1000" loading="lazy" />
+      <div class="closing__copy">
+        <h2 id="closing-title" class="display">Empieza<br /><span>por ti.</span></h2>
+        <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
+      </div>
+    </section>
+
+    <!-- Barra de compra -->
+    <div class="bar" :class="{ 'is-visible': showBar }" :inert="!showBar">
+      <p class="bar__price">
+        <span>{{ annualIsPresale ? 'Anual VIP · preventa' : 'Asesoría desde' }}</span>
+        <strong>{{ annualIsPresale ? money(price.annual) : money(price.monthly) }}</strong>
+      </p>
+      <RouterLink :to="{ name: 'coaching' }" class="pill pill--sm">Empezar <span aria-hidden="true">↘</span></RouterLink>
+    </div>
   </div>
 </template>
 
-<style scoped lang="scss" src="@/styles/editorial-home.scss"></style>
+<style scoped lang="scss">
+$ink: #12110f;
+$warm: #2a1612;
+$orange: $lpb-green; // #FF4B2B
+$lime: $lpb-gold; // #D7FF45
+$paper: $lpb-paper;
+$display: 'Montserrat', $font-sans;
+
+.home {
+  background: $ink;
+  color: $paper;
+  font-family: $font-sans;
+  padding-top: 88px;
+  p { line-height: 1.6; margin: 0; }
+  h3 { margin: 0; }
+}
+
+.wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
+.wrap--narrow { width: min(820px, 100% - 32px); }
+
+.kicker { font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: rgba($paper, .75); }
+.kicker--lime { color: $lime; }
+
+.display {
+  font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
+  font-size: clamp(3rem, 12.5vw, 6rem); text-wrap: balance;
+  span { color: $orange; }
+}
+.display--md { font-size: clamp(2.3rem, 9vw, 4.4rem); margin-bottom: 2rem; }
+
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
+  min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px;
+  background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  box-shadow: 0 14px 34px -14px rgba($orange, .7);
+  transition: transform .2s ease, background .2s ease;
+  &:hover { background: #ff6a4f; transform: translateY(-2px); }
+  &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; }
+}
+.pill--ghost { background: transparent; color: $paper; box-shadow: inset 0 0 0 1.5px rgba($paper, .5); &:hover { background: rgba($paper, .08); } }
+.pill--dark { background: $ink; color: $paper; box-shadow: none; &:hover { background: #2b2926; } }
+.pill--sm { min-height: 48px; padding: .75rem 1.25rem; font-size: .78rem; white-space: nowrap; flex-shrink: 0; }
+.text-cta { display: inline-flex; gap: .5rem; margin-top: 2rem; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 4px; &:hover { color: $orange; } }
+
+/* Hero */
+.hero {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 2rem;
+  padding: 2.5rem 16px 3.5rem;
+  background: radial-gradient(120% 80% at 20% 0%, $warm 0%, $ink 60%);
+  &__copy { display: flex; flex-direction: column; gap: 1rem; .kicker + .kicker { margin-top: -.5rem; } }
+  &__lead { font-size: clamp(1.05rem, 3.8vw, 1.35rem); font-weight: 600; max-width: 34ch; }
+  &__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; > .pill { flex: 1 1 auto; } }
+  &__note { font-size: .9rem; color: rgba($paper, .8); strong { color: $lime; } s { opacity: .6; } }
+  &__photo {
+    position: relative; margin: 0; align-self: center; width: min(100%, 460px);
+    img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 28px 28px; }
+  }
+}
+.blob {
+  position: absolute; top: 6%; right: -4%;
+  width: 7.5rem; height: 7.5rem; border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
+  background: $lime; color: $ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  transform: rotate(-10deg); box-shadow: 0 10px 30px -10px rgba($lime, .6);
+  strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; letter-spacing: -.04em; }
+  span { font-family: $display; font-weight: 800; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; margin-top: .2rem; }
+}
+
+/* Bandas */
+.band { padding-block: clamp(4rem, 10vw, 7rem); }
+.band--light { background: $paper; color: $ink; .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; } }
+.band__lead { margin: -1rem 0 2rem; color: rgba($ink, .7); max-width: 50ch; }
+
+.offers { display: flex; flex-direction: column; gap: 1.25rem; }
+.offer {
+  display: flex; flex-direction: column; background: $lpb-cream; border-radius: 28px; overflow: hidden;
+  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 15%; display: block; }
+  &__body { display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem; flex: 1; .pill { margin-top: auto; align-self: flex-start; } }
+  h3 { font-family: $display; font-weight: 900; font-size: 1.5rem; line-height: 1.05; text-transform: uppercase; letter-spacing: -.02em; }
+  p { color: rgba($ink, .75); }
+  &__price { font-family: $display; font-weight: 900; font-size: 2rem; color: $ink !important; small { font-family: $font-sans; font-weight: 500; font-size: .85rem; color: rgba($ink, .6); } }
+  &--main { background: $ink; color: $paper; p { color: rgba($paper, .8); } .offer__price { color: $paper !important; small { color: rgba($paper, .6); } } }
+}
+
+.pillars { display: flex; flex-direction: column; gap: 1rem; }
+.pillar {
+  background: rgba($paper, .05); border-radius: 24px; padding: 1.5rem;
+  &__n { font-family: $display; font-weight: 900; color: $orange; font-size: 1rem; }
+  h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; margin: .5rem 0; }
+  p { color: rgba($paper, .75); }
+}
+
+.plans { display: flex; flex-direction: column; gap: 1rem; }
+.plan {
+  display: flex; flex-direction: column; gap: .75rem; background: $lpb-cream; border-radius: 28px; padding: 1.75rem;
+  h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.4rem; }
+  p { color: rgba($ink, .75); }
+  &__price { font-family: $display; font-weight: 900; font-size: 2.6rem; letter-spacing: -.03em; color: $ink !important; small { font-family: $font-sans; font-weight: 500; font-size: .9rem; } s { font-size: .5em; opacity: .5; } }
+  .pill { margin-top: auto; align-self: stretch; }
+  &--vip { background: $ink; color: $paper; p { color: rgba($paper, .8); } .plan__price { color: $paper !important; } }
+  &__badge { align-self: flex-start; background: $lime; color: $ink !important; font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; }
+}
+
+.steps { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.step {
+  display: flex; gap: 1rem; align-items: flex-start;
+  &__n { flex-shrink: 0; width: 3rem; height: 3rem; border-radius: 50%; background: $lime; color: $ink; font-family: $display; font-weight: 900; font-size: 1.3rem; display: grid; place-items: center; }
+  h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.2rem; margin-bottom: .25rem; }
+  p { color: rgba($paper, .75); }
+}
+
+.about {
+  display: flex; flex-direction: column; background: radial-gradient(100% 70% at 80% 100%, $warm 0%, $ink 65%);
+  &__photo { margin: 0; img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; } }
+  &__copy { padding: 3rem 16px 4rem; display: flex; flex-direction: column; gap: 1rem; > p:not(.kicker) { color: rgba($paper, .85); max-width: 46ch; font-size: 1.05rem; } .display--md { margin-bottom: .5rem; } .text-cta { margin-top: .5rem; } }
+}
+.stats { display: flex; gap: 1rem; margin: 1rem 0 0; flex-wrap: wrap;
+  div { flex: 1 1 140px; background: rgba($paper, .06); border-radius: 20px; padding: 1rem 1.25rem; display: flex; flex-direction: column-reverse; gap: .25rem; }
+  dt { font-size: .8rem; color: rgba($paper, .7); } dd { margin: 0; font-family: $display; font-weight: 900; font-size: 2rem; color: $lime; } }
+
+.faq { display: flex; flex-direction: column; gap: .75rem;
+  details { background: $lpb-cream; border-radius: 20px; padding: 0 1.25rem; }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 64px; font-weight: 700; font-size: 1rem;
+    &::-webkit-details-marker { display: none; } span { font-size: 1.5rem; color: $orange; transition: rotate .2s; } }
+  details[open] summary span { rotate: 45deg; }
+  details p { padding-bottom: 1.25rem; color: rgba($ink, .75); } }
+
+.closing {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 70svh; display: flex; align-items: flex-end;
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; z-index: -2; }
+  &::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba($ink, .95) 15%, rgba($ink, .2) 70%); }
+  &__copy { padding: 3rem 16px calc(3rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
+}
+
+/* Barra fija de compra */
+.bar {
+  position: fixed; inset: auto 0 0; z-index: 900;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem 16px calc(.75rem + env(safe-area-inset-bottom));
+  background: rgba($ink, .96); backdrop-filter: blur(10px);
+  translate: 0 110%; transition: translate .3s ease;
+  &.is-visible { translate: 0 0; }
+  &__price { display: flex; flex-direction: column; line-height: 1.2;
+    span { font-family: $display; font-weight: 800; font-size: .65rem; text-transform: uppercase; letter-spacing: .1em; color: $lime; }
+    strong { font-family: $display; font-weight: 900; font-size: 1.6rem; } }
+}
+
+/* Entrada al hacer scroll: decorativa, solo donde el navegador la soporta. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+    .reveal { animation: rise auto ease-out backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .pill, .bar { transition: none; } }
+
+/* Tablet y escritorio */
+@media (min-width: 760px) {
+  .offers, .plans { flex-direction: row; align-items: stretch; > * { flex: 1 1 0; } }
+  .pillars { flex-direction: row; flex-wrap: wrap; > * { flex: 1 1 calc(50% - 1rem); } }
+  .bar { padding-inline: max(16px, calc((100% - 1200px) / 2)); }
+}
+@media (min-width: 1000px) {
+  .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - 88px); padding: 3rem max(16px, calc((100% - 1200px) / 2)); gap: 3rem;
+    &__copy { flex: 1 1 55%; } &__photo { flex: 0 1 420px; } &__actions > .pill { flex: 0 0 auto; } }
+  .pillars > * { flex-basis: calc(25% - 1rem); }
+  .steps { flex-direction: row; > * { flex: 1 1 0; } }
+  .about { flex-direction: row; align-items: center;
+    &__photo { flex: 0 0 45%; img { aspect-ratio: auto; height: 100svh; max-height: 860px; } } &__copy { flex: 1; padding: 4rem max(16px, 6vw); } }
+  .closing__copy { padding-inline: max(16px, calc((100% - 1200px) / 2)); padding-bottom: 5rem; }
+}
+</style>
