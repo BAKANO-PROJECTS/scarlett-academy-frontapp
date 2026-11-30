@@ -512,29 +512,12 @@ router.beforeEach((to) => {
     return { name: 'no-permission' }
   }
 
-  // El home solo es para no-autenticados; si está logueado redirige.
-  if (to.name === 'home' && userStore.isAuthenticated) {
-    if (userStore.role === 'admin') return { name: 'admin-users' }
-    if (userStore.hasActiveAccess) return { name: 'dashboard' }
-    return { name: 'payments' }
-  }
-
-  // Los usuarios normales sin acceso activo no deben ver el dashboard /app;
-  // se envían a la página de pago dentro de la plataforma.
-  if (
-    to.name === 'dashboard' &&
-    userStore.isAuthenticated &&
-    userStore.role !== 'admin' &&
-    !userStore.hasActiveAccess
-  ) {
-    return { name: 'payments' }
-  }
+  // Sin acceso activo se queda en "Mi asesoría", que le explica cómo empezar.
+  // (Antes iba a Pagos, que muestra el reto viejo de $87.)
 
   const publicAuthRoutes = ['login', 'register', 'forgot-password', 'reset-password']
   if (publicAuthRoutes.includes(String(to.name)) && userStore.isAuthenticated) {
-    if (userStore.role === 'admin') return { name: 'admin-users' }
-    if (userStore.hasActiveAccess) return { name: 'dashboard' }
-    return { name: 'payments' }
+    return userStore.role === 'admin' ? { name: 'admin-coaching' } : { name: 'dashboard' }
   }
 })
 

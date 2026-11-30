@@ -39,13 +39,7 @@ const onSubmit = async () => {
       foundingMember: data.data.user.foundingMember,
     })
 
-    if (data.data.user.role === 'admin') {
-      router.push({ name: 'admin-users' })
-    } else if (userStore.hasActiveAccess) {
-      router.push({ name: 'dashboard' })
-    } else {
-      router.push({ name: 'payments' })
-    }
+    router.push({ name: data.data.user.role === 'admin' ? 'admin-coaching' : 'dashboard' })
   } catch (err: unknown) {
     const e = err as { message?: string }
     error.value = e.message || 'Error al iniciar sesión. Verifica tus datos.'

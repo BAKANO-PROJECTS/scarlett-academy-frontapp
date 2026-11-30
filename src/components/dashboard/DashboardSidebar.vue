@@ -60,7 +60,7 @@ const menuItems = computed(() => {
   ]
 
   if (userStore.role === 'admin') {
-    items.push({ name: 'admin-users', label: 'Panel admin', icon: 'user-shield' })
+    items.push({ name: 'admin-coaching', label: 'Panel admin', icon: 'user-shield' })
   }
 
   return items
