@@ -24,12 +24,12 @@ const date = (v: string | null | undefined) => v
   : ''
 const activeAccess = computed(() => Boolean(data.value?.accessUntil && new Date(data.value.accessUntil) > new Date()))
 
-/** Etapa actual: formulario recibido → Scarlett lo revisó → (plan por WhatsApp). */
+/** Etapa actual: formulario → pago → Scarlett lo revisa → plan en esta misma página (WhatsApp y correo solo avisan). */
 const steps = computed(() => [
   { title: 'Formulario recibido', text: intake.value ? `Lo llenaste el ${date(intake.value.createdAt)}.` : '', done: Boolean(intake.value) },
   { title: 'Pago confirmado', text: intake.value?.paidAt ? `Asesoría ${intake.value.plan}, el ${date(intake.value.paidAt)}.` : 'Elige tu plan para empezar.', done: paid.value },
   { title: 'Scarlett revisa tus respuestas', text: intake.value?.reviewed ? 'Ya las revisó.' : 'Lee tu formulario antes de armar tu plan.', done: Boolean(intake.value?.reviewed) },
-  { title: 'Recibes tu Fase 1', text: 'Te escribimos por WhatsApp con tu plan de 4 semanas.', done: false },
+  { title: 'Tu Fase 1 aparece aquí', text: 'Tus primeras 4 semanas, en esta página. Te avisamos por WhatsApp y correo cuando esté lista.', done: false },
 ])
 
 onMounted(async () => {

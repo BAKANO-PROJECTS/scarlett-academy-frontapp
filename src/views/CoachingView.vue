@@ -367,7 +367,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
               <small id="f-city-hint">¿No está tu ciudad? Escríbela igual.</small>
           </div>
           <div class="field">
-            <label for="f-whatsapp">WhatsApp</label>
+            <label for="f-whatsapp">WhatsApp <span class="field__note">· solo para avisos de tu plan</span></label>
             <div class="phone">
               <span class="phone__code" aria-hidden="true">{{ country.flag }} +{{ country.dial }}</span>
               <input id="f-whatsapp" ref="phoneInput" v-model="phoneRaw" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required enterkeyhint="next" :aria-invalid="phoneTouched && !!phoneRaw && !phoneE164" aria-describedby="f-whatsapp-hint" @input="onPhoneInput" @blur="phoneTouched = true" />
@@ -590,6 +590,7 @@ $display: 'Montserrat', $font-sans;
 }
 .field-row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .field--wide { flex-basis: 220px; }
+.field__note { font-weight: 500; color: rgba($ink, .55); }
 .field small.is-ok { color: #2f7a3a; font-weight: 600; }
 .field small.is-bad { color: $alert-error; font-weight: 600; }
 .flags { display: flex; gap: .5rem; overflow-x: auto; padding: .15rem .1rem .5rem; scrollbar-width: none; &::-webkit-scrollbar { display: none; }

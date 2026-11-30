@@ -96,8 +96,8 @@ async function copyPassword() {
       <h2 class="subtitle">Lo que sigue</h2>
       <ol class="steps">
         <li><span>1</span><div><strong>Scarlett revisa tu formulario</strong><p>Lee tus respuestas antes de armar tu plan.</p></div></li>
-        <li><span>2</span><div><strong>Te escribimos por WhatsApp</strong><p>Para tu evaluación inicial.</p></div></li>
-        <li><span>3</span><div><strong>Recibes tu plan de la Fase 1</strong><p>Cuatro semanas pensadas para ti.</p></div></li>
+        <li><span>2</span><div><strong>Tu Fase 1 aparece en tu cuenta</strong><p>Cuatro semanas pensadas para ti, en "Mi asesoría".</p></div></li>
+        <li><span>3</span><div><strong>Te avisamos cuando esté lista</strong><p>Por WhatsApp y correo, solo para avisarte.</p></div></li>
       </ol>
 
       <RouterLink :to="{ name: 'login' }" class="pill">Entrar a mi cuenta <span aria-hidden="true">→</span></RouterLink>
