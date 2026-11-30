@@ -2,12 +2,10 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 // import { useUserStore } from '@/stores/user'
-import { useSmoothScroll } from '@/composables/useSmoothScroll'
 import TheNav from '@/components/layout/TheNav.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
 // import AppPreloader from '@/components/ui/AppPreloader.vue'
 
-useSmoothScroll()
 
 const route = useRoute()
 // const userStore = useUserStore()

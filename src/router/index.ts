@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } from 'vue-router'
-import { getLenis } from '@/composables/useSmoothScroll'
 import { useUserStore } from '@/stores/user'
 import { SITE_URL } from '@/config/site'
 
@@ -434,15 +433,6 @@ const router = createRouter({
     if (savedPosition) return savedPosition
     if (to.hash) {
       const offset = window.innerWidth <= 700 ? 76 : 88
-      const element = document.getElementById(to.hash.slice(1))
-      const smooth = getLenis()
-      if (element && smooth && !smooth.isStopped) {
-        // One scroll controller: native smooth scrolling competes with Lenis
-        // when a fullscreen menu restores the previous scroll position.
-        smooth.resize()
-        smooth.scrollTo(element.getBoundingClientRect().top + window.scrollY - offset, { duration: 0.95 })
-        return false
-      }
       return {
         el: to.hash,
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',

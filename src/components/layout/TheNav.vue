@@ -5,7 +5,6 @@ import gsap from 'gsap'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import { useUserStore } from '@/stores/user'
 import { useCloudinary } from '@/composables/useCloudinary'
-import { getLenis } from '@/composables/useSmoothScroll'
 
 const open = ref(false)
 const menu = ref<HTMLElement | null>(null)
@@ -30,15 +29,12 @@ let previousOverflow = ''
 let background: HTMLElement | null = null
 let previousInert = false
 let locked = false
-let stoppedLenis: ReturnType<typeof getLenis> = null
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const unlock = () => {
   if (!locked) return
   document.body.style.overflow = previousOverflow
   if (background) background.inert = previousInert
-  stoppedLenis?.start()
-  stoppedLenis = null
   background = null
   locked = false
 }
@@ -52,8 +48,6 @@ watch(open, async (visible) => {
     background = document.getElementById('app')
     previousInert = background?.inert ?? false
     if (background) background.inert = true
-    const lenis = getLenis()
-    if (lenis && !lenis.isStopped) { stoppedLenis = lenis; lenis.stop() }
     locked = true
     await nextTick()
     if (open.value) closeButton.value?.focus({ preventScroll: true })
@@ -120,7 +114,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
 
   <Teleport to="body">
     <Transition :css="false" @enter="enter" @leave="leave">
-      <div v-if="open" id="mobile-navigation" ref="menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú principal" data-lenis-prevent>
+      <div v-if="open" id="mobile-navigation" ref="menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú principal">
         <div class="mobile-menu__photos" aria-hidden="true">
           <img v-for="(photo, index) in photos" :key="photo" :src="photo" alt="" width="1200" height="1800" :class="{ 'is-active': activePhoto === index }" decoding="async" />
         </div>
