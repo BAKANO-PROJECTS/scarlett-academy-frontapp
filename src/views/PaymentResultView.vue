@@ -1,259 +1,183 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { paymentService } from '@/services/paymentService'
-import type { ConfirmPaymentResponse } from '@/services/paymentService'
-import AuthLayout from '@/components/auth/AuthLayout.vue'
-import AuthSubmit from '@/components/auth/AuthSubmit.vue'
+/**
+ * Vuelta de PayPhone (/pay-response): confirma el pago y le dice a la clienta
+ * qué sigue. Pensada para el celular, que es donde paga casi todo el mundo.
+ */
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { paymentService, type ConfirmPaymentResponse } from '@/services/paymentService'
+import { useCloudinary } from '@/composables/useCloudinary'
+import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 
 const route = useRoute()
-const router = useRouter()
+const { scarlett } = useCloudinary()
+const photo = scarlett('portrait', { w: 240, h: 240, crop: 'fill', gravity: 'face' })
 
 const status = ref<'loading' | 'success' | 'error'>('loading')
 const message = ref('')
-const credentials = ref<Pick<ConfirmPaymentResponse, 'isNewUser' | 'plainPassword' | 'emailSent' | 'email'> | null>(null)
+const result = ref<(ConfirmPaymentResponse & { accessUntil?: string | null }) | null>(null)
 const clientTxId = ref('')
 const sending = ref(false)
-const resendOk = ref(false)
-const resendError = ref('')
+const resendState = ref<'idle' | 'ok' | 'error'>('idle')
+const copied = ref(false)
+
+const until = computed(() => result.value?.accessUntil
+  ? new Date(result.value.accessUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' })
+  : '')
 
 onMounted(async () => {
-  const id = route.query.id
-  const clientTransactionId = route.query.clientTransactionId
-
-  if (!id || !clientTransactionId || typeof id !== 'string' || typeof clientTransactionId !== 'string') {
+  const { id, clientTransactionId } = route.query
+  if (typeof id !== 'string' || typeof clientTransactionId !== 'string') {
     status.value = 'error'
     message.value = 'Los datos de la transacción no son válidos.'
     return
   }
-
   clientTxId.value = clientTransactionId
-
   try {
     const { data } = await paymentService.confirmPayment(id, clientTransactionId)
-    const result = data.data
-    status.value = result.status === 'approved' ? 'success' : 'error'
-    message.value = result.status === 'approved'
-      ? 'Tu pago fue procesado correctamente. Bienvenida a la comunidad.'
-      : 'No pudimos confirmar tu pago. Contacta a soporte si el cargo fue realizado.'
-
-    if (result.isNewUser) {
-      credentials.value = {
-        isNewUser: result.isNewUser,
-        plainPassword: result.plainPassword,
-        emailSent: result.emailSent,
-        email: result.email,
-      }
-    }
+    result.value = data.data
+    status.value = data.data.status === 'approved' ? 'success' : 'error'
+    if (status.value === 'error') message.value = 'No pudimos confirmar tu pago. Si se hizo el cargo, escríbenos y lo revisamos.'
   } catch (err: unknown) {
     status.value = 'error'
-    const e = err as { message?: string }
-    message.value = e.message || 'Ocurrió un error al confirmar el pago.'
+    message.value = (err as { message?: string }).message || 'Ocurrió un error al confirmar el pago.'
   }
 })
 
-const goHome = () => router.push({ name: 'home' })
-const goLogin = () => router.push({ name: 'login' })
-
-const resendEmail = async () => {
-  if (!clientTxId.value || sending.value) return
+async function resend() {
+  if (sending.value) return
   sending.value = true
-  resendOk.value = false
-  resendError.value = ''
   try {
     await paymentService.resendWelcome(clientTxId.value)
-    resendOk.value = true
-  } catch (err: unknown) {
-    const e = err as { message?: string }
-    resendError.value = e.message || 'Error al reenviar el correo.'
+    resendState.value = 'ok'
+  } catch {
+    resendState.value = 'error'
   } finally {
     sending.value = false
   }
 }
+
+async function copyPassword() {
+  if (!result.value?.plainPassword) return
+  try {
+    await navigator.clipboard.writeText(result.value.plainPassword)
+    copied.value = true
+    setTimeout(() => (copied.value = false), 2000)
+  } catch { /* sin permiso de portapapeles: la clave sigue visible */ }
+}
 </script>
 
 <template>
-  <AuthLayout title="Confirmación de pago" :subtitle="message || 'Estamos confirmando tu transacción...'">
-    <div class="payment-state">
-      <div v-if="status === 'loading'" class="payment-state__spinner" aria-hidden="true" />
-      <div v-else-if="status === 'success'" class="payment-state__icon payment-state__icon--success">
-        <i class="fa-solid fa-check" />
-      </div>
-      <div v-else class="payment-state__icon payment-state__icon--error">
-        <i class="fa-solid fa-xmark" />
+  <main class="result">
+    <RouterLink :to="{ name: 'home' }" class="result__brand" aria-label="Scarlett Cordova, inicio"><BrandWordmark size="sm" /></RouterLink>
+
+    <section v-if="status === 'loading'" class="card card--center" aria-live="polite">
+      <span class="spinner" aria-hidden="true" />
+      <h1 class="title">Confirmando tu pago…</h1>
+      <p>No cierres esta pantalla.</p>
+    </section>
+
+    <section v-else-if="status === 'success'" class="card" aria-live="polite">
+      <span class="badge" aria-hidden="true">✓</span>
+      <h1 class="title">Pago <span>confirmado.</span></h1>
+      <p class="lead">
+        Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.
+        <template v-if="result?.email"> Te enviamos todo a <strong>{{ result.email }}</strong>.</template>
+      </p>
+
+      <div v-if="result?.plainPassword" class="creds">
+        <p class="creds__tag">Tu acceso</p>
+        <p><span>Correo</span><strong>{{ result.email }}</strong></p>
+        <p><span>Contraseña</span><strong class="mono">{{ result.plainPassword }}</strong></p>
+        <button type="button" class="creds__copy" @click="copyPassword">{{ copied ? 'Copiada ✓' : 'Copiar contraseña' }}</button>
+        <small>Cámbiala cuando entres por primera vez.</small>
       </div>
 
-      <div v-if="credentials" class="payment-state__creds">
-        <p class="payment-state__creds-label">Tus credenciales de acceso:</p>
-        <div class="payment-state__creds-box">
-          <div class="payment-state__creds-row">
-            <span class="payment-state__creds-key">Correo</span>
-            <span class="payment-state__creds-value">{{ credentials.email }}</span>
-          </div>
-          <div class="payment-state__creds-row">
-            <span class="payment-state__creds-key">Contraseña</span>
-            <span class="payment-state__creds-value">{{ credentials.plainPassword }}</span>
-          </div>
-        </div>
-        <p class="payment-state__creds-hint">
-          Te recomendamos cambiar tu contraseña después de iniciar sesión.
-        </p>
+      <h2 class="subtitle">Lo que sigue</h2>
+      <ol class="steps">
+        <li><span>1</span><div><strong>Scarlett revisa tu formulario</strong><p>Lee tus respuestas antes de armar tu plan.</p></div></li>
+        <li><span>2</span><div><strong>Te escribimos por WhatsApp</strong><p>Para tu evaluación inicial.</p></div></li>
+        <li><span>3</span><div><strong>Recibes tu plan de la Fase 1</strong><p>Cuatro semanas pensadas para ti.</p></div></li>
+      </ol>
+
+      <RouterLink :to="{ name: 'login' }" class="pill">Entrar a mi cuenta <span aria-hidden="true">→</span></RouterLink>
+
+      <div class="resend">
+        <span>¿No te llegó el correo?</span>
+        <button type="button" :disabled="sending" @click="resend">{{ sending ? 'Enviando…' : 'Reenviarlo' }}</button>
+        <p v-if="resendState === 'ok'" role="status">Listo, revisa tu bandeja y la carpeta de spam.</p>
+        <p v-if="resendState === 'error'" role="alert">No pudimos reenviarlo. Escríbenos a team@scarlettcordova.com.</p>
       </div>
 
-      <div v-if="status === 'success'" class="payment-state__resend">
-        <p class="payment-state__resend-label">¿No te llegó el correo?</p>
-        <button type="button" class="payment-state__resend-btn" :disabled="sending" @click="resendEmail">
-          <span v-if="sending">Enviando…</span>
-          <span v-else>Reenviar correo</span>
-        </button>
-        <p v-if="resendOk" class="payment-state__resend-ok">Correo reenviado correctamente</p>
-        <p v-if="resendError" class="payment-state__resend-error">{{ resendError }}</p>
+      <div class="sign">
+        <img :src="photo" alt="" width="56" height="56" />
+        <p><strong>Con amor, Scarlett</strong><br /><span>@scarlettcordova9</span></p>
       </div>
+    </section>
 
-      <AuthSubmit v-if="status !== 'loading'" :loading="false" @click="credentials ? goLogin() : goHome()">
-        {{ credentials ? 'Iniciar sesión' : 'Volver al inicio' }}
-      </AuthSubmit>
-    </div>
-  </AuthLayout>
+    <section v-else class="card" role="alert">
+      <span class="badge badge--error" aria-hidden="true">!</span>
+      <h1 class="title">No pudimos <span>confirmarlo.</span></h1>
+      <p class="lead">{{ message }}</p>
+      <a class="pill" href="mailto:team@scarlettcordova.com">Escribir a soporte</a>
+      <RouterLink :to="{ name: 'coaching' }" class="link">Volver a las asesorías</RouterLink>
+    </section>
+  </main>
 </template>
 
-<style lang="scss" scoped>
-.payment-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
+<style scoped lang="scss">
+$ink: #12110f;
+$orange: $lpb-green;
+$lime: $lpb-gold;
+$paper: $lpb-paper;
+$display: 'Montserrat', $font-sans;
+
+.result {
+  min-height: 100svh; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) 16px calc(2rem + env(safe-area-inset-bottom));
+  background: radial-gradient(120% 60% at 50% 0%, #2a1612 0%, $ink 60%); color: $paper; font-family: $font-sans;
+  &__brand { align-self: flex-start; color: $paper; }
 }
 
-.payment-state__spinner {
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 3px solid rgba($lpb-green, 0.2);
-  border-top-color: $lpb-green;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.card {
+  width: min(100%, 520px); background: $paper; color: $ink; border-radius: 28px; padding: 1.75rem 1.25rem 2rem;
+  display: flex; flex-direction: column; gap: 1.1rem;
+  p { margin: 0; line-height: 1.6; }
+  &--center { align-items: center; text-align: center; }
 }
 
-.payment-state__icon {
-  width: 3.5rem;
-  height: 3.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  font-size: 1.5rem;
+.badge { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: $lime; color: $ink; font-family: $display; font-weight: 900; font-size: 1.6rem;
+  &--error { background: $orange; color: $lpb-white; } }
+.title { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(2rem, 9vw, 2.8rem); span { color: $orange; } }
+.lead { color: rgba($ink, .78); font-size: 1.02rem; }
+.subtitle { margin: .5rem 0 0; font-family: $display; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: rgba($ink, .6); }
 
-  &--success {
-    background: $alert-success-bg;
-    color: $alert-success;
-  }
+.creds { background: $ink; color: $paper; border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .5rem;
+  &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: $lime; }
+  p { display: flex; flex-direction: column; span { font-size: .78rem; color: rgba($paper, .6); } strong { font-size: 1.02rem; word-break: break-all; } }
+  .mono { font-family: ui-monospace, Menlo, monospace; letter-spacing: .04em; }
+  &__copy { align-self: flex-start; min-height: 44px; padding: .6rem 1.1rem; border-radius: 999px; border: 1.5px solid rgba($paper, .5); background: none; color: $paper; font: inherit; font-weight: 600; cursor: pointer; &:hover { background: rgba($paper, .1); } }
+  small { color: rgba($paper, .6); font-size: .8rem; } }
 
-  &--error {
-    background: $alert-error-bg;
-    color: $alert-error;
-  }
-}
+.steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .75rem;
+  li { display: flex; gap: .85rem; align-items: flex-start; background: $lpb-cream; border-radius: 18px; padding: .9rem 1rem; }
+  span { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; background: $ink; color: $lime; font-family: $display; font-weight: 900; display: grid; place-items: center; }
+  strong { font-weight: 700; } p { font-size: .92rem; color: rgba($ink, .7); } }
 
-.payment-state__creds {
-  width: 100%;
-  text-align: center;
-}
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px;
+  background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .9rem; text-transform: uppercase; letter-spacing: .04em; text-decoration: none;
+  box-shadow: 0 14px 34px -14px rgba($orange, .7); &:hover { background: #ff6a4f; } &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; } }
+.link { align-self: center; color: $ink; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 
-.payment-state__creds-label {
-  font-family: $font-sans;
-  font-size: 0.85rem;
-  color: $lpb-muted;
-  margin: 0 0 0.75rem;
-}
+.resend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem; font-size: .92rem; color: rgba($ink, .7);
+  button { background: none; border: 0; padding: .5rem .25rem; min-height: 44px; font: inherit; font-weight: 700; color: $orange; text-decoration: underline; cursor: pointer; &:disabled { opacity: .6; } }
+  p { flex-basis: 100%; text-align: center; font-size: .85rem; } }
 
-.payment-state__creds-box {
-  background: rgba($lpb-green, 0.06);
-  border: 1px solid rgba($lpb-green, 0.15);
-  border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
+.sign { display: flex; align-items: center; gap: .85rem; background: $ink; color: $paper; border-radius: 18px; padding: .9rem 1rem;
+  img { border-radius: 50%; } span { color: $lime; } }
 
-.payment-state__creds-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.payment-state__creds-key {
-  font-family: $font-mono;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: $lpb-muted;
-}
-
-.payment-state__creds-value {
-  font-family: $font-mono;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: $lpb-graphite;
-}
-
-.payment-state__creds-hint {
-  font-family: $font-sans;
-  font-size: 0.7rem;
-  color: $lpb-muted;
-  margin: 0.5rem 0 0;
-}
-
-.payment-state__resend {
-  text-align: center;
-}
-
-.payment-state__resend-label {
-  font-family: $font-sans;
-  font-size: 0.8rem;
-  color: $lpb-muted;
-  margin: 0 0 0.5rem;
-}
-
-.payment-state__resend-btn {
-  font-family: $font-sans;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: $lpb-green-deep;
-  background: none;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 0.5rem 1.25rem;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-
-  &:hover:not(:disabled) {
-    background: $lpb-green-deep;
-    color: $lpb-white;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.payment-state__resend-ok {
-  font-family: $font-sans;
-  font-size: 0.75rem;
-  color: $alert-success;
-  margin: 0.5rem 0 0;
-}
-
-.payment-state__resend-error {
-  font-family: $font-sans;
-  font-size: 0.75rem;
-  color: $alert-error;
-  margin: 0.5rem 0 0;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+.spinner { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid rgba($orange, .2); border-top-color: $orange; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+@media (min-width: 760px) { .result { padding-top: 2rem; } .card { padding: 2.5rem; } }
 </style>
