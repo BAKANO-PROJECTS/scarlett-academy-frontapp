@@ -20,7 +20,7 @@ const showSkeleton = computed(() => props.loading || isHydrating.value)
 
 const pageTitle = computed(() => {
   const titles: Record<string, string> = {
-    dashboard: 'Inicio',
+    dashboard: 'Mi asesoría',
     courses: 'Mis cursos',
     'course-detail': 'Curso',
     lesson: 'Clase',
@@ -94,7 +94,8 @@ const todayLabel = computed(() => {
 }
 
 .page-header__title {
-  @include display(1.5rem, 2.1rem);
+  font-family: 'Montserrat', $font-sans; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1;
+  font-size: clamp(1.5rem, 6vw, 2rem);
   color: $lpb-black;
   margin: 0;
 }

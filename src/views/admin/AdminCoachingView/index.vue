@@ -234,7 +234,7 @@ onMounted(load)
 <style lang="scss" scoped>
 .coach {
   display: flex; flex-direction: column; gap: 1.5rem; font-family: $font-sans; color: $lpb-graphite;
-  &__title { font-family: $font-display; font-size: 2rem; color: $lpb-black; margin: 0; }
+  &__title { font-family: 'Montserrat', $font-sans; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(1.8rem, 7vw, 2.4rem); color: $lpb-black; margin: 0; }
   &__lede, &__muted { color: $lpb-muted; font-size: .9rem; }
   &__alert { padding: .75rem 1rem; border-radius: .5rem; font-size: .9rem;
     &--error { background: $alert-error-bg; color: $alert-error; }
@@ -243,7 +243,7 @@ onMounted(load)
   &__card-title { font-size: 1.05rem; color: $lpb-black; margin: 0 0 1rem; display: flex; align-items: center; gap: .75rem; }
   &__badge { background: $lpb-green; color: $lpb-white; font-size: .75rem; padding: .2rem .6rem; border-radius: 999px; }
   &__prices { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
-  &__plan { flex: 1 1 220px; display: flex; flex-direction: column; gap: .6rem; background: $lpb-cream; border-radius: .75rem; padding: 1rem; }
+  &__plan { flex: 1 1 220px; display: flex; flex-direction: column; gap: .6rem; > .coach__field { flex: none; } background: $lpb-cream; border-radius: .75rem; padding: 1rem; }
   &__plan-name { font-weight: 600; color: $lpb-black; margin: 0; small { color: $lpb-muted; font-weight: 400; } }
   &__field--date { flex-basis: 100%; small { color: $lpb-muted; font-size: .78rem; } }
   &__field { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 160px;

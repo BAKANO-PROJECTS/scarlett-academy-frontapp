@@ -347,9 +347,8 @@ function logout() {
 }
 
 .admin__title {
-  font-family: $font-display;
-  font-size: 1.5rem;
-  font-weight: 400;
+  font-family: 'Montserrat', $font-sans; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1;
+  font-size: 1.3rem;
   color: $lpb-black;
   margin: 0;
 }
