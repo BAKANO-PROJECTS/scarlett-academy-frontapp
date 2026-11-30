@@ -317,11 +317,11 @@ $display: 'Montserrat', $font-sans;
   p { color: rgba($ink, .72); font-size: .95rem; }
 }
 .ebook {
-  display: flex; gap: 1.25rem; align-items: center; margin-top: 3rem; background: $ink; color: $paper; border-radius: 28px; padding: 1.25rem;
-  img { width: 6.5rem; height: 6.5rem; border-radius: 20px; object-fit: cover; flex-shrink: 0; }
+  display: flex; flex-direction: column; gap: 1.25rem; margin-top: 3rem; background: $ink; color: $paper; border-radius: 28px; padding: 1.25rem;
+  img { width: 100%; aspect-ratio: 16 / 10; border-radius: 20px; object-fit: cover; object-position: center 25%; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.1rem; margin: .35rem 0; }
   p:not(.kicker) { color: rgba($paper, .78); font-size: .92rem; }
-  .text-cta { margin-top: .5rem; }
+  .text-cta { margin-top: .5rem; width: fit-content; }
 }
 
 .pillars { display: flex; flex-direction: column; gap: 1rem; }
@@ -400,7 +400,7 @@ $display: 'Montserrat', $font-sans;
 @media (min-width: 760px) {
   .plans { flex-direction: row; align-items: stretch; > * { flex: 1 1 0; } }
   .answers { flex-direction: row; flex-wrap: wrap; > * { flex: 1 1 calc(50% - .75rem); } }
-  .ebook img { width: 9rem; height: 9rem; }
+  .ebook { flex-direction: row; align-items: center; img { width: 10rem; height: 10rem; aspect-ratio: auto; flex-shrink: 0; } }
   .pillars { flex-direction: row; flex-wrap: wrap; > * { flex: 1 1 calc(50% - 1rem); } }
   .bar { padding-inline: max(16px, calc((100% - 1200px) / 2)); }
 }
