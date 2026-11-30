@@ -337,26 +337,27 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
               <input id="f-weight" v-model.number="basics.weightKg" name="weight" type="text" inputmode="decimal" pattern="\d{2,3}([.,]\d)?" required enterkeyhint="next" />
             </div>
           </div>
-          <div class="field-row">
-            <div class="field field--wide">
+          <div class="field">
               <label for="f-country">País</label>
               <div class="flags" role="group" aria-label="Países más elegidos">
                 <button v-for="c in QUICK_COUNTRIES" :key="c.code" type="button" class="flags__btn" :class="{ 'is-on': countryCode === c.code }" :aria-pressed="countryCode === c.code" @click="countryCode = c.code">
                   <span class="flags__flag" aria-hidden="true">{{ c.flag }}</span><span>{{ c.name }}</span>
                 </button>
               </div>
-              <div class="select">
-                <select id="f-country" v-model="countryCode" name="country" autocomplete="country" required>
-                  <option v-for="c in COUNTRIES" :key="c.code" :value="c.code">{{ c.flag }}  {{ c.name }}</option>
-                </select>
-              </div>
-            </div>
-            <div class="field field--wide">
+              <select id="f-country" v-model="countryCode" class="country" name="country" autocomplete="country" required>
+                <button type="button" class="country__button"><selectedcontent></selectedcontent></button>
+                <option v-for="c in COUNTRIES" :key="c.code" :value="c.code" class="country__option">
+                  <span class="country__flag" aria-hidden="true">{{ c.flag }}</span>
+                  <span class="country__name">{{ c.name }}<span class="visually-hidden">,</span></span>
+                  <span class="country__dial">+{{ c.dial }}</span>
+                </option>
+              </select>
+          </div>
+          <div class="field">
               <label for="f-city">Ciudad</label>
               <input id="f-city" v-model.trim="basics.city" name="city" list="f-city-list" autocomplete="address-level2" placeholder="Escribe y elige" required enterkeyhint="next" aria-describedby="f-city-hint" />
               <datalist id="f-city-list"><option v-for="c in country.cities" :key="c" :value="c" /></datalist>
               <small id="f-city-hint">¿No está tu ciudad? Escríbela igual.</small>
-            </div>
           </div>
           <div class="field">
             <label for="f-whatsapp">WhatsApp</label>
@@ -592,11 +593,27 @@ $display: 'Montserrat', $font-sans;
     &:focus-visible { outline: 3px solid rgba($orange, .5); outline-offset: 2px; } }
   &__flag { font-size: 1.9rem; line-height: 1; } }
 @media (prefers-reduced-motion: reduce) { .flags__btn { transition: none; } }
-.select { position: relative;
-  select { appearance: none; width: 100%; min-height: 54px; padding: .85rem 2.75rem .85rem 1rem; border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; color: $ink;
-    font: inherit; font-size: max(1rem, 1em); cursor: pointer;
-    &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; } }
-  &::after { content: ''; position: absolute; right: 1.1rem; top: 50%; width: .6rem; height: .6rem; border-right: 2px solid $ink; border-bottom: 2px solid $ink; transform: translateY(-70%) rotate(45deg); pointer-events: none; } }
+/* Selector de país: <select> personalizable nativo; en Firefox queda el selector del sistema. */
+.country { width: 100%; min-height: 58px; border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; color: $ink;
+  font: inherit; font-size: max(1rem, 1em); padding: .6rem 1rem; cursor: pointer;
+  &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; } }
+@supports (appearance: base-select) {
+  .country, .country::picker(select) { appearance: base-select; }
+  .country { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1rem; }
+  .country::picker-icon { color: $ink; transition: rotate .2s; }
+  .country:open::picker-icon { rotate: 180deg; }
+  .country__button { display: contents; }
+  .country selectedcontent { display: flex; align-items: center; gap: .75rem; font-weight: 700; }
+  .country selectedcontent .country__dial { margin-left: auto; }
+  .country::picker(select) { border: 0; border-radius: 22px; padding: .5rem; margin-top: .4rem; background: $lpb-white;
+    box-shadow: 0 24px 60px -18px rgba($ink, .45); max-height: min(60vh, 440px); width: anchor-size(width); }
+  .country__option { display: flex; align-items: center; gap: .85rem; padding: .7rem .85rem; border-radius: 14px; font-weight: 600; cursor: pointer;
+    &:hover, &:focus-visible { background: $cream; outline: none; }
+    &:checked { background: $ink; color: $paper; .country__dial { color: $lime; } }
+    &::checkmark { display: none; } }
+  .country__flag { font-size: 1.6rem; line-height: 1; }
+  .country__dial { margin-left: auto; font-size: .85rem; font-weight: 700; color: rgba($ink, .55); }
+}
 .phone { display: flex; align-items: stretch; border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; overflow: hidden;
   &:focus-within { outline: 3px solid rgba($orange, .35); border-color: $orange; }
   &__code { display: flex; align-items: center; padding: 0 .9rem; background: $cream; font-weight: 700; white-space: nowrap; font-size: .98rem; }
