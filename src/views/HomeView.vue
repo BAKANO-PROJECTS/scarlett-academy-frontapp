@@ -238,10 +238,10 @@ const FAQS = computed(() => [
 </template>
 
 <style scoped lang="scss">
-$ink: #12110f;
-$warm: #2a1612;
-$orange: $lpb-green; // #FF4B2B
-$lime: $lpb-gold; // #D7FF45
+$ink: #5E0B15;
+$warm: #7C1A26;
+$orange: $lpb-green; // #90323D
+$lime: $lpb-gold; // #D9CAB3
 $paper: $lpb-paper;
 $display: 'Montserrat', $font-sans;
 
@@ -263,7 +263,7 @@ $display: 'Montserrat', $font-sans;
 .display {
   font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
   font-size: clamp(3rem, 12.5vw, 6rem); text-wrap: balance;
-  span { color: $orange; }
+  span { color: $lpb-bronze; }
 }
 .display--md { font-size: clamp(2.3rem, 9vw, 4.4rem); margin-bottom: 2rem; }
 
@@ -273,7 +273,7 @@ $display: 'Montserrat', $font-sans;
   background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
   box-shadow: 0 14px 34px -14px rgba($orange, .7);
   transition: transform .2s ease, background .2s ease;
-  &:hover { background: #ff6a4f; transform: translateY(-2px); }
+  &:hover { background: #A8414D; transform: translateY(-2px); }
   &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; }
 }
 .pill--ghost { background: transparent; color: $paper; box-shadow: inset 0 0 0 1.5px rgba($paper, .5); &:hover { background: rgba($paper, .08); } }
@@ -299,7 +299,7 @@ $display: 'Montserrat', $font-sans;
 .blob {
   position: absolute; top: 6%; right: -4%;
   width: 7.5rem; height: 7.5rem; border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
-  background: $lime; color: $ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: $lpb-bronze; color: $ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   transform: rotate(-10deg); box-shadow: 0 10px 30px -10px rgba($lime, .6);
   strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; letter-spacing: -.04em; }
   span { font-family: $display; font-weight: 800; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; margin-top: .2rem; }
@@ -307,6 +307,7 @@ $display: 'Montserrat', $font-sans;
 
 /* Bandas */
 .band { padding-block: clamp(4rem, 10vw, 7rem); }
+.band--light .display span, .ebook h3 span { color: $orange; }
 .band--light { background: $paper; color: $ink; .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; } }
 .band__lead { margin: -1rem 0 2rem; color: rgba($ink, .7); max-width: 50ch; }
 

@@ -2,20 +2,27 @@
 // Scarlett Cordova — tokens compartidos con el funnel del ebook.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Marca
-$lpb-green:        #FF4B2B;
-$lpb-green-dark:   #D83B21;
-$lpb-green-deep:   #A72D1B;
-$lpb-black:        #12110F;
-$lpb-ink:          #1E1C19;
-$lpb-graphite:     #4E4943;
-$lpb-muted:        #6D655E;
-$lpb-light:        #FFFAF4;
-$lpb-surface:      #FFFAF4;
-$lpb-cream:        #F3EDE4;
-$lpb-paper:        #FFFAF4;
+// Paleta de Scarlett (coolors 5e0b15-90323d-d9cab3-bc8034-8c7a6b)
+$lpb-bordeaux:     #5E0B15; // Night Bordeaux: fondos oscuros y texto principal
+$lpb-rose:         #90323D; // Burnt Rose: botones y acentos sobre claro
+$lpb-oak:          #D9CAB3; // Pale Oak: acentos chicos sobre bordeaux, líneas
+$lpb-bronze:       #BC8034; // Bronze: palabras destacadas sobre bordeaux, sello de precio
+$lpb-taupe:        #8C7A6B; // Dusty Taupe: bordes de campos
+
+// Marca (nombres históricos: "green" es el acento principal)
+$lpb-green:        $lpb-rose;
+$lpb-green-dark:   #7A2531;
+$lpb-green-deep:   $lpb-bordeaux;
+$lpb-black:        $lpb-bordeaux;
+$lpb-ink:          #4A0811;
+$lpb-graphite:     #4D3B33;
+$lpb-muted:        #7A6A5D; // taupe un poco más oscuro para texto (4.6:1 sobre claro)
+$lpb-light:        #F7F1E8;
+$lpb-surface:      #F7F1E8;
+$lpb-cream:        #EDE3D3;
+$lpb-paper:        #F7F1E8;
 $lpb-white:        #FFFFFF;
-$lpb-line:         #DED5CB;
+$lpb-line:         $lpb-oak;
 
 // Legacy aliases (compat con scaffold inicial — no romper imports antiguos)
 $primary:          $lpb-green;
@@ -27,13 +34,13 @@ $text-light:       $lpb-white;
 $text-secondary:   $lpb-muted;
 
 // Acentos vibrantes adicionales (armonía editorial ampliada)
-$lpb-gold:         #D7FF45;
-$lpb-amber:        #D7FF45;
+$lpb-gold:         $lpb-oak;   // antes lima: acentos chicos sobre bordeaux (8.5:1)
+$lpb-amber:        $lpb-bronze;
 
 // Alert colors
 $alert-warning:    #F59E0B;
 $alert-info:       #3B82F6;
-$alert-success:    $lpb-green;
+$alert-success:    #2F7A3A;
 $alert-error:      #EF4444;
 $alert-warning-bg: rgba($alert-warning, 0.1);
 $alert-info-bg:    rgba($alert-info, 0.1);

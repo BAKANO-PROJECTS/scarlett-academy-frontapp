@@ -37,7 +37,7 @@ defineProps<{ size?: 'sm' | 'md' | 'lg'; variant?: 'full' | 'mono' }>()
   text-transform: uppercase;
   letter-spacing: -0.03em;
 
-  &--accent { color: $lpb-green; }
+  &--accent { color: var(--wordmark-accent, #{$lpb-bronze}); }
 }
 
 .wordmark__mono {

@@ -10,7 +10,7 @@ import { INSTAGRAM_URL } from '@/config/site'
   </footer>
 </template>
 <style scoped lang="scss">
-.site-footer { padding: 3.5rem 6% calc(5.5rem + env(safe-area-inset-bottom)); background: #12110f; color: $lpb-paper; }
+.site-footer { padding: 3.5rem 6% calc(5.5rem + env(safe-area-inset-bottom)); background: #5E0B15; color: $lpb-paper; }
 .site-footer__top, .site-footer__bottom { max-width: 1280px; margin-inline: auto; display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
 .site-footer__top { padding-bottom: 3rem; p { font-family: $font-display; font-size: 1.2rem; font-style: italic; color: rgba($lpb-paper, .6); } > a:last-child { font-size: .8rem; } }
 .site-footer__bottom { padding-top: 1.6rem; font-size: .7rem; color: rgba($lpb-paper, .6); nav { display: flex; gap: 2rem; flex-wrap: wrap; } }

@@ -490,10 +490,10 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
 </template>
 
 <style scoped lang="scss">
-$ink: #12110f;
-$warm: #2a1612;
-$orange: $lpb-green; // #FF4B2B
-$lime: $lpb-gold; // #D7FF45
+$ink: #5E0B15;
+$warm: #7C1A26;
+$orange: $lpb-green; // #90323D
+$lime: $lpb-gold; // #D9CAB3
 $paper: $lpb-paper;
 $cream: $lpb-cream;
 $display: 'Montserrat', $font-sans;
@@ -509,7 +509,7 @@ $display: 'Montserrat', $font-sans;
 .display {
   font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
   font-size: clamp(2.9rem, 12vw, 5.6rem); text-wrap: balance;
-  span { color: $orange; }
+  span { color: $lpb-bronze; }
 }
 .display--md { font-size: clamp(2.3rem, 9vw, 4.2rem); }
 
@@ -519,7 +519,7 @@ $display: 'Montserrat', $font-sans;
   min-height: 56px; padding: 1rem 1.75rem; border: 0; border-radius: 999px; cursor: pointer;
   background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
   box-shadow: 0 14px 34px -14px rgba($orange, .7); transition: background .2s ease, transform .2s ease;
-  &:hover:not(:disabled) { background: #ff6a4f; transform: translateY(-2px); }
+  &:hover:not(:disabled) { background: #A8414D; transform: translateY(-2px); }
   &:disabled { opacity: .6; cursor: progress; }
 }
 .ghost-link { background: none; border: 0; font: inherit; font-weight: 600; font-size: .95rem; color: rgba($ink, .7); min-height: 48px; padding-inline: .25rem; cursor: pointer; &:hover { color: $ink; } }
@@ -539,6 +539,7 @@ $display: 'Montserrat', $font-sans;
 }
 
 /* Planes */
+.plans .display span { color: $orange; }
 .plans {
   width: 100%; max-width: none; padding-inline: max(16px, calc((100% - 1200px) / 2)); background: $paper; color: $ink;
   &__lead { color: rgba($ink, .7); margin: 1rem 0 2rem; max-width: 50ch; }
@@ -560,7 +561,7 @@ $display: 'Montserrat', $font-sans;
     font-family: $display; font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; &:hover { background: #2b2926; } }
   &--vip { background: $ink; color: $paper;
     .plan__tag { color: $lime; } .plan__after, .plan__for, ul { color: rgba($paper, .78); } ul li::before { color: $lime; }
-    .plan__cta { background: $orange; color: $lpb-white; &:hover { background: #ff6a4f; } } }
+    .plan__cta { background: $orange; color: $lpb-white; &:hover { background: #A8414D; } } }
 }
 
 /* Formulario */
@@ -583,7 +584,7 @@ $display: 'Montserrat', $font-sans;
   label { font-size: .88rem; font-weight: 700; }
   small { color: rgba($ink, .6); font-size: .8rem; }
   input, textarea { font: inherit; font-size: max(1rem, 1em); padding: .85rem 1rem; min-height: 54px; width: 100%; box-sizing: border-box;
-    border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; color: $ink;
+    border: 1.5px solid #8C7A6B; border-radius: 16px; background: $lpb-white; color: $ink;
     &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; }
     &:user-invalid { border-color: $alert-error; } }
   textarea { resize: vertical; }
@@ -602,7 +603,7 @@ $display: 'Montserrat', $font-sans;
   &__flag { font-size: 1.9rem; line-height: 1; } }
 @media (prefers-reduced-motion: reduce) { .flags__btn { transition: none; } }
 /* Selector de país: <select> personalizable nativo; en Firefox queda el selector del sistema. */
-.country { width: 100%; min-height: 58px; border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; color: $ink;
+.country { width: 100%; min-height: 58px; border: 1.5px solid #8C7A6B; border-radius: 16px; background: $lpb-white; color: $ink;
   font: inherit; font-size: max(1rem, 1em); padding: .6rem 1rem; cursor: pointer;
   &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; } }
 @supports (appearance: base-select) {
@@ -648,7 +649,7 @@ $display: 'Montserrat', $font-sans;
   .country__flag { font-size: 1.6rem; line-height: 1; }
   .country__dial { margin-left: auto; font-size: .85rem; font-weight: 700; color: rgba($ink, .55); }
 }
-.phone { display: flex; align-items: stretch; border: 1.5px solid #b9b0a6; border-radius: 16px; background: $lpb-white; overflow: hidden;
+.phone { display: flex; align-items: stretch; border: 1.5px solid #8C7A6B; border-radius: 16px; background: $lpb-white; overflow: hidden;
   &:focus-within { outline: 3px solid rgba($orange, .35); border-color: $orange; }
   &__code { display: flex; align-items: center; padding: 0 .9rem; background: $cream; font-weight: 700; white-space: nowrap; font-size: .98rem; }
   input { border: 0 !important; border-radius: 0 !important; outline: none !important; min-width: 0; flex: 1; } }

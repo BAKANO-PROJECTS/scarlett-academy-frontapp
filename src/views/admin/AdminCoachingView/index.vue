@@ -295,7 +295,7 @@ onMounted(load)
   summary { cursor: pointer; font-weight: 700; min-height: 36px; display: flex; align-items: center; } }
 .pe__ex { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 0; & + & { border-top: 1px dashed rgba($lpb-black, .12); } }
 .pe__field { flex: 1 1 200px; display: flex; flex-direction: column; gap: .25rem; font-size: .75rem; font-weight: 700; color: $lpb-graphite;
-  input, textarea { font: inherit; font-size: max(1rem, 1em); font-weight: 400; padding: .55rem .7rem; min-height: 44px; border: 1px solid #8a827a; border-radius: .5rem; background: $lpb-white; color: $lpb-black; width: 100%; box-sizing: border-box; }
+  input, textarea { font: inherit; font-size: max(1rem, 1em); font-weight: 400; padding: .55rem .7rem; min-height: 44px; border: 1px solid #8C7A6B; border-radius: .5rem; background: $lpb-white; color: $lpb-black; width: 100%; box-sizing: border-box; }
   &--short { flex: 0 1 140px; } &--wide { flex-basis: 100%; } }
 .pe__msg { font-weight: 600; }
 .coach {
@@ -314,11 +314,11 @@ onMounted(load)
   &__field--date { flex-basis: 100%; small { color: $lpb-muted; font-size: .78rem; } }
   &__field { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 160px;
     label { font-size: .8rem; font-weight: 600; }
-    input { font: inherit; font-size: max(1rem, 1em); padding: .6rem .75rem; min-height: 44px; border: 1px solid #8a827a; border-radius: .5rem; } }
+    input { font: inherit; font-size: max(1rem, 1em); padding: .6rem .75rem; min-height: 44px; border: 1px solid #8C7A6B; border-radius: .5rem; } }
   &__btn { background: $lpb-black; color: $lpb-white; border: 0; border-radius: 999px; padding: .7rem 1.25rem; min-height: 44px; font: inherit; font-size: .85rem; cursor: pointer;
     &:hover:not(:disabled) { background: $lpb-green; } &:disabled { opacity: .6; } }
   &__toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; .coach__card-title { margin: 0; } }
-  &__filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; select { font: inherit; padding: .5rem .75rem; min-height: 40px; border-radius: .5rem; border: 1px solid #8a827a; } }
+  &__filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; select { font: inherit; padding: .5rem .75rem; min-height: 40px; border-radius: .5rem; border: 1px solid #8C7A6B; } }
   &__check { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; }
   &__table-wrap { overflow-x: auto; }
   &__table { width: 100%; border-collapse: collapse; font-size: .85rem;
