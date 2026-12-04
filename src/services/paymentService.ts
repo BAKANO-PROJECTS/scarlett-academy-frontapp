@@ -55,9 +55,10 @@ class PaymentService extends APIBase {
     return this.post<ApiResponse<PaymentBoxConfig>>('payments/prepare-box', payload)
   }
 
-  async confirmPayment(id: string, clientTransactionId: string) {
+  /** `ctoken` llega en la URL de respuesta cuando Payphone tokeniza la tarjeta. */
+  async confirmPayment(id: string, clientTransactionId: string, ctoken?: string) {
     return this.get<ApiResponse<ConfirmPaymentResponse>>('payments/confirm', undefined, {
-      params: { id, clientTransactionId },
+      params: { id, clientTransactionId, ...(ctoken ? { ctoken } : {}) },
     })
   }
 
@@ -85,9 +86,23 @@ class PaymentService extends APIBase {
     return this.post<ApiResponse<{ canceled: number }>>('payments/cancel-pending', {})
   }
 
+  /** Renovación automática vigente (null si no tiene). */
+  async subscription() {
+    return this.get<ApiResponse<Renewal | null>>('payments/subscription')
+  }
+
   async cancelSubscription() {
     return this.post<ApiResponse<{ email: string; subscriptionStatus: string }>>('payments/cancel-subscription', {})
   }
+}
+
+export interface Renewal {
+  plan: string
+  amount: number
+  intervalMonths: number
+  status: 'active' | 'past_due'
+  nextChargeAt: string
+  card: string
 }
 
 export const paymentService = new PaymentService()

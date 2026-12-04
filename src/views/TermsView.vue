@@ -19,7 +19,7 @@ onMounted(() => {
           Volver al sitio
         </RouterLink>
         <h1>Términos y condiciones</h1>
-        <p class="legal__updated">Última actualización: 30 de noviembre de 2026</p>
+        <p class="legal__updated">Última actualización: 4 de diciembre de 2026</p>
       </header>
 
       <p>
@@ -64,11 +64,31 @@ onMounted(() => {
       </section>
 
       <section>
-        <h2>4. Pagos y devoluciones</h2>
+        <h2>4. Pagos, renovación automática y devoluciones</h2>
         <p>
-          Los pagos se procesan a través de PayPhone. Cada pago cubre el periodo del plan elegido; para continuar después
-          de ese periodo debes realizar un nuevo pago. Por tratarse de un servicio digital personalizado que empieza a
-          prepararse con tu formulario, no hay devoluciones ni reembolsos, ni totales ni parciales, una vez realizado el pago.
+          Los pagos se procesan a través de PayPhone. Cada pago cubre el periodo del plan elegido: un mes (Mensual),
+          seis meses (Semestral) o doce meses (Anual VIP).
+        </p>
+        <p>
+          <strong>Los planes se renuevan automáticamente.</strong> Antes de pagar ves el monto y la frecuencia del plan y
+          los aceptas marcando una casilla aparte, que no viene marcada. Si la aceptas, PayPhone guarda tu tarjeta de forma
+          segura (nosotros nunca vemos ni guardamos su número) y al terminar cada periodo cobramos el mismo monto que
+          pagaste, con la misma frecuencia: cada mes, cada 6 meses o cada año, hasta que canceles. Solo se cobra la
+          renovación de tu plan, nunca otros montos ni conceptos.
+        </p>
+        <p>
+          Te escribimos al correo registrado antes de cada renovación (3 días antes en el plan Mensual y 7 días antes en el
+          Semestral y el Anual VIP) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro.
+          Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
+        </p>
+        <p>
+          <strong>Puedes cancelar cuando quieras</strong>, desde tu cuenta en la sección Pagos o escribiendo a
+          team@scarlettcordova.com. Al cancelar borramos tu tarjeta guardada, no se hacen más cobros y conservas el
+          acceso hasta el final del periodo que ya pagaste. Para que no se cobre una renovación, cancela antes de su fecha.
+        </p>
+        <p>
+          Por tratarse de un servicio digital personalizado que empieza a prepararse con tu formulario, no hay devoluciones
+          ni reembolsos, ni totales ni parciales, una vez realizado un pago.
         </p>
       </section>
 

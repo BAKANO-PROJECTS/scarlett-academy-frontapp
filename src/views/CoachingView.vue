@@ -22,11 +22,15 @@ const SAVED_KEY = 'coaching-intake-saved'
 const flowOpen = ref(false)
 const MONTHS: Record<PlanId, number> = { monthly: 1, semester: 6, annual: 12 }
 const acceptedTerms = ref(false)
+/** Casilla aparte y sin marcar: Payphone exige consentimiento explícito para guardar la tarjeta y renovar. */
+const acceptedRecurring = ref(false)
+const EVERY: Record<PlanId, string> = { monthly: 'cada mes', semester: 'cada 6 meses', annual: 'cada año' }
 const route = useRoute()
 /** Llegó desde un correo de seguimiento: su formulario ya está guardado. */
 const resumed = ref(false)
 const coupon = ref<Coupon | null>(null)
 const termsBox = ref<HTMLInputElement | null>(null)
+const recurringBox = ref<HTMLInputElement | null>(null)
 
 const basics = reactive<IntakeBasics>({ name: '', age: null, heightCm: null, weightKg: null, city: '', country: '', whatsapp: '', email: '' })
 const answers = reactive<IntakeAnswers>({ goal: '', bodyResponse: '', experience: '', place: '', days: '', conditions: [], otherCondition: '', injuryDescription: '', hasMedicalAuthorization: false, food: '', blocker: '' })
@@ -230,11 +234,16 @@ async function preparePayment() {
     termsBox.value?.focus()
     return
   }
+  if (!acceptedRecurring.value) {
+    error.value = 'Autoriza la renovación automática para continuar.'
+    recurringBox.value?.focus()
+    return
+  }
   sending.value = true
   error.value = ''
   box.value = null
   try {
-    const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, coupon.value?.code)
+    const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code)
     box.value = data.data
     try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
     if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
@@ -470,6 +479,14 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             <input id="f-terms" ref="termsBox" v-model="acceptedTerms" type="checkbox" name="acceptedTerms" required />
             <label for="f-terms">Acepto los <RouterLink :to="{ name: 'terms' }" target="_blank">términos y condiciones</RouterLink></label>
           </div>
+          <div v-if="!box" class="terms">
+            <input id="f-recurring" ref="recurringBox" v-model="acceptedRecurring" type="checkbox" name="acceptedRecurring" required />
+            <label for="f-recurring">
+              Autorizo que mi tarjeta quede guardada de forma segura en PayPhone y que se cobren automáticamente
+              <strong>{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong> para renovar mi asesoría hasta que la cancele.
+              Te avisamos por correo antes de cada cobro y puedes cancelar cuando quieras desde tu cuenta (Pagos) o escribiendo a team@scarlettcordova.com.
+            </label>
+          </div>
           <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
           <div v-if="!box" class="intake__actions">
             <button v-if="!resumed" type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
@@ -478,7 +495,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             </button>
           </div>
           <div v-else class="intake__pay" role="status">
-            <p>Asesoría {{ selectedPlanCopy.name }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }}</p>
+            <p>Asesoría {{ selectedPlanCopy.name }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }} · se renueva {{ EVERY[plan] }}</p>
             <PayphoneBox :key="box.clientTransactionId" :config="box" @error="error = $event" />
             <small>Pago seguro con PayPhone. Visa · Mastercard · Diners · Discover</small>
           </div>
@@ -702,8 +719,9 @@ input:disabled + .option { opacity: .55; cursor: not-allowed; &:hover { border-c
   p { flex-basis: 100%; font-size: .92rem; margin: 0 0 .25rem; }
   input { width: 24px; height: 24px; accent-color: $ink; }
   label { font-size: .95rem; padding-block: .5rem; } }
-.terms { display: flex; align-items: center; gap: .65rem; font-size: .95rem;
-  input { width: 24px; height: 24px; flex-shrink: 0; accent-color: $orange; }
+.terms { display: flex; align-items: flex-start; gap: .65rem; font-size: .95rem;
+  // Arriba y no centrada: la casilla de renovación tiene un texto de varias líneas.
+  input { width: 24px; height: 24px; flex-shrink: 0; margin-top: .6rem; accent-color: $orange; }
   label { padding-block: .6rem; } a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; } }
 
 .visually-hidden { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }

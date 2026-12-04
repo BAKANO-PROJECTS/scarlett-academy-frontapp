@@ -26,7 +26,7 @@ const until = computed(() => result.value?.accessUntil
   : '')
 
 onMounted(async () => {
-  const { id, clientTransactionId } = route.query
+  const { id, clientTransactionId, ctoken } = route.query
   if (typeof id !== 'string' || typeof clientTransactionId !== 'string') {
     status.value = 'error'
     message.value = 'Los datos de la transacción no son válidos.'
@@ -34,7 +34,7 @@ onMounted(async () => {
   }
   clientTxId.value = clientTransactionId
   try {
-    const { data } = await paymentService.confirmPayment(id, clientTransactionId)
+    const { data } = await paymentService.confirmPayment(id, clientTransactionId, typeof ctoken === 'string' ? ctoken : undefined)
     result.value = data.data
     status.value = data.data.status === 'approved' ? 'success' : 'error'
     if (status.value === 'error') message.value = 'No pudimos confirmar tu pago. Si se hizo el cargo, escríbenos y lo revisamos.'

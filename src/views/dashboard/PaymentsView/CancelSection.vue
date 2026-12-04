@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import type { Renewal } from '@/services/paymentService'
+
 defineProps<{
+  renewal: Renewal | null
   isActive: boolean
   isCanceled: boolean
   cancelLoading: boolean
@@ -17,7 +20,15 @@ const emit = defineEmits<{
       <div>
         <h3 class="cancel__title">Cancelar suscripción</h3>
         <p class="cancel__text">
-          Puedes cancelar para que no se renueve automáticamente. Seguirás con acceso hasta el final de tu período pagado. <strong>No aplicamos reembolsos.</strong>
+          Puedes cancelar para que no se renueve automáticamente. Borramos tu tarjeta guardada y sigues con acceso hasta el final de tu período pagado. <strong>No aplicamos reembolsos.</strong>
+        </p>
+        <p v-if="renewal?.status === 'active'" class="cancel__text">
+          Próxima renovación: <strong>${{ renewal.amount }} USD</strong> el
+          {{ new Date(renewal.nextChargeAt).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }) }}
+          con tu {{ renewal.card }}.
+        </p>
+        <p v-else-if="renewal?.status === 'past_due'" class="cancel__text">
+          No pudimos cobrar tu última renovación y no la volveremos a intentar. Para seguir, vuelve a pagar tu asesoría.
         </p>
       </div>
       <button class="cancel__btn" :disabled="cancelLoading" @click="emit('cancel-subscription')">

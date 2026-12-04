@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { paymentService } from '@/services/paymentService'
+import { paymentService, type Renewal } from '@/services/paymentService'
 import { usePricing } from '@/composables/usePricing'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import PaymentAlerts from './PaymentAlerts.vue'
@@ -25,6 +25,7 @@ const showCancelPendingModal = ref(false)
 const showTransferModal = ref(false)
 
 const history = ref<PaymentItem[]>([])
+const renewal = ref<Renewal | null>(null)
 
 const whatsappNumber = (import.meta.env.VITE_ADMIN_WHATSAPP as string) || '593992019807'
 
@@ -124,6 +125,7 @@ async function cancelSubscription() {
   try {
     await paymentService.cancelSubscription()
     userStore.setUser({ subscriptionStatus: 'canceled' })
+    renewal.value = null
     success.value = 'Suscripción cancelada. Seguirás con acceso hasta el final del período pagado.'
     showCancelSubModal.value = false
   } catch (err: unknown) {
@@ -172,6 +174,7 @@ function goToWhatsApp() {
 onMounted(() => {
   loadPricing()
   loadHistory()
+  paymentService.subscription().then(({ data }) => { renewal.value = data.data }).catch(() => { /* sin renovación visible */ })
 })
 </script>
 
@@ -210,6 +213,7 @@ onMounted(() => {
     />
 
     <CancelSection
+      :renewal="renewal"
       :is-active="isActive"
       :is-canceled="isCanceled"
       :cancel-loading="cancelLoading"

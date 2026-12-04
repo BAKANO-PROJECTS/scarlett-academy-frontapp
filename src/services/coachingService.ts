@@ -72,8 +72,8 @@ class CoachingService extends APIBase {
     return this.post<ApiResponse<{ intakeId: string; suggestedPlan: PlanId }>>('coaching/intakes', payload)
   }
 
-  checkout(intakeId: string, plan: PlanId, acceptedTerms: boolean, coupon?: string) {
-    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, acceptedTerms, coupon })
+  checkout(intakeId: string, plan: PlanId, acceptedTerms: boolean, acceptedRecurring: boolean, coupon?: string) {
+    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, acceptedTerms, acceptedRecurring, coupon })
   }
 
   /** "Mi asesoría" de la clienta con sesión. */
