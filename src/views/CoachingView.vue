@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
-import { QUESTIONS, PLAN_COPY, INJURY_IDS, STEP_INSIGHTS, type PlanId, type Question } from '@/config/coaching'
+import { QUESTIONS, PLAN_COPY, COACHING_START, INJURY_IDS, STEP_INSIGHTS, type PlanId, type Question } from '@/config/coaching'
 import { coachingService, type Coupon, type IntakeAnswers, type IntakeBasics } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
@@ -270,11 +270,11 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
       <div class="hero__copy">
         <p class="kicker">Asesorías online con Scarlett Córdova</p>
         <h1 id="hero-title" class="display">Tu plan.<br /><span>Hecho para ti.</span></h1>
-        <p class="hero__lead">Respondes 7 preguntas y tu plan se arma según tus respuestas: nada es igual para todas.</p>
+        <p class="hero__lead">Arrancamos el <strong>{{ COACHING_START }}</strong>. Respondes 7 preguntas y tu plan se arma según tus respuestas: nada es igual para todas.</p>
         <a href="#formulario" class="pill" @click.prevent="startWith()">Empezar ahora <span aria-hidden="true">↘</span></a>
         <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
           <strong>Preventa hasta el {{ deadlineLabel }}</strong>
-          {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} vuelve a su precio normal.
+          {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} vuelve a su precio normal. Arrancamos el {{ COACHING_START }}.
         </p>
       </div>
       <figure class="hero__photo">
@@ -446,7 +446,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
             <p v-if="suggestedUnavailable">Te recomendamos el plan {{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}, pero por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>, que incluye todo eso y más.</p>
             <p v-else>Por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>.</p>
-            <p>Después vuelve a {{ money(regular.annual) }}: si compras hoy, <strong>ahorras {{ money(saveVsAnnual) }}</strong>.</p>
+            <p>Después vuelve a {{ money(regular.annual) }}: si compras hoy, <strong>ahorras {{ money(saveVsAnnual) }}</strong>. Arrancamos el {{ COACHING_START }}.</p>
           </div>
           <div v-if="coupon" class="coupon" role="note">
             <p class="coupon__tag">Tu cupón · {{ coupon.percent }}% de descuento</p>

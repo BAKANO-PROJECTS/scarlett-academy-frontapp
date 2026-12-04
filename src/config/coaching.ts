@@ -4,6 +4,9 @@
 
 export type PlanId = 'monthly' | 'semester' | 'annual'
 
+/** Día en que arrancan las asesorías (texto fijo; cámbialo aquí si se mueve). */
+export const COACHING_START = '11 de enero'
+
 export interface Option { id: string; label: string }
 export interface Question {
   key: 'goal' | 'bodyResponse' | 'experience' | 'place' | 'days' | 'conditions' | 'food' | 'blocker'
@@ -152,7 +155,7 @@ export const ARCHETYPE_LABELS: Record<string, string> = {
 export const STEP_INSIGHTS: string[] = [
   'Con tu edad, estatura y peso, Scarlett decide desde qué cargas empiezas y cómo vas a progresar. Tu WhatsApp lo usamos solo para avisarte cuando tu plan esté listo.',
   'Tu objetivo cambia la estructura del plan: bajar grasa prioriza cuerpo completo y pasos diarios; ganar pierna y glúteo, más volumen en tren inferior.',
-  'Si te cuesta subir de peso, entrenar sin comer más rinde poco. Por eso el entrenamiento se coordina con la nutrición.',
+  'Si te cuesta subir de peso, entrenar sin comer más rinde poco. Scarlett lo tiene en cuenta al armar tu entrenamiento.',
   'La primera semana siempre es para aprender la técnica y encontrar tus cargas. Si ya entrenas, el avance depende de progresar la carga.',
   'Con 2 o 3 días, cuerpo completo te da más frecuencia por músculo que dividir por zonas. En casa se progresa con bandas, más repeticiones y bajadas lentas.',
   'Si marcas una lesión, Scarlett la revisa antes de enviarte tu plan. La regla del dolor: hasta 3 de 10 durante el ejercicio, siempre que no aumente al día siguiente.',

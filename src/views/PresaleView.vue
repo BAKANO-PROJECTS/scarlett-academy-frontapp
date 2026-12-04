@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
 import { usePresale } from '@/composables/usePresale'
-import { PLAN_COPY } from '@/config/coaching'
+import { PLAN_COPY, COACHING_START } from '@/config/coaching'
 import ExitIntent from '@/components/ui/ExitIntent.vue'
 
 const { scarlett } = useCloudinary()
@@ -34,7 +34,7 @@ const start = { name: 'coaching', query: { empezar: '1' } }
       <div class="hero__copy">
         <p class="kicker">Preventa · hasta el {{ deadlineLabel }}</p>
         <h1 id="pv-title" class="display">Anual VIP.<br /><span>{{ money(prices.annual) }}.</span></h1>
-        <p class="hero__lead">Precio normal <s>{{ money(regular.annual) }}</s>. Si entras ahora, <strong>ahorras {{ money(saveVsAnnual) }}</strong>.</p>
+        <p class="hero__lead"><strong>Arrancamos el {{ COACHING_START }}.</strong> Precio normal <s>{{ money(regular.annual) }}</s>. Si entras ahora, <strong>ahorras {{ money(saveVsAnnual) }}</strong>.</p>
         <div class="clock" role="timer" aria-label="Tiempo que queda de preventa">
           <div v-for="u in left" :key="u.l"><strong>{{ u.n }}</strong><span>{{ u.l }}</span></div>
         </div>

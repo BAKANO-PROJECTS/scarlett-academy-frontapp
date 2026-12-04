@@ -9,7 +9,7 @@ import type { PlanId } from '@/config/coaching'
 const prices = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 297 })
 const regular = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 397 })
 const available = ref<Record<PlanId, boolean>>({ monthly: false, semester: false, annual: true })
-const presale = ref({ active: true, onlyPresale: true, deadline: '2027-01-15T23:59:59-05:00' })
+const presale = ref({ active: true, onlyPresale: true, deadline: '2027-01-11T23:59:59-05:00' })
 let loading: Promise<void> | null = null
 
 const MONTHS: Record<PlanId, number> = { monthly: 1, semester: 6, annual: 12 }

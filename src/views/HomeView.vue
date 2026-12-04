@@ -9,13 +9,14 @@ import { RouterLink } from 'vue-router'
 import { useCloudinary } from '@/composables/useCloudinary'
 import { METHOD_SK, INSTAGRAM_URL, buildMethodEnrollmentUrl } from '@/config/site'
 import { coachingService } from '@/services/coachingService'
+import { COACHING_START } from '@/config/coaching'
 
 const { scarlett } = useCloudinary()
 const img = (key: Parameters<typeof scarlett>[0], w: number, h: number) => scarlett(key, { w, h, crop: 'fill', gravity: 'face' })
 
 // Referencia mientras responde la API; los precios reales los decide el servidor.
 const price = ref({ monthly: 37, semester: 246, annual: 297, annualRegular: 397 })
-const presale = ref({ active: true, deadline: '2027-01-15T23:59:59-05:00' })
+const presale = ref({ active: true, deadline: '2027-01-11T23:59:59-05:00' })
 const deadline = computed(() => new Date(presale.value.deadline).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }))
 const annualIsPresale = computed(() => presale.value.active && price.value.annual < price.value.annualRegular)
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`
@@ -66,7 +67,7 @@ const ANSWERS = [
   { q: 'Tu experiencia con pesas', a: 'Desde cero hasta más de 2 años entrenando constante.' },
   { q: 'Dónde y cuántos días', a: 'Gimnasio, casa con mancuernas o bandas, o casa sin equipo. De 2 a 5 o más días.' },
   { q: 'Lesiones y salud', a: 'Rodilla, espalda, hombro, embarazo o postparto, condición hormonal. Scarlett lo revisa antes.' },
-  { q: 'Tu relación con la comida', a: 'Para acompañarte sin dietas extremas ni culpa.' },
+  { q: 'Tu relación con la comida', a: 'Para que entrenes sin culpa ni castigo por lo que comes.' },
   { q: 'Lo que te ha frenado', a: 'Tiempo, constancia, miedo a las pesas o un estancamiento.' },
 ]
 
@@ -75,6 +76,7 @@ const FAQS = computed(() => [
   { q: '¿Cuál plan elijo?', a: 'Al terminar el formulario te recomendamos un plan según tus respuestas. Siempre puedes elegir otro.' },
   { q: '¿Necesito ir al gimnasio?', a: 'No. Tu plan puede ser para gimnasio completo, para casa con mancuernas o bandas, o para casa sin equipo.' },
   { q: '¿Y si tengo una lesión o una condición de salud?', a: 'La marcas en el formulario y Scarlett la revisa antes de enviarte tu plan. En embarazo o postparto se pide la autorización de tu médico.' },
+  { q: '¿Cuándo arranca?', a: `El ${COACHING_START}. Si compras en la preventa, tu lugar queda separado para ese día.` },
   { q: '¿Hasta cuándo es la preventa?', a: `Hasta el ${deadline.value}. Después, el Anual VIP vuelve a ${money(price.value.annualRegular)} al año.` },
   { q: '¿Cómo pago?', a: 'Con tarjeta a través de PayPhone: Visa, Mastercard, Diners y Discover.' },
 
@@ -87,7 +89,7 @@ const FAQS = computed(() => [
     <section ref="hero" class="hero" aria-labelledby="hero-title">
       <div class="hero__copy">
         <p class="kicker">Scarlett Córdova</p>
-        <p class="kicker kicker--lime">Nutrición + entrenamiento + amor propio</p>
+        <p class="kicker kicker--lime">Así entrena Scarlett</p>
         <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>Todo el año.</span></h1>
         <p class="hero__lead">Asesorías online <strong>100% personalizadas</strong>: respondes 7 preguntas y tu plan se arma según tus respuestas.</p>
         <div class="hero__actions">
@@ -95,7 +97,7 @@ const FAQS = computed(() => [
           <a href="#planes" class="pill pill--ghost">Ver planes</a>
         </div>
         <p v-if="annualIsPresale" class="hero__note">
-          Preventa hasta el {{ deadline }}: Anual VIP a <strong>{{ money(price.annual) }}</strong> <s>{{ money(price.annualRegular) }}</s>
+          Arrancamos el <strong>{{ COACHING_START }}</strong>. Preventa hasta el {{ deadline }}: Anual VIP a <strong>{{ money(price.annual) }}</strong> <s>{{ money(price.annualRegular) }}</s>
         </p>
       </div>
       <figure class="hero__photo">

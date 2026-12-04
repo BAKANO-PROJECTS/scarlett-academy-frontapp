@@ -7,6 +7,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { usePresale } from '@/composables/usePresale'
+import { COACHING_START } from '@/config/coaching'
 
 const props = defineProps<{ to?: string }>()
 const { prices, regular, deadlineLabel, saveVsAnnual, presaleOnly, money } = usePresale()
@@ -31,7 +32,7 @@ onBeforeUnmount(() => document.documentElement.removeEventListener('mouseleave',
     <div class="exit__card">
       <p class="exit__tag">Preventa limitada</p>
       <h2 id="exit-title">¡Espera! <span>No te vayas todavía.</span></h2>
-      <p>El Anual VIP está a <strong>{{ money(prices.annual) }}</strong> solo hasta el {{ deadlineLabel }}. Después vuelve a {{ money(regular.annual) }}: si esperas, pagas <strong>{{ money(saveVsAnnual) }} más</strong>.</p>
+      <p>El Anual VIP está a <strong>{{ money(prices.annual) }}</strong> solo hasta el {{ deadlineLabel }}. Después vuelve a {{ money(regular.annual) }}: si esperas, pagas <strong>{{ money(saveVsAnnual) }} más</strong>. Arrancamos el {{ COACHING_START }}.</p>
       <p>Tus respuestas quedan guardadas en este dispositivo.</p>
       <RouterLink :to="props.to ?? '/asesorias'" class="exit__cta" @click="dialog?.close()">Seguir con mi preventa →</RouterLink>
       <button type="button" class="exit__close" @click="dialog?.close()">Salir igual</button>

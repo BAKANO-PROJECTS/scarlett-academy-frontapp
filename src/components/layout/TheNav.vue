@@ -167,7 +167,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
           <footer class="mobile-menu__footer">
             <RouterLink :to="account" @click="close">Mi cuenta <span aria-hidden="true">↗</span></RouterLink>
             <button v-if="user.isAuthenticated" type="button" @click="logout">Cerrar sesión</button>
-            <p>Entrenamiento + Nutrición<br /><span>Scarlett Cordova</span></p>
+            <p>Entrenamiento<br /><span>Scarlett Cordova</span></p>
           </footer>
         </div>
       </div>
