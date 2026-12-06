@@ -180,6 +180,7 @@ function onResize() { scene?.resize() }
 /** Lo recibe Alberto (agentes.scarlettcordova.com): califica la oferta y redacta la respuesta para aprobar. */
 const OFFERS_URL = 'https://agentes.scarlettcordova.com/api/ofertas'
 const TARIFAS_URL = 'https://agentes.scarlettcordova.com/api/tarifas'
+const PRECAL_URL = 'https://agentes.scarlettcordova.com/api/precalificar'
 type Opt = readonly [value: string, text: string, hint?: string, icon?: string]
 const STEP1 = {
   objetivo: { label: '¿Qué quiere lograr tu marca?', options: [
@@ -418,6 +419,42 @@ const offerError = ref('')
 const formEl = ref<HTMLFormElement>()
 
 // :user-invalid ya pinta el error; esto mantiene aria-invalid igual para lectores de pantalla
+// Calificación en vivo: el servidor de Alberto aplica la misma regla que al enviar, con lo que la marca va eligiendo y escribiendo.
+// La marca solo ve si ya puede agendar o una pista para lograrlo; nunca su nivel.
+const precal = ref<{ agendar: boolean; pistas: string[] } | null>(null)
+let precalTimer = 0
+let precalAbort: AbortController | null = null
+function schedulePrecal() {
+  clearTimeout(precalTimer)
+  precalTimer = window.setTimeout(runPrecal, 600)
+}
+async function runPrecal() {
+  if (!monthly.value || step.value < 1 || offerState.value === 'done') return
+  const f = formEl.value ? (Object.fromEntries(new FormData(formEl.value)) as Record<string, string>) : {}
+  const body = {
+    piezas: { ...qty },
+    meses: months.value,
+    decide: pick.value.decide ?? '',
+    cuando: pick.value.cuando ?? '',
+    mensaje: f.mensaje ?? '',
+    marca: f.marca ?? '',
+    sitio: f.sitio ?? '',
+    correo: f.correo ?? '',
+  }
+  precalAbort?.abort()
+  precalAbort = new AbortController()
+  try {
+    const res = await fetch(PRECAL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: precalAbort.signal })
+    const r = await res.json()
+    if (res.ok && r.ok) precal.value = { agendar: !!r.agendar, pistas: Array.isArray(r.pistas) ? r.pistas.slice(0, 2) : [] }
+  } catch { /* sin conexión o abortada: se mantiene el último estado */ }
+}
+watch([() => ({ ...qty }), months, () => pick.value.decide, () => pick.value.cuando, step], schedulePrecal, { deep: true })
+function onFormInput(e: Event) {
+  syncInvalid(e)
+  if ((e.target as HTMLElement).matches?.('input[type=text], input:not([type]), input[type=email], input[type=url], textarea')) schedulePrecal()
+}
+
 function syncInvalid(e: Event) {
   const el = e.target as HTMLInputElement
   if (!el.matches?.('input, textarea')) return
@@ -775,7 +812,7 @@ onBeforeUnmount(() => {
         </article>
 
         <div v-else class="offer__wrap mk-reveal">
-          <form ref="formEl" class="offer__form" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="syncInvalid" @invalid.capture="syncInvalid">
+          <form ref="formEl" class="offer__form" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="onFormInput" @invalid.capture="syncInvalid">
             <ol class="steps" aria-label="Pasos">
               <li v-for="(name, i) in STEPS" :key="name" :class="{ 'is-on': i === step, 'is-done': i < step }" :aria-current="i === step ? 'step' : undefined">
                 <span>{{ i + 1 }}</span>{{ name }}
@@ -889,6 +926,14 @@ onBeforeUnmount(() => {
             </div>
 
             <p v-if="step === STEPS.length - 1" class="offer__commit"><i class="fa-solid fa-handshake" aria-hidden="true"></i> Scarlett trabaja con pocas marcas a la vez y aparta tiempo para cada cotización. Pídela cuando tu marca esté lista para avanzar: priorizamos a quienes confirman dentro del plazo.</p>
+            <div v-if="step === STEPS.length - 1" aria-live="polite">
+            <Transition name="case" mode="out-in">
+              <p v-if="precal?.agendar" key="ok2" class="qual qual--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Tu propuesta califica para agendar directo con Scarlett</p>
+              <ul v-else-if="precal?.pistas.length" key="tips2" class="qual qual--tip">
+                <li v-for="t in precal.pistas" :key="t"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> {{ t }}</li>
+              </ul>
+            </Transition>
+            </div>
             <p v-if="step === STEPS.length - 1" class="offer__legal">
               Al enviar aceptas que el equipo de Scarlett use estos datos para responder tu propuesta, según la
               <RouterLink :to="{ name: 'privacy-policy' }" target="_blank">política de privacidad</RouterLink> y los
@@ -909,6 +954,14 @@ onBeforeUnmount(() => {
             <div class="plan__head">
               <p id="plan-title" class="eyebrow">Tu campaña con Scarlett</p>
               <span v-if="data" class="plan__live"><span class="dot" aria-hidden="true"></span>En vivo</span>
+            </div>
+            <div aria-live="polite">
+            <Transition name="case" mode="out-in">
+              <p v-if="precal?.agendar" key="ok" class="qual qual--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Tu propuesta califica para agendar directo con Scarlett</p>
+              <ul v-else-if="precal?.pistas.length" key="tips" class="qual qual--tip">
+                <li v-for="t in precal.pistas" :key="t"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> {{ t }}</li>
+              </ul>
+            </Transition>
             </div>
 
             <div class="quote">
@@ -1895,6 +1948,20 @@ $serif: 'Fraunces', Georgia, serif;
 }
 
 .final__commit { margin-block-start: 1.25rem; }
+.qual {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.9rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  list-style: none;
+
+  i { margin-inline-end: 0.35rem; }
+
+  &--ok { background: rgba(#6ee7a8, 0.14); border: 1px solid rgba(#6ee7a8, 0.45); color: #c9f7dc; font-weight: 600; i { color: #6ee7a8; } }
+  &--tip { display: flex; flex-direction: column; gap: 0.35rem; background: rgba($lpb-celeste, 0.08); border: 1px dashed rgba($lpb-celeste, 0.4); color: rgba($lpb-crema, 0.85); i { color: $lpb-celeste; } }
+}
+
 .offer__legal { margin: 0; font-size: 0.75rem; color: rgba($lpb-crema, 0.55); a { color: $lpb-aqua; } }
 .final__next { margin: 1.25rem 0 0; font-size: 0.9rem; color: rgba($lpb-crema, 0.8); i { color: $lpb-aqua; margin-inline-end: 0.4rem; } }
 
