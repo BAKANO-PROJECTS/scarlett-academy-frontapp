@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { API_BASE_URL } from '@/config/api'
@@ -129,10 +129,51 @@ async function loadData() {
   try {
     const res = await fetch(`${API_BASE_URL}/media-kit`)
     if (res.ok) data.value = (await res.json()).data ?? null
+    // Audiencia y posts agregan secciones: recalcula dónde empieza cada animación
+    await nextTick()
+    ScrollTrigger.refresh()
   } catch { /* sin conexión: quedan las cifras fijas */ }
 }
 
 function onResize() { scene?.resize() }
+
+/** Lo recibe Alberto (agentes.scarlettcordova.com): califica la oferta y redacta la respuesta para aprobar. */
+const OFFERS_URL = 'https://agentes.scarlettcordova.com/api/ofertas'
+const CHOICES = {
+  tipo: { label: '¿Qué tienes en mente?', options: [['reel', 'Reel o post'], ['campana', 'Campaña'], ['embajadora', 'Embajadora de marca'], ['evento', 'Evento'], ['otro', 'Otro']] },
+  presupuesto: { label: 'Presupuesto aproximado (USD)', options: [['canje', 'Canje de producto'], ['menos-500', 'Menos de 500'], ['500-1500', '500 a 1.500'], ['1500-5000', '1.500 a 5.000'], ['mas-5000', 'Más de 5.000']] },
+  decide: { label: '¿Quién aprueba la colaboración?', options: [['yo', 'Yo decido'], ['comparto', 'Lo decido con mi equipo'], ['otro', 'Otra persona']] },
+  cuando: { label: '¿Para cuándo?', options: [['este-mes', 'Este mes'], ['1-3-meses', 'En 1 a 3 meses'], ['explorando', 'Estoy explorando']] },
+} as const
+const offerState = ref<'idle' | 'sending' | 'done' | 'error'>('idle')
+const offerError = ref('')
+
+// :user-invalid ya pinta el error; esto mantiene aria-invalid igual para lectores de pantalla
+function syncInvalid(e: Event) {
+  const el = e.target as HTMLInputElement
+  if (!el.matches?.('input, textarea')) return
+  el.setAttribute('aria-invalid', String(el.matches(':user-invalid') || e.type === 'invalid'))
+}
+
+async function sendOffer(e: SubmitEvent) {
+  const form = e.target as HTMLFormElement
+  offerState.value = 'sending'
+  offerError.value = ''
+  try {
+    const res = await fetch(OFFERS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    })
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok || !body.ok) throw new Error(body.error || 'No pudimos enviar tu propuesta. Intenta de nuevo en un momento.')
+    offerState.value = 'done'
+    form.reset()
+  } catch (err) {
+    offerState.value = 'error'
+    offerError.value = err instanceof TypeError ? 'No hay conexión. Revisa tu internet e intenta de nuevo.' : (err as Error).message
+  }
+}
 
 function togglePause() {
   paused.value = !paused.value
@@ -226,9 +267,10 @@ onBeforeUnmount(() => {
       <a href="/" class="mk__brand">Scarlett Córdova <span>Media kit</span></a>
       <p class="live" :class="{ 'live--on': data }" role="status">
         <span class="live__dot" aria-hidden="true"></span>
-        <template v-if="data">En vivo · {{ ago }}</template>
-        <template v-else>Cifras al 6 dic 2026</template>
+        <template v-if="data">En vivo<span class="live__more"> · {{ ago }}</span></template>
+        <template v-else><span class="live__more">Cifras al </span>6 dic 2026</template>
       </p>
+      <a class="mk__cta" href="#colaborar">Colaborar</a>
       <button v-if="motion" type="button" class="mk__pause" @click="togglePause">
         <i :class="paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
         {{ paused ? 'Reanudar' : 'Pausar' }}
@@ -346,12 +388,81 @@ onBeforeUnmount(() => {
         <a class="ghost mk-reveal" href="/#certificaciones">Ver los certificados</a>
       </section>
 
-      <section class="band cta">
+      <section id="colaborar" class="band offer">
+        <p class="eyebrow mk-reveal">Trabajemos juntos</p>
         <h2 class="mk-reveal">Hagamos algo que tu marca quiera guardar</h2>
-        <div class="cta__row mk-reveal">
-          <a class="pill" href="https://ig.me/m/scarlettcordova9" target="_blank" rel="noopener">
-            <i class="fa-brands fa-instagram" aria-hidden="true"></i> Escríbele por Instagram
-          </a>
+        <p class="lead mk-reveal">Nada de mandar un PDF y esperar. Cuéntanos tu idea en un minuto y te respondemos por correo.</p>
+
+        <div v-if="offerState === 'done'" class="offer__done" role="status">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <div>
+            <strong>¡Recibido!</strong>
+            <p>El equipo de Scarlett revisa tu propuesta y te escribe al correo que dejaste en las próximas 48 horas.</p>
+          </div>
+        </div>
+
+        <form v-else class="offer__form mk-reveal" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="syncInvalid" @invalid.capture="syncInvalid">
+          <div class="offer__grid">
+            <div class="field">
+              <label for="of-marca">Marca</label>
+              <input id="of-marca" name="marca" required maxlength="120" autocomplete="organization" />
+              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe el nombre de la marca.</p>
+            </div>
+            <div class="field">
+              <label for="of-sitio">Web o Instagram de la marca <span class="opt">(opcional)</span></label>
+              <input id="of-sitio" name="sitio" maxlength="200" placeholder="@tumarca o tumarca.com" />
+            </div>
+            <div class="field">
+              <label for="of-nombre">Tu nombre</label>
+              <input id="of-nombre" name="nombre" required maxlength="120" autocomplete="name" />
+              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe tu nombre.</p>
+            </div>
+            <div class="field">
+              <label for="of-cargo">Tu cargo <span class="opt">(opcional)</span></label>
+              <input id="of-cargo" name="cargo" maxlength="120" autocomplete="organization-title" />
+            </div>
+            <div class="field">
+              <label for="of-correo">Correo de trabajo</label>
+              <input id="of-correo" name="correo" type="email" required maxlength="160" autocomplete="email" />
+              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe un correo como nombre@tumarca.com.</p>
+            </div>
+            <div class="field">
+              <label for="of-wa">WhatsApp <span class="opt">(opcional)</span></label>
+              <input id="of-wa" name="whatsapp" type="tel" maxlength="30" autocomplete="tel" />
+            </div>
+          </div>
+
+          <fieldset v-for="(c, name) in CHOICES" :key="name" class="chips">
+            <legend>{{ c.label }}</legend>
+            <label v-for="[value, text] in c.options" :key="value" class="chip">
+              <input type="radio" :name="name" :value="value" required />
+              <span>{{ text }}</span>
+            </label>
+          </fieldset>
+
+          <div class="field">
+            <label for="of-msg">Cuéntanos la idea <span class="opt">(opcional)</span></label>
+            <textarea id="of-msg" name="mensaje" rows="4" maxlength="1500"></textarea>
+          </div>
+
+          <div class="offer__trap" aria-hidden="true">
+            <label for="of-web">No llenes este campo</label>
+            <input id="of-web" name="empresa_web" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <p v-if="offerState === 'error'" class="offer__error" role="alert">{{ offerError }}</p>
+
+          <div class="cta__row cta__row--start">
+            <button class="pill" type="submit" :disabled="offerState === 'sending'">
+              {{ offerState === 'sending' ? 'Enviando…' : 'Enviar propuesta' }}
+            </button>
+            <a class="ghost" href="https://ig.me/m/scarlettcordova9" target="_blank" rel="noopener">
+              <i class="fa-brands fa-instagram" aria-hidden="true"></i> O escríbele por Instagram
+            </a>
+          </div>
+        </form>
+
+        <div class="cta__row cta__row--start offer__social">
           <a class="ghost" :href="INSTAGRAM_URL" target="_blank" rel="noopener">@scarlettcordova9</a>
           <a class="ghost" :href="TIKTOK_URL" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok</a>
         </div>
@@ -390,6 +501,11 @@ $serif: 'Fraunces', Georgia, serif;
   background: rgba($night, 0.72);
   backdrop-filter: blur(14px);
   border-block-end: 1px solid rgba($lpb-crema, 0.06);
+
+  @media (max-width: 480px) {
+    gap: 0.45rem;
+    padding-inline: 0.85rem;
+  }
 }
 
 .mk__brand {
@@ -400,7 +516,7 @@ $serif: 'Fraunces', Georgia, serif;
   margin-inline-end: auto;
   white-space: nowrap;
 
-  @media (max-width: 480px) { span { display: none; } }
+  @media (max-width: 480px) { font-size: 0.95rem; span { display: none; } }
 
   span {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -814,6 +930,10 @@ $serif: 'Fraunces', Georgia, serif;
 }
 
 .pill {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
   background: $lpb-aqua;
   color: $lpb-cafe;
   &:hover { background: $lpb-celeste; }
@@ -824,6 +944,157 @@ $serif: 'Fraunces', Georgia, serif;
   color: $lpb-crema;
   &:hover { background: rgba($lpb-crema, 0.08); }
 }
+
+.mk__cta {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: $lpb-aqua;
+  color: $lpb-cafe;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color $dur-enter $ease-soft;
+
+  &:hover { background: $lpb-celeste; }
+}
+
+.live__more {
+  @media (max-width: 480px) { display: none; }
+}
+
+.offer {
+  scroll-margin-block-start: 4rem;
+
+  &__form {
+    margin-block-start: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-inline-size: 46rem;
+  }
+
+  &__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+
+    .field { flex: 1 1 18rem; }
+  }
+
+  &__trap {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  &__error {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: rgba(#ff6b6b, 0.12);
+    color: #ffb4b4;
+  }
+
+  &__done {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-block-start: 2.5rem;
+    padding: 1.5rem;
+    max-inline-size: 46rem;
+    border: 1px solid rgba($lpb-aqua, 0.4);
+    border-radius: 1rem;
+    background: rgba($lpb-aqua, 0.08);
+
+    i { font-size: 1.6rem; color: $lpb-aqua; }
+    strong { font-family: $serif; font-weight: 400; font-size: 1.6rem; }
+    p { margin: 0.35rem 0 0; color: rgba($lpb-crema, 0.75); }
+  }
+
+  &__social { margin-block-start: 2.5rem; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label { font-size: 0.85rem; font-weight: 600; }
+  .opt { font-weight: 400; color: rgba($lpb-crema, 0.5); }
+
+  input,
+  textarea {
+    inline-size: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba($lpb-crema, 0.18);
+    border-radius: 0.75rem;
+    background: rgba($lpb-crema, 0.04);
+    color: $lpb-crema;
+    font: inherit;
+    transition: border-color $dur-enter $ease-soft;
+
+    &::placeholder { color: rgba($lpb-crema, 0.35); }
+    &:focus-visible { outline: 2px solid $lpb-aqua; outline-offset: 1px; }
+    &:user-invalid { border-color: #ff8a8a; background: rgba(#ff6b6b, 0.08); }
+  }
+
+  textarea { resize: vertical; }
+
+  &__err {
+    display: none;
+    margin: 0;
+    font-size: 0.8rem;
+    color: #ffb4b4;
+
+    span { font-weight: 800; margin-inline-end: 0.3rem; }
+  }
+
+  input:user-invalid + &__err { display: block; }
+}
+
+.chips {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  legend { padding: 0; margin-block-end: 0.75rem; font-size: 0.85rem; font-weight: 600; }
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba($lpb-crema, 0.2);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    transition: background-color $dur-enter $ease-soft, border-color $dur-enter $ease-soft, color $dur-enter $ease-soft;
+  }
+
+  &:hover span { border-color: rgba($lpb-aqua, 0.6); }
+  input:checked + span { background: $lpb-aqua; border-color: $lpb-aqua; color: $lpb-cafe; font-weight: 600; }
+  input:focus-visible + span { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
+  input:user-invalid + span { border-color: #ff8a8a; }
+}
+
+.cta__row--start { justify-content: flex-start; margin-block-start: 0; }
+
+.pill:disabled { opacity: 0.6; cursor: progress; }
 
 .cta {
   text-align: center;
