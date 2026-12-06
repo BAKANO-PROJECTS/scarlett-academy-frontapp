@@ -61,6 +61,15 @@ const STEPS = [
   { title: 'Scarlett arma tu Fase 1', text: 'Revisa tu formulario y recibes tus primeras 4 semanas, en casa o en el gimnasio.' },
 ]
 
+/** Certificaciones de Scarlett (fotos en public/certificaciones, revisadas el 06/12/2026). */
+const CERTS = [
+  { file: 'issa', org: 'ISSA · Estados Unidos', title: 'Entrenadora personal certificada', detail: 'Certified Personal Trainer · 2026' },
+  { file: 'ifbb', org: 'IFBB · Federación Internacional', title: 'Instructora especializada en musculación', detail: 'Diploma internacional · 2025' },
+  { file: 'espe', org: 'Universidad ESPE · IFBB Academy', title: 'Curso Internacional Entrenador de Musculación', detail: '80 horas · 2025' },
+  { file: 'feficulp', org: 'FEFICULP · Federación Ecuatoriana', title: 'Certificación Nacional de Entrenador de Musculación', detail: '80 horas · 2025' },
+  { file: 'rcp', org: 'International CPR Institute', title: 'Primeros auxilios: RCP y desfibrilador', detail: 'Adultos, niños y bebés · 2026' },
+]
+
 /** Las 7 preguntas del formulario y lo que cada una decide en el plan. */
 const ANSWERS = [
   { q: 'Tu objetivo', a: 'Bajar grasa, ganar músculo, las dos cosas o ganar fuerza.' },
@@ -215,6 +224,28 @@ const FAQS = computed(() => [
       </div>
     </section>
 
+    <!-- Certificaciones -->
+    <section id="certificaciones" class="band certs" aria-labelledby="certs-title">
+      <div class="wrap">
+        <p class="kicker kicker--lime">Formación con aval</p>
+        <h2 id="certs-title" class="display display--md">Totalmente<br /><span>certificada.</span></h2>
+        <p class="band__lead">Tu plan lo arma una entrenadora que estudió para hacerlo: cinco certificaciones de Ecuador y del exterior. Toca cualquiera para ver el certificado original.</p>
+        <ul class="certs__list">
+          <li v-for="c in CERTS" :key="c.file" class="reveal">
+            <a :href="`/certificaciones/${c.file}.webp`" class="cert" target="_blank" rel="noopener">
+              <img :src="`/certificaciones/${c.file}.webp`" :alt="`Certificado: ${c.title}`" width="1280" height="960" loading="lazy" />
+              <span class="cert__body">
+                <span class="cert__org">{{ c.org }}</span>
+                <strong>{{ c.title }}</strong>
+                <span class="cert__detail"><i class="fa-solid fa-circle-check" aria-hidden="true" /> {{ c.detail }}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <RouterLink :to="{ name: 'coaching' }" class="pill pill--wine">Entrenar con Scarlett <span aria-hidden="true">↘</span></RouterLink>
+      </div>
+    </section>
+
     <!-- Preguntas -->
     <section id="preguntas" class="band band--light" aria-labelledby="faq-title">
       <div class="wrap wrap--narrow">
@@ -328,6 +359,36 @@ $display: 'Montserrat', $font-sans;
   }
   @keyframes aurora-drift { to { transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1.1); } }
 }
+
+/* Certificaciones: crema, entre la noche de "Soy Scarlett" y el aqua de preguntas. */
+.certs { background: $lpb-crema; color: $ink;
+  .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; }
+  .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-amber; }
+  &__list { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: .75rem;
+    li { flex: 1 1 0; min-width: 0; } }
+}
+.cert {
+  display: flex; align-items: center; gap: 1rem; height: 100%; padding: .75rem; border-radius: 22px;
+  background: $lpb-white; color: $ink; text-decoration: none;
+  box-shadow: 0 1px 0 rgba($ink, .06), 0 14px 30px -22px rgba($ink, .45);
+  transition: transform .35s $ease-soft, box-shadow .3s ease;
+  img { flex-shrink: 0; width: 104px; aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: 14px; background: $lpb-aqua-soft; }
+  &__body { display: flex; flex-direction: column; gap: .3rem; min-width: 0; line-height: 1.25;
+    strong { font-family: $display; font-weight: 800; font-size: 1rem; } }
+  &__org { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: $lpb-cafe-medio; }
+  &__detail { font-size: .82rem; color: rgba($ink, .72); i { color: $lpb-aqua; filter: brightness(.8); } }
+  &:active { transform: scale(.98); }
+  &:focus-visible { outline: 3px solid $ink; outline-offset: 3px; }
+}
+@media (hover: hover) { .cert:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba($ink, .06), 0 22px 40px -24px rgba($ink, .55); } }
+@media (min-width: 720px) {
+  .certs__list { flex-direction: row; flex-wrap: wrap; justify-content: center; li { flex: 0 0 calc((100% - 1.5rem) / 3); } }
+  .cert { flex-direction: column; align-items: stretch; padding: .6rem .6rem 1.1rem;
+    img { width: 100%; }
+    &__body { padding-inline: .5rem; } }
+}
+@media (min-width: 1100px) { .certs__list li { flex: 1 1 0; } }
+@media (prefers-reduced-motion: reduce) { .cert { transition: none; } .cert:hover, .cert:active { transform: none; } }
 
 /* Bandas */
 .band { padding-block: clamp(4rem, 10vw, 7rem); }
