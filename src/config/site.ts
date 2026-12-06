@@ -4,6 +4,13 @@
 export const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
 export const INSTAGRAM_URL = import.meta.env.VITE_INSTAGRAM_URL || 'https://www.instagram.com/scarlettcordova9/'
 export const INSTAGRAM_HANDLE = '@scarlettcordova9'
+export const TIKTOK_URL = 'https://www.tiktok.com/@scarlettcordova9'
+
+// shortcut: cifras escritas a mano (revisadas en los perfiles el 06/12/2026: IG 337.818, TikTok 437,9 mil); actualizarlas cuando suban.
+export const SOCIALS = [
+  { name: 'Instagram', icon: 'fa-instagram', url: INSTAGRAM_URL, followers: '337 mil' },
+  { name: 'TikTok', icon: 'fa-tiktok', url: TIKTOK_URL, followers: '437 mil' },
+] as const
 
 /** Funnel del ebook — tiene su propio checkout. */
 export const EBOOK_URL = import.meta.env.VITE_EBOOK_URL || 'https://ebook.scarlettcordova.com/'
