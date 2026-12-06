@@ -183,7 +183,7 @@ $nav-display: 'Montserrat', $font-sans;
   &.is-scrolled { background: $nav-ink; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); } }
 .site-nav__bar {
   display: flex; align-items: center; justify-content: center; gap: .6rem; height: 32px; padding-inline: 16px;
-  background: $lpb-naranja; color: $lpb-ink; text-decoration: none; overflow: hidden;
+  background: $lpb-aqua; color: $lpb-ink; text-decoration: none; overflow: hidden;
   font-family: $nav-display; font-weight: 700; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
   > span { overflow: hidden; text-overflow: ellipsis; }
   strong { flex-shrink: 0; font-weight: 900; color: $lpb-ink; text-decoration: underline; }
@@ -195,7 +195,7 @@ $nav-display: 'Montserrat', $font-sans;
 .site-nav__link {
   position: relative; padding-block: .5rem; color: rgba($lpb-paper, .78); text-decoration: none;
   font-family: $nav-display; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; transition: color .2s;
-  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: $lpb-rosa; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: $lpb-aqua; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
   &:hover, &.is-active { color: $lpb-paper; &::after { transform: scaleX(1); } }
 }
 .site-nav__actions { display: flex; align-items: center; gap: .75rem; }
@@ -203,9 +203,9 @@ $nav-display: 'Montserrat', $font-sans;
   color: rgba($lpb-paper, .78); text-decoration: none; font-family: $nav-display; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; &:hover { color: $lpb-gold; } }
 .site-nav__cta {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .6rem 1.15rem; border-radius: 999px;
-  background: $lpb-rosa; color: $lpb-vino; text-decoration: none; white-space: nowrap;
+  background: $lpb-aqua; color: $lpb-vino; text-decoration: none; white-space: nowrap;
   font-family: $nav-display; font-weight: 800; font-size: .76rem; letter-spacing: .05em; text-transform: uppercase;
-  box-shadow: 0 10px 24px -12px rgba($lpb-rosa, .6); transition: background .2s, transform .2s;
+  box-shadow: 0 10px 24px -12px rgba($lpb-aqua, .6); transition: background .2s, transform .2s;
   &:hover { background: $lpb-white; transform: translateY(-1px); }
 }
 .site-nav__toggle { display: none; }

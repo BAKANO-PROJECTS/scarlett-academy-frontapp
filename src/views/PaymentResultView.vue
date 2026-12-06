@@ -135,7 +135,7 @@ $display: 'Montserrat', $font-sans;
 .result {
   min-height: 100svh; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
   padding: max(1.25rem, env(safe-area-inset-top)) 16px calc(2rem + env(safe-area-inset-bottom));
-  background: radial-gradient(120% 60% at 50% 0%, $lpb-vino-light 0%, $ink 60%); color: $paper; font-family: $font-sans;
+  @include aurora; color: $paper; font-family: $font-sans;
   &__brand { align-self: flex-start; color: $paper; }
 }
 

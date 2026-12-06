@@ -268,6 +268,6 @@ $ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cre
 .rest-enter-active, .rest-leave-active { transition: transform .35s cubic-bezier(.16, 1, .3, 1), opacity .2s; }
 .rest-enter-from, .rest-leave-to { transform: translateY(100%); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .rest-enter-active, .rest-leave-active, .bar span, .set { transition: none; } }
-.rest .pill { background: $lpb-rosa; color: $ink; }
+.rest .pill { background: $lpb-aqua; color: $ink; }
 .pill--soft { background: $lpb-cream; color: $ink; }
 </style>

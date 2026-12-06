@@ -61,17 +61,33 @@ $ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   color: var(--s-text);
 }
 
+/// Aurora boreal: velos aqua y celeste sobre la noche café. Solo dos colores
+/// de luz para respetar la paleta de cuatro.
+@mixin aurora($base: $lpb-cafe) {
+  background-color: $base;
+  background-image:
+    radial-gradient(75% 55% at 8% -8%, rgba($lpb-aqua, 0.38), transparent 70%),
+    radial-gradient(60% 50% at 92% 0%, rgba($lpb-celeste, 0.26), transparent 70%),
+    radial-gradient(55% 45% at 50% 108%, rgba($lpb-aqua, 0.16), transparent 70%);
+}
+
+/// Palabra destacada sobre la noche: degradado aqua → celeste en la letra.
+@mixin aurora-text {
+  color: $lpb-aqua; // si no hay background-clip: text
+  background: linear-gradient(100deg, $lpb-aqua 15%, $lpb-celeste 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 /// Oscuro con tinte cálido — es el fondo del funnel del ebook, no un negro plano.
 @mixin surface-dark {
-  background:
-    radial-gradient(120% 80% at 15% 0%, rgba($lpb-vino-light, 0.5) 0%, transparent 55%),
-    radial-gradient(90% 70% at 95% 100%, rgba($lpb-green-dark, 0.5) 0%, transparent 60%),
-    $lpb-black;
+  @include aurora;
   --s-text:   #{$lpb-light};
   --s-soft:   #{rgba($lpb-light, 0.76)};
   --s-mute:   #{rgba($lpb-light, 0.52)};
   --s-line:   #{rgba($lpb-light, 0.14)};
-  --s-accent: #{$lpb-rosa};
+  --s-accent: #{$lpb-aqua};
   --s-card:   #{rgba($lpb-light, 0.045)};
   color: var(--s-text);
 }

@@ -3,7 +3,7 @@ $ink: $lpb-vino;
 $display: 'Montserrat', $font-sans;
 
 .legal {
-  background: radial-gradient(120% 40% at 20% 0%, $lpb-vino-light 0%, $ink 55%);
+  @include aurora;
   color: $lpb-paper;
   padding: calc(var(--header-h) + 2.5rem) 16px clamp(4rem, 8vw, 6rem);
   min-height: 100vh;

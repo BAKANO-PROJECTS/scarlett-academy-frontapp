@@ -242,7 +242,6 @@ const FAQS = computed(() => [
 
 <style scoped lang="scss">
 $ink: $lpb-vino;
-$warm: $lpb-vino-light;
 $orange: $lpb-green; // vino
 $lime: $lpb-gold; // aqua
 $paper: $lpb-paper;
@@ -266,15 +265,15 @@ $display: 'Montserrat', $font-sans;
 .display {
   font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
   font-size: clamp(3rem, 12.5vw, 6rem); text-wrap: balance;
-  span { color: $lpb-bronze; }
+  span { @include aurora-text; }
 }
 .display--md { font-size: clamp(2.3rem, 9vw, 4.4rem); margin-bottom: 2rem; }
 
 .pill {
   display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
   min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px;
-  background: $lpb-rosa; color: $ink; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
-  box-shadow: 0 14px 34px -14px rgba($lpb-rosa, .55);
+  background: $lpb-aqua; color: $ink; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  box-shadow: 0 14px 34px -14px rgba($lpb-aqua, .55);
   transition: transform .2s ease, background .2s ease;
   &:hover { background: $lpb-white; transform: translateY(-2px); }
   &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; }
@@ -283,14 +282,14 @@ $display: 'Montserrat', $font-sans;
 .pill--ghost { background: transparent; color: $paper; box-shadow: inset 0 0 0 1.5px rgba($paper, .5); &:hover { background: rgba($paper, .08); } }
 .pill--dark { background: $ink; color: $paper; box-shadow: none; &:hover { background: $lpb-green-dark; } }
 .pill--sm { min-height: 48px; padding: .75rem 1.25rem; font-size: .78rem; white-space: nowrap; flex-shrink: 0; }
-.text-cta { display: inline-flex; gap: .5rem; margin-top: 2rem; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 4px; &:hover { color: $lpb-rosa; } }
+.text-cta { display: inline-flex; gap: .5rem; margin-top: 2rem; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 4px; &:hover { color: $lpb-aqua; } }
 
 /* Hero */
 .hero {
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; gap: 2rem;
   padding: 2.5rem 16px 3.5rem;
-  background: radial-gradient(120% 80% at 20% 0%, $warm 0%, $ink 60%);
+  @include aurora;
   &__copy { display: flex; flex-direction: column; gap: 1rem; .kicker + .kicker { margin-top: -.5rem; } }
   &__lead { font-size: clamp(1.05rem, 3.8vw, 1.35rem); font-weight: 600; max-width: 34ch; }
   &__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; > .pill { flex: 1 1 auto; } }
@@ -303,22 +302,35 @@ $display: 'Montserrat', $font-sans;
 .blob {
   position: absolute; top: 6%; right: -4%;
   width: 7.5rem; height: 7.5rem; border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
-  background: $lpb-naranja; color: $lpb-ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  transform: rotate(-10deg); box-shadow: 0 10px 30px -10px rgba($lpb-naranja, .6);
+  background: $lpb-celeste; color: $lpb-ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  transform: rotate(-10deg); box-shadow: 0 10px 30px -10px rgba($lpb-celeste, .5);
   strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; letter-spacing: -.04em; }
   span { font-family: $display; font-weight: 800; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; margin-top: .2rem; }
 }
 
+/* Aurora que se mueve despacio detrás del hero. Solo transform: no repinta. */
+.hero { isolation: isolate; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero::before {
+    content: ''; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(35% 28% at 30% 25%, rgba($lpb-aqua, .30), transparent 70%),
+      radial-gradient(30% 25% at 72% 35%, rgba($lpb-celeste, .22), transparent 70%);
+    animation: aurora-drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-drift { to { transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1.1); } }
+}
+
 /* Bandas */
 .band { padding-block: clamp(4rem, 10vw, 7rem); }
-.band--light .display span { color: $lpb-amber; }
-.ebook h3 span { color: $lpb-naranja; }
-.band--light { background: $paper; color: $ink; .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; } }
+.band--light .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-amber; }
+.ebook h3 span { color: $lpb-aqua; }
+.band--light { background: $lpb-aqua; color: $ink; .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; } }
 .band__lead { margin: -1rem 0 2rem; color: rgba($ink, .7); max-width: 50ch; }
 
 .answers { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: .75rem; }
 .answer {
-  display: flex; gap: 1rem; align-items: flex-start; background: $lpb-rosa; border-radius: 22px; padding: 1.25rem;
+  display: flex; gap: 1rem; align-items: flex-start; background: $lpb-crema; border-radius: 22px; padding: 1.25rem;
   &__n { flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: $ink; color: $lime; font-family: $display; font-weight: 900; display: grid; place-items: center; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; margin-bottom: .2rem; }
   p { color: rgba($ink, .72); font-size: .95rem; }
@@ -336,21 +348,21 @@ $display: 'Montserrat', $font-sans;
 .pillars { display: flex; flex-direction: column; gap: 1rem; }
 .pillar {
   background: rgba($paper, .05); border-radius: 24px; padding: 1.5rem;
-  &__n { font-family: $display; font-weight: 900; color: $lpb-naranja; font-size: 1rem; }
+  &__n { font-family: $display; font-weight: 900; color: $lpb-aqua; font-size: 1rem; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; margin: .5rem 0; }
   p { color: rgba($paper, .75); }
 }
 
 .plans { display: flex; flex-direction: column; gap: 1rem; }
 .plan {
-  display: flex; flex-direction: column; gap: .75rem; background: $lpb-rosa; border-radius: 28px; padding: 1.75rem;
+  display: flex; flex-direction: column; gap: .75rem; background: $lpb-crema; border-radius: 28px; padding: 1.75rem;
   &:nth-child(2) { background: $lpb-celeste; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.4rem; }
   p { color: rgba($ink, .75); }
   &__price { font-family: $display; font-weight: 900; font-size: 2.6rem; letter-spacing: -.03em; color: $ink !important; small { font-family: $font-sans; font-weight: 500; font-size: .9rem; } s { font-size: .5em; opacity: .5; } }
   .pill { margin-top: auto; align-self: stretch; }
-  &--vip { background: $ink; color: $paper; p { color: rgba($paper, .8); } .plan__price { color: $paper !important; } }
-  &__badge { align-self: flex-start; background: $lpb-naranja; color: $lpb-ink !important; font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; }
+  &--vip { @include aurora; color: $paper; p { color: rgba($paper, .8); } .plan__price { color: $paper !important; } }
+  &__badge { align-self: flex-start; background: $lpb-celeste; color: $lpb-ink !important; font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; }
 }
 
 .steps { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
@@ -362,7 +374,7 @@ $display: 'Montserrat', $font-sans;
 }
 
 .about {
-  display: flex; flex-direction: column; background: radial-gradient(100% 70% at 80% 100%, $warm 0%, $ink 65%);
+  display: flex; flex-direction: column; @include aurora;
   &__photo { margin: 0; img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; } }
   &__copy { padding: 3rem 16px 4rem; display: flex; flex-direction: column; gap: 1rem; > p:not(.kicker) { color: rgba($paper, .85); max-width: 46ch; font-size: 1.05rem; } .display--md { margin-bottom: .5rem; } .text-cta { margin-top: .5rem; } }
 }

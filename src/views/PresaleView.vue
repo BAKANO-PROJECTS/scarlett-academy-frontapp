@@ -90,14 +90,14 @@ $ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $dis
 .presale { background: $ink; color: $paper; font-family: $font-sans; padding-top: var(--header-h); p { margin: 0; line-height: 1.6; } }
 .wrap { width: min(1100px, 100% - 32px); margin-inline: auto; }
 .kicker { font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: $lime; }
-.display { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0; font-size: clamp(3rem, 13vw, 6rem); span { color: $lpb-bronze; } }
+.display { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0; font-size: clamp(3rem, 13vw, 6rem); span { @include aurora-text; } }
 .display--md { font-size: clamp(2.3rem, 9vw, 4rem); margin-bottom: 1.75rem; }
-.pill { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px; background: $lpb-rosa; color: $ink;
-  font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; box-shadow: 0 14px 34px -14px rgba($lpb-rosa, .55);
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px; background: $lpb-aqua; color: $ink;
+  font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; box-shadow: 0 14px 34px -14px rgba($lpb-aqua, .55);
   &:hover { background: $lpb-white; } &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; } }
 .pill--sm { min-height: 48px; padding: .7rem 1.25rem; font-size: .78rem; white-space: nowrap; }
 
-.hero { display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem; background: radial-gradient(120% 80% at 20% 0%, $lpb-vino-light 0%, $ink 60%);
+.hero { display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem; @include aurora;
   &__copy { display: flex; flex-direction: column; gap: 1.1rem; .pill { align-self: stretch; } }
   &__lead { font-size: 1.15rem; font-weight: 600; s { opacity: .6; } strong { color: $lime; } }
   &__note { font-size: .88rem; color: rgba($paper, .7); }
@@ -106,8 +106,8 @@ $ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $dis
   div { flex: 1; background: rgba($paper, .07); border-radius: 18px; padding: .75rem .25rem; display: flex; flex-direction: column; align-items: center; }
   strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; } span { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: rgba($paper, .6); } }
 
-.band--light .display span { color: $lpb-amber; }
-.band { padding-block: clamp(3.5rem, 9vw, 6rem); &--light { background: $paper; color: $ink; .kicker { color: $orange; } } &__lead { margin: 1.5rem 0; color: rgba($paper, .8); } }
+.band--light .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-amber; }
+.band { padding-block: clamp(3.5rem, 9vw, 6rem); &--light { background: $lpb-aqua; color: $ink; .kicker { color: $orange; } } &__lead { margin: 1.5rem 0; color: rgba($paper, .8); } }
 .compare { display: flex; flex-direction: column; gap: 1rem;
   article { border-radius: 24px; padding: 1.5rem; display: flex; flex-direction: column; gap: .5rem; }
   &__now { background: $ink; color: $paper; .kicker { color: $lime !important; } }

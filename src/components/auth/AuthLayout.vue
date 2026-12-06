@@ -58,7 +58,7 @@ $display: 'Montserrat', $font-sans;
 
 .auth {
   min-height: 100svh; display: flex; flex-direction: column;
-  background: radial-gradient(120% 60% at 50% 0%, $lpb-vino-light 0%, $ink 60%); color: $lpb-paper;
+  @include aurora; color: $lpb-paper;
 }
 
 .auth__aside { position: relative; height: 34svh; min-height: 220px; overflow: hidden; }
@@ -68,7 +68,7 @@ $display: 'Montserrat', $font-sans;
   position: absolute; left: 16px; right: 16px; bottom: 1.25rem; margin: 0;
   font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.04em; line-height: 1;
   font-size: clamp(1.8rem, 8vw, 3.4rem); color: $lpb-paper; max-width: 12ch;
-  em { font-style: normal; color: $lpb-rosa; }
+  em { font-style: normal; color: $lpb-aqua; }
 }
 
 .auth__main {

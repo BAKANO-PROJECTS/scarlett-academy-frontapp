@@ -513,7 +513,6 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
 
 <style scoped lang="scss">
 $ink: $lpb-vino;
-$warm: $lpb-vino-light;
 $orange: $lpb-green; // vino
 $lime: $lpb-gold; // aqua
 $paper: $lpb-paper;
@@ -531,7 +530,7 @@ $display: 'Montserrat', $font-sans;
 .display {
   font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
   font-size: clamp(2.9rem, 12vw, 5.6rem); text-wrap: balance;
-  span { color: $lpb-bronze; }
+  span { @include aurora-text; }
 }
 .display--md { font-size: clamp(2.3rem, 9vw, 4.2rem); }
 
@@ -544,7 +543,7 @@ $display: 'Montserrat', $font-sans;
   &:hover:not(:disabled) { background: $lpb-vino-light; transform: translateY(-2px); }
   &:disabled { opacity: .6; cursor: progress; }
 }
-.pill { background: $lpb-rosa; color: $ink; box-shadow: 0 14px 34px -14px rgba($lpb-rosa, .55); &:hover:not(:disabled) { background: $lpb-white; } }
+.pill { background: $lpb-aqua; color: $ink; box-shadow: 0 14px 34px -14px rgba($lpb-aqua, .55); &:hover:not(:disabled) { background: $lpb-white; } }
 .ghost-link { background: none; border: 0; font: inherit; font-weight: 600; font-size: .95rem; color: rgba($ink, .7); min-height: 48px; padding-inline: .25rem; cursor: pointer; &:hover { color: $ink; } }
 :is(.pill, .solid-link, .ghost-link, .plan__cta):focus-visible, input:focus-visible + .option { outline: 3px solid $ink; outline-offset: 3px; }
 :is(.hero .pill, .plan--vip .plan__cta):focus-visible { outline-color: $lime; }
@@ -552,7 +551,7 @@ $display: 'Montserrat', $font-sans;
 /* Hero */
 .hero {
   display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem;
-  background: radial-gradient(120% 80% at 20% 0%, $warm 0%, $ink 60%);
+  @include aurora;
   &__copy { display: flex; flex-direction: column; gap: 1.1rem; align-items: flex-start; }
   &__lead { font-size: clamp(1.05rem, 3.8vw, 1.3rem); font-weight: 600; max-width: 34ch; }
   .pill { align-self: stretch; }
@@ -563,18 +562,18 @@ $display: 'Montserrat', $font-sans;
 }
 
 /* Planes */
-.plans .display span { color: $lpb-amber; }
+.plans .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-amber; }
 .plans {
-  width: 100%; max-width: none; padding-inline: max(16px, calc((100% - 1200px) / 2)); background: $paper; color: $ink;
+  width: 100%; max-width: none; padding-inline: max(16px, calc((100% - 1200px) / 2)); background: $lpb-aqua; color: $ink;
   &__lead { color: rgba($ink, .7); margin: 1rem 0 2rem; max-width: 50ch; }
   &__list { display: flex; flex-direction: column; gap: 1rem; }
 }
 .plan {
-  display: flex; flex-direction: column; gap: .5rem; background: $lpb-rosa; border-radius: 28px; padding: 1.75rem 1.5rem;
+  display: flex; flex-direction: column; gap: .5rem; background: $lpb-crema; border-radius: 28px; padding: 1.75rem 1.5rem;
   &:nth-child(2) { background: $lpb-celeste; }
   &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: $orange; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.6rem; letter-spacing: -.02em; }
-  &__badge { align-self: flex-start; background: $lpb-naranja; color: $lpb-ink; font-family: $display; font-weight: 800; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; margin-top: .25rem; }
+  &__badge { align-self: flex-start; background: $lpb-celeste; color: $lpb-ink; font-family: $display; font-weight: 800; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; margin-top: .25rem; }
   &__price { font-family: $display; font-weight: 900; font-size: 2.8rem; letter-spacing: -.03em; line-height: 1.1; margin-top: .25rem !important;
     small { font-family: $font-sans; font-weight: 500; font-size: .9rem; } s { font-size: .45em; opacity: .5; margin-right: .2em; } }
   &__month { font-weight: 700; font-size: .92rem; }
@@ -584,9 +583,9 @@ $display: 'Montserrat', $font-sans;
     li { position: relative; padding-left: 1.5rem; &::before { content: '✓'; position: absolute; left: 0; color: $orange; font-weight: 800; } } }
   &__cta { margin-top: auto; min-height: 54px; border: 0; border-radius: 999px; background: $ink; color: $paper; cursor: pointer;
     font-family: $display; font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; &:hover { background: $lpb-green-dark; } }
-  &--vip { background: $ink; color: $paper;
+  &--vip { @include aurora; color: $paper;
     .plan__tag { color: $lime; } .plan__after, .plan__for, ul { color: rgba($paper, .78); } ul li::before { color: $lime; }
-    .plan__cta { background: $lpb-rosa; color: $ink; &:hover { background: $lpb-white; } } }
+    .plan__cta { background: $lpb-aqua; color: $ink; &:hover { background: $lpb-white; } } }
 }
 
 /* Formulario */

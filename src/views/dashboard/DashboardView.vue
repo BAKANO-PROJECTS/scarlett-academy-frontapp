@@ -128,7 +128,7 @@ $display: 'Montserrat', $font-sans;
   &__muted { color: rgba($ink, .6); } &__error { color: $alert-error; background: $alert-error-bg; padding: .9rem 1rem; border-radius: 16px; } }
 
 .kicker { font-family: $display; font-weight: 800; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: $lpb-gold; }
-.hello { background: radial-gradient(120% 90% at 20% 0%, $lpb-vino-light 0%, $ink 65%); color: $lpb-paper; border-radius: 28px; padding: 1.75rem 1.25rem; display: flex; flex-direction: column; gap: .75rem; align-items: flex-start;
+.hello { @include aurora; color: $lpb-paper; border-radius: 28px; padding: 1.75rem 1.25rem; display: flex; flex-direction: column; gap: .75rem; align-items: flex-start;
   h1 { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(2.2rem, 9vw, 3.2rem); }
   p { color: rgba($lpb-paper, .85); } strong { color: $lpb-gold; } }
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 54px; padding: .9rem 1.5rem; border-radius: 999px; margin-top: .25rem;
@@ -148,5 +148,5 @@ $display: 'Montserrat', $font-sans;
 .sign { display: flex; align-items: center; gap: .9rem; background: $ink; color: $lpb-paper; border-radius: 20px; padding: 1rem;
   img { border-radius: 50%; flex-shrink: 0; } a { color: $lpb-gold; font-weight: 600; word-break: break-all; } }
 @media (min-width: 760px) { .hello { padding: 2.5rem; } .block { padding: 1.75rem; } .facts { flex-direction: row; > * { flex: 1 1 0; } } }
-.hello .pill { background: $lpb-rosa; color: $ink; &:hover { background: $lpb-white; } }
+.hello .pill { background: $lpb-aqua; color: $ink; &:hover { background: $lpb-white; } }
 </style>

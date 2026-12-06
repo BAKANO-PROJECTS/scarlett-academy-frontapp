@@ -13,7 +13,7 @@
 
 :root {
   --header-h: 96px; // franja de anuncio (32px) + menú (64px), ver TheNav
-  --bg:          #{$lpb-paper};
+  --bg:          #{$lpb-aqua};
   --bg-dark:     #{$lpb-black};
   --text:        #{$lpb-black};
   --text-soft:   #{$lpb-graphite};
@@ -56,7 +56,7 @@ body {
 }
 
 ::selection {
-  background: $lpb-rosa;
+  background: $lpb-aqua;
   color: $lpb-vino;
 }
 

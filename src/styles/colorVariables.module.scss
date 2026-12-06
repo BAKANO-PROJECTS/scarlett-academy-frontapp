@@ -2,37 +2,38 @@
 // Scarlett Cordova — tokens compartidos con el funnel del ebook.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Paleta de Scarlett (mood board 2027): crema, rosa, celeste, naranja, vino + aqua
-$lpb-crema:        #FCF4F0; // fondo principal
-$lpb-rosa:         #FFD5FB; // secciones, tarjetas, acentos sobre vino
-$lpb-celeste:      #C0D6FF; // secciones, etiquetas
-$lpb-naranja:      #F86C2F; // solo detalles: plan VIP, avisos, palabras destacadas sobre vino
-$lpb-vino:         #6D0101; // títulos, textos, botones y fondos oscuros
-$lpb-aqua:         #86CDCB; // acento fresco: etiquetas e iconos (sobre vino 7:1)
+// Paleta de Scarlett — variante "aurora boreal". Cuatro colores: aqua, celeste,
+// café y crema (+ blanco). Los demás tokens son tonos de esos cuatro.
+$lpb-aqua:         #86CDCB; // color predominante: fondos claros, acentos sobre la noche
+$lpb-aqua-soft:    #DDF1EF; // superficies largas (dashboard, campos, modales)
+$lpb-celeste:      #C0D6FF; // tarjetas y etiquetas
+$lpb-crema:        #FCF4F0; // tarjetas y letras sobre la noche
+$lpb-cafe:         #2B1B12; // letras, botones y la noche de la aurora (9:1 sobre aqua)
+$lpb-cafe-medio:   #6B4428; // palabras destacadas sobre claro (4.7:1 sobre aqua)
+$lpb-vino:         $lpb-cafe; // nombre anterior, lo usan muchas vistas
 
-// Roles (nombres de la paleta anterior, para no romper imports)
-$lpb-bordeaux:     $lpb-vino;
-$lpb-rose:         $lpb-vino;
-$lpb-oak:          $lpb-rosa;
-$lpb-bronze:       $lpb-naranja;
-$lpb-taupe:        #A07A7A; // bordes de campos (3.4:1 sobre crema)
+// Roles (nombres de paletas anteriores, para no romper imports)
+$lpb-bordeaux:     $lpb-cafe;
+$lpb-rose:         $lpb-cafe;
+$lpb-oak:          $lpb-aqua;
+$lpb-bronze:       $lpb-aqua;
+$lpb-taupe:        #6E8F8C; // bordes de campos (3.5:1 sobre blanco)
 
 // Marca (nombres históricos: "green" es el acento principal)
-$lpb-green:        $lpb-vino;
-$lpb-green-dark:   #520101;
-$lpb-vino-light:   #8C0E0E; // hover de botones vino y degradados cálidos
-$lpb-vino-light:   #8C0E0E; // hover de botones vino y degradados cálidos
-$lpb-green-deep:   $lpb-vino;
-$lpb-black:        $lpb-vino;
-$lpb-ink:          #450000;
-$lpb-graphite:     #5A2A2A;
-$lpb-muted:        #7D5A5A; // texto secundario (5.5:1 sobre crema, 4.6:1 sobre rosa)
+$lpb-green:        $lpb-cafe;
+$lpb-green-dark:   #1A100A;
+$lpb-vino-light:   #4A3426; // hover de botones café
+$lpb-green-deep:   $lpb-cafe;
+$lpb-black:        $lpb-cafe;
+$lpb-ink:          #1A100A;
+$lpb-graphite:     #3E2C21;
+$lpb-muted:        #4E3A2E; // texto secundario (5.9:1 sobre aqua)
 $lpb-light:        $lpb-crema;
 $lpb-surface:      $lpb-crema;
-$lpb-cream:        #FDE8F4; // rosa suave (rosa + crema): campos, modales, superficies
+$lpb-cream:        $lpb-aqua-soft;
 $lpb-paper:        $lpb-crema;
 $lpb-white:        #FFFFFF;
-$lpb-line:         #EBCFD6;
+$lpb-line:         #B9E0DE;
 
 // Legacy aliases (compat con scaffold inicial — no romper imports antiguos)
 $primary:          $lpb-green;
@@ -44,8 +45,8 @@ $text-light:       $lpb-white;
 $text-secondary:   $lpb-muted;
 
 // Acentos
-$lpb-gold:         $lpb-aqua;    // acentos chicos sobre vino
-$lpb-amber:        #B4441A;      // naranja oscuro para texto sobre claro (4.9:1)
+$lpb-gold:         $lpb-aqua;    // acentos chicos sobre la noche
+$lpb-amber:        $lpb-cafe-medio; // texto destacado sobre claro
 
 // Alert colors
 $alert-warning:    #F59E0B;
