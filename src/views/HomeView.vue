@@ -201,7 +201,7 @@ const FAQS = computed(() => [
         <h2 id="about-title" class="display display--md">Soy<br /><span>Scarlett.</span></h2>
         <p>Organizo tus rutinas, la progresión de cargas y la técnica de cada ejercicio, para que sepas qué entrenar y cómo avanzar desde tu nivel.</p>
         <dl class="stats">
-          <div><dt>Seguidores en Instagram</dt><dd>226 mil</dd></div>
+          <div><dt>Seguidores en Instagram</dt><dd>337 mil</dd></div>
         </dl>
         <a :href="INSTAGRAM_URL" class="text-cta" target="_blank" rel="noopener noreferrer">Sígueme en Instagram <span aria-hidden="true">↗</span></a>
       </div>
