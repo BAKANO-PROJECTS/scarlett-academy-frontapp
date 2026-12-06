@@ -131,13 +131,16 @@ export async function createMediaKitScene({ canvas, reels, photos, cutout, mobil
   const wallGeo = new THREE.PlaneGeometry(wallW, wallH)
   const wallMats = pool.map((t) => new THREE.MeshBasicMaterial({ map: cover(t, wallW / wallH), transparent: true, opacity: 0, side: THREE.DoubleSide }))
   const wallPanels: THREE.Mesh[] = []
+  // Solo gira la pared: Scarlett y el foco quedan siempre de frente
+  const wall = new THREE.Group()
+  room.add(wall)
   rows.forEach((y, ri) => {
     for (let c = 0; c < cols; c++) {
       const a = (c / cols) * Math.PI * 2 + ri * 0.17
       const m = new THREE.Mesh(wallGeo, wallMats[(c * 3 + ri * 5) % wallMats.length])
       m.position.set(Math.sin(a) * WALL_R, y + Math.sin(c * 1.7) * 0.25, -Math.cos(a) * WALL_R)
       m.lookAt(0, m.position.y, 0)
-      room.add(m)
+      wall.add(m)
       wallPanels.push(m)
     }
   })
@@ -160,7 +163,7 @@ export async function createMediaKitScene({ canvas, reels, photos, cutout, mobil
   scene.add(room)
 
   // Reel al frente (video del reel activo)
-  const heroH = mobile ? 3.3 : 3.6
+  const heroH = mobile ? 3.0 : 3.6
   const heroGeo = new THREE.PlaneGeometry(heroH * (9 / 16), heroH)
   const heroCovers = coverTex.map((t) => cover(t, 9 / 16))
   const heroMat = new THREE.MeshBasicMaterial({ map: heroCovers[0], transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false })
@@ -237,7 +240,7 @@ export async function createMediaKitScene({ canvas, reels, photos, cutout, mobil
     const exit = smooth(p - (2 + reels.length))
     const roomO = roomIn * (1 - exit * 0.85)
     room.visible = roomIn > 0
-    room.rotation.y = (p - 2) * 0.16 + idle * 0.01
+    wall.rotation.y = (p - 2) * 0.16 + idle * 0.01
     wallMats.forEach((m) => { m.opacity = roomO * 0.92 })
     ;(floor.material as THREE.MeshBasicMaterial).opacity = roomO
     beam.material.opacity = roomO * 0.8
@@ -254,7 +257,7 @@ export async function createMediaKitScene({ canvas, reels, photos, cutout, mobil
       const k = inK * (1 - outK)
       const slot = wallPanels[(i * 5) % cols + cols]!
       slot.getWorldPosition(tmp)
-      const front = new THREE.Vector3(portrait ? 0 : 1.7, portrait ? 1.35 : 0.75, camera.position.z - (portrait ? 6.2 : 5.4))
+      const front = new THREE.Vector3(portrait ? 0 : 1.7, portrait ? 1.8 : 0.75, camera.position.z - (portrait ? 6.2 : 5.4))
       hero.position.lerpVectors(tmp, front, k)
       hero.rotation.set(0, lerp(0.6, Math.sin(idle * 0.6) * 0.06, k), 0)
       hero.scale.setScalar(lerp(0.4, 1, k))

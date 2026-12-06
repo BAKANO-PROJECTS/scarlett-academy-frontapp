@@ -186,7 +186,12 @@ onMounted(async () => {
         anticipatePin: 1,
         invalidateOnRefresh: true,
         snap: {
-          snapTo: [0, 2 / total, ...REELS.map((_, i) => (2.5 + i) / total), 1],
+          // Solo encaja en los reels; el túnel se recorre libre
+          snapTo: (v: number) => {
+            const p = v * total
+            if (p < 1.6 || p > total - 0.6) return v
+            return (Math.min(REELS.length - 1, Math.max(0, Math.round(p - 2.5))) + 2.5) / total
+          },
           duration: { min: 0.25, max: 0.8 },
           delay: 0.15,
           inertia: false,
@@ -195,9 +200,11 @@ onMounted(async () => {
         onToggle: (self) => scene?.setRunning(self.isActive),
       },
     })
-    gsap.from('.mk-reveal', {
-      y: 32, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08,
-      scrollTrigger: { trigger: '.mk-after', start: 'top 85%' },
+    gsap.set('.mk-reveal', { y: 32, opacity: 0 })
+    ScrollTrigger.batch('.mk-reveal', {
+      start: 'top 90%',
+      once: true,
+      onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08 }),
     })
   }, root.value)
 })
@@ -377,7 +384,9 @@ $serif: 'Fraunces', Georgia, serif;
   align-items: center;
   gap: 0.75rem;
   padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
-  background: linear-gradient(rgba($night, 0.85), rgba($night, 0));
+  background: rgba($night, 0.72);
+  backdrop-filter: blur(14px);
+  border-block-end: 1px solid rgba($lpb-crema, 0.06);
 }
 
 .mk__brand {
