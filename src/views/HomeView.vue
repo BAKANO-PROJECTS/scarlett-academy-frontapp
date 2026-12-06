@@ -289,11 +289,11 @@ $display: 'Montserrat', $font-sans;
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; gap: 2rem;
   padding: 2.5rem 16px 3.5rem;
-  @include aurora;
+  @include hero-celeste;
   &__copy { display: flex; flex-direction: column; gap: 1rem; .kicker + .kicker { margin-top: -.5rem; } }
   &__lead { font-size: clamp(1.05rem, 3.8vw, 1.35rem); font-weight: 600; max-width: 34ch; }
   &__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; > .pill { flex: 1 1 auto; } }
-  &__note { font-size: .9rem; color: rgba($paper, .8); strong { color: $lime; } s { opacity: .6; } }
+  &__note { font-size: .9rem; color: rgba($ink, .8); strong { color: $ink; } s { opacity: .6; } }
   &__photo {
     position: relative; margin: 0; align-self: center; width: min(100%, 460px);
     img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 28px 28px; }
@@ -302,20 +302,20 @@ $display: 'Montserrat', $font-sans;
 .blob {
   position: absolute; top: 6%; right: -4%;
   width: 7.5rem; height: 7.5rem; border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
-  background: $lpb-celeste; color: $lpb-ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  transform: rotate(-10deg); box-shadow: 0 10px 30px -10px rgba($lpb-celeste, .5);
+  background: $lpb-cafe; color: $lpb-aqua; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  transform: rotate(-10deg); box-shadow: 0 12px 30px -12px rgba($lpb-cafe, .6);
   strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; letter-spacing: -.04em; }
   span { font-family: $display; font-weight: 800; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; margin-top: .2rem; }
 }
 
-/* Aurora que se mueve despacio detrás del hero. Solo transform: no repinta. */
+/* Luz aqua y blanca que se mueve despacio sobre el celeste. Solo transform: no repinta. */
 .hero { isolation: isolate; }
 @media (prefers-reduced-motion: no-preference) {
   .hero::before {
     content: ''; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(35% 28% at 30% 25%, rgba($lpb-aqua, .30), transparent 70%),
-      radial-gradient(30% 25% at 72% 35%, rgba($lpb-celeste, .22), transparent 70%);
+      radial-gradient(35% 28% at 30% 25%, rgba($lpb-aqua, .45), transparent 70%),
+      radial-gradient(30% 25% at 72% 35%, rgba($lpb-white, .35), transparent 70%);
     animation: aurora-drift 18s ease-in-out infinite alternate;
   }
   @keyframes aurora-drift { to { transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1.1); } }

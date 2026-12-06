@@ -97,14 +97,14 @@ $ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $dis
   &:hover { background: $lpb-white; } &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; } }
 .pill--sm { min-height: 48px; padding: .7rem 1.25rem; font-size: .78rem; white-space: nowrap; }
 
-.hero { display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem; @include aurora;
+.hero { display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem; @include hero-celeste;
   &__copy { display: flex; flex-direction: column; gap: 1.1rem; .pill { align-self: stretch; } }
-  &__lead { font-size: 1.15rem; font-weight: 600; s { opacity: .6; } strong { color: $lime; } }
-  &__note { font-size: .88rem; color: rgba($paper, .7); }
+  &__lead { font-size: 1.15rem; font-weight: 600; s { opacity: .6; } strong { color: $lpb-cafe-medio; } }
+  &__note { font-size: .88rem; color: rgba($ink, .75); }
   &__photo { margin: 0; align-self: center; width: min(100%, 420px); img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 28px 28px; } } }
 .clock { display: flex; gap: .5rem;
-  div { flex: 1; background: rgba($paper, .07); border-radius: 18px; padding: .75rem .25rem; display: flex; flex-direction: column; align-items: center; }
-  strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; } span { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: rgba($paper, .6); } }
+  div { flex: 1; background: rgba($lpb-white, .45); border-radius: 18px; padding: .75rem .25rem; display: flex; flex-direction: column; align-items: center; }
+  strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; } span { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: rgba($ink, .7); } }
 
 .band--light .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-amber; }
 .band { padding-block: clamp(3.5rem, 9vw, 6rem); &--light { background: $lpb-aqua; color: $ink; .kicker { color: $orange; } } &__lead { margin: 1.5rem 0; color: rgba($paper, .8); } }
