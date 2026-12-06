@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { API_BASE_URL } from '@/config/api'
@@ -888,6 +889,11 @@ onBeforeUnmount(() => {
             </div>
 
             <p v-if="step === STEPS.length - 1" class="offer__commit"><i class="fa-solid fa-handshake" aria-hidden="true"></i> Scarlett trabaja con pocas marcas a la vez y aparta tiempo para cada cotización. Pídela cuando tu marca esté lista para avanzar: priorizamos a quienes confirman dentro del plazo.</p>
+            <p v-if="step === STEPS.length - 1" class="offer__legal">
+              Al enviar aceptas que el equipo de Scarlett use estos datos para responder tu propuesta, según la
+              <RouterLink :to="{ name: 'privacy-policy' }" target="_blank">política de privacidad</RouterLink> y los
+              <RouterLink :to="{ name: 'terms' }" target="_blank">términos</RouterLink>.
+            </p>
             <p v-if="offerState === 'error'" class="offer__error" role="alert">{{ offerError }}</p>
 
             <div class="offer__nav">
@@ -1889,6 +1895,7 @@ $serif: 'Fraunces', Georgia, serif;
 }
 
 .final__commit { margin-block-start: 1.25rem; }
+.offer__legal { margin: 0; font-size: 0.75rem; color: rgba($lpb-crema, 0.55); a { color: $lpb-aqua; } }
 .final__next { margin: 1.25rem 0 0; font-size: 0.9rem; color: rgba($lpb-crema, 0.8); i { color: $lpb-aqua; margin-inline-end: 0.4rem; } }
 
 .book {

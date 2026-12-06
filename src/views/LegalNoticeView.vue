@@ -17,87 +17,83 @@ onMounted(() => {
           </svg>
           Volver al sitio
         </RouterLink>
-        <h1>Aviso Legal</h1>
-        <p class="legal__updated">Última actualización: 10 de mayo de 2026</p>
+        <h1>Aviso legal</h1>
+        <p class="legal__updated">Última actualización: 6 de diciembre de 2026</p>
       </header>
 
       <section>
         <h2>1. Titular del sitio</h2>
         <p>
-          Este sitio es propiedad de Scarlett Cordova, persona
-          natural con domicilio en Ecuador (<em>[PENDIENTE: nombre legal exacto, RUC/cédula, dirección física]</em>).
-        </p>
-        <p>
-          Contacto oficial: <em>[PENDIENTE: email oficial de contacto]</em>.
+          scarlettcordova.com es el sitio oficial de Scarlett Córdova, persona natural con domicilio en Ecuador, entrenadora personal certificada y creadora de contenido. Contacto oficial: <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>.
         </p>
       </section>
 
       <section>
         <h2>2. Objeto del sitio</h2>
         <p>
-          Este es el sitio digital de la marca personal de Scarlett Cordova,
-          dirigido a presentar su trabajo como coach de transformación corporal y a invitar a mujeres
-          a sus programas de nutrición y entrenamiento (sus asesorías online y el ebook), cuya contratación se realiza en
-          sus productos y servicios digitales.
+          El sitio presenta el trabajo de Scarlett Córdova como coach de transformación corporal, vende sus asesorías online y productos digitales, y recibe propuestas de colaboración de marcas a través de su media kit. La compra de cada producto se rige por los términos y condiciones que se aceptan al pagar.
         </p>
       </section>
 
       <section>
         <h2>3. Propiedad intelectual</h2>
         <p>
-          Todos los contenidos del sitio (textos, fotografías, gráficos, vídeos, logotipos y marca)
-          son propiedad de Scarlett Cordova o se utilizan bajo licencia. Está prohibida su
-          reproducción, distribución o transformación sin autorización previa.
+          Todos los contenidos del sitio (textos, fotografías, videos, rutinas, planes, gráficos, logotipos y la marca Scarlett Córdova) son propiedad de Scarlett Córdova o se usan con autorización. Está prohibido copiarlos, reproducirlos, distribuirlos o modificarlos sin su permiso previo y por escrito.
         </p>
       </section>
 
       <section>
-        <h2>4. Uso del sitio</h2>
+        <h2>4. Uso de imagen de alumnas y comunidad</h2>
         <p>
-          Te comprometes a hacer un uso lícito del sitio, sin realizar conductas que puedan dañarlo o
-          impedir su correcto funcionamiento. No se permite el uso del sitio para scraping masivo,
-          minería automatizada ni cualquier finalidad que vulnere derechos de terceros.
+          Las fotos de progreso, fotos de antes y después, videos y testimonios de alumnas que aparecen en el sitio, en redes sociales y en anuncios se publican con la autorización que cada alumna da al aceptar los <RouterLink :to="{ name: 'terms' }">términos y condiciones</RouterLink> (punto 6). Ninguna publicación incluye su peso, sus medidas, sus datos de salud ni sus datos de contacto.
         </p>
       </section>
 
       <section>
-        <h2>5. Responsabilidad</h2>
+        <h2>5. Protección de datos</h2>
         <p>
-          Hacemos esfuerzos razonables para mantener la información actualizada y exacta. Sin embargo,
-          no garantizamos la inexistencia de errores ni la disponibilidad continua del sitio, y no
-          asumimos responsabilidad por daños derivados del uso del mismo.
-        </p>
-        <p>
-          El acceso a los productos digitales de Scarlett Cordova se rige por términos y
-          condiciones específicos que se entregan en el momento de la inscripción.
+          Tratamos los datos personales conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador. Qué datos guardamos, para qué, quién los ve y cómo los protegemos se explica en la <RouterLink :to="{ name: 'privacy-policy' }">política de privacidad</RouterLink>.
         </p>
       </section>
 
       <section>
-        <h2>6. Enlaces externos</h2>
+        <h2>6. Uso del sitio</h2>
         <p>
-          El sitio puede contener enlaces a sitios externos (por ejemplo, Instagram o
-          plataformas externas autorizadas). No nos hacemos responsables del contenido o políticas de esos
-          sitios.
+          Te comprometes a usar el sitio de forma lícita, sin dañarlo ni impedir su funcionamiento. No se permite el scraping masivo, la extracción automatizada de contenidos ni cualquier uso que vulnere derechos de terceros.
         </p>
       </section>
 
       <section>
-        <h2>7. Ley aplicable y jurisdicción</h2>
+        <h2>7. Salud y responsabilidad</h2>
         <p>
-          Este aviso legal se rige por las leyes de la República del Ecuador. Cualquier controversia
-          relacionada con el sitio se someterá a la jurisdicción de los jueces competentes en Ecuador,
-          renunciando a cualquier otro fuero que pudiera corresponder.
+          El contenido del sitio y de las redes de Scarlett Córdova es informativo y no reemplaza la valoración de un médico, fisioterapeuta o nutricionista. Antes de empezar cualquier plan de ejercicio o alimentación consulta con tu médico.
+        </p>
+        <p>
+          Hacemos esfuerzos razonables para que la información esté actualizada y sea exacta, pero no garantizamos la ausencia de errores ni la disponibilidad continua del sitio, y no respondemos por daños derivados de su uso.
         </p>
       </section>
 
       <section>
-        <h2>8. Modificaciones</h2>
+        <h2>8. Enlaces externos</h2>
         <p>
-          Podemos modificar este aviso legal en cualquier momento. La fecha de la última actualización
-          aparece al inicio del documento.
+          El sitio enlaza a servicios de terceros como Instagram, TikTok, PayPhone o el calendario de agendamiento. No respondemos por el contenido ni por las políticas de esos sitios.
         </p>
       </section>
+
+      <section>
+        <h2>9. Ley aplicable y jurisdicción</h2>
+        <p>
+          Este aviso legal se rige por las leyes de la República del Ecuador. Cualquier controversia relacionada con el sitio se someterá a los jueces competentes del Ecuador.
+        </p>
+      </section>
+
+      <section>
+        <h2>10. Modificaciones</h2>
+        <p>
+          Podemos modificar este aviso legal en cualquier momento. La fecha de la última actualización aparece al inicio.
+        </p>
+      </section>
+
     </article>
   </main>
 </template>
