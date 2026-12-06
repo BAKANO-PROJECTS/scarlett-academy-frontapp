@@ -1,9 +1,9 @@
 // Páginas legales (términos, privacidad, aviso legal) con el estilo del sitio.
-$ink: #5E0B15;
+$ink: $lpb-vino;
 $display: 'Montserrat', $font-sans;
 
 .legal {
-  background: radial-gradient(120% 40% at 20% 0%, #7C1A26 0%, $ink 55%);
+  background: radial-gradient(120% 40% at 20% 0%, $lpb-vino-light 0%, $ink 55%);
   color: $lpb-paper;
   padding: calc(var(--header-h) + 2.5rem) 16px clamp(4rem, 8vw, 6rem);
   min-height: 100vh;

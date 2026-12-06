@@ -25,9 +25,9 @@ $r-lg:  28px;
 $r-pill: 999px;
 
 // ── Sombras cálidas (no grises: la marca es cálida) ──────────────────────────
-$shadow-sm: 0 2px 12px rgba(18, 17, 15, 0.06);
-$shadow-md: 0 12px 40px rgba(18, 17, 15, 0.10);
-$shadow-lg: 0 32px 80px rgba(18, 17, 15, 0.16);
+$shadow-sm: 0 2px 12px rgba(109, 1, 1, 0.06);
+$shadow-md: 0 12px 40px rgba(109, 1, 1, 0.10);
+$shadow-lg: 0 32px 80px rgba(109, 1, 1, 0.16);
 
 // ── Easing ───────────────────────────────────────────────────────────────────
 $ease-out: cubic-bezier(0.2, 0.7, 0, 1);
@@ -64,14 +64,14 @@ $ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 /// Oscuro con tinte cálido — es el fondo del funnel del ebook, no un negro plano.
 @mixin surface-dark {
   background:
-    radial-gradient(120% 80% at 15% 0%, rgba($lpb-green, 0.13) 0%, transparent 55%),
-    radial-gradient(90% 70% at 95% 100%, rgba($lpb-green-deep, 0.18) 0%, transparent 60%),
+    radial-gradient(120% 80% at 15% 0%, rgba($lpb-vino-light, 0.5) 0%, transparent 55%),
+    radial-gradient(90% 70% at 95% 100%, rgba($lpb-green-dark, 0.5) 0%, transparent 60%),
     $lpb-black;
   --s-text:   #{$lpb-light};
   --s-soft:   #{rgba($lpb-light, 0.76)};
   --s-mute:   #{rgba($lpb-light, 0.52)};
   --s-line:   #{rgba($lpb-light, 0.14)};
-  --s-accent: #{$lpb-green};
+  --s-accent: #{$lpb-rosa};
   --s-card:   #{rgba($lpb-light, 0.045)};
   color: var(--s-text);
 }

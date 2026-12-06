@@ -118,7 +118,7 @@ const FAQS = computed(() => [
             <div><h3>{{ x.q }}</h3><p>{{ x.a }}</p></div>
           </li>
         </ol>
-        <RouterLink :to="{ name: 'coaching' }" class="pill">Responder mis 7 preguntas <span aria-hidden="true">↘</span></RouterLink>
+        <RouterLink :to="{ name: 'coaching' }" class="pill pill--wine">Responder mis 7 preguntas <span aria-hidden="true">↘</span></RouterLink>
       </div>
     </section>
 
@@ -240,10 +240,10 @@ const FAQS = computed(() => [
 </template>
 
 <style scoped lang="scss">
-$ink: #5E0B15;
-$warm: #7C1A26;
-$orange: $lpb-green; // #90323D
-$lime: $lpb-gold; // #D9CAB3
+$ink: $lpb-vino;
+$warm: $lpb-vino-light;
+$orange: $lpb-green; // vino
+$lime: $lpb-gold; // aqua
 $paper: $lpb-paper;
 $display: 'Montserrat', $font-sans;
 
@@ -272,16 +272,17 @@ $display: 'Montserrat', $font-sans;
 .pill {
   display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
   min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px;
-  background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
-  box-shadow: 0 14px 34px -14px rgba($orange, .7);
+  background: $lpb-rosa; color: $ink; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  box-shadow: 0 14px 34px -14px rgba($lpb-rosa, .55);
   transition: transform .2s ease, background .2s ease;
-  &:hover { background: #A8414D; transform: translateY(-2px); }
+  &:hover { background: $lpb-white; transform: translateY(-2px); }
   &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; }
 }
+.pill--wine { background: $orange; color: $lpb-white; box-shadow: 0 14px 34px -14px rgba($orange, .7); &:hover { background: $lpb-vino-light; } &:focus-visible { outline-color: $orange; } }
 .pill--ghost { background: transparent; color: $paper; box-shadow: inset 0 0 0 1.5px rgba($paper, .5); &:hover { background: rgba($paper, .08); } }
-.pill--dark { background: $ink; color: $paper; box-shadow: none; &:hover { background: #2b2926; } }
+.pill--dark { background: $ink; color: $paper; box-shadow: none; &:hover { background: $lpb-green-dark; } }
 .pill--sm { min-height: 48px; padding: .75rem 1.25rem; font-size: .78rem; white-space: nowrap; flex-shrink: 0; }
-.text-cta { display: inline-flex; gap: .5rem; margin-top: 2rem; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 4px; &:hover { color: $orange; } }
+.text-cta { display: inline-flex; gap: .5rem; margin-top: 2rem; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 4px; &:hover { color: $lpb-rosa; } }
 
 /* Hero */
 .hero {
@@ -301,26 +302,27 @@ $display: 'Montserrat', $font-sans;
 .blob {
   position: absolute; top: 6%; right: -4%;
   width: 7.5rem; height: 7.5rem; border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
-  background: $lpb-bronze; color: $ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  transform: rotate(-10deg); box-shadow: 0 10px 30px -10px rgba($lime, .6);
+  background: $lpb-naranja; color: $lpb-ink; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  transform: rotate(-10deg); box-shadow: 0 10px 30px -10px rgba($lpb-naranja, .6);
   strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; letter-spacing: -.04em; }
   span { font-family: $display; font-weight: 800; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; margin-top: .2rem; }
 }
 
 /* Bandas */
 .band { padding-block: clamp(4rem, 10vw, 7rem); }
-.band--light .display span, .ebook h3 span { color: $orange; }
+.band--light .display span { color: $lpb-amber; }
+.ebook h3 span { color: $lpb-naranja; }
 .band--light { background: $paper; color: $ink; .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; } }
 .band__lead { margin: -1rem 0 2rem; color: rgba($ink, .7); max-width: 50ch; }
 
 .answers { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: .75rem; }
 .answer {
-  display: flex; gap: 1rem; align-items: flex-start; background: $lpb-cream; border-radius: 22px; padding: 1.25rem;
+  display: flex; gap: 1rem; align-items: flex-start; background: $lpb-rosa; border-radius: 22px; padding: 1.25rem;
   &__n { flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: $ink; color: $lime; font-family: $display; font-weight: 900; display: grid; place-items: center; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; margin-bottom: .2rem; }
   p { color: rgba($ink, .72); font-size: .95rem; }
 }
-.plan__locked { margin-top: auto; font-size: .82rem; font-weight: 700; color: rgba($ink, .55) !important; }
+.plan__locked { margin-top: auto; font-size: .82rem; font-weight: 700; color: rgba($ink, .72) !important; }
 .plan__save { font-weight: 700; color: $lime !important; }
 .ebook {
   display: flex; flex-direction: column; gap: 1.25rem; margin-top: 3rem; background: $ink; color: $paper; border-radius: 28px; padding: 1.25rem;
@@ -333,20 +335,21 @@ $display: 'Montserrat', $font-sans;
 .pillars { display: flex; flex-direction: column; gap: 1rem; }
 .pillar {
   background: rgba($paper, .05); border-radius: 24px; padding: 1.5rem;
-  &__n { font-family: $display; font-weight: 900; color: $orange; font-size: 1rem; }
+  &__n { font-family: $display; font-weight: 900; color: $lpb-naranja; font-size: 1rem; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; margin: .5rem 0; }
   p { color: rgba($paper, .75); }
 }
 
 .plans { display: flex; flex-direction: column; gap: 1rem; }
 .plan {
-  display: flex; flex-direction: column; gap: .75rem; background: $lpb-cream; border-radius: 28px; padding: 1.75rem;
+  display: flex; flex-direction: column; gap: .75rem; background: $lpb-rosa; border-radius: 28px; padding: 1.75rem;
+  &:nth-child(2) { background: $lpb-celeste; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.4rem; }
   p { color: rgba($ink, .75); }
   &__price { font-family: $display; font-weight: 900; font-size: 2.6rem; letter-spacing: -.03em; color: $ink !important; small { font-family: $font-sans; font-weight: 500; font-size: .9rem; } s { font-size: .5em; opacity: .5; } }
   .pill { margin-top: auto; align-self: stretch; }
   &--vip { background: $ink; color: $paper; p { color: rgba($paper, .8); } .plan__price { color: $paper !important; } }
-  &__badge { align-self: flex-start; background: $lime; color: $ink !important; font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; }
+  &__badge { align-self: flex-start; background: $lpb-naranja; color: $lpb-ink !important; font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; }
 }
 
 .steps { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
@@ -367,7 +370,7 @@ $display: 'Montserrat', $font-sans;
   dt { font-size: .8rem; color: rgba($paper, .7); } dd { margin: 0; font-family: $display; font-weight: 900; font-size: 2rem; color: $lime; } }
 
 .faq { display: flex; flex-direction: column; gap: .75rem;
-  details { background: $lpb-cream; border-radius: 20px; padding: 0 1.25rem; }
+  details { background: $lpb-celeste; border-radius: 20px; padding: 0 1.25rem; }
   summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 64px; font-weight: 700; font-size: 1rem;
     &::-webkit-details-marker { display: none; } span { font-size: 1.5rem; color: $orange; transition: rotate .2s; } }
   details[open] summary span { rotate: 45deg; }

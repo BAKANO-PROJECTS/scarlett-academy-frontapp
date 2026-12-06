@@ -44,7 +44,7 @@ const change = (h: { weight: number | null }[]) => {
 </template>
 
 <style scoped lang="scss">
-$ink: #5E0B15; $lime: $lpb-gold; $paper: $lpb-paper; $cream: $lpb-cream; $display: 'Montserrat', $font-sans;
+$ink: $lpb-vino; $lime: $lpb-gold; $paper: $lpb-paper; $cream: $lpb-cream; $display: 'Montserrat', $font-sans;
 .prog { display: flex; flex-direction: column; gap: 1rem; max-width: 720px; color: $ink; p { margin: 0; line-height: 1.55; } }
 .muted { color: rgba($ink, .6); } .alert { background: $alert-error-bg; color: $alert-error; border-radius: 14px; padding: .8rem 1rem; }
 .kicker { font-family: $display; font-weight: 800; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: $lime; }

@@ -59,7 +59,7 @@ const emit = defineEmits<{
   &__complete {
     flex-shrink: 0;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     font-family: $font-mono;
     font-size: 0.75rem;
     font-weight: 600;

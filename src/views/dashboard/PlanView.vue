@@ -87,13 +87,13 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
 </template>
 
 <style scoped lang="scss">
-$ink: #5E0B15; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream: $lpb-cream; $display: 'Montserrat', $font-sans;
+$ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream: $lpb-cream; $display: 'Montserrat', $font-sans;
 .plan { display: flex; flex-direction: column; gap: 1rem; max-width: 760px; color: $ink; p { margin: 0; line-height: 1.55; } }
 .muted { color: rgba($ink, .6); } .alert { background: $alert-error-bg; color: $alert-error; border-radius: 14px; padding: .8rem 1rem; }
 .kicker { font-family: $display; font-weight: 800; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: $lime; }
 .title { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1.05; font-size: clamp(1.7rem, 7vw, 2.5rem); }
 .sub { margin: .5rem 0 0; font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1rem; }
-.hero { background: radial-gradient(120% 90% at 20% 0%, #7C1A26 0%, $ink 65%); color: $paper; border-radius: 26px; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .7rem; align-items: flex-start;
+.hero { background: radial-gradient(120% 90% at 20% 0%, $lpb-vino-light 0%, $ink 65%); color: $paper; border-radius: 26px; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .7rem; align-items: flex-start;
   > p:not(.kicker) { color: rgba($paper, .85); } .small { font-size: .82rem; color: rgba($paper, .65) !important; } }
 .meter { width: 100%; height: 8px; border-radius: 999px; background: rgba($paper, .15); overflow: hidden; span { display: block; height: 100%; background: $lime; } }
 .coach { background: rgba($lime, .14); color: $paper !important; border-radius: 14px; padding: .7rem .9rem; strong { color: $lime; } }
@@ -116,4 +116,5 @@ $ink: #5E0B15; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream
 .link { align-self: flex-start; color: $orange; font-weight: 800; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
 .card { background: $paper; border-radius: 22px; padding: 1.25rem; display: flex; flex-direction: column; gap: .7rem; }
 .rules { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .45rem; font-size: .92rem; }
+.hero .pill { background: $lpb-rosa; color: $ink; }
 </style>

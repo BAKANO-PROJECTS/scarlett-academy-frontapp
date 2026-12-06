@@ -221,7 +221,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
 </template>
 
 <style scoped lang="scss">
-$ink: #5E0B15; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream: $lpb-cream; $display: 'Montserrat', $font-sans;
+$ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream: $lpb-cream; $display: 'Montserrat', $font-sans;
 .train { display: flex; flex-direction: column; gap: 1rem; max-width: 640px; color: $ink; padding-bottom: 7rem; p { margin: 0; line-height: 1.55; } }
 .muted { color: rgba($ink, .6); }
 .alert { background: $alert-error-bg; color: $alert-error; border-radius: 14px; padding: .8rem 1rem; }
@@ -251,11 +251,11 @@ $ink: #5E0B15; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream
 .set { background: $cream; border-radius: 18px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; transition: opacity .2s;
   &.is-done { opacity: .6; } &__n { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: .85rem; }
   &__fields { display: flex; gap: .6rem; label { flex: 1; display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; font-weight: 700; color: rgba($ink, .7); }
-    input { font: inherit; font-size: max(1.15rem, 1em); font-weight: 700; min-height: 54px; padding: .6rem .8rem; border: 1.5px solid #8C7A6B; border-radius: 14px; background: $lpb-white; color: $ink; width: 100%; box-sizing: border-box;
+    input { font: inherit; font-size: max(1.15rem, 1em); font-weight: 700; min-height: 54px; padding: .6rem .8rem; border: 1.5px solid $lpb-taupe; border-radius: 14px; background: $lpb-white; color: $ink; width: 100%; box-sizing: border-box;
       &:focus-visible { outline: 3px solid rgba($orange, .35); border-color: $orange; } } } }
 .rir { border: 0; padding: 0; margin: 0; display: flex; gap: .4rem; flex-wrap: wrap;
   legend { width: 100%; font-size: .8rem; font-weight: 700; color: rgba($ink, .7); margin-bottom: .35rem; padding: 0; }
-  label { flex: 1; min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 12px; background: $lpb-white; border: 1.5px solid #D9CAB3; font-family: $display; font-weight: 900; cursor: pointer; }
+  label { flex: 1; min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 12px; background: $lpb-white; border: 1.5px solid $lpb-line; font-family: $display; font-weight: 900; cursor: pointer; }
   input:checked + label { background: $ink; color: $lime; border-color: $ink; }
   input:focus-visible + label { outline: 3px solid rgba($orange, .45); } }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
@@ -268,4 +268,6 @@ $ink: #5E0B15; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cream
 .rest-enter-active, .rest-leave-active { transition: transform .35s cubic-bezier(.16, 1, .3, 1), opacity .2s; }
 .rest-enter-from, .rest-leave-to { transform: translateY(100%); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .rest-enter-active, .rest-leave-active, .bar span, .set { transition: none; } }
+.rest .pill { background: $lpb-rosa; color: $ink; }
+.pill--soft { background: $lpb-cream; color: $ink; }
 </style>

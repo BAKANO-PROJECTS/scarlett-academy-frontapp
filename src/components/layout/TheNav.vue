@@ -176,17 +176,17 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
 </template>
 
 <style scoped lang="scss">
-$nav-ink: #5E0B15;
+$nav-ink: $lpb-vino;
 $nav-display: 'Montserrat', $font-sans;
 .site-nav__sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 8px; pointer-events: none; }
 .site-nav { position: fixed; inset: 0 0 auto; z-index: 1000; color: $lpb-paper; background: rgba($nav-ink, .97); transition: box-shadow .25s ease, background .25s ease;
   &.is-scrolled { background: $nav-ink; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); } }
 .site-nav__bar {
   display: flex; align-items: center; justify-content: center; gap: .6rem; height: 32px; padding-inline: 16px;
-  background: $lpb-green; color: $lpb-white; text-decoration: none; overflow: hidden;
+  background: $lpb-naranja; color: $lpb-ink; text-decoration: none; overflow: hidden;
   font-family: $nav-display; font-weight: 700; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
   > span { overflow: hidden; text-overflow: ellipsis; }
-  strong { flex-shrink: 0; font-weight: 900; color: $lpb-oak; }
+  strong { flex-shrink: 0; font-weight: 900; color: $lpb-ink; text-decoration: underline; }
   &:hover strong { text-decoration: underline; }
 }
 .site-nav__inner { width: min(1320px, 100% - 32px); height: 64px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
@@ -195,7 +195,7 @@ $nav-display: 'Montserrat', $font-sans;
 .site-nav__link {
   position: relative; padding-block: .5rem; color: rgba($lpb-paper, .78); text-decoration: none;
   font-family: $nav-display; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; transition: color .2s;
-  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: $lpb-green; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: $lpb-rosa; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
   &:hover, &.is-active { color: $lpb-paper; &::after { transform: scaleX(1); } }
 }
 .site-nav__actions { display: flex; align-items: center; gap: .75rem; }
@@ -203,10 +203,10 @@ $nav-display: 'Montserrat', $font-sans;
   color: rgba($lpb-paper, .78); text-decoration: none; font-family: $nav-display; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; &:hover { color: $lpb-gold; } }
 .site-nav__cta {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .6rem 1.15rem; border-radius: 999px;
-  background: $lpb-green; color: $lpb-white; text-decoration: none; white-space: nowrap;
+  background: $lpb-rosa; color: $lpb-vino; text-decoration: none; white-space: nowrap;
   font-family: $nav-display; font-weight: 800; font-size: .76rem; letter-spacing: .05em; text-transform: uppercase;
-  box-shadow: 0 10px 24px -12px rgba($lpb-green, .9); transition: background .2s, transform .2s;
-  &:hover { background: #A8414D; transform: translateY(-1px); }
+  box-shadow: 0 10px 24px -12px rgba($lpb-rosa, .6); transition: background .2s, transform .2s;
+  &:hover { background: $lpb-white; transform: translateY(-1px); }
 }
 .site-nav__toggle { display: none; }
 .site-nav a:focus-visible, .site-nav button:focus-visible { outline: 2px solid $lpb-gold; outline-offset: 4px; }

@@ -316,7 +316,7 @@ function formatDate(iso: string) {
   &__complete {
     flex-shrink: 0;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     font-family: $font-mono;
     font-size: 0.75rem;
     font-weight: 600;
@@ -470,7 +470,7 @@ function formatDate(iso: string) {
     height: 38px;
     border-radius: 50%;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -541,7 +541,7 @@ function formatDate(iso: string) {
     display: inline-block;
     margin-top: 1rem;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     font-family: $font-mono;
     font-size: 0.75rem;
     font-weight: 600;

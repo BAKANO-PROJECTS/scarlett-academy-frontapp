@@ -93,7 +93,7 @@ const dashboardStore = useDashboardStore()
     top: 0.75rem;
     right: 0.75rem;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     font-family: $font-mono;
     font-size: 0.65rem;
     font-weight: 600;

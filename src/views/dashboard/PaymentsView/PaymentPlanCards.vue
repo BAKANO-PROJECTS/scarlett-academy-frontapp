@@ -133,7 +133,7 @@ const emit = defineEmits<{
   white-space: nowrap;
 
   &--simple { background: rgba($lpb-black, 0.06); color: $lpb-muted; }
-  &--featured { background: $lpb-green; color: $lpb-black; }
+  &--featured { background: $lpb-green; color: $lpb-white; }
   &--soon { background: rgba($lpb-black, 0.06); color: $lpb-muted; }
 }
 
@@ -326,7 +326,7 @@ const emit = defineEmits<{
     border: none;
     color: $lpb-white;
 
-    &:hover:not(:disabled) { background: #1a6b55; }
+    &:hover:not(:disabled) { background: $lpb-vino-light; }
     &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 

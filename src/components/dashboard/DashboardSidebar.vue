@@ -248,7 +248,7 @@ function logout() {
 </template>
 
 <style lang="scss" scoped>
-.sidebar { --wordmark-accent: #{$lpb-rose}; }
+.sidebar { --wordmark-accent: #{$lpb-amber}; }
 .sidebar {
   position: fixed;
   top: 0;

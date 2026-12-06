@@ -265,7 +265,7 @@ const course = computed(() => dashboardStore.courseById(route.params.courseId as
     display: inline-block;
     margin-top: 1rem;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     font-family: $font-mono;
     font-size: 0.75rem;
     font-weight: 600;

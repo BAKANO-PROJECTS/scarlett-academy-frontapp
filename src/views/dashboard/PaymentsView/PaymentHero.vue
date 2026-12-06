@@ -142,7 +142,7 @@ const emit = defineEmits<{
   padding: 0.85rem 1.5rem;
   border-radius: 999px;
   background: $lpb-green;
-  color: $lpb-black;
+  color: $lpb-white;
   cursor: pointer;
   transition: background 0.2s ease;
   width: fit-content;

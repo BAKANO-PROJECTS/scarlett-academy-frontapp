@@ -95,7 +95,7 @@ defineProps<{
 
 .btn--primary {
   background: $lpb-green;
-  color: $lpb-black;
+  color: $lpb-white;
   box-shadow: 0 12px 32px rgba($lpb-green, 0.28);
 
   &:hover {
@@ -111,8 +111,8 @@ defineProps<{
   color: $lpb-white;
 
   &:hover {
-    background: $lpb-green;
-    color: $lpb-black;
+    background: $lpb-vino-light;
+    color: $lpb-white;
     transform: translateY(-2px);
   }
 }

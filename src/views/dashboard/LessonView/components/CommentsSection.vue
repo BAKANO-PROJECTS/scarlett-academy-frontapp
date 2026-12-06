@@ -148,7 +148,7 @@ function formatDate(iso: string) {
     height: 38px;
     border-radius: 50%;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     display: flex;
     align-items: center;
     justify-content: center;

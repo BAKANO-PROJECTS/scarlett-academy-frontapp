@@ -53,12 +53,12 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
 
 <style lang="scss" scoped>
 // Celular primero: foto arriba en franja, tarjeta debajo. Desde 1000px, dos columnas.
-$ink: #5E0B15;
+$ink: $lpb-vino;
 $display: 'Montserrat', $font-sans;
 
 .auth {
   min-height: 100svh; display: flex; flex-direction: column;
-  background: radial-gradient(120% 60% at 50% 0%, #7C1A26 0%, $ink 60%); color: $lpb-paper;
+  background: radial-gradient(120% 60% at 50% 0%, $lpb-vino-light 0%, $ink 60%); color: $lpb-paper;
 }
 
 .auth__aside { position: relative; height: 34svh; min-height: 220px; overflow: hidden; }
@@ -68,7 +68,7 @@ $display: 'Montserrat', $font-sans;
   position: absolute; left: 16px; right: 16px; bottom: 1.25rem; margin: 0;
   font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.04em; line-height: 1;
   font-size: clamp(1.8rem, 8vw, 3.4rem); color: $lpb-paper; max-width: 12ch;
-  em { font-style: normal; color: $lpb-green; }
+  em { font-style: normal; color: $lpb-rosa; }
 }
 
 .auth__main {
@@ -79,7 +79,7 @@ $display: 'Montserrat', $font-sans;
   width: 100%; max-width: 460px; background: $lpb-paper; color: $ink; border-radius: 28px;
   padding: 1.75rem 1.25rem 2rem; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .6);
 }
-.auth__brand { --wordmark-accent: #{$lpb-rose}; display: inline-flex; margin-bottom: 1.5rem; color: $ink; }
+.auth__brand { --wordmark-accent: #{$lpb-amber}; display: inline-flex; margin-bottom: 1.5rem; color: $ink; }
 .auth__title {
   font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1;
   font-size: clamp(1.8rem, 7vw, 2.4rem); margin: 0 0 .6rem; color: $ink; text-wrap: balance;

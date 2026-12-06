@@ -126,7 +126,7 @@ async function copyPassword() {
 </template>
 
 <style scoped lang="scss">
-$ink: #5E0B15;
+$ink: $lpb-vino;
 $orange: $lpb-green;
 $lime: $lpb-gold;
 $paper: $lpb-paper;
@@ -135,11 +135,11 @@ $display: 'Montserrat', $font-sans;
 .result {
   min-height: 100svh; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
   padding: max(1.25rem, env(safe-area-inset-top)) 16px calc(2rem + env(safe-area-inset-bottom));
-  background: radial-gradient(120% 60% at 50% 0%, #7C1A26 0%, $ink 60%); color: $paper; font-family: $font-sans;
+  background: radial-gradient(120% 60% at 50% 0%, $lpb-vino-light 0%, $ink 60%); color: $paper; font-family: $font-sans;
   &__brand { align-self: flex-start; color: $paper; }
 }
 
-.card { --wordmark-accent: #{$lpb-rose};
+.card { --wordmark-accent: #{$lpb-amber};
   width: min(100%, 520px); background: $paper; color: $ink; border-radius: 28px; padding: 1.75rem 1.25rem 2rem;
   display: flex; flex-direction: column; gap: 1.1rem;
   p { margin: 0; line-height: 1.6; }
@@ -148,7 +148,7 @@ $display: 'Montserrat', $font-sans;
 
 .badge { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: $lime; color: $ink; font-family: $display; font-weight: 900; font-size: 1.6rem;
   &--error { background: $orange; color: $lpb-white; } }
-.title { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(2rem, 9vw, 2.8rem); span { color: $orange; } }
+.title { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(2rem, 9vw, 2.8rem); span { color: $lpb-amber; } }
 .lead { color: rgba($ink, .78); font-size: 1.02rem; }
 .subtitle { margin: .5rem 0 0; font-family: $display; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: rgba($ink, .6); }
 
@@ -166,7 +166,7 @@ $display: 'Montserrat', $font-sans;
 
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px;
   background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .9rem; text-transform: uppercase; letter-spacing: .04em; text-decoration: none;
-  box-shadow: 0 14px 34px -14px rgba($orange, .7); &:hover { background: #A8414D; } &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; } }
+  box-shadow: 0 14px 34px -14px rgba($orange, .7); &:hover { background: $lpb-vino-light; } &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; } }
 .link { align-self: center; color: $ink; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 
 .resend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem; font-size: .92rem; color: rgba($ink, .7);

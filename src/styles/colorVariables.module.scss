@@ -2,27 +2,37 @@
 // Scarlett Cordova — tokens compartidos con el funnel del ebook.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Paleta de Scarlett (coolors 5e0b15-90323d-d9cab3-bc8034-8c7a6b)
-$lpb-bordeaux:     #5E0B15; // Night Bordeaux: fondos oscuros y texto principal
-$lpb-rose:         #90323D; // Burnt Rose: botones y acentos sobre claro
-$lpb-oak:          #D9CAB3; // Pale Oak: acentos chicos sobre bordeaux, líneas
-$lpb-bronze:       #BC8034; // Bronze: palabras destacadas sobre bordeaux, sello de precio
-$lpb-taupe:        #8C7A6B; // Dusty Taupe: bordes de campos
+// Paleta de Scarlett (mood board 2027): crema, rosa, celeste, naranja, vino + aqua
+$lpb-crema:        #FCF4F0; // fondo principal
+$lpb-rosa:         #FFD5FB; // secciones, tarjetas, acentos sobre vino
+$lpb-celeste:      #C0D6FF; // secciones, etiquetas
+$lpb-naranja:      #F86C2F; // solo detalles: plan VIP, avisos, palabras destacadas sobre vino
+$lpb-vino:         #6D0101; // títulos, textos, botones y fondos oscuros
+$lpb-aqua:         #86CDCB; // acento fresco: etiquetas e iconos (sobre vino 7:1)
+
+// Roles (nombres de la paleta anterior, para no romper imports)
+$lpb-bordeaux:     $lpb-vino;
+$lpb-rose:         $lpb-vino;
+$lpb-oak:          $lpb-rosa;
+$lpb-bronze:       $lpb-naranja;
+$lpb-taupe:        #A07A7A; // bordes de campos (3.4:1 sobre crema)
 
 // Marca (nombres históricos: "green" es el acento principal)
-$lpb-green:        $lpb-rose;
-$lpb-green-dark:   #7A2531;
-$lpb-green-deep:   $lpb-bordeaux;
-$lpb-black:        $lpb-bordeaux;
-$lpb-ink:          #4A0811;
-$lpb-graphite:     #4D3B33;
-$lpb-muted:        #7A6A5D; // taupe un poco más oscuro para texto (4.6:1 sobre claro)
-$lpb-light:        #F7F1E8;
-$lpb-surface:      #F7F1E8;
-$lpb-cream:        #EDE3D3;
-$lpb-paper:        #F7F1E8;
+$lpb-green:        $lpb-vino;
+$lpb-green-dark:   #520101;
+$lpb-vino-light:   #8C0E0E; // hover de botones vino y degradados cálidos
+$lpb-vino-light:   #8C0E0E; // hover de botones vino y degradados cálidos
+$lpb-green-deep:   $lpb-vino;
+$lpb-black:        $lpb-vino;
+$lpb-ink:          #450000;
+$lpb-graphite:     #5A2A2A;
+$lpb-muted:        #7D5A5A; // texto secundario (5.5:1 sobre crema, 4.6:1 sobre rosa)
+$lpb-light:        $lpb-crema;
+$lpb-surface:      $lpb-crema;
+$lpb-cream:        #FDE8F4; // rosa suave (rosa + crema): campos, modales, superficies
+$lpb-paper:        $lpb-crema;
 $lpb-white:        #FFFFFF;
-$lpb-line:         $lpb-oak;
+$lpb-line:         #EBCFD6;
 
 // Legacy aliases (compat con scaffold inicial — no romper imports antiguos)
 $primary:          $lpb-green;
@@ -33,9 +43,9 @@ $white:            $lpb-white;
 $text-light:       $lpb-white;
 $text-secondary:   $lpb-muted;
 
-// Acentos vibrantes adicionales (armonía editorial ampliada)
-$lpb-gold:         $lpb-oak;   // antes lima: acentos chicos sobre bordeaux (8.5:1)
-$lpb-amber:        $lpb-bronze;
+// Acentos
+$lpb-gold:         $lpb-aqua;    // acentos chicos sobre vino
+$lpb-amber:        #B4441A;      // naranja oscuro para texto sobre claro (4.9:1)
 
 // Alert colors
 $alert-warning:    #F59E0B;

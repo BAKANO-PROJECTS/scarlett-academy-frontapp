@@ -223,7 +223,7 @@ function isUpcoming(dateStr: string, timeStr: string) {
   &__link {
     flex-shrink: 0;
     background: $lpb-green;
-    color: $lpb-black;
+    color: $lpb-white;
     font-family: $font-mono;
     font-size: 0.7rem;
     font-weight: 600;
