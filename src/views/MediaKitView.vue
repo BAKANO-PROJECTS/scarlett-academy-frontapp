@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { API_BASE_URL } from '@/config/api'
@@ -208,19 +208,95 @@ const step = ref(0)
 const pick = ref<Record<string, string>>({})
 const labelOf = (name: keyof typeof ALL) => ALL[name].options.find((o) => o[0] === pick.value[name])?.[1]
 
-// Reproducciones estimadas con el promedio real de sus reels destacados (sin datos en vivo: el de dic 2026)
+// Panel "Tu campaña": medianas reales de sus reels para marcas (conservador: un viral no infla la cifra)
+type Metric = 'views' | 'reach' | 'interactions' | 'acts'
 const PIECES: Record<string, number> = { reel: 1, campana: 3, embajadora: 6, evento: 2, otro: 1 }
-const avgViews = computed(() => {
-  const v = Object.values(data.value?.featured ?? {}).map((f) => f.views).filter((x): x is number => !!x)
-  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 95000
+// shortcut: medianas del 06/12/2026 para cuando la API no responde; con datos en vivo se recalculan.
+const FALLBACK: Record<Metric, number> = { views: 65000, reach: 34000, interactions: 1500, acts: 65 }
+const median = (v: number[]) => {
+  const a = [...v].sort((x, y) => x - y)
+  return a.length ? (a.length % 2 ? a[(a.length - 1) / 2]! : (a[a.length / 2 - 1]! + a[a.length / 2]!) / 2) : 0
+}
+const reelMetrics = computed(() => REELS.map((r, i) => {
+  const f = data.value?.featured[r.code]
+  return {
+    i,
+    views: f?.views ?? 0,
+    reach: f?.reach ?? 0,
+    interactions: (f?.likes ?? r.likes) + (f?.comments ?? r.comments) + (f?.saves ?? 0) + (f?.shares ?? 0),
+    acts: (f?.saves ?? 0) + (f?.shares ?? 0),
+    comments: f?.comments ?? r.comments,
+  }
+}))
+const perPiece = computed<Record<Metric, number>>(() => {
+  if (!data.value) return FALLBACK
+  const m = reelMetrics.value
+  const med = (k: Metric) => median(m.map((x) => x[k]).filter((x) => x > 0)) || FALLBACK[k]
+  return { views: med('views'), reach: med('reach'), interactions: med('interactions'), acts: med('acts') }
 })
-const estimate = computed(() => avgViews.value * (PIECES[pick.value.tipo ?? 'reel'] ?? 1))
-const audienceLine = computed(() => {
+const pieces = computed(() => PIECES[pick.value.tipo ?? 'reel'] ?? 1)
+const target = computed(() => {
+  const k = pieces.value
+  const p = perPiece.value
+  return { views: p.views * k, reach: p.reach * k, interactions: p.interactions * k, acts: p.acts * k }
+})
+// Los números cuentan hacia su nuevo valor cada vez que la marca elige algo
+const shown = reactive({ views: 0, reach: 0, interactions: 0, acts: 0 })
+watch(target, (t) => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) Object.assign(shown, t)
+  else gsap.to(shown, { ...t, duration: 0.9, ease: 'power3.out', overwrite: true })
+}, { immediate: true })
+
+const FOCUS: Record<string, { metric: Metric | 'comments'; tag: string }> = {
+  vender: { metric: 'acts', tag: 'Señal de compra' },
+  lanzar: { metric: 'views', tag: 'Clave para lanzar' },
+  conocer: { metric: 'reach', tag: 'Clave para que te conozcan' },
+  trafico: { metric: 'interactions', tag: 'Gente que pregunta' },
+  contenido: { metric: 'views', tag: 'Rendimiento del video' },
+}
+const focus = computed(() => FOCUS[pick.value.objetivo ?? ''] ?? null)
+const KPIS = computed(() => [
+  { key: 'reach', label: 'Personas alcanzadas', value: shown.reach },
+  { key: 'interactions', label: 'Interacciones', value: shown.interactions },
+  { key: 'acts', label: 'Compartidos y guardados', value: shown.acts },
+] as const)
+
+// Caso real: el reel de marca que mejor rindió en lo que la marca quiere lograr
+const realCase = computed(() => {
+  const obj = pick.value.objetivo
+  const m = reelMetrics.value
+  let best = m[0]!
+  if (obj === 'lanzar') best = m.find((x) => REELS[x.i]!.code === 'DeZjMe-RbhY') ?? best
+  else if (obj === 'vender') best = m.find((x) => REELS[x.i]!.code === 'DW6fPWbjbtP') ?? best
+  else {
+    const k: 'views' | 'reach' | 'comments' = obj === 'conocer' ? 'reach' : obj === 'trafico' ? 'comments' : 'views'
+    best = m.reduce((a, b) => (b[k] > a[k] ? b : a))
+  }
+  const r = REELS[best.i]!
+  const facts = [
+    best.views ? `${c(best.views)} reproducciones` : null,
+    best.acts ? `${n(best.acts)} compartidos y guardados` : null,
+    `${n(best.comments)} comentarios`,
+  ].filter(Boolean).join(' · ')
+  return { r, facts }
+})
+
+// Real, últimos 28 días: qué parte de quienes la ven hace algo
+const actRate = computed(() => {
+  const a = data.value?.account28d
+  return a?.reach && a.accountsEngaged ? (a.accountsEngaged / a.reach) * 100 : null
+})
+const audienceBars = computed(() => {
   const a = audience.value
-  if (!a) return 'Audiencia mayoritariamente femenina, de 25 a 44 años, en Ecuador'
-  const women = a.gender.find((g) => g.key === 'Mujeres')?.pct
-  const top = [...a.age].sort((x, y) => y.pct - x.pct).slice(0, 2).reduce((s, x) => s + x.pct, 0)
-  return `${women} % mujeres · ${top} % entre 25 y 44 años · ${a.country[0]?.pct} % en ${a.country[0]?.key}`
+  if (!a) return [] as { label: string; pct: number }[]
+  const women = a.gender.find((g) => g.key === 'Mujeres')?.pct ?? 0
+  const core = a.age.filter((x) => /^(25|35)/.test(x.key)).reduce((t, x) => t + x.pct, 0)
+  const top = a.country[0]
+  return [
+    { label: 'Mujeres', pct: women },
+    { label: 'De 25 a 44 años', pct: core },
+    ...(top ? [{ label: `En ${top.key}`, pct: top.pct }] : []),
+  ]
 })
 
 const offerState = ref<'idle' | 'sending' | 'done' | 'error'>('idle')
@@ -612,17 +688,57 @@ onBeforeUnmount(() => {
             </div>
           </form>
 
-          <aside class="plan" aria-live="polite">
-            <p class="eyebrow">Tu campaña con Scarlett</p>
-            <p class="plan__big"><strong>~{{ c(estimate) }}</strong> reproducciones estimadas</p>
-            <p class="plan__note">Calculado con el promedio real de sus últimos reels para marcas{{ data ? ', en vivo' : '' }}.</p>
-            <dl class="plan__list">
-              <div><dt>Objetivo</dt><dd>{{ labelOf('objetivo') ?? '—' }}</dd></div>
-              <div><dt>Formato</dt><dd>{{ labelOf('tipo') ?? '—' }}</dd></div>
-              <div><dt>Presupuesto</dt><dd>{{ labelOf('presupuesto') ?? '—' }}</dd></div>
-              <div><dt>Para cuándo</dt><dd>{{ labelOf('cuando') ?? '—' }}</dd></div>
-            </dl>
-            <p class="plan__aud"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ audienceLine }}</p>
+          <aside class="plan" aria-labelledby="plan-title">
+            <div class="plan__head">
+              <p id="plan-title" class="eyebrow">Tu campaña con Scarlett</p>
+              <span v-if="data" class="plan__live"><span class="dot" aria-hidden="true"></span>En vivo</span>
+            </div>
+
+            <p class="plan__big">
+              <strong>~{{ c(Math.round(shown.views)) }}</strong>
+              <span>reproducciones estimadas</span>
+            </p>
+            <p class="plan__pieces">
+              {{ labelOf('tipo') ?? 'Un reel' }} · {{ pieces }} {{ pieces === 1 ? 'pieza' : 'piezas' }}
+            </p>
+
+            <ul class="kpis">
+              <li v-for="k in KPIS" :key="k.key" :class="{ 'is-focus': focus?.metric === k.key }">
+                <span v-if="focus?.metric === k.key" class="kpis__tag">{{ focus.tag }}</span>
+                <strong>~{{ c(Math.round(k.value)) }}</strong>
+                <span>{{ k.label }}</span>
+              </li>
+            </ul>
+
+            <div v-if="actRate" class="meter">
+              <p><strong>{{ actRate.toFixed(1).replace('.', ',') }} %</strong> de las cuentas que la ven interactúa con ella</p>
+              <div class="meter__bar" aria-hidden="true"><span :style="{ inlineSize: `${Math.min(100, actRate * 4)}%` }"></span></div>
+              <small>{{ c(data?.account28d.interactions) }} interacciones en los últimos 28 días · Instagram</small>
+            </div>
+
+            <Transition name="case" mode="out-in">
+              <a :key="realCase.r.code" class="case" :href="`https://www.instagram.com/reel/${realCase.r.code}/`" target="_blank" rel="noopener">
+                <img :src="reelSrc(realCase.r.code).cover" alt="" width="54" height="96" loading="lazy" />
+                <span class="case__body">
+                  <small>Caso real{{ pick.objetivo ? ` para “${labelOf('objetivo')}”` : '' }}</small>
+                  <strong>
+                    <img v-for="h in realCase.r.logos.slice(0, 1)" :key="h" :src="logo(h)" alt="" width="20" height="20" />
+                    {{ realCase.r.brand }}
+                  </strong>
+                  <span>{{ realCase.facts }}</span>
+                </span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </Transition>
+
+            <ul v-if="audienceBars.length" class="aud" aria-label="Su audiencia en Instagram">
+              <li v-for="b in audienceBars" :key="b.label">
+                <span>{{ b.label }}</span><strong>{{ b.pct }} %</strong>
+                <span class="aud__bar" aria-hidden="true"><span :style="{ inlineSize: `${b.pct}%` }"></span></span>
+              </li>
+            </ul>
+
+            <p class="plan__note">Estimación conservadora con la mediana de sus 12 reels para marcas{{ data ? `, actualizada ${ago}` : '' }}. Es una referencia, no una garantía de resultados.</p>
           </aside>
         </div>
 
@@ -1445,43 +1561,201 @@ $serif: 'Fraunces', Georgia, serif;
 }
 
 .plan {
-  flex: 1 1 18rem;
-  max-inline-size: 24rem;
+  flex: 1 1 20rem;
+  max-inline-size: 27rem;
   position: sticky;
   inset-block-start: 5.5rem;
-  padding: 1.5rem;
-  border: 1px solid rgba($lpb-aqua, 0.35);
-  border-radius: 1.25rem;
-  background: radial-gradient(120% 80% at 100% 0%, rgba($lpb-aqua, 0.16), rgba($lpb-aqua, 0) 60%), rgba($lpb-crema, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.6rem;
+  border: 1px solid rgba($lpb-aqua, 0.3);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(130% 70% at 100% 0%, rgba($lpb-aqua, 0.18), rgba($lpb-aqua, 0) 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba($lpb-celeste, 0.08), rgba($lpb-celeste, 0) 60%),
+    rgba($lpb-crema, 0.03);
+  box-shadow: 0 30px 80px -40px rgba($lpb-aqua, 0.45);
+
+  .eyebrow { margin: 0; }
+
+  &__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+  &__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6ee7a8;
+
+    .dot {
+      inline-size: 0.45rem;
+      block-size: 0.45rem;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 0 rgba(#6ee7a8, 0.6);
+
+      @media (prefers-reduced-motion: no-preference) { animation: live-pulse 2s infinite; }
+    }
+  }
 
   &__big {
     margin: 0;
-    font-size: 0.9rem;
-    color: rgba($lpb-crema, 0.75);
-
-    strong { display: block; font-family: $serif; font-weight: 400; font-size: clamp(2.6rem, 6vw, 3.4rem); line-height: 1; color: $lpb-crema; }
-  }
-
-  &__note { margin: 0.5rem 0 0; font-size: 0.75rem; color: rgba($lpb-crema, 0.5); }
-
-  &__list {
-    margin: 1.25rem 0 0;
     display: flex;
     flex-direction: column;
 
-    div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-block-end: 1px solid rgba($lpb-crema, 0.08); }
-    dt { font-size: 0.8rem; color: rgba($lpb-crema, 0.55); }
-    dd { margin: 0; font-size: 0.85rem; font-weight: 600; text-align: end; }
+    strong {
+      font-family: $serif;
+      font-weight: 400;
+      font-size: clamp(3rem, 6vw, 4.2rem);
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(100deg, $lpb-crema 40%, $lpb-aqua);
+      background-clip: text;
+      color: transparent;
+    }
+
+    span { font-size: 0.9rem; color: rgba($lpb-crema, 0.75); margin-block-start: 0.3rem; }
   }
 
-  &__aud { margin: 1rem 0 0; font-size: 0.8rem; color: rgba($lpb-crema, 0.75); i { color: $lpb-aqua; margin-inline-end: 0.35rem; } }
+  &__pieces {
+    margin: -0.4rem 0 0;
+    align-self: flex-start;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgba($lpb-aqua, 0.14);
+    color: $lpb-aqua;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &__note { margin: 0; font-size: 0.7rem; line-height: 1.5; color: rgba($lpb-crema, 0.45); }
 
   @media (max-width: 760px) {
     position: static;
     max-inline-size: none;
     order: -1;
-    padding: 1.1rem 1.25rem;
-    .plan__list { display: none; }
+    padding: 1.2rem;
+    .aud, .meter small { display: none; }
+  }
+}
+
+@keyframes live-pulse {
+  70% { box-shadow: 0 0 0 0.45rem rgba(#6ee7a8, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(#6ee7a8, 0); }
+}
+
+.kpis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.5rem;
+
+  li {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 0.7rem 0.7rem;
+    border: 1px solid rgba($lpb-crema, 0.1);
+    border-radius: 0.9rem;
+    background: rgba($night, 0.35);
+    transition: border-color $dur-enter $ease-soft, background-color $dur-enter $ease-soft;
+
+    strong { font-family: $serif; font-weight: 400; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    > span:last-child { font-size: 0.7rem; line-height: 1.3; color: rgba($lpb-crema, 0.6); }
+  }
+
+  .is-focus { border-color: $lpb-aqua; background: rgba($lpb-aqua, 0.12); }
+
+  &__tag {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0.6rem;
+    translate: 0 -55%;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: $lpb-aqua;
+    color: $lpb-cafe;
+    font-size: 0.6rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
+
+.meter {
+  p { margin: 0; font-size: 0.85rem; color: rgba($lpb-crema, 0.8); strong { color: $lpb-crema; font-size: 1.05rem; } }
+  small { display: block; margin-block-start: 0.4rem; font-size: 0.7rem; color: rgba($lpb-crema, 0.5); }
+
+  &__bar {
+    margin-block-start: 0.55rem;
+    block-size: 6px;
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.08);
+    overflow: hidden;
+
+    span { display: block; block-size: 100%; border-radius: inherit; background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste); }
+  }
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+  border: 1px solid rgba($lpb-crema, 0.1);
+  border-radius: 1rem;
+  background: rgba($night, 0.35);
+  color: $lpb-crema;
+  text-decoration: none;
+  transition: border-color $dur-enter $ease-soft;
+
+  &:hover { border-color: $lpb-aqua; }
+
+  > img { inline-size: 3.1rem; block-size: 4.6rem; border-radius: 0.6rem; object-fit: cover; flex-shrink: 0; }
+  > i { margin-inline-start: auto; font-size: 0.75rem; color: rgba($lpb-crema, 0.5); }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-inline-size: 0;
+
+    small { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: $lpb-aqua; }
+    strong { display: flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; img { inline-size: 1.25rem; block-size: 1.25rem; border-radius: 50%; } }
+    span { font-size: 0.75rem; color: rgba($lpb-crema, 0.7); }
+  }
+}
+
+.case-enter-active, .case-leave-active { transition: opacity 0.25s $ease-soft, translate 0.25s $ease-soft; }
+.case-enter-from { opacity: 0; translate: 0 0.5rem; }
+.case-leave-to { opacity: 0; translate: 0 -0.5rem; }
+
+.aud {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  li { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 0.78rem; color: rgba($lpb-crema, 0.75); }
+  strong { color: $lpb-crema; }
+
+  &__bar {
+    flex-basis: 100%;
+    margin-block-start: 0.3rem;
+    block-size: 4px;
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.08);
+    overflow: hidden;
+
+    span { display: block; block-size: 100%; border-radius: inherit; background: $lpb-aqua; transition: inline-size 0.8s $ease-soft; }
   }
 }
 
