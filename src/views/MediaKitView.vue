@@ -83,10 +83,10 @@ const stats = computed(() => {
     { label: 'Seguidores en Instagram', value: c(followers.value), live: !!d },
     { label: 'Seguidores en TikTok', value: c(STATIC.tiktokFollowers), live: false },
     { label: 'Me gusta en TikTok', value: c(STATIC.tiktokLikes), live: false },
-    { label: 'Engagement (últimos 12 posts)', value: d?.engagementRate != null ? `${d.engagementRate.toFixed(2).replace('.', ',')} %` : null, live: true },
     { label: 'Cuentas alcanzadas · 28 días', value: d?.account28d.reach != null ? c(d.account28d.reach) : null, live: true },
     { label: 'Visualizaciones · 28 días', value: d?.account28d.views != null ? c(d.account28d.views) : null, live: true },
     { label: 'Cuentas que interactuaron · 28 días', value: d?.account28d.accountsEngaged != null ? c(d.account28d.accountsEngaged) : null, live: true },
+    { label: 'Interacciones · 28 días', value: d?.account28d.interactions != null ? c(d.account28d.interactions) : null, live: true },
   ].filter((s) => s.value)
 })
 
@@ -103,9 +103,12 @@ const reelStats = (i: number) => {
 }
 
 const GENDER: Record<string, string> = { F: 'Mujeres', M: 'Hombres', U: 'Sin dato' }
+const regions = new Intl.DisplayNames(['es'], { type: 'region' })
+// Instagram manda países en ISO ("EC") y ciudades como "Guayaquil, Guayas Province"
+const label = (k: string) => GENDER[k] ?? (/^[A-Z]{2}$/.test(k) ? regions.of(k) ?? k : k.split(',')[0]!)
 const pct = (list: Breakdown) => {
   const total = list.reduce((s, x) => s + x.value, 0) || 1
-  return list.map((x) => ({ key: GENDER[x.key] ?? x.key, pct: Math.round((x.value / total) * 100) }))
+  return list.map((x) => ({ key: label(x.key), pct: Math.round((x.value / total) * 100) }))
 }
 const audience = computed(() => {
   const a = data.value?.audience
