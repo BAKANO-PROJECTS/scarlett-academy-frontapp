@@ -359,13 +359,17 @@ const perPiece = computed<Record<Metric, number>>(() => {
 })
 // Solo los reels de Instagram tienen cifras por pieza en la API: el resto no suma a la estimación
 const reelPieces = computed(() => qty.reel * months.value)
+// shortcut: TikTok no tiene API conectada; promedio que reporta Scarlett (50–60 mil por video), se usa el piso.
+const TIKTOK_AVG_VIEWS = 50000
 const target = computed(() => {
   const k = reelPieces.value
   const p = perPiece.value
-  return { views: p.views * k, reach: p.reach * k, interactions: p.interactions * k, acts: p.acts * k }
+  const ig = p.views * k
+  const tt = TIKTOK_AVG_VIEWS * qty.tiktok * months.value
+  return { views: ig + tt, igViews: ig, ttViews: tt, reach: p.reach * k, interactions: p.interactions * k, acts: p.acts * k }
 })
 // Los números cuentan hacia su nuevo valor cada vez que la marca elige algo
-const shown = reactive({ views: 0, reach: 0, interactions: 0, acts: 0 })
+const shown = reactive({ views: 0, igViews: 0, ttViews: 0, reach: 0, interactions: 0, acts: 0 })
 watch(target, (t) => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) Object.assign(shown, t)
   else gsap.to(shown, { ...t, duration: 0.9, ease: 'power3.out', overwrite: true })
@@ -792,7 +796,7 @@ onBeforeUnmount(() => {
           </table>
 
           <ul class="final__facts">
-            <li v-if="target.views"><strong>~{{ c(target.views) }}</strong> reproducciones estimadas en Instagram</li>
+            <li v-if="target.views"><strong>~{{ c(target.views) }}</strong> reproducciones estimadas{{ target.igViews && target.ttViews ? ` (~${c(target.igViews)} en Instagram y ~${c(target.ttViews)} en TikTok)` : target.ttViews ? ' en TikTok' : ' en Instagram' }}</li>
             <li v-if="months > 1"><strong>{{ usd(finalQuote.porMes) }}</strong> al mes</li>
             <li v-if="cpm && qty.reel"><strong>{{ usd(Math.round(cpm)) }}</strong> por cada mil reproducciones de un reel</li>
             <li><strong>48 h</strong> para que el equipo de Scarlett te escriba a {{ sentEmail }}</li>
@@ -808,7 +812,7 @@ onBeforeUnmount(() => {
 
           <p class="final__commit"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Esta propuesta aparta tiempo en la agenda de Scarlett hasta el {{ finalValid }}. Si tu marca confirma en ese plazo, la mantenemos tal cual; después, priorizamos a las marcas que ya confirmaron.</p>
           <p class="final__print">Scarlett Córdova · @scarlettcordova9 · scarlettcordova.com/media-kit</p>
-          <p class="final__note">Precios en USD, sin impuestos y sujetos a disponibilidad de fechas. Tarifas de su media kit 2025; alcance estimado con la mediana real de sus reels para marcas, no es una garantía de resultados.</p>
+          <p class="final__note">Precios en USD, sin impuestos y sujetos a disponibilidad de fechas. Tarifas de su media kit 2025; reproducciones estimadas con la mediana real de sus reels para marcas y, en TikTok, con 50 mil vistas por video; no es una garantía de resultados.</p>
         </article>
 
         <div v-else class="offer__wrap mk-reveal">
@@ -978,9 +982,10 @@ onBeforeUnmount(() => {
 
             <p class="plan__big">
               <strong>~{{ c(Math.round(shown.views)) }}</strong>
-              <span>reproducciones estimadas en Instagram{{ qty.reel ? '' : ' · agrega un reel para verlas' }}</span>
+              <span>reproducciones estimadas{{ qty.reel || qty.tiktok ? '' : ' · agrega un reel o un video de TikTok para verlas' }}</span>
             </p>
-            <p v-if="qty.tiktok" class="plan__tt"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> Más su comunidad de {{ c(STATIC.tiktokFollowers) }} seguidores en TikTok</p>
+            <p v-if="qty.reel && qty.tiktok" class="plan__tt"><i class="fa-brands fa-instagram" aria-hidden="true"></i> ~{{ c(Math.round(shown.igViews)) }} en Instagram · <i class="fa-brands fa-tiktok" aria-hidden="true"></i> ~{{ c(Math.round(shown.ttViews)) }} en TikTok</p>
+            <p v-if="qty.tiktok" class="plan__tt">TikTok: entre 50 y 60 mil vistas por video en promedio, con {{ c(STATIC.tiktokFollowers) }} seguidores.</p>
 
             <ul class="kpis">
               <li v-for="k in KPIS" :key="k.key" :class="{ 'is-focus': focus?.metric === k.key }">
@@ -1012,7 +1017,7 @@ onBeforeUnmount(() => {
             </Transition>
 
 
-            <p class="plan__note">Tarifas de su media kit 2025. Alcance con la mediana real de sus 12 reels para marcas{{ data ? `, actualizada ${ago}` : '' }}. La propuesta final se ajusta a tu marca.</p>
+            <p class="plan__note">Tarifas de su media kit 2025. Instagram: mediana real de sus 12 reels para marcas; TikTok: 50 mil vistas por video, el piso de su promedio{{ data ? `, actualizada ${ago}` : '' }}. La propuesta final se ajusta a tu marca.</p>
           </aside>
         </div>
 
