@@ -20,6 +20,7 @@ interface MediaKitData {
   audience: { gender: Breakdown; age: Breakdown; country: Breakdown; city: Breakdown } | null
   recent: { id: string; permalink: string; image: string; likes: number; comments: number }[]
   featured: Record<string, { likes: number | null; comments: number | null; views: number | null; reach: number | null; saves: number | null; shares: number | null }>
+  purchaseIntent?: { analyzed: number; intent: number; pct: number; byReel: Record<string, number>; examples: string[] } | null
 }
 
 /** Mismo orden que FEATURED_REELS en el backend. likes/comments: cifras públicas al 06/12/2026, se reemplazan por las de la API. */
@@ -389,8 +390,14 @@ const KPIS = computed(() => [
   { key: 'acts', label: 'Compartidos y guardados', value: shown.acts },
 ] as const)
 
-// Costo por mil reproducciones de un reel, con la mediana real
-const cpm = computed(() => (perPiece.value.views ? (priceOf('reel') / perPiece.value.views) * 1000 : null))
+// Costo por cada persona que interactúa con un reel (mediana real): la cifra que muestra lo que vale su comunidad
+const cpi = computed(() => (perPiece.value.interactions ? priceOf('reel') / perPiece.value.interactions : null))
+const usd2 = (v: number) => `$${v.toFixed(2).replace('.', ',')}`
+
+// "Su comunidad compra": datos reales de sus reels con marcas
+const intent = computed(() => data.value?.purchaseIntent ?? null)
+const brandActs = computed(() => reelMetrics.value.reduce((s, m) => s + m.acts, 0))
+const brandComments = computed(() => reelMetrics.value.reduce((s, m) => s + m.comments, 0))
 
 // Caso real: el reel de marca que mejor rindió en lo que la marca quiere lograr
 const realCase = computed(() => {
@@ -602,17 +609,25 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="mk" :class="{ 'mk--static': !motion, 'mk--paused': paused }">
     <header class="mk__bar">
-      <a href="/" class="mk__brand">Scarlett Córdova <span>Media kit</span></a>
+      <a href="/" class="mk__brand">
+        <img class="mk__avatar" :src="scarlett('portrait', { w: 96, h: 96, crop: 'thumb', gravity: 'face', format: 'webp' })" alt="" width="36" height="36" />
+        <span class="mk__id">
+          <span class="mk__name">Scarlett Córdova<i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+          <span class="mk__tag">Media kit 2026</span>
+        </span>
+      </a>
+      <p class="mk__reach"><strong>{{ c(followers + STATIC.tiktokFollowers) }}</strong> seguidores <span><i class="fa-brands fa-instagram" aria-hidden="true"></i> <i class="fa-brands fa-tiktok" aria-hidden="true"></i></span></p>
       <p class="live" :class="{ 'live--on': data }" role="status">
         <span class="live__dot" aria-hidden="true"></span>
         <template v-if="data">En vivo<span class="live__more"> · {{ ago }}</span></template>
         <template v-else><span class="live__more">Cifras al </span>6 dic 2026</template>
       </p>
-      <a class="mk__cta" href="#colaborar">Colaborar</a>
+      <a class="mk__cta" href="#colaborar">Colaborar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       <button v-if="motion" type="button" class="mk__pause" @click="togglePause">
         <i :class="paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
         {{ paused ? 'Reanudar' : 'Pausar' }}
       </button>
+      <span class="mk__progress"></span>
     </header>
 
     <!-- Escena 3D: túnel → sala → reels, todo con el scroll -->
@@ -697,6 +712,43 @@ onBeforeUnmount(() => {
             </ul>
           </div>
         </div>
+      </section>
+
+      <section class="band buy" aria-labelledby="buy-title">
+        <p class="eyebrow mk-reveal">Una comunidad que compra</p>
+        <h2 id="buy-title" class="mk-reveal">Cuando Scar recomienda, ellas compran</h2>
+        <p class="lead mk-reveal">
+          Sus seguidoras no la ven como una cuenta más: la siguen para entrenar, comer mejor y verse bien, y confían en lo que ella usa.
+          Por eso preguntan dónde comprar, guardan el reel para después y se lo mandan a sus amigas.
+        </p>
+        <ul class="stats buy__stats">
+          <li v-if="intent?.intent" class="stat mk-reveal">
+            <strong>{{ n(intent.intent) }}</strong>
+            <span>comentarios con intención de compra en sus reels con marcas: “¿dónde lo compro?”, “¿precio?”, “ya lo compré”</span>
+            <em class="stat__live">en vivo</em>
+          </li>
+          <li v-if="brandActs" class="stat mk-reveal">
+            <strong>{{ c(brandActs) }}</strong>
+            <span>veces que guardaron o compartieron sus reels con marcas: el paso antes de comprar</span>
+            <em v-if="data" class="stat__live">en vivo</em>
+          </li>
+          <li v-if="actRate" class="stat mk-reveal">
+            <strong>{{ actRate.toFixed(1).replace('.', ',') }} %</strong>
+            <span>de las cuentas que la ven interactúa con ella (últimos 28 días)</span>
+            <em class="stat__live">en vivo</em>
+          </li>
+          <li v-if="cpi" class="stat mk-reveal">
+            <strong>~{{ usd2(cpi) }}</strong>
+            <span>por cada persona que interactúa con un reel. Un anuncio no logra que la gente pregunte, guarde y comparta así</span>
+          </li>
+        </ul>
+        <ul v-if="intent?.examples.length" class="buy__quotes" aria-label="Comentarios reales en sus reels con marcas">
+          <li v-for="q in intent.examples" :key="q" class="mk-reveal"><i class="fa-solid fa-quote-left" aria-hidden="true"></i> {{ q }}</li>
+        </ul>
+        <p class="buy__note mk-reveal">
+          {{ intent?.analyzed ? `Analizamos ${n(intent.analyzed)} comentarios de sus ${REELS.length} reels con marcas; ` : `${n(brandComments)} comentarios en sus reels con marcas; ` }}los textos se muestran sin nombres.
+          Caso Lycan Fitness: su línea de equipo para el gym con el código propio <strong>Scar2026</strong>.
+        </p>
       </section>
 
       <section class="band work-band">
@@ -798,7 +850,7 @@ onBeforeUnmount(() => {
           <ul class="final__facts">
             <li v-if="target.views"><strong>~{{ c(target.views) }}</strong> reproducciones estimadas{{ target.igViews && target.ttViews ? ` (~${c(target.igViews)} en Instagram y ~${c(target.ttViews)} en TikTok)` : target.ttViews ? ' en TikTok' : ' en Instagram' }}</li>
             <li v-if="months > 1"><strong>{{ usd(finalQuote.porMes) }}</strong> al mes</li>
-            <li v-if="cpm && qty.reel"><strong>{{ usd(Math.round(cpm)) }}</strong> por cada mil reproducciones de un reel</li>
+            <li v-if="cpi && qty.reel"><strong>~{{ usd2(cpi) }}</strong> por cada persona que interactúa con un reel</li>
             <li><strong>48 h</strong> para que el equipo de Scarlett te escriba a {{ sentEmail }}</li>
           </ul>
           <section v-if="canBook" class="book" aria-labelledby="book-title">
@@ -1000,6 +1052,7 @@ onBeforeUnmount(() => {
               <div class="meter__bar" aria-hidden="true"><span :style="{ inlineSize: `${Math.min(100, actRate * 4)}%` }"></span></div>
               <small>{{ c(data?.account28d.interactions) }} interacciones en los últimos 28 días · Instagram</small>
             </div>
+            <p v-if="intent?.intent" class="plan__intent"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> {{ intent.intent }} comentarios en sus reels con marcas preguntan dónde comprar, el precio o cuentan que ya compraron</p>
 
             <Transition name="case" mode="out-in">
               <a :key="realCase.r.code" class="case" :href="`https://www.instagram.com/reel/${realCase.r.code}/`" target="_blank" rel="noopener">
@@ -1072,22 +1125,77 @@ $serif: 'Fraunces', Georgia, serif;
 }
 
 .mk__brand {
-  font-family: $serif;
-  font-size: 1.05rem;
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
   color: $lpb-crema;
   text-decoration: none;
   margin-inline-end: auto;
   white-space: nowrap;
+}
 
-  @media (max-width: 480px) { font-size: 0.95rem; span { display: none; } }
+.mk__id { display: flex; flex-direction: column; gap: 0.1rem; }
 
-  span {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.7rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba($lpb-crema, 0.6);
-    margin-inline-start: 0.4rem;
+.mk__avatar {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  padding: 2px;
+  background: conic-gradient(from 140deg, $lpb-aqua, $lpb-celeste, #f4b8c8, $lpb-aqua);
+}
+
+.mk__name {
+  font-family: $serif;
+  font-size: 1.1rem;
+  line-height: 1.1;
+
+  i { font-size: 0.7rem; color: $lpb-aqua; margin-inline-start: 0.3rem; vertical-align: 0.15em; }
+}
+
+.mk__tag {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba($lpb-crema, 0.55);
+}
+
+.mk__reach {
+  margin: 0;
+  font-size: 0.74rem;
+  color: rgba($lpb-crema, 0.7);
+  white-space: nowrap;
+
+  strong { font-family: $serif; font-weight: 400; font-size: 1.05rem; color: $lpb-crema; margin-inline-end: 0.15rem; }
+  span { margin-inline-start: 0.3rem; color: $lpb-aqua; }
+
+  @media (max-width: 900px) { display: none; }
+}
+
+@media (max-width: 480px) {
+  .mk__name { font-size: 0.95rem; }
+  .mk__tag { display: none; }
+  .mk__avatar { inline-size: 1.9rem; block-size: 1.9rem; }
+}
+
+// Barra de progreso de lectura: solo decorativa, sin respaldo para navegadores sin scroll-driven animations
+.mk__progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  block-size: 2px;
+  background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste, #f4b8c8);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes mk-progress { to { transform: scaleX(1); } }
+
+    .mk__progress {
+      animation: mk-progress auto linear both;
+      animation-timeline: scroll(root);
+    }
   }
 }
 
@@ -1422,6 +1530,46 @@ $serif: 'Fraunces', Georgia, serif;
   }
 }
 
+.buy {
+  &__stats .stat span { max-inline-size: 26ch; }
+
+  &__quotes {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+
+    li {
+      padding: 0.6rem 0.95rem;
+      border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+      background: rgba($lpb-crema, 0.07);
+      border: 1px solid rgba($lpb-crema, 0.1);
+      font-size: 0.9rem;
+      color: rgba($lpb-crema, 0.9);
+    }
+
+    i { color: $lpb-aqua; font-size: 0.7rem; margin-inline-end: 0.3rem; }
+  }
+
+  &__note {
+    margin: 1.5rem 0 0;
+    font-size: 0.8rem;
+    color: rgba($lpb-crema, 0.55);
+    max-inline-size: 44rem;
+    strong { color: $lpb-aqua; font-weight: 600; }
+  }
+}
+
+.plan__intent {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba($lpb-crema, 0.8);
+  i { color: $lpb-aqua; margin-inline-end: 0.3rem; }
+}
+
 .aud {
   display: flex;
   flex-wrap: wrap;
@@ -1661,9 +1809,12 @@ $serif: 'Fraunces', Georgia, serif;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color $dur-enter $ease-soft;
+  transition: background-color $dur-enter $ease-soft, box-shadow $dur-enter $ease-soft;
+  box-shadow: 0 0 0 0 rgba($lpb-aqua, 0);
 
-  &:hover { background: $lpb-celeste; }
+  i { margin-inline-start: 0.3rem; font-size: 0.7rem; transition: transform $dur-enter $ease-soft; }
+
+  &:hover { background: $lpb-celeste; box-shadow: 0 0 1.4rem rgba($lpb-aqua, 0.45); i { transform: translateX(3px); } }
 }
 
 .live__more {
