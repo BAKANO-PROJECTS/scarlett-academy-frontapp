@@ -293,15 +293,6 @@ const serverQuote = ref<ServerQuote | null>(null)
 // Calendario de Scarlett (LeadConnector): solo si el servidor de Alberto dice que la oferta califica
 const BOOKING_URL = 'https://api.leadconnectorhq.com/widget/booking/GOBpcAugh6qOUfeJGUbO'
 const canBook = ref(false)
-function loadBookingScript() {
-  // form_embed.js ajusta el alto del iframe al calendario
-  if (document.querySelector('script[data-booking-embed]')) return
-  const el = document.createElement('script')
-  el.src = 'https://link.msgsndr.com/js/form_embed.js'
-  el.async = true
-  el.dataset.bookingEmbed = ''
-  document.body.appendChild(el)
-}
 const finalQuote = computed(() => serverQuote.value ?? {
   numero: '',
   subtotal: subtotal.value,
@@ -470,7 +461,6 @@ async function sendOffer(e: SubmitEvent) {
     if (!res.ok || !body.ok) throw new Error(body.error || 'No pudimos enviar tu propuesta. Intenta de nuevo en un momento.')
     serverQuote.value = body.cotizacion ?? null
     canBook.value = body.agendar === true
-    if (canBook.value) loadBookingScript()
     offerState.value = 'done'
   } catch (err) {
     offerState.value = 'error'
@@ -773,7 +763,8 @@ onBeforeUnmount(() => {
             <p class="eyebrow">Siguiente paso</p>
             <h4 id="book-title">Tu propuesta califica: agenda tu llamada con Scarlett</h4>
             <p class="book__lead">Elige el día y la hora para una videollamada corta con ella y su equipo. Así cerramos fechas y detalles de tu campaña.</p>
-            <iframe :id="'GOBpcAugh6qOUfeJGUbO_media_kit'" :src="BOOKING_URL" title="Calendario para agendar con Scarlett Córdova" allow="payment" scrolling="no" loading="lazy"></iframe>
+            <!-- Sin form_embed.js: ese script oculta el iframe hasta que el widget le avisa, y a veces nunca lo muestra -->
+            <iframe :src="BOOKING_URL" title="Calendario para agendar con Scarlett Córdova" allow="payment"></iframe>
           </section>
           <p v-else class="final__next"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> El equipo de Scarlett revisa tu propuesta y te escribe en 48 horas con los siguientes pasos.</p>
 
@@ -1914,7 +1905,9 @@ $serif: 'Fraunces', Georgia, serif;
   iframe {
     display: block;
     inline-size: 100%;
-    min-block-size: 42rem;
+    block-size: 48rem;
+
+    @media (max-width: 640px) { block-size: 56rem; }
     border: 0;
     border-radius: 1rem;
     background: #fff;
