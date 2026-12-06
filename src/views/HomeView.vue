@@ -289,7 +289,7 @@ $display: 'Montserrat', $font-sans;
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; gap: 2rem;
   padding: 2.5rem 16px 3.5rem;
-  @include hero-celeste;
+  @include hero-crema;
   &__copy { display: flex; flex-direction: column; gap: 1rem; .kicker + .kicker { margin-top: -.5rem; } }
   &__lead { font-size: clamp(1.05rem, 3.8vw, 1.35rem); font-weight: 600; max-width: 34ch; }
   &__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; > .pill { flex: 1 1 auto; } }
@@ -308,14 +308,14 @@ $display: 'Montserrat', $font-sans;
   span { font-family: $display; font-weight: 800; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; margin-top: .2rem; }
 }
 
-/* Luz aqua y blanca que se mueve despacio sobre el celeste. Solo transform: no repinta. */
+/* Luz aqua y celeste que se mueve despacio sobre la crema. Solo transform: no repinta. */
 .hero { isolation: isolate; }
 @media (prefers-reduced-motion: no-preference) {
   .hero::before {
     content: ''; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(35% 28% at 30% 25%, rgba($lpb-aqua, .45), transparent 70%),
-      radial-gradient(30% 25% at 72% 35%, rgba($lpb-white, .35), transparent 70%);
+      radial-gradient(35% 28% at 30% 25%, rgba($lpb-aqua, .22), transparent 70%),
+      radial-gradient(30% 25% at 72% 35%, rgba($lpb-celeste, .25), transparent 70%);
     animation: aurora-drift 18s ease-in-out infinite alternate;
   }
   @keyframes aurora-drift { to { transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1.1); } }

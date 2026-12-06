@@ -551,11 +551,11 @@ $display: 'Montserrat', $font-sans;
 /* Hero */
 .hero {
   display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem;
-  @include hero-celeste;
+  @include hero-crema;
   &__copy { display: flex; flex-direction: column; gap: 1.1rem; align-items: flex-start; }
   &__lead { font-size: clamp(1.05rem, 3.8vw, 1.3rem); font-weight: 600; max-width: 34ch; }
   .pill { align-self: stretch; }
-  &__presale { background: rgba($lpb-white, .45); border-radius: 20px; padding: 1rem 1.15rem; font-size: .92rem; color: rgba($ink, .85); max-width: 44ch;
+  &__presale { background: rgba($lpb-aqua, .22); border-radius: 20px; padding: 1rem 1.15rem; font-size: .92rem; color: rgba($ink, .85); max-width: 44ch;
     strong { display: block; color: $lpb-cafe-medio; font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .25rem; } s { opacity: .6; } }
   &__photo { margin: 0; align-self: center; width: min(100%, 440px);
     img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 28px 28px; } }
