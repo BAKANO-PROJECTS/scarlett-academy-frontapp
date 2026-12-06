@@ -10,6 +10,7 @@ import { useCloudinary } from '@/composables/useCloudinary'
 import { METHOD_SK, INSTAGRAM_URL, buildMethodEnrollmentUrl } from '@/config/site'
 import { coachingService } from '@/services/coachingService'
 import { COACHING_START } from '@/config/coaching'
+import { smoothToggle } from '@/composables/useSmoothDetails'
 
 const { scarlett } = useCloudinary()
 const img = (key: Parameters<typeof scarlett>[0], w: number, h: number) => scarlett(key, { w, h, crop: 'fill', gravity: 'face' })
@@ -212,7 +213,7 @@ const FAQS = computed(() => [
         <h2 id="faq-title" class="display display--md">Preguntas<br /><span>frecuentes.</span></h2>
         <div class="faq">
           <details v-for="f in FAQS" :key="f.q" name="faq">
-            <summary>{{ f.q }}<span aria-hidden="true">+</span></summary>
+            <summary @click="smoothToggle">{{ f.q }}<span aria-hidden="true">+</span></summary>
             <p>{{ f.a }}</p>
           </details>
         </div>
@@ -372,8 +373,8 @@ $display: 'Montserrat', $font-sans;
 .faq { display: flex; flex-direction: column; gap: .75rem;
   details { background: $lpb-celeste; border-radius: 20px; padding: 0 1.25rem; }
   summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 64px; font-weight: 700; font-size: 1rem;
-    &::-webkit-details-marker { display: none; } span { font-size: 1.5rem; color: $orange; transition: rotate .2s; } }
-  details[open] summary span { rotate: 45deg; }
+    &::-webkit-details-marker { display: none; } span { font-size: 1.5rem; color: $orange; transition: rotate .35s $ease-soft; } }
+  details[open]:not([data-closing]) summary span { rotate: 45deg; }
   details p { padding-bottom: 1.25rem; color: rgba($ink, .75); } }
 
 .closing {

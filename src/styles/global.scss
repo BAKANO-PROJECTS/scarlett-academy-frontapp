@@ -138,3 +138,25 @@ button {
   transform: none;
   transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,0,1);
 }
+
+// ─── Acordeones (<details>) ──────────────────────────────────────────────────
+// Donde existe interpolate-size (Chrome) abren y cierran deslizando con CSS.
+// En Safari/Firefox lo hace useSmoothDetails (summary @click="smoothToggle").
+@supports (interpolate-size: allow-keywords) {
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout; // evita el temblor con márgenes del contenido
+  }
+  details:not([open])::details-content { block-size: 0; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition: block-size ds.$dur-enter ds.$ease-soft, opacity 0.3s ease, content-visibility ds.$dur-enter, display ds.$dur-enter;
+      transition-behavior: allow-discrete;
+    }
+  }
+}
+
+summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+summary:focus-visible { outline: 2px solid $lpb-vino; outline-offset: 3px; border-radius: 14px; }
+

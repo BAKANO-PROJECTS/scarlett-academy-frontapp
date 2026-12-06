@@ -550,15 +550,7 @@ function categoryLabel(category: string) {
   }
 }
 
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.25s ease;
-}
 
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
 
 @media (max-width: 1200px) {
   .recipe-grid { grid-template-columns: repeat(2, 1fr); }
@@ -570,4 +562,6 @@ function categoryLabel(category: string) {
   .stats { grid-template-columns: repeat(2, 1fr); }
   .recipe-modal__content { padding: 1.25rem; }
 }
+
+@include modal-motion('modal-fade', '.recipe-modal__panel');
 </style>

@@ -42,7 +42,7 @@ const isStandalone = computed(
     <TheNav v-if="!isStandalone" />
     <main class="app__main" :class="{ 'app__main--dashboard': isDashboard }">
       <RouterView v-slot="{ Component }">
-        <transition name="fade" mode="out-in">
+        <transition name="page" mode="out-in">
           <component :is="Component" />
         </transition>
       </RouterView>
@@ -64,12 +64,13 @@ const isStandalone = computed(
   flex: 1 1 auto;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity .4s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
+// Cambio de página: la que sale se apaga rápido y la nueva aparece suave. Sin
+// transform: crearía un contenedor para los position: fixed (sidebar, barras) y saltarían.
+.page-enter-active { transition: opacity .35s ease; }
+.page-leave-active { transition: opacity .16s ease; }
+.page-enter-from, .page-leave-to { opacity: 0; }
+
+// Fundido genérico (<Transition name="fade">) para quien no define el suyo.
+.fade-enter-active, .fade-leave-active { transition: opacity .25s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

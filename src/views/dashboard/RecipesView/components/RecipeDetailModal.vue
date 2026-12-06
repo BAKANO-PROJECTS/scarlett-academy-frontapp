@@ -230,12 +230,10 @@ function categoryLabel(category: string) {
   &--numbered { list-style-type: decimal; }
 }
 
-.modal-fade-enter-active,
-.modal-fade-leave-active { transition: opacity 0.25s ease; }
-.modal-fade-enter-from,
-.modal-fade-leave-to { opacity: 0; }
 
 @media (max-width: 720px) {
   .modal__content { padding: 1.25rem; }
 }
+
+@include modal-motion('modal-fade', '.modal__panel');
 </style>

@@ -160,6 +160,9 @@ watch([countryCode, phoneRaw], () => {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ basics, answers, countryCode: countryCode.value, phoneRaw: phoneRaw.value })) } catch { /* ignorar */ }
 })
 
+// Con la transición el paso nuevo se monta después de que sale el anterior: ahí se enfoca.
+function focusStep() { stepHeading.value?.focus({ preventScroll: true }) }
+
 async function goTo(next: number) {
   error.value = ''
   step.value = next
@@ -328,6 +331,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
           </aside>
         </Transition>
 
+        <Transition name="step" mode="out-in" @after-enter="focusStep">
         <!-- Paso 0: datos básicos -->
         <form v-if="step === 0" key="datos" class="intake__form" novalidate @submit.prevent="onStepSubmit">
           <h2 id="intake-title" ref="stepHeading" tabindex="-1">Tus datos</h2>
@@ -500,6 +504,7 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             <small>Pago seguro con PayPhone. Visa · Mastercard · Diners · Discover</small>
           </div>
         </div>
+        </Transition>
       </div>
     </section>
     <ExitIntent :to="'/asesorias?empezar=1'" />
@@ -698,6 +703,11 @@ input:checked + .option .option__presale { color: $lime; }
 .insight { display: flex; gap: .85rem; align-items: flex-start; background: $ink; color: $paper; border-radius: 20px; padding: 1rem 1.1rem; margin-bottom: 1.25rem;
   p { margin: 0; font-size: .9rem; line-height: 1.55; color: rgba($paper, .85); } strong { color: $lime; font-weight: 700; }
   &__icon { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: rgba($lime, .15); color: $lime; font-size: .95rem; } }
+.step-enter-active { transition: opacity .35s ease, transform .45s $ease-soft; }
+.step-leave-active { transition: opacity .16s ease, transform .16s $ease-exit; }
+.step-enter-from { opacity: 0; transform: translateY(12px); }
+.step-leave-to { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .step-enter-from, .step-leave-to { transform: none; } }
 .insight-enter-active, .insight-leave-active { transition: opacity .25s ease, transform .3s cubic-bezier(.16, 1, .3, 1); }
 .insight-enter-from { opacity: 0; transform: translateY(6px); }
 .insight-leave-to { opacity: 0; transform: translateY(-4px); }

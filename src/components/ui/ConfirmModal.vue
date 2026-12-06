@@ -276,13 +276,5 @@ export default { name: 'ConfirmModal' }
   to { transform: rotate(360deg); }
 }
 
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.25s ease;
-}
-
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
+@include modal-motion('modal-fade', '.confirm-modal__panel');
 </style>

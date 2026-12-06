@@ -214,13 +214,5 @@ const emit = defineEmits<{
   }
 }
 
-.tmodal-fade-enter-active,
-.tmodal-fade-leave-active {
-  transition: opacity 0.25s ease;
-}
-
-.tmodal-fade-enter-from,
-.tmodal-fade-leave-to {
-  opacity: 0;
-}
+@include modal-motion('tmodal-fade', '.tmodal__panel');
 </style>

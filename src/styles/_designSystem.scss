@@ -275,3 +275,38 @@ $bp-xl: 1280px;
 @mixin reduced-motion {
   @media (prefers-reduced-motion: reduce) { @content; }
 }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// MOVIMIENTO — una sola curva y unos pocos tiempos para que todo se sienta igual.
+// ═════════════════════════════════════════════════════════════════════════════
+$ease-soft: cubic-bezier(0.22, 1, 0.36, 1); // entra rápido y frena suave
+$ease-exit: cubic-bezier(0.4, 0, 1, 1);     // sale acelerando, sin rebote
+$dur-enter: 0.45s;
+$dur-exit:  0.25s;
+
+/// Entrada/salida de un modal hecho con <Transition :name="$name">: el fondo se
+/// funde y el panel sube. El root dura lo mismo que el panel porque Vue mide solo
+/// el root para decidir cuándo desmontarlo.
+@mixin modal-motion($name, $panel) {
+  .#{$name}-enter-active {
+    transition: opacity $dur-enter ease;
+    #{$panel} { transition: opacity 0.3s ease, transform $dur-enter $ease-soft; }
+  }
+  .#{$name}-leave-active {
+    transition: opacity $dur-exit ease 0.05s;
+    #{$panel} { transition: opacity 0.2s ease, transform $dur-exit $ease-exit; }
+  }
+  .#{$name}-enter-from,
+  .#{$name}-leave-to {
+    opacity: 0;
+    #{$panel} { opacity: 0; transform: translateY(2.5rem) scale(0.98); }
+  }
+  @media (min-width: 768px) {
+    .#{$name}-enter-from,
+    .#{$name}-leave-to { #{$panel} { transform: translateY(1rem) scale(0.97); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .#{$name}-enter-from,
+    .#{$name}-leave-to { #{$panel} { transform: none; } }
+  }
+}

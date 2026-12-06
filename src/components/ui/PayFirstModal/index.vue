@@ -115,13 +115,5 @@ const emit = defineEmits<{
   }
 }
 
-.pfm-fade-enter-active,
-.pfm-fade-leave-active {
-  transition: opacity 0.25s ease;
-}
-
-.pfm-fade-enter-from,
-.pfm-fade-leave-to {
-  opacity: 0;
-}
+@include modal-motion('pfm-fade', '.pfm__panel');
 </style>

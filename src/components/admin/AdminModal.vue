@@ -184,24 +184,5 @@ function onOverlayClick(event: MouseEvent) {
   }
 }
 
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.25s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .admin-modal__panel,
-.modal-leave-active .admin-modal__panel {
-  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0, 1), opacity 0.25s ease;
-}
-
-.modal-enter-from .admin-modal__panel,
-.modal-leave-to .admin-modal__panel {
-  opacity: 0;
-  transform: translateY(16px) scale(0.98);
-}
+@include modal-motion('modal', '.admin-modal__panel');
 </style>
