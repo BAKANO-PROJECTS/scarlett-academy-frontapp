@@ -30,6 +30,7 @@ const AUTH_ROUTES = new Set([
   'reset-password',
   'payment-result',
   'pay-response',
+  'media-kit',
 ])
 const isStandalone = computed(
   () => isDashboard.value || AUTH_ROUTES.has(String(route.name ?? '')),

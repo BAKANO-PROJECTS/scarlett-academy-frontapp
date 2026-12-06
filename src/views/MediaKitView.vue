@@ -1,0 +1,1113 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { API_BASE_URL } from '@/config/api'
+import { INSTAGRAM_URL, TIKTOK_URL } from '@/config/site'
+import { useCloudinary } from '@/composables/useCloudinary'
+
+gsap.registerPlugin(ScrollTrigger)
+
+type Breakdown = { key: string; value: number }[]
+interface MediaKitData {
+  live: true
+  updatedAt: string
+  profile: { username: string; followers: number; posts: number }
+  engagementRate: number | null
+  avg: { likes: number; comments: number } | null
+  account28d: { reach: number | null; views: number | null; accountsEngaged: number | null; interactions: number | null }
+  audience: { gender: Breakdown; age: Breakdown; country: Breakdown; city: Breakdown } | null
+  recent: { id: string; permalink: string; image: string; likes: number; comments: number }[]
+  featured: Record<string, { likes: number | null; comments: number | null; views: number | null; reach: number | null; saves: number | null; shares: number | null }>
+}
+
+/** Mismo orden que FEATURED_REELS en el backend. likes/comments: cifras públicas al 06/12/2026, se reemplazan por las de la API. */
+const REELS = [
+  { code: 'DW6fPWbjbtP', brand: 'Lycan Fitness', line: 'Su primera línea de equipo para el gym, con código propio: Scar2026.', date: 'Abr 2026', likes: 4644, comments: 138 },
+  { code: 'DVhCo4CAZuh', brand: 'Sedal', line: 'Cuatro tips de sol y playa que su comunidad guardó para el viaje.', date: 'Mar 2026', likes: 5480, comments: 40 },
+  { code: 'DSD2BZoDTZO', brand: 'HerbalMax', line: 'Una receta fácil, con pocos ingredientes, hecha para guardar.', date: 'Dic 2025', likes: 2692, comments: 45 },
+  { code: 'DNQhZGkNjRa', brand: 'Sottile', line: 'Humor y producto en el mismo reel, sin sonar a anuncio.', date: 'Ago 2025', likes: 790, comments: 20 },
+  { code: 'DM_huS0s4hj', brand: 'Guitig · Tropical · 220V · Quintuples', line: 'Cuatro marcas, un solo reel en familia.', date: 'Ago 2025', likes: 813, comments: 38 },
+  { code: 'DLVB50NsfyE', brand: 'KitKat', line: 'Una pausa consciente, contada a su manera.', date: 'Jun 2025', likes: 658, comments: 66 },
+  { code: 'DeZjMe-RbhY', brand: 'Ésika', line: 'Glow up de labios con el Hidra Glow, en su tono de siempre.', date: 'Oct 2026', likes: 1462, comments: 54 },
+  { code: 'DGecUDTPYCj', brand: 'Guitig', line: 'A la calle, con gente real, a probar la naranja mandarina.', date: 'Feb 2025', likes: 1487, comments: 33 },
+  { code: 'DGby0gFS9zV', brand: "L'Bel", line: 'Skin care que nadie pidió y todos guardaron.', date: 'Feb 2025', likes: 433, comments: 39 },
+  { code: 'DDheVYcu8Re', brand: 'Dr. Dry', line: 'Directo y sin filtro: el combo que de verdad funciona.', date: 'Dic 2024', likes: 3984, comments: 63 },
+  { code: 'C-2wDIRuBq6', brand: 'ITB', line: 'Becas del 100 % para mujeres jóvenes de cinco provincias.', date: 'Ago 2024', likes: 1455, comments: 27 },
+  { code: 'C7uF_GDyCFo', brand: "L'Oréal Professionnel", line: 'Reparación molecular, con resultado real en el salón.', date: 'Jun 2024', likes: 1215, comments: 52 },
+] as const
+
+const BRANDS = ['Lycan Fitness', 'Sedal', 'HerbalMax', 'Sottile', 'Guitig', 'Tropical', '220V', 'Quintuples', 'KitKat', 'Ésika', "L'Bel", 'Dr. Dry', 'ITB', "L'Oréal Professionnel"]
+
+const CREDENTIALS = [
+  ['ISSA', 'Entrenadora personal certificada · EE. UU.'],
+  ['IFBB', 'Federación Internacional de Fitness y Fisicoculturismo'],
+  ['ESPE', 'Universidad de las Fuerzas Armadas'],
+  ['FEFICULP', 'Federación de Fisicoculturismo de Pichincha'],
+  ['RCP', 'Reanimación cardiopulmonar'],
+] as const
+
+// shortcut: cifras escritas a mano el 06/12/2026; Instagram se reemplaza solo con la API, TikTok no tiene API conectada.
+const STATIC = { igFollowers: 337818, tiktokFollowers: 437900, tiktokLikes: 12500000 }
+
+const reelSrc = (code: string) => ({ cover: `/media-kit/reels/${code}.webp`, video: `/media-kit/reels/${code}.mp4` })
+const { scarlett } = useCloudinary()
+
+const data = shallowRef<MediaKitData | null>(null)
+const now = ref(Date.now())
+const active = ref(-1)
+const paused = ref(false)
+const motion = ref(true)
+
+const root = ref<HTMLElement>()
+const stage = ref<HTMLElement>()
+const canvas = ref<HTMLCanvasElement>()
+const intro = ref<HTMLElement>()
+const card = ref<HTMLElement>()
+
+const fmt = new Intl.NumberFormat('es-EC')
+const compact = new Intl.NumberFormat('es-EC', { notation: 'compact', maximumFractionDigits: 1 })
+const n = (v: number | null | undefined) => (v == null ? '—' : fmt.format(v))
+const c = (v: number | null | undefined) => (v == null ? '—' : compact.format(v))
+
+const followers = computed(() => data.value?.profile.followers ?? STATIC.igFollowers)
+const ago = computed(() => {
+  if (!data.value) return ''
+  const min = Math.max(0, Math.round((now.value - Date.parse(data.value.updatedAt)) / 60000))
+  return min < 1 ? 'hace segundos' : `hace ${min} min`
+})
+
+const stats = computed(() => {
+  const d = data.value
+  return [
+    { label: 'Seguidores en Instagram', value: c(followers.value), live: !!d },
+    { label: 'Seguidores en TikTok', value: c(STATIC.tiktokFollowers), live: false },
+    { label: 'Me gusta en TikTok', value: c(STATIC.tiktokLikes), live: false },
+    { label: 'Cuentas alcanzadas · 28 días', value: d?.account28d.reach != null ? c(d.account28d.reach) : null, live: true },
+    { label: 'Visualizaciones · 28 días', value: d?.account28d.views != null ? c(d.account28d.views) : null, live: true },
+    { label: 'Cuentas que interactuaron · 28 días', value: d?.account28d.accountsEngaged != null ? c(d.account28d.accountsEngaged) : null, live: true },
+    { label: 'Interacciones · 28 días', value: d?.account28d.interactions != null ? c(d.account28d.interactions) : null, live: true },
+  ].filter((s) => s.value)
+})
+
+const reelStats = (i: number) => {
+  const r = REELS[i]!
+  const live = data.value?.featured[r.code]
+  return [
+    ['Reproducciones', live?.views],
+    ['Alcance', live?.reach],
+    ['Me gusta', live?.likes ?? r.likes],
+    ['Comentarios', live?.comments ?? r.comments],
+    ['Guardados', live?.saves],
+  ].filter(([, v]) => v != null) as [string, number][]
+}
+
+const GENDER: Record<string, string> = { F: 'Mujeres', M: 'Hombres', U: 'Sin dato' }
+const regions = new Intl.DisplayNames(['es'], { type: 'region' })
+// Instagram manda países en ISO ("EC") y ciudades como "Guayaquil, Guayas Province"
+const label = (k: string) => GENDER[k] ?? (/^[A-Z]{2}$/.test(k) ? regions.of(k) ?? k : k.split(',')[0]!)
+const pct = (list: Breakdown) => {
+  const total = list.reduce((s, x) => s + x.value, 0) || 1
+  return list.map((x) => ({ key: label(x.key), pct: Math.round((x.value / total) * 100) }))
+}
+const audience = computed(() => {
+  const a = data.value?.audience
+  if (!a) return null
+  return {
+    gender: pct(a.gender),
+    age: pct([...a.age].sort((x, y) => x.key.localeCompare(y.key))),
+    country: pct(a.country).slice(0, 5),
+    city: pct(a.city).slice(0, 5),
+  }
+})
+
+let scene: Awaited<ReturnType<typeof import('@/composables/mediaKitScene').createMediaKitScene>> | null = null
+let ctx: gsap.Context | null = null
+let tick = 0
+
+async function loadData() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/media-kit`)
+    if (res.ok) data.value = (await res.json()).data ?? null
+    // Audiencia y posts agregan secciones: recalcula dónde empieza cada animación
+    await nextTick()
+    ScrollTrigger.refresh()
+  } catch { /* sin conexión: quedan las cifras fijas */ }
+}
+
+function onResize() { scene?.resize() }
+
+/** Lo recibe Alberto (agentes.scarlettcordova.com): califica la oferta y redacta la respuesta para aprobar. */
+const OFFERS_URL = 'https://agentes.scarlettcordova.com/api/ofertas'
+const CHOICES = {
+  tipo: { label: '¿Qué tienes en mente?', options: [['reel', 'Reel o post'], ['campana', 'Campaña'], ['embajadora', 'Embajadora de marca'], ['evento', 'Evento'], ['otro', 'Otro']] },
+  presupuesto: { label: 'Presupuesto aproximado (USD)', options: [['canje', 'Canje de producto'], ['menos-500', 'Menos de 500'], ['500-1500', '500 a 1.500'], ['1500-5000', '1.500 a 5.000'], ['mas-5000', 'Más de 5.000']] },
+  decide: { label: '¿Quién aprueba la colaboración?', options: [['yo', 'Yo decido'], ['comparto', 'Lo decido con mi equipo'], ['otro', 'Otra persona']] },
+  cuando: { label: '¿Para cuándo?', options: [['este-mes', 'Este mes'], ['1-3-meses', 'En 1 a 3 meses'], ['explorando', 'Estoy explorando']] },
+} as const
+const offerState = ref<'idle' | 'sending' | 'done' | 'error'>('idle')
+const offerError = ref('')
+
+// :user-invalid ya pinta el error; esto mantiene aria-invalid igual para lectores de pantalla
+function syncInvalid(e: Event) {
+  const el = e.target as HTMLInputElement
+  if (!el.matches?.('input, textarea')) return
+  el.setAttribute('aria-invalid', String(el.matches(':user-invalid') || e.type === 'invalid'))
+}
+
+async function sendOffer(e: SubmitEvent) {
+  const form = e.target as HTMLFormElement
+  offerState.value = 'sending'
+  offerError.value = ''
+  try {
+    const res = await fetch(OFFERS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    })
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok || !body.ok) throw new Error(body.error || 'No pudimos enviar tu propuesta. Intenta de nuevo en un momento.')
+    offerState.value = 'done'
+    form.reset()
+  } catch (err) {
+    offerState.value = 'error'
+    offerError.value = err instanceof TypeError ? 'No hay conexión. Revisa tu internet e intenta de nuevo.' : (err as Error).message
+  }
+}
+
+function togglePause() {
+  paused.value = !paused.value
+  scene?.setPaused(paused.value)
+}
+
+onMounted(async () => {
+  loadData()
+  tick = window.setInterval(() => { now.value = Date.now(); if (Date.now() % 600000 < 30000) loadData() }, 30000)
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const gl = document.createElement('canvas').getContext('webgl2')
+  if (reduce || !gl) { motion.value = false; return }
+
+  const mobile = window.innerWidth < 768
+  const { createMediaKitScene } = await import('@/composables/mediaKitScene')
+  try {
+    scene = await createMediaKitScene({
+      canvas: canvas.value!,
+      reels: REELS.map((r) => ({ code: r.code, ...reelSrc(r.code) })),
+      photos: (['heroine', 'portrait', 'warm', 'editorial'] as const).map((k) => scarlett(k, { w: 640, format: 'webp' })),
+      cutout: '/media-kit/scarlett.webp',
+      mobile,
+    })
+  } catch {
+    motion.value = false
+    return
+  }
+  window.addEventListener('resize', onResize)
+
+  const total = 2 + REELS.length + 1
+  const state = { p: 0 }
+  ctx = gsap.context(() => {
+    gsap.to(state, {
+      p: total,
+      ease: 'none',
+      onUpdate: () => {
+        const p = state.p
+        scene?.setProgress(p)
+        const step = p - 2
+        const i = Math.floor(step)
+        const t = step - i
+        active.value = i >= 0 && i < REELS.length ? i : -1
+        intro.value?.style.setProperty('--o', String(1 - Math.min(1, p / 0.45)))
+        const k = Math.min(1, t / 0.18) * (1 - Math.max(0, (t - 0.82) / 0.18))
+        card.value?.style.setProperty('--o', String(active.value < 0 ? 0 : k))
+      },
+      scrollTrigger: {
+        trigger: stage.value,
+        start: 'top top',
+        end: () => `+=${window.innerHeight * total * (mobile ? 0.75 : 0.9)}`,
+        pin: true,
+        scrub: mobile ? 0.6 : 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        snap: {
+          // Solo encaja en los reels; el túnel se recorre libre
+          snapTo: (v: number) => {
+            const p = v * total
+            if (p < 1.6 || p > total - 0.6) return v
+            return (Math.min(REELS.length - 1, Math.max(0, Math.round(p - 2.5))) + 2.5) / total
+          },
+          duration: { min: 0.25, max: 0.8 },
+          delay: 0.15,
+          inertia: false,
+          ease: 'power2.inOut',
+        },
+        onToggle: (self) => scene?.setRunning(self.isActive),
+      },
+    })
+    gsap.set('.mk-reveal', { y: 32, opacity: 0 })
+    ScrollTrigger.batch('.mk-reveal', {
+      start: 'top 90%',
+      once: true,
+      onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08 }),
+    })
+  }, root.value)
+})
+
+onBeforeUnmount(() => {
+  window.clearInterval(tick)
+  window.removeEventListener('resize', onResize)
+  ctx?.revert()
+  scene?.dispose()
+})
+</script>
+
+<template>
+  <div ref="root" class="mk" :class="{ 'mk--static': !motion }">
+    <header class="mk__bar">
+      <a href="/" class="mk__brand">Scarlett Córdova <span>Media kit</span></a>
+      <p class="live" :class="{ 'live--on': data }" role="status">
+        <span class="live__dot" aria-hidden="true"></span>
+        <template v-if="data">En vivo<span class="live__more"> · {{ ago }}</span></template>
+        <template v-else><span class="live__more">Cifras al </span>6 dic 2026</template>
+      </p>
+      <a class="mk__cta" href="#colaborar">Colaborar</a>
+      <button v-if="motion" type="button" class="mk__pause" @click="togglePause">
+        <i :class="paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
+        {{ paused ? 'Reanudar' : 'Pausar' }}
+      </button>
+    </header>
+
+    <!-- Escena 3D: túnel → sala → reels, todo con el scroll -->
+    <section v-if="motion" ref="stage" class="stage" aria-label="Reels destacados">
+      <canvas ref="canvas" class="stage__canvas" aria-hidden="true"></canvas>
+
+      <div ref="intro" class="stage__intro">
+        <p class="eyebrow">Media kit · 2026</p>
+        <h1>Scarlett<br />Córdova</h1>
+        <p class="stage__sub">Entrenadora certificada · fitness, salud y belleza · Ecuador</p>
+        <p class="stage__count">
+          <strong>{{ c(followers) }}</strong> en Instagram · <strong>{{ c(STATIC.tiktokFollowers) }}</strong> en TikTok
+        </p>
+        <p class="stage__hint"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Desliza para entrar</p>
+      </div>
+
+      <article v-if="active >= 0" ref="card" class="reel">
+        <p class="reel__n">{{ String(active + 1).padStart(2, '0') }} / {{ REELS.length }} · {{ REELS[active]!.date }}</p>
+        <h2 class="reel__brand">{{ REELS[active]!.brand }}</h2>
+        <p class="reel__line">{{ REELS[active]!.line }}</p>
+        <dl class="reel__stats">
+          <div v-for="[label, value] in reelStats(active)" :key="label">
+            <dt>{{ label }}</dt>
+            <dd>{{ n(value) }}</dd>
+          </div>
+        </dl>
+        <a class="reel__link" :href="`https://www.instagram.com/reel/${REELS[active]!.code}/`" target="_blank" rel="noopener">
+          Ver el reel <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </a>
+      </article>
+      <article v-else ref="card" class="reel" aria-hidden="true"></article>
+    </section>
+
+    <!-- Sin animación: los mismos reels en una grilla -->
+    <section v-else class="still">
+      <p class="eyebrow">Media kit · 2026</p>
+      <h1>Scarlett Córdova</h1>
+      <p class="stage__sub">Entrenadora certificada · fitness, salud y belleza · Ecuador</p>
+      <ul class="still__grid">
+        <li v-for="(r, i) in REELS" :key="r.code">
+          <a :href="`https://www.instagram.com/reel/${r.code}/`" target="_blank" rel="noopener">
+            <img :src="reelSrc(r.code).cover" :alt="`Reel para ${r.brand}`" width="480" height="853" loading="lazy" />
+            <strong>{{ r.brand }}</strong>
+            <span>{{ reelStats(i).map(([l, v]) => `${c(v)} ${l.toLowerCase()}`).join(' · ') }}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <div class="mk-after">
+      <section class="band live-band">
+        <p class="eyebrow mk-reveal">Las cifras</p>
+        <h2 class="mk-reveal">¿Todavía te mandan el media kit en PDF?</h2>
+        <p class="lead mk-reveal">
+          Acá somos más avanzados. Estas cifras salen directo de la API de Instagram y se actualizan solas.
+          Nada de capturas de hace tres meses.
+        </p>
+        <ul class="stats">
+          <li v-for="s in stats" :key="s.label" class="stat mk-reveal">
+            <strong>{{ s.value }}</strong>
+            <span>{{ s.label }}</span>
+            <em v-if="s.live && data" class="stat__live">en vivo</em>
+          </li>
+        </ul>
+      </section>
+
+      <section v-if="audience" class="band">
+        <p class="eyebrow mk-reveal">Quién la ve</p>
+        <h2 class="mk-reveal">Su audiencia</h2>
+        <div class="aud">
+          <div v-for="(list, title) in { 'Género': audience.gender, 'Edad': audience.age, 'Países': audience.country, 'Ciudades': audience.city }" :key="title" class="aud__col mk-reveal">
+            <h3>{{ title }}</h3>
+            <ul>
+              <li v-for="x in list" :key="x.key">
+                <span>{{ x.key }}</span>
+                <span class="aud__bar"><span :style="{ inlineSize: `${x.pct}%` }"></span></span>
+                <b>{{ x.pct }} %</b>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <p class="eyebrow mk-reveal">Ya trabajaron con ella</p>
+        <h2 class="mk-reveal">Marcas</h2>
+        <ul class="brands">
+          <li v-for="b in BRANDS" :key="b" class="mk-reveal">{{ b }}</li>
+        </ul>
+      </section>
+
+      <section v-if="data?.recent?.length" class="band">
+        <p class="eyebrow mk-reveal">Recién publicado</p>
+        <h2 class="mk-reveal">Lo último en su Instagram</h2>
+        <ul class="recent">
+          <li v-for="m in data.recent.slice(0, 8)" :key="m.id" class="mk-reveal">
+            <a :href="m.permalink" target="_blank" rel="noopener">
+              <img :src="m.image" alt="Publicación reciente de Scarlett" width="300" height="375" loading="lazy" />
+              <span><i class="fa-solid fa-heart" aria-hidden="true"></i> {{ c(m.likes) }}</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="band">
+        <p class="eyebrow mk-reveal">Respaldo</p>
+        <h2 class="mk-reveal">No es solo contenido: está certificada</h2>
+        <ul class="creds">
+          <li v-for="[seal, what] in CREDENTIALS" :key="seal" class="mk-reveal"><b>{{ seal }}</b>{{ what }}</li>
+        </ul>
+        <a class="ghost mk-reveal" href="/#certificaciones">Ver los certificados</a>
+      </section>
+
+      <section id="colaborar" class="band offer">
+        <p class="eyebrow mk-reveal">Trabajemos juntos</p>
+        <h2 class="mk-reveal">Hagamos algo que tu marca quiera guardar</h2>
+        <p class="lead mk-reveal">Nada de mandar un PDF y esperar. Cuéntanos tu idea en un minuto y te respondemos por correo.</p>
+
+        <div v-if="offerState === 'done'" class="offer__done" role="status">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <div>
+            <strong>¡Recibido!</strong>
+            <p>El equipo de Scarlett revisa tu propuesta y te escribe al correo que dejaste en las próximas 48 horas.</p>
+          </div>
+        </div>
+
+        <form v-else class="offer__form mk-reveal" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="syncInvalid" @invalid.capture="syncInvalid">
+          <div class="offer__grid">
+            <div class="field">
+              <label for="of-marca">Marca</label>
+              <input id="of-marca" name="marca" required maxlength="120" autocomplete="organization" />
+              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe el nombre de la marca.</p>
+            </div>
+            <div class="field">
+              <label for="of-sitio">Web o Instagram de la marca <span class="opt">(opcional)</span></label>
+              <input id="of-sitio" name="sitio" maxlength="200" placeholder="@tumarca o tumarca.com" />
+            </div>
+            <div class="field">
+              <label for="of-nombre">Tu nombre</label>
+              <input id="of-nombre" name="nombre" required maxlength="120" autocomplete="name" />
+              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe tu nombre.</p>
+            </div>
+            <div class="field">
+              <label for="of-cargo">Tu cargo <span class="opt">(opcional)</span></label>
+              <input id="of-cargo" name="cargo" maxlength="120" autocomplete="organization-title" />
+            </div>
+            <div class="field">
+              <label for="of-correo">Correo de trabajo</label>
+              <input id="of-correo" name="correo" type="email" required maxlength="160" autocomplete="email" />
+              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe un correo como nombre@tumarca.com.</p>
+            </div>
+            <div class="field">
+              <label for="of-wa">WhatsApp <span class="opt">(opcional)</span></label>
+              <input id="of-wa" name="whatsapp" type="tel" maxlength="30" autocomplete="tel" />
+            </div>
+          </div>
+
+          <fieldset v-for="(c, name) in CHOICES" :key="name" class="chips">
+            <legend>{{ c.label }}</legend>
+            <label v-for="[value, text] in c.options" :key="value" class="chip">
+              <input type="radio" :name="name" :value="value" required />
+              <span>{{ text }}</span>
+            </label>
+          </fieldset>
+
+          <div class="field">
+            <label for="of-msg">Cuéntanos la idea <span class="opt">(opcional)</span></label>
+            <textarea id="of-msg" name="mensaje" rows="4" maxlength="1500"></textarea>
+          </div>
+
+          <div class="offer__trap" aria-hidden="true">
+            <label for="of-web">No llenes este campo</label>
+            <input id="of-web" name="empresa_web" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <p v-if="offerState === 'error'" class="offer__error" role="alert">{{ offerError }}</p>
+
+          <div class="cta__row cta__row--start">
+            <button class="pill" type="submit" :disabled="offerState === 'sending'">
+              {{ offerState === 'sending' ? 'Enviando…' : 'Enviar propuesta' }}
+            </button>
+            <a class="ghost" href="https://ig.me/m/scarlettcordova9" target="_blank" rel="noopener">
+              <i class="fa-brands fa-instagram" aria-hidden="true"></i> O escríbele por Instagram
+            </a>
+          </div>
+        </form>
+
+        <div class="cta__row cta__row--start offer__social">
+          <a class="ghost" :href="INSTAGRAM_URL" target="_blank" rel="noopener">@scarlettcordova9</a>
+          <a class="ghost" :href="TIKTOK_URL" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+$night: #05070a;
+$serif: 'Fraunces', Georgia, serif;
+
+.mk {
+  background: $night;
+  color: $lpb-crema;
+  min-block-size: 100svh;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: $lpb-aqua;
+  margin: 0 0 0.75rem;
+}
+
+.mk__bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
+  background: rgba($night, 0.72);
+  backdrop-filter: blur(14px);
+  border-block-end: 1px solid rgba($lpb-crema, 0.06);
+
+  @media (max-width: 480px) {
+    gap: 0.45rem;
+    padding-inline: 0.85rem;
+  }
+}
+
+.mk__brand {
+  font-family: $serif;
+  font-size: 1.05rem;
+  color: $lpb-crema;
+  text-decoration: none;
+  margin-inline-end: auto;
+  white-space: nowrap;
+
+  @media (max-width: 480px) { font-size: 0.95rem; span { display: none; } }
+
+  span {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba($lpb-crema, 0.6);
+    margin-inline-start: 0.4rem;
+  }
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba($lpb-crema, 0.18);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: rgba($lpb-crema, 0.75);
+
+  &__dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: rgba($lpb-crema, 0.4);
+  }
+
+  &--on {
+    color: $lpb-crema;
+    border-color: rgba($lpb-aqua, 0.5);
+    text-transform: uppercase;
+
+    .live__dot {
+      background: #3ee08f;
+      box-shadow: 0 0 0 0 rgba(#3ee08f, 0.6);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: pulse 1.8s ease-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  to { box-shadow: 0 0 0 0.55rem rgba(#3ee08f, 0); }
+}
+
+.mk__pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba($lpb-crema, 0.18);
+  border-radius: 999px;
+  background: none;
+  color: rgba($lpb-crema, 0.75);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+
+  &:hover { color: $lpb-crema; }
+
+  @media (max-width: 480px) {
+    font-size: 0;
+    gap: 0;
+    i { font-size: 0.72rem; }
+  }
+}
+
+.stage {
+  position: relative;
+  block-size: 100svh;
+  overflow: hidden;
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+
+  &__intro {
+    --o: 1;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem;
+    opacity: var(--o);
+    transform: scale(calc(0.92 + var(--o) * 0.08));
+    pointer-events: none;
+    text-shadow: 0 2px 30px rgba($night, 0.9);
+    background: radial-gradient(ellipse 60% 45% at center, rgba($night, 0.78), rgba($night, 0));
+
+    h1 {
+      font-family: $serif;
+      font-weight: 400;
+      font-size: clamp(3.2rem, 13vw, 9rem);
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+  }
+
+  &__sub {
+    margin: 1.1rem 0 0;
+    color: rgba($lpb-crema, 0.75);
+    font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+  }
+
+  &__count {
+    margin: 0.5rem 0 0;
+    color: rgba($lpb-crema, 0.75);
+    strong { color: $lpb-aqua; font-weight: 700; }
+  }
+
+  &__hint {
+    position: absolute;
+    inset-block-end: 2rem;
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba($lpb-crema, 0.6);
+
+    i {
+      @media (prefers-reduced-motion: no-preference) {
+        animation: nudge 1.6s ease-in-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes nudge {
+  50% { translate: 0 4px; }
+}
+
+.reel {
+  --o: 0;
+  position: absolute;
+  inset-inline: clamp(1.25rem, 6vw, 5rem) auto;
+  inset-block-end: clamp(1.5rem, 12vh, 7rem);
+  max-inline-size: min(26rem, 44vw);
+  opacity: var(--o);
+  translate: 0 calc((1 - var(--o)) * 1.25rem);
+  pointer-events: none;
+  text-shadow: 0 2px 24px rgba($night, 0.95);
+
+  &__n {
+    margin: 0 0 0.6rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: $lpb-aqua;
+  }
+
+  &__brand {
+    font-family: $serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 5.5vw, 4.4rem);
+    line-height: 0.98;
+    margin: 0;
+  }
+
+  &__line {
+    margin: 0.75rem 0 0;
+    color: rgba($lpb-crema, 0.78);
+    line-height: 1.5;
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin: 1.1rem 0 0;
+
+    dt {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba($lpb-crema, 0.55);
+    }
+
+    dd {
+      margin: 0.15rem 0 0;
+      font-family: $serif;
+      font-size: 1.5rem;
+    }
+  }
+
+  &__link {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    margin-block-start: 1rem;
+    color: $lpb-aqua;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    pointer-events: auto;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  // En vertical el reel va arriba y el texto abajo, a lo ancho
+  @media (max-aspect-ratio: 1/1) {
+    inset-inline: 1.25rem;
+    inset-block-end: 1.25rem;
+    max-inline-size: none;
+
+    &__brand { font-size: clamp(1.9rem, 8.5vw, 2.8rem); }
+    &__line { font-size: 0.9rem; margin-block-start: 0.4rem; }
+    &__stats { margin-block-start: 0.6rem; dd { font-size: 1.2rem; } }
+    &__link { margin-block-start: 0.5rem; }
+  }
+}
+
+.still {
+  padding: 7rem clamp(1.25rem, 5vw, 4rem) 3rem;
+  text-align: center;
+
+  h1 {
+    font-family: $serif;
+    font-weight: 400;
+    font-size: clamp(2.8rem, 9vw, 6rem);
+    margin: 0;
+  }
+
+  &__grid {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem auto 0;
+    max-inline-size: 72rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+
+    li { flex: 0 1 calc((100% - 3rem) / 4); min-inline-size: 9.5rem; }
+    a { color: inherit; text-decoration: none; display: block; text-align: start; }
+    img { inline-size: 100%; block-size: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 0.75rem; }
+    strong { display: block; margin-block-start: 0.5rem; font-family: $serif; font-weight: 400; font-size: 1.15rem; }
+    span { font-size: 0.78rem; color: rgba($lpb-crema, 0.65); }
+  }
+}
+
+.band {
+  padding: clamp(4rem, 10vw, 7rem) clamp(1.25rem, 5vw, 4rem);
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  border-block-start: 1px solid rgba($lpb-crema, 0.08);
+
+  h2 {
+    font-family: $serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 5.5vw, 3.6rem);
+    line-height: 1.02;
+    margin: 0;
+    max-inline-size: 18ch;
+  }
+}
+
+.lead {
+  margin: 1.25rem 0 0;
+  max-inline-size: 38rem;
+  color: rgba($lpb-crema, 0.75);
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.stats {
+  list-style: none;
+  padding: 0;
+  margin: 2.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  background: rgba($lpb-crema, 0.1);
+  border: 1px solid rgba($lpb-crema, 0.1);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.stat {
+  position: relative;
+  flex: 1 1 14rem;
+  padding: 1.5rem 1.25rem;
+  background: $night;
+
+  strong {
+    display: block;
+    font-family: $serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    line-height: 1;
+    color: $lpb-crema;
+  }
+
+  span {
+    display: block;
+    margin-block-start: 0.5rem;
+    font-size: 0.8rem;
+    color: rgba($lpb-crema, 0.6);
+  }
+
+  &__live {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    font-style: normal;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #3ee08f;
+  }
+}
+
+.aud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 3rem;
+  margin-block-start: 2.5rem;
+
+  &__col {
+    flex: 1 1 15rem;
+
+    h3 { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: $lpb-aqua; margin: 0 0 1rem; }
+    ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+    li { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
+    li > span:first-child { flex: 0 0 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    b { flex: 0 0 3rem; text-align: end; font-weight: 600; }
+  }
+
+  &__bar {
+    flex: 1;
+    block-size: 0.4rem;
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.1);
+    overflow: hidden;
+
+    span { display: block; block-size: 100%; background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste); border-radius: inherit; }
+  }
+}
+
+.brands {
+  list-style: none;
+  padding: 0;
+  margin: 2.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+
+  li {
+    font-family: $serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    color: rgba($lpb-crema, 0.85);
+  }
+}
+
+.recent {
+  list-style: none;
+  padding: 0;
+  margin: 2.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  li { flex: 1 1 calc((100% - 2.25rem) / 4); min-inline-size: 8rem; }
+  a { position: relative; display: block; color: $lpb-crema; text-decoration: none; }
+  img { inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0.6rem; display: block; }
+  span { position: absolute; inset-block-end: 0.5rem; inset-inline-start: 0.6rem; font-size: 0.8rem; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+}
+
+.creds {
+  list-style: none;
+  padding: 0;
+  margin: 2.5rem 0 1.75rem;
+  display: flex;
+  flex-direction: column;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding: 1rem 0;
+    border-block-end: 1px solid rgba($lpb-crema, 0.1);
+    color: rgba($lpb-crema, 0.75);
+  }
+
+  b { flex: 0 0 7rem; font-family: $serif; font-weight: 400; font-size: 1.5rem; color: $lpb-aqua; }
+}
+
+.pill,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color $dur-enter $ease-soft, color $dur-enter $ease-soft;
+}
+
+.pill {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: $lpb-aqua;
+  color: $lpb-cafe;
+  &:hover { background: $lpb-celeste; }
+}
+
+.ghost {
+  border: 1px solid rgba($lpb-crema, 0.25);
+  color: $lpb-crema;
+  &:hover { background: rgba($lpb-crema, 0.08); }
+}
+
+.mk__cta {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: $lpb-aqua;
+  color: $lpb-cafe;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color $dur-enter $ease-soft;
+
+  &:hover { background: $lpb-celeste; }
+}
+
+.live__more {
+  @media (max-width: 480px) { display: none; }
+}
+
+.offer {
+  scroll-margin-block-start: 4rem;
+
+  &__form {
+    margin-block-start: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-inline-size: 46rem;
+  }
+
+  &__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+
+    .field { flex: 1 1 18rem; }
+  }
+
+  &__trap {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  &__error {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: rgba(#ff6b6b, 0.12);
+    color: #ffb4b4;
+  }
+
+  &__done {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-block-start: 2.5rem;
+    padding: 1.5rem;
+    max-inline-size: 46rem;
+    border: 1px solid rgba($lpb-aqua, 0.4);
+    border-radius: 1rem;
+    background: rgba($lpb-aqua, 0.08);
+
+    i { font-size: 1.6rem; color: $lpb-aqua; }
+    strong { font-family: $serif; font-weight: 400; font-size: 1.6rem; }
+    p { margin: 0.35rem 0 0; color: rgba($lpb-crema, 0.75); }
+  }
+
+  &__social { margin-block-start: 2.5rem; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label { font-size: 0.85rem; font-weight: 600; }
+  .opt { font-weight: 400; color: rgba($lpb-crema, 0.5); }
+
+  input,
+  textarea {
+    inline-size: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba($lpb-crema, 0.18);
+    border-radius: 0.75rem;
+    background: rgba($lpb-crema, 0.04);
+    color: $lpb-crema;
+    font: inherit;
+    transition: border-color $dur-enter $ease-soft;
+
+    &::placeholder { color: rgba($lpb-crema, 0.35); }
+    &:focus-visible { outline: 2px solid $lpb-aqua; outline-offset: 1px; }
+    &:user-invalid { border-color: #ff8a8a; background: rgba(#ff6b6b, 0.08); }
+  }
+
+  textarea { resize: vertical; }
+
+  &__err {
+    display: none;
+    margin: 0;
+    font-size: 0.8rem;
+    color: #ffb4b4;
+
+    span { font-weight: 800; margin-inline-end: 0.3rem; }
+  }
+
+  input:user-invalid + &__err { display: block; }
+}
+
+.chips {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  legend { padding: 0; margin-block-end: 0.75rem; font-size: 0.85rem; font-weight: 600; }
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba($lpb-crema, 0.2);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    transition: background-color $dur-enter $ease-soft, border-color $dur-enter $ease-soft, color $dur-enter $ease-soft;
+  }
+
+  &:hover span { border-color: rgba($lpb-aqua, 0.6); }
+  input:checked + span { background: $lpb-aqua; border-color: $lpb-aqua; color: $lpb-cafe; font-weight: 600; }
+  input:focus-visible + span { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
+  input:user-invalid + span { border-color: #ff8a8a; }
+}
+
+.cta__row--start { justify-content: flex-start; margin-block-start: 0; }
+
+.pill:disabled { opacity: 0.6; cursor: progress; }
+
+.cta {
+  text-align: center;
+  padding-block-end: clamp(5rem, 12vw, 8rem);
+
+  h2 { margin-inline: auto; }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-block-start: 2rem;
+  }
+}
+</style>

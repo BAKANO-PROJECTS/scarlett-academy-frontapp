@@ -195,6 +195,20 @@ const routes: RouteRecordRaw[] = [
     } satisfies RouteMeta,
   },
   {
+    path: '/media-kit',
+    name: 'media-kit',
+    component: () => import('@/views/MediaKitView.vue'),
+    meta: {
+      title: 'Media kit | Scarlett Córdova',
+      description: 'Media kit de Scarlett Córdova: reels para marcas y cifras de Instagram en vivo.',
+      canonical: `${SITE}/media-kit`,
+      ogTitle: 'Media kit | Scarlett Córdova',
+      ogDescription: 'Reels para marcas y cifras de Instagram que se actualizan solas.',
+      ogUrl: `${SITE}/media-kit`,
+      ogImage: OG_IMAGE,
+    } satisfies RouteMeta,
+  },
+  {
     path: '/pay-response',
     name: 'pay-response',
     component: () => import('@/views/PaymentResultView.vue'),
