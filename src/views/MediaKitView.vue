@@ -23,21 +23,60 @@ interface MediaKitData {
 
 /** Mismo orden que FEATURED_REELS en el backend. likes/comments: cifras públicas al 06/12/2026, se reemplazan por las de la API. */
 const REELS = [
-  { code: 'DW6fPWbjbtP', brand: 'Lycan Fitness', line: 'Su primera línea de equipo para el gym, con código propio: Scar2026.', date: 'Abr 2026', likes: 4644, comments: 138 },
-  { code: 'DVhCo4CAZuh', brand: 'Sedal', line: 'Cuatro tips de sol y playa que su comunidad guardó para el viaje.', date: 'Mar 2026', likes: 5480, comments: 40 },
-  { code: 'DSD2BZoDTZO', brand: 'HerbalMax', line: 'Una receta fácil, con pocos ingredientes, hecha para guardar.', date: 'Dic 2025', likes: 2692, comments: 45 },
-  { code: 'DNQhZGkNjRa', brand: 'Sottile', line: 'Humor y producto en el mismo reel, sin sonar a anuncio.', date: 'Ago 2025', likes: 790, comments: 20 },
-  { code: 'DM_huS0s4hj', brand: 'Guitig · Tropical · 220V · Quintuples', line: 'Cuatro marcas, un solo reel en familia.', date: 'Ago 2025', likes: 813, comments: 38 },
-  { code: 'DLVB50NsfyE', brand: 'KitKat', line: 'Una pausa consciente, contada a su manera.', date: 'Jun 2025', likes: 658, comments: 66 },
-  { code: 'DeZjMe-RbhY', brand: 'Ésika', line: 'Glow up de labios con el Hidra Glow, en su tono de siempre.', date: 'Oct 2026', likes: 1462, comments: 54 },
-  { code: 'DGecUDTPYCj', brand: 'Guitig', line: 'A la calle, con gente real, a probar la naranja mandarina.', date: 'Feb 2025', likes: 1487, comments: 33 },
-  { code: 'DGby0gFS9zV', brand: "L'Bel", line: 'Skin care que nadie pidió y todos guardaron.', date: 'Feb 2025', likes: 433, comments: 39 },
-  { code: 'DDheVYcu8Re', brand: 'Dr. Dry', line: 'Directo y sin filtro: el combo que de verdad funciona.', date: 'Dic 2024', likes: 3984, comments: 63 },
-  { code: 'C-2wDIRuBq6', brand: 'ITB', line: 'Becas del 100 % para mujeres jóvenes de cinco provincias.', date: 'Ago 2024', likes: 1455, comments: 27 },
-  { code: 'C7uF_GDyCFo', brand: "L'Oréal Professionnel", line: 'Reparación molecular, con resultado real en el salón.', date: 'Jun 2024', likes: 1215, comments: 52 },
+  { code: 'DW6fPWbjbtP', logos: ['lycanfitnessec'], brand: 'Lycan Fitness', line: 'Su primera línea de equipo para el gym, con código propio: Scar2026.', date: 'Abr 2026', likes: 4644, comments: 138 },
+  { code: 'DVhCo4CAZuh', logos: ['sedal'], brand: 'Sedal', line: 'Cuatro tips de sol y playa que su comunidad guardó para el viaje.', date: 'Mar 2026', likes: 557, comments: 40 },
+  { code: 'DSD2BZoDTZO', logos: ['herbalmax.ec'], brand: 'HerbalMax', line: 'Una receta fácil, con pocos ingredientes, hecha para guardar.', date: 'Dic 2025', likes: 2692, comments: 45 },
+  { code: 'DNQhZGkNjRa', logos: ['sottile.ec'], brand: 'Sottile', line: 'Humor y producto en el mismo reel, sin sonar a anuncio.', date: 'Ago 2025', likes: 790, comments: 20 },
+  { code: 'DM_huS0s4hj', logos: ['guitigoficial', 'tropicalec', '220voficial', 'quintuplesec'], brand: 'Guitig · Tropical · 220V · Quintuples', line: 'Cuatro marcas, un solo reel en familia.', date: 'Ago 2025', likes: 813, comments: 38 },
+  { code: 'DLVB50NsfyE', logos: ['kitkatec'], brand: 'KitKat', line: 'Una pausa consciente, contada a su manera.', date: 'Jun 2025', likes: 658, comments: 66 },
+  { code: 'DeZjMe-RbhY', logos: ['esika.oficial'], brand: 'Ésika', line: 'Glow up de labios con el Hidra Glow, en su tono de siempre.', date: 'Oct 2026', likes: 1462, comments: 54 },
+  { code: 'DGecUDTPYCj', logos: ['guitigoficial'], brand: 'Guitig', line: 'A la calle, con gente real, a probar la naranja mandarina.', date: 'Feb 2025', likes: 1487, comments: 33 },
+  { code: 'DGby0gFS9zV', logos: ['lbelonline'], brand: "L'Bel", line: 'Skin care que nadie pidió y todos guardaron.', date: 'Feb 2025', likes: 433, comments: 39 },
+  { code: 'DDheVYcu8Re', logos: ['dr.dry_ecuador'], brand: 'Dr. Dry', line: 'Directo y sin filtro: el combo que de verdad funciona.', date: 'Dic 2024', likes: 3984, comments: 63 },
+  { code: 'C-2wDIRuBq6', logos: ['itb_ec'], brand: 'ITB', line: 'Becas del 100 % para mujeres jóvenes de cinco provincias.', date: 'Ago 2024', likes: 1455, comments: 27 },
+  { code: 'C7uF_GDyCFo', logos: ['lorealpro'], brand: "L'Oréal Professionnel", line: 'Reparación molecular, con resultado real en el salón.', date: 'Jun 2024', likes: 1215, comments: 52 },
 ] as const
 
-const BRANDS = ['Lycan Fitness', 'Sedal', 'HerbalMax', 'Sottile', 'Guitig', 'Tropical', '220V', 'Quintuples', 'KitKat', 'Ésika', "L'Bel", 'Dr. Dry', 'ITB', "L'Oréal Professionnel"]
+/** Logos = foto de perfil de su Instagram (public/media-kit/brands/<usuario>.webp); seguidores al 06/12/2026. */
+const BRANDS: Record<string, { name: string; followers: number }> = {
+  lycanfitnessec: { name: 'Lycan Fitness', followers: 82360 },
+  sedal: { name: 'Sedal', followers: 78254 },
+  'herbalmax.ec': { name: 'HerbalMax', followers: 17785 },
+  'sottile.ec': { name: 'Sottilé', followers: 11472 },
+  guitigoficial: { name: 'Güitig', followers: 51413 },
+  tropicalec: { name: 'Tropical', followers: 19196 },
+  '220voficial': { name: '220V', followers: 11611 },
+  quintuplesec: { name: 'Quintuples', followers: 880 },
+  kitkatec: { name: 'KitKat', followers: 15466 },
+  'esika.oficial': { name: 'Ésika', followers: 796329 },
+  lbelonline: { name: "L'Bel", followers: 653814 },
+  'dr.dry_ecuador': { name: 'Dr. Dry', followers: 54299 },
+  itb_ec: { name: 'ITB', followers: 133312 },
+  lorealpro: { name: "L'Oréal Professionnel", followers: 2454593 },
+}
+const logo = (h: string) => `/media-kit/brands/${h}.webp`
+const MARQUEE = Object.keys(BRANDS)
+
+// Muro de marcas: el reel se reproduce al pasar el mouse o, en celular, al quedar a la vista
+const canHover = typeof window !== 'undefined' && matchMedia('(hover: hover)').matches
+function playCard(e: Event, on: boolean) {
+  const v = (e.currentTarget as HTMLElement).querySelector('video')
+  if (!v || motionReduced()) return
+  if (on) { v.preload = 'auto'; v.play().catch(() => {}) } else v.pause()
+}
+const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+let cardObserver: IntersectionObserver | null = null
+function watchCards() {
+  if (canHover || motionReduced()) return
+  cardObserver = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      const v = en.target.querySelector('video')
+      if (!v) continue
+      if (en.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}) } else v.pause()
+    }
+  }, { threshold: 0.6 })
+  document.querySelectorAll('.work__card').forEach((el) => cardObserver!.observe(el))
+}
 
 const CREDENTIALS = [
   ['ISSA', 'Entrenadora personal certificada · EE. UU.'],
@@ -139,14 +178,54 @@ function onResize() { scene?.resize() }
 
 /** Lo recibe Alberto (agentes.scarlettcordova.com): califica la oferta y redacta la respuesta para aprobar. */
 const OFFERS_URL = 'https://agentes.scarlettcordova.com/api/ofertas'
-const CHOICES = {
-  tipo: { label: '¿Qué tienes en mente?', options: [['reel', 'Reel o post'], ['campana', 'Campaña'], ['embajadora', 'Embajadora de marca'], ['evento', 'Evento'], ['otro', 'Otro']] },
-  presupuesto: { label: 'Presupuesto aproximado (USD)', options: [['canje', 'Canje de producto'], ['menos-500', 'Menos de 500'], ['500-1500', '500 a 1.500'], ['1500-5000', '1.500 a 5.000'], ['mas-5000', 'Más de 5.000']] },
-  decide: { label: '¿Quién aprueba la colaboración?', options: [['yo', 'Yo decido'], ['comparto', 'Lo decido con mi equipo'], ['otro', 'Otra persona']] },
-  cuando: { label: '¿Para cuándo?', options: [['este-mes', 'Este mes'], ['1-3-meses', 'En 1 a 3 meses'], ['explorando', 'Estoy explorando']] },
-} as const
+type Opt = readonly [value: string, text: string, hint?: string, icon?: string]
+const STEP1 = {
+  objetivo: { label: '¿Qué quiere lograr tu marca?', options: [
+    ['vender', 'Vender más', 'Que su comunidad compre', 'fa-cart-shopping'],
+    ['lanzar', 'Lanzar un producto', 'Que se hable de lo nuevo', 'fa-rocket'],
+    ['conocer', 'Que más gente nos conozca', 'Alcance y recordación', 'fa-bullhorn'],
+    ['trafico', 'Llevar gente a mi tienda o web', 'Visitas con intención', 'fa-store'],
+    ['contenido', 'Contenido para mis redes', 'Videos que puedo reutilizar', 'fa-camera'],
+  ] as Opt[] },
+}
+const STEP2 = {
+  tipo: { label: '¿Cómo te imaginas la colaboración?', options: [
+    ['reel', 'Un reel', '1 video en su feed', 'fa-clapperboard'],
+    ['campana', 'Campaña', 'Varios reels e historias', 'fa-layer-group'],
+    ['embajadora', 'Embajadora de marca', 'Presencia durante meses', 'fa-crown'],
+    ['evento', 'Evento', 'Activación presencial', 'fa-champagne-glasses'],
+    ['otro', 'Otra idea', 'Cuéntanos al final', 'fa-lightbulb'],
+  ] as Opt[] },
+}
+const STEP3 = {
+  presupuesto: { label: 'Presupuesto aproximado (USD)', options: [['canje', 'Canje de producto'], ['menos-500', 'Menos de 500'], ['500-1500', '500 a 1.500'], ['1500-5000', '1.500 a 5.000'], ['mas-5000', 'Más de 5.000']] as Opt[] },
+  cuando: { label: '¿Para cuándo?', options: [['este-mes', 'Este mes'], ['1-3-meses', 'En 1 a 3 meses'], ['explorando', 'Estoy explorando']] as Opt[] },
+  decide: { label: '¿Quién aprueba la colaboración?', options: [['yo', 'Yo decido'], ['comparto', 'Lo decido con mi equipo'], ['otro', 'Otra persona']] as Opt[] },
+}
+const ALL = { ...STEP1, ...STEP2, ...STEP3 }
+const STEPS = ['Objetivo', 'Formato', 'Inversión', 'Contacto'] as const
+const step = ref(0)
+const pick = ref<Record<string, string>>({})
+const labelOf = (name: keyof typeof ALL) => ALL[name].options.find((o) => o[0] === pick.value[name])?.[1]
+
+// Reproducciones estimadas con el promedio real de sus reels destacados (sin datos en vivo: el de dic 2026)
+const PIECES: Record<string, number> = { reel: 1, campana: 3, embajadora: 6, evento: 2, otro: 1 }
+const avgViews = computed(() => {
+  const v = Object.values(data.value?.featured ?? {}).map((f) => f.views).filter((x): x is number => !!x)
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 95000
+})
+const estimate = computed(() => avgViews.value * (PIECES[pick.value.tipo ?? 'reel'] ?? 1))
+const audienceLine = computed(() => {
+  const a = audience.value
+  if (!a) return 'Audiencia mayoritariamente femenina, de 25 a 44 años, en Ecuador'
+  const women = a.gender.find((g) => g.key === 'Mujeres')?.pct
+  const top = [...a.age].sort((x, y) => y.pct - x.pct).slice(0, 2).reduce((s, x) => s + x.pct, 0)
+  return `${women} % mujeres · ${top} % entre 25 y 44 años · ${a.country[0]?.pct} % en ${a.country[0]?.key}`
+})
+
 const offerState = ref<'idle' | 'sending' | 'done' | 'error'>('idle')
 const offerError = ref('')
+const formEl = ref<HTMLFormElement>()
 
 // :user-invalid ya pinta el error; esto mantiene aria-invalid igual para lectores de pantalla
 function syncInvalid(e: Event) {
@@ -155,20 +234,31 @@ function syncInvalid(e: Event) {
   el.setAttribute('aria-invalid', String(el.matches(':user-invalid') || e.type === 'invalid'))
 }
 
+function stepValid() {
+  const box = formEl.value?.querySelector<HTMLElement>(`[data-step="${step.value}"]`)
+  return [...(box?.querySelectorAll<HTMLInputElement>('input, textarea') ?? [])].every((el) => el.reportValidity())
+}
+function next() { if (stepValid()) step.value = Math.min(STEPS.length - 1, step.value + 1) }
+function back() { step.value = Math.max(0, step.value - 1) }
+// En los pasos de una sola pregunta, elegir ya es avanzar
+function choose(name: string) {
+  if ((name === 'objetivo' || name === 'tipo') && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(next, 280)
+  else if (name === 'objetivo' || name === 'tipo') next()
+}
+
 async function sendOffer(e: SubmitEvent) {
   const form = e.target as HTMLFormElement
+  const fields = Object.fromEntries(new FormData(form)) as Record<string, string>
+  const { objetivo, ...rest } = fields
+  // El objetivo no está en el contrato de Alberto: va al inicio del mensaje
+  rest.mensaje = [`Objetivo: ${labelOf('objetivo') ?? objetivo}`, rest.mensaje].filter(Boolean).join('\n')
   offerState.value = 'sending'
   offerError.value = ''
   try {
-    const res = await fetch(OFFERS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
-    })
+    const res = await fetch(OFFERS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rest) })
     const body = await res.json().catch(() => ({}))
     if (!res.ok || !body.ok) throw new Error(body.error || 'No pudimos enviar tu propuesta. Intenta de nuevo en un momento.')
     offerState.value = 'done'
-    form.reset()
   } catch (err) {
     offerState.value = 'error'
     offerError.value = err instanceof TypeError ? 'No hay conexión. Revisa tu internet e intenta de nuevo.' : (err as Error).message
@@ -182,6 +272,7 @@ function togglePause() {
 
 onMounted(async () => {
   loadData()
+  watchCards()
   tick = window.setInterval(() => { now.value = Date.now(); if (Date.now() % 600000 < 30000) loadData() }, 30000)
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -254,6 +345,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  cardObserver?.disconnect()
   window.clearInterval(tick)
   window.removeEventListener('resize', onResize)
   ctx?.revert()
@@ -262,7 +354,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="mk" :class="{ 'mk--static': !motion }">
+  <div ref="root" class="mk" :class="{ 'mk--static': !motion, 'mk--paused': paused }">
     <header class="mk__bar">
       <a href="/" class="mk__brand">Scarlett Córdova <span>Media kit</span></a>
       <p class="live" :class="{ 'live--on': data }" role="status">
@@ -293,6 +385,9 @@ onBeforeUnmount(() => {
 
       <article v-if="active >= 0" ref="card" class="reel">
         <p class="reel__n">{{ String(active + 1).padStart(2, '0') }} / {{ REELS.length }} · {{ REELS[active]!.date }}</p>
+        <div class="reel__logos">
+          <img v-for="h in REELS[active]!.logos" :key="h" :src="logo(h)" :alt="BRANDS[h]?.name" width="44" height="44" />
+        </div>
         <h2 class="reel__brand">{{ REELS[active]!.brand }}</h2>
         <p class="reel__line">{{ REELS[active]!.line }}</p>
         <dl class="reel__stats">
@@ -358,11 +453,41 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section class="band">
-        <p class="eyebrow mk-reveal">Ya trabajaron con ella</p>
-        <h2 class="mk-reveal">Marcas</h2>
-        <ul class="brands">
-          <li v-for="b in BRANDS" :key="b" class="mk-reveal">{{ b }}</li>
+      <section class="band work-band">
+        <p class="eyebrow mk-reveal">Ya confiaron en ella</p>
+        <h2 class="mk-reveal">Marcas que crecieron con Scarlett</h2>
+        <p class="lead mk-reveal">Pasa el cursor (o desliza en el celular) y mira el reel que hizo con cada marca, con sus cifras reales.</p>
+      </section>
+
+      <div class="marquee" aria-label="Marcas con las que trabajó">
+        <div v-for="row in 2" :key="row" class="marquee__row" :class="{ 'marquee__row--rev': row === 2 }">
+          <ul class="marquee__track">
+            <li v-for="(h, i) in [...MARQUEE, ...MARQUEE]" :key="h + i" :aria-hidden="i >= MARQUEE.length">
+              <img :src="logo(h)" :alt="BRANDS[h]!.name" width="64" height="64" loading="lazy" />
+              <span>{{ BRANDS[h]!.name }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="band work-band work-band--grid">
+        <ul class="work">
+          <li v-for="(r, i) in REELS" :key="r.code" class="work__card mk-reveal"
+            @pointerenter="canHover && playCard($event, true)" @pointerleave="canHover && playCard($event, false)"
+            @focusin="playCard($event, true)" @focusout="playCard($event, false)">
+            <a :href="`https://www.instagram.com/reel/${r.code}/`" target="_blank" rel="noopener" :aria-label="`Ver el reel de ${r.brand} en Instagram`">
+              <video :poster="reelSrc(r.code).cover" :src="reelSrc(r.code).video" muted loop playsinline preload="none" width="480" height="853" aria-hidden="true"></video>
+              <span class="work__shade" aria-hidden="true"></span>
+              <span class="work__logos">
+                <img v-for="h in r.logos" :key="h" :src="logo(h)" alt="" width="40" height="40" loading="lazy" />
+              </span>
+              <span class="work__info">
+                <strong>{{ r.brand }}</strong>
+                <span>{{ reelStats(i).slice(0, 2).map(([l, v]) => `${c(v)} ${l.toLowerCase()}`).join(' · ') }}</span>
+                <small>{{ r.date }} · <i class="fa-solid fa-play" aria-hidden="true"></i> Ver el reel</small>
+              </span>
+            </a>
+          </li>
         </ul>
       </section>
 
@@ -390,8 +515,8 @@ onBeforeUnmount(() => {
 
       <section id="colaborar" class="band offer">
         <p class="eyebrow mk-reveal">Trabajemos juntos</p>
-        <h2 class="mk-reveal">Hagamos algo que tu marca quiera guardar</h2>
-        <p class="lead mk-reveal">Nada de mandar un PDF y esperar. Cuéntanos tu idea en un minuto y te respondemos por correo.</p>
+        <h2 class="mk-reveal">Hagamos que tu marca venda más</h2>
+        <p class="lead mk-reveal">Arma tu propuesta en 4 pasos y mira, con cifras reales de su Instagram, cuánta gente podría ver tu marca. Sin PDFs, sin esperar.</p>
 
         <div v-if="offerState === 'done'" class="offer__done" role="status">
           <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
@@ -401,68 +526,111 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <form v-else class="offer__form mk-reveal" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="syncInvalid" @invalid.capture="syncInvalid">
-          <div class="offer__grid">
-            <div class="field">
-              <label for="of-marca">Marca</label>
-              <input id="of-marca" name="marca" required maxlength="120" autocomplete="organization" />
-              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe el nombre de la marca.</p>
-            </div>
-            <div class="field">
-              <label for="of-sitio">Web o Instagram de la marca <span class="opt">(opcional)</span></label>
-              <input id="of-sitio" name="sitio" maxlength="200" placeholder="@tumarca o tumarca.com" />
-            </div>
-            <div class="field">
-              <label for="of-nombre">Tu nombre</label>
-              <input id="of-nombre" name="nombre" required maxlength="120" autocomplete="name" />
-              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe tu nombre.</p>
-            </div>
-            <div class="field">
-              <label for="of-cargo">Tu cargo <span class="opt">(opcional)</span></label>
-              <input id="of-cargo" name="cargo" maxlength="120" autocomplete="organization-title" />
-            </div>
-            <div class="field">
-              <label for="of-correo">Correo de trabajo</label>
-              <input id="of-correo" name="correo" type="email" required maxlength="160" autocomplete="email" />
-              <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe un correo como nombre@tumarca.com.</p>
-            </div>
-            <div class="field">
-              <label for="of-wa">WhatsApp <span class="opt">(opcional)</span></label>
-              <input id="of-wa" name="whatsapp" type="tel" maxlength="30" autocomplete="tel" />
-            </div>
-          </div>
+        <div v-else class="offer__wrap mk-reveal">
+          <form ref="formEl" class="offer__form" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="syncInvalid" @invalid.capture="syncInvalid">
+            <ol class="steps" aria-label="Pasos">
+              <li v-for="(name, i) in STEPS" :key="name" :class="{ 'is-on': i === step, 'is-done': i < step }" :aria-current="i === step ? 'step' : undefined">
+                <span>{{ i + 1 }}</span>{{ name }}
+              </li>
+            </ol>
+            <div class="steps__bar" aria-hidden="true"><span :style="{ inlineSize: `${((step + 1) / STEPS.length) * 100}%` }"></span></div>
 
-          <fieldset v-for="(c, name) in CHOICES" :key="name" class="chips">
-            <legend>{{ c.label }}</legend>
-            <label v-for="[value, text] in c.options" :key="value" class="chip">
-              <input type="radio" :name="name" :value="value" required />
-              <span>{{ text }}</span>
-            </label>
-          </fieldset>
+            <template v-for="(group, gi) in [STEP1, STEP2]" :key="gi">
+              <div v-show="step === gi" :data-step="gi" class="step">
+                <fieldset v-for="(c, name) in group" :key="name" class="tiles">
+                  <legend>{{ c.label }}</legend>
+                  <label v-for="[value, text, hint, icon] in c.options" :key="value" class="tile">
+                    <input v-model="pick[name]" type="radio" :name="name" :value="value" required @change="choose(name)" />
+                    <span class="tile__box">
+                      <i :class="['fa-solid', icon]" aria-hidden="true"></i>
+                      <strong>{{ text }}</strong>
+                      <small>{{ hint }}</small>
+                    </span>
+                  </label>
+                </fieldset>
+              </div>
+            </template>
 
-          <div class="field">
-            <label for="of-msg">Cuéntanos la idea <span class="opt">(opcional)</span></label>
-            <textarea id="of-msg" name="mensaje" rows="4" maxlength="1500"></textarea>
-          </div>
+            <div v-show="step === 2" data-step="2" class="step">
+              <fieldset v-for="(c, name) in STEP3" :key="name" class="chips">
+                <legend>{{ c.label }}</legend>
+                <label v-for="[value, text] in c.options" :key="value" class="chip">
+                  <input v-model="pick[name]" type="radio" :name="name" :value="value" required />
+                  <span>{{ text }}</span>
+                </label>
+              </fieldset>
+            </div>
 
-          <div class="offer__trap" aria-hidden="true">
-            <label for="of-web">No llenes este campo</label>
-            <input id="of-web" name="empresa_web" tabindex="-1" autocomplete="off" />
-          </div>
+            <div v-show="step === 3" data-step="3" class="step">
+              <div class="offer__grid">
+                <div class="field">
+                  <label for="of-marca">Marca</label>
+                  <input id="of-marca" name="marca" required maxlength="120" autocomplete="organization" />
+                  <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe el nombre de la marca.</p>
+                </div>
+                <div class="field">
+                  <label for="of-sitio">Web o Instagram de la marca <span class="opt">(opcional)</span></label>
+                  <input id="of-sitio" name="sitio" maxlength="200" placeholder="@tumarca o tumarca.com" />
+                </div>
+                <div class="field">
+                  <label for="of-nombre">Tu nombre</label>
+                  <input id="of-nombre" name="nombre" required maxlength="120" autocomplete="name" />
+                  <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe tu nombre.</p>
+                </div>
+                <div class="field">
+                  <label for="of-cargo">Tu cargo <span class="opt">(opcional)</span></label>
+                  <input id="of-cargo" name="cargo" maxlength="120" autocomplete="organization-title" />
+                </div>
+                <div class="field">
+                  <label for="of-correo">Correo de trabajo</label>
+                  <input id="of-correo" name="correo" type="email" required maxlength="160" autocomplete="email" />
+                  <p class="field__err"><span role="img" aria-label="Error">!</span> Escribe un correo como nombre@tumarca.com.</p>
+                </div>
+                <div class="field">
+                  <label for="of-wa">WhatsApp <span class="opt">(opcional)</span></label>
+                  <input id="of-wa" name="whatsapp" type="tel" maxlength="30" autocomplete="tel" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="of-msg">¿Algo más que debamos saber? <span class="opt">(opcional)</span></label>
+                <textarea id="of-msg" name="mensaje" rows="3" maxlength="1400" placeholder="Producto, fechas, ideas que ya tengas…"></textarea>
+              </div>
+              <div class="offer__trap" aria-hidden="true">
+                <label for="of-web">No llenes este campo</label>
+                <input id="of-web" name="empresa_web" tabindex="-1" autocomplete="off" />
+              </div>
+            </div>
 
-          <p v-if="offerState === 'error'" class="offer__error" role="alert">{{ offerError }}</p>
+            <p v-if="offerState === 'error'" class="offer__error" role="alert">{{ offerError }}</p>
 
-          <div class="cta__row cta__row--start">
-            <button class="pill" type="submit" :disabled="offerState === 'sending'">
-              {{ offerState === 'sending' ? 'Enviando…' : 'Enviar propuesta' }}
-            </button>
-            <a class="ghost" href="https://ig.me/m/scarlettcordova9" target="_blank" rel="noopener">
-              <i class="fa-brands fa-instagram" aria-hidden="true"></i> O escríbele por Instagram
-            </a>
-          </div>
-        </form>
+            <div class="offer__nav">
+              <button v-if="step > 0" type="button" class="ghost" @click="back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Atrás</button>
+              <button v-if="step < STEPS.length - 1" type="button" class="pill" @click="next">Siguiente <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+              <button v-else class="pill" type="submit" :disabled="offerState === 'sending'">
+                {{ offerState === 'sending' ? 'Enviando…' : 'Enviar propuesta' }} <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              </button>
+            </div>
+          </form>
 
-        <div class="cta__row cta__row--start offer__social">
+          <aside class="plan" aria-live="polite">
+            <p class="eyebrow">Tu campaña con Scarlett</p>
+            <p class="plan__big"><strong>~{{ c(estimate) }}</strong> reproducciones estimadas</p>
+            <p class="plan__note">Calculado con el promedio real de sus últimos reels para marcas{{ data ? ', en vivo' : '' }}.</p>
+            <dl class="plan__list">
+              <div><dt>Objetivo</dt><dd>{{ labelOf('objetivo') ?? '—' }}</dd></div>
+              <div><dt>Formato</dt><dd>{{ labelOf('tipo') ?? '—' }}</dd></div>
+              <div><dt>Presupuesto</dt><dd>{{ labelOf('presupuesto') ?? '—' }}</dd></div>
+              <div><dt>Para cuándo</dt><dd>{{ labelOf('cuando') ?? '—' }}</dd></div>
+            </dl>
+            <p class="plan__aud"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ audienceLine }}</p>
+          </aside>
+        </div>
+
+        <a v-if="offerState !== 'done'" class="ghost offer__ig" href="https://ig.me/m/scarlettcordova9" target="_blank" rel="noopener">
+          <i class="fa-brands fa-instagram" aria-hidden="true"></i> ¿Prefieres escribirle por Instagram?
+        </a>
+
+        <div class="offer__social">
           <a class="ghost" :href="INSTAGRAM_URL" target="_blank" rel="noopener">@scarlettcordova9</a>
           <a class="ghost" :href="TIKTOK_URL" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok</a>
         </div>
@@ -673,6 +841,23 @@ $serif: 'Fraunces', Georgia, serif;
   pointer-events: none;
   text-shadow: 0 2px 24px rgba($night, 0.95);
 
+  &__logos {
+    display: flex;
+    margin-block-end: 0.75rem;
+
+    img {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid $night;
+      box-shadow: 0 0 0 1px rgba($lpb-aqua, 0.5);
+      & + img { margin-inline-start: -0.65rem; }
+    }
+
+    @media (max-aspect-ratio: 1/1) { margin-block-end: 0.5rem; img { inline-size: 2.2rem; block-size: 2.2rem; } }
+  }
+
   &__n {
     margin: 0 0 0.6rem;
     font-size: 0.72rem;
@@ -869,18 +1054,145 @@ $serif: 'Fraunces', Georgia, serif;
   }
 }
 
-.brands {
-  list-style: none;
-  padding: 0;
-  margin: 2.5rem 0 0;
+.work-band {
+  border-block-start: 1px solid rgba($lpb-crema, 0.08);
+  padding-block-end: 2rem;
+
+  &--grid { border: 0; padding-block-start: 2rem; }
+}
+
+.marquee {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+
+  &__track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 1rem;
+    inline-size: max-content;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: marquee 48s linear infinite;
+    }
+  }
+
+  &__row--rev &__track { animation-direction: reverse; }
+  &:hover &__track,
+  .mk--paused & &__track { animation-play-state: paused; }
 
   li {
-    font-family: $serif;
-    font-size: clamp(1.4rem, 4vw, 2.2rem);
-    color: rgba($lpb-crema, 0.85);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+    border: 1px solid rgba($lpb-crema, 0.1);
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.03);
+    white-space: nowrap;
+  }
+
+  img { inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; object-fit: cover; }
+  span { font-family: $serif; font-size: 1.25rem; }
+}
+
+@keyframes marquee {
+  to { translate: -50% 0; }
+}
+
+.work {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  &__card {
+    flex: 1 1 calc((100% - 3rem) / 4);
+    min-inline-size: 13rem;
+
+    @media (max-width: 640px) {
+      flex-basis: calc((100% - 1rem) / 2);
+      min-inline-size: 0;
+      .work__info { inset-inline: 0.7rem; inset-block-end: 0.7rem; strong { font-size: 1.1rem; } span { font-size: 0.7rem; } }
+      .work__logos img { inline-size: 2rem; block-size: 2rem; }
+    }
+
+    a {
+      position: relative;
+      display: block;
+      aspect-ratio: 9 / 14;
+      border-radius: 1.1rem;
+      overflow: hidden;
+      color: $lpb-crema;
+      text-decoration: none;
+      outline-offset: 3px;
+      isolation: isolate;
+    }
+
+    video {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      transition: scale 0.6s $ease-soft;
+    }
+
+    &:hover video,
+    &:focus-within video { scale: 1.05; }
+
+    a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgba($lpb-crema, 0.12);
+      transition: box-shadow $dur-enter $ease-soft;
+    }
+
+    &:hover a::after,
+    &:focus-within a::after { box-shadow: inset 0 0 0 2px $lpb-aqua; }
+  }
+
+  &__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba($night, 0.35), rgba($night, 0) 30%, rgba($night, 0) 50%, rgba($night, 0.92));
+  }
+
+  &__logos {
+    position: absolute;
+    inset-block-start: 0.85rem;
+    inset-inline-start: 0.85rem;
+    display: flex;
+
+    img {
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid $night;
+      & + img { margin-inline-start: -0.6rem; }
+    }
+  }
+
+  &__info {
+    position: absolute;
+    inset-inline: 1rem;
+    inset-block-end: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    strong { font-family: $serif; font-weight: 400; font-size: 1.45rem; line-height: 1.05; }
+    span { font-size: 0.82rem; color: rgba($lpb-crema, 0.85); }
+    small { font-size: 0.72rem; letter-spacing: 0.06em; color: $lpb-aqua; }
   }
 }
 
@@ -1017,6 +1329,162 @@ $serif: 'Fraunces', Georgia, serif;
   &__social { margin-block-start: 2.5rem; }
 }
 
+.offer__wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-start;
+  margin-block-start: 2.5rem;
+}
+
+.offer__form { flex: 1 1 30rem; margin-block-start: 0; max-inline-size: none; }
+
+.offer__nav {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+
+  .ghost { background: none; font: inherit; font-weight: 600; cursor: pointer; margin-inline-end: auto; }
+}
+
+.offer__ig { margin-block-start: 1.75rem; display: inline-flex; }
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 0.5rem 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: rgba($lpb-crema, 0.45);
+
+  li { display: flex; align-items: center; gap: 0.45rem; transition: color $dur-enter $ease-soft; }
+
+  span {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .is-on { color: $lpb-crema; font-weight: 600; span { background: $lpb-aqua; border-color: $lpb-aqua; color: $lpb-cafe; } }
+  .is-done { color: $lpb-aqua; }
+
+  &__bar {
+    block-size: 3px;
+    margin-block-start: -0.75rem;
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.1);
+    overflow: hidden;
+
+    span {
+      display: block;
+      block-size: 100%;
+      background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste);
+      transition: inline-size 0.5s $ease-soft;
+    }
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: step-in 0.45s $ease-soft;
+  }
+}
+
+@keyframes step-in {
+  from { opacity: 0; translate: 1.25rem 0; }
+}
+
+.tiles {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  legend { padding: 0; margin-block-end: 1rem; font-family: $serif; font-size: clamp(1.4rem, 3.5vw, 1.9rem); }
+}
+
+.tile {
+  position: relative;
+  flex: 1 1 10.5rem;
+  cursor: pointer;
+
+  input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+
+  &__box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    block-size: 100%;
+    padding: 1.1rem 1.1rem 1.2rem;
+    border: 1px solid rgba($lpb-crema, 0.16);
+    border-radius: 1rem;
+    background: rgba($lpb-crema, 0.03);
+    transition: border-color $dur-enter $ease-soft, background-color $dur-enter $ease-soft, translate $dur-enter $ease-soft;
+
+    i { font-size: 1.25rem; color: $lpb-aqua; margin-block-end: 0.4rem; }
+    strong { font-size: 0.98rem; }
+    small { font-size: 0.8rem; color: rgba($lpb-crema, 0.55); }
+  }
+
+  &:hover .tile__box { border-color: rgba($lpb-aqua, 0.6); translate: 0 -2px; }
+  input:checked + .tile__box { border-color: $lpb-aqua; background: rgba($lpb-aqua, 0.14); box-shadow: inset 0 0 0 1px $lpb-aqua; }
+  input:focus-visible + .tile__box { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
+}
+
+.plan {
+  flex: 1 1 18rem;
+  max-inline-size: 24rem;
+  position: sticky;
+  inset-block-start: 5.5rem;
+  padding: 1.5rem;
+  border: 1px solid rgba($lpb-aqua, 0.35);
+  border-radius: 1.25rem;
+  background: radial-gradient(120% 80% at 100% 0%, rgba($lpb-aqua, 0.16), rgba($lpb-aqua, 0) 60%), rgba($lpb-crema, 0.03);
+
+  &__big {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba($lpb-crema, 0.75);
+
+    strong { display: block; font-family: $serif; font-weight: 400; font-size: clamp(2.6rem, 6vw, 3.4rem); line-height: 1; color: $lpb-crema; }
+  }
+
+  &__note { margin: 0.5rem 0 0; font-size: 0.75rem; color: rgba($lpb-crema, 0.5); }
+
+  &__list {
+    margin: 1.25rem 0 0;
+    display: flex;
+    flex-direction: column;
+
+    div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-block-end: 1px solid rgba($lpb-crema, 0.08); }
+    dt { font-size: 0.8rem; color: rgba($lpb-crema, 0.55); }
+    dd { margin: 0; font-size: 0.85rem; font-weight: 600; text-align: end; }
+  }
+
+  &__aud { margin: 1rem 0 0; font-size: 0.8rem; color: rgba($lpb-crema, 0.75); i { color: $lpb-aqua; margin-inline-end: 0.35rem; } }
+
+  @media (max-width: 760px) {
+    position: static;
+    max-inline-size: none;
+    order: -1;
+    padding: 1.1rem 1.25rem;
+    .plan__list { display: none; }
+  }
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -1092,7 +1560,7 @@ $serif: 'Fraunces', Georgia, serif;
   input:user-invalid + span { border-color: #ff8a8a; }
 }
 
-.cta__row--start { justify-content: flex-start; margin-block-start: 0; }
+.offer__social { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 1rem; }
 
 .pill:disabled { opacity: 0.6; cursor: progress; }
 
