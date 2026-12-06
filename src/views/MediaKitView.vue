@@ -754,7 +754,7 @@ onBeforeUnmount(() => {
           </table>
 
           <ul class="final__facts">
-            <li><strong>~{{ c(target.views) }}</strong> reproducciones estimadas en Instagram</li>
+            <li v-if="target.views"><strong>~{{ c(target.views) }}</strong> reproducciones estimadas en Instagram</li>
             <li v-if="months > 1"><strong>{{ usd(finalQuote.porMes) }}</strong> al mes</li>
             <li v-if="cpm && qty.reel"><strong>{{ usd(Math.round(cpm)) }}</strong> por cada mil reproducciones de un reel</li>
             <li><strong>48 h</strong> para que el equipo de Scarlett te escriba a {{ sentEmail }}</li>
