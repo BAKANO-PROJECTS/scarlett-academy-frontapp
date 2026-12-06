@@ -188,29 +188,94 @@ const STEP1 = {
     ['contenido', 'Contenido para mis redes', 'Videos que puedo reutilizar', 'fa-camera'],
   ] as Opt[] },
 }
-const STEP2 = {
-  tipo: { label: '¿Cómo te imaginas la colaboración?', options: [
-    ['reel', 'Un reel', '1 video en su feed', 'fa-clapperboard'],
-    ['campana', 'Campaña', 'Varios reels e historias', 'fa-layer-group'],
-    ['embajadora', 'Embajadora de marca', 'Presencia durante meses', 'fa-crown'],
-    ['evento', 'Evento', 'Activación presencial', 'fa-champagne-glasses'],
-    ['otro', 'Otra idea', 'Cuéntanos al final', 'fa-lightbulb'],
-  ] as Opt[] },
-}
+// Tarifas del media kit en PDF (2025), en USD por pieza
+const RATES = [
+  { key: 'reel', label: 'Reel', where: 'Instagram', price: 1000, icon: 'fa-solid fa-clapperboard' },
+  { key: 'tiktok', label: 'Video', where: 'TikTok', price: 1000, icon: 'fa-brands fa-tiktok' },
+  { key: 'post', label: 'Post', where: 'Instagram', price: 600, icon: 'fa-solid fa-image' },
+  { key: 'story', label: 'Historia', where: 'Instagram', price: 400, icon: 'fa-solid fa-circle-play' },
+] as const
+type RateKey = (typeof RATES)[number]['key']
+const MONTHS = [[1, '1 mes'], [3, '3 meses'], [6, '6 meses']] as const
+const qty = reactive<Record<RateKey, number>>({ reel: 1, tiktok: 0, post: 0, story: 0 })
+const months = ref<number>(1)
+const bump = (k: RateKey, d: number) => { qty[k] = Math.min(20, Math.max(0, qty[k] + d)) }
+const monthly = computed(() => RATES.reduce((t, r) => t + qty[r.key] * r.price, 0))
+const totalPieces = computed(() => RATES.reduce((t, r) => t + qty[r.key], 0) * months.value)
+const LEVELS = [
+  { min: 1, name: 'Prueba', icon: 'fa-seedling' },
+  { min: 4, name: 'Campaña', icon: 'fa-layer-group' },
+  { min: 10, name: 'Embajadora', icon: 'fa-crown' },
+] as const
+const level = computed(() => {
+  const i = LEVELS.findLastIndex((l) => totalPieces.value >= l.min)
+  const nextLevel = LEVELS[i + 1]
+  return {
+    current: LEVELS[Math.max(0, i)]!,
+    next: nextLevel,
+    missing: nextLevel ? nextLevel.min - totalPieces.value : 0,
+    progress: nextLevel ? Math.min(1, totalPieces.value / nextLevel.min) : 1,
+  }
+})
+// Mismas reglas que el cotizador de agentes.scarlettcordova.com (servidor.py): si cambian allá, cambian aquí
+const PKG_OFF = [[6, 0.15], [3, 0.1]] as const
+const DUR_OFF: Record<number, number> = { 1: 0, 3: 0.1, 6: 0.2 }
+const perMonthPieces = computed(() => RATES.reduce((t, r) => t + qty[r.key], 0))
+const discounts = computed(() => {
+  const pkg = PKG_OFF.find(([min]) => perMonthPieces.value >= min)?.[1] ?? 0
+  const dur = DUR_OFF[months.value] ?? 0
+  return [
+    pkg && { key: 'pkg', pct: pkg, title: `Paquete de ${perMonthPieces.value} piezas al mes`, why: 'Varias piezas se graban en una misma producción: menos días de rodaje y un solo guion base para todo el paquete.' },
+    dur && { key: 'dur', pct: dur, title: `Campaña de ${months.value} meses`, why: 'Con meses de anticipación Scarlett integra tu marca a su contenido, y la repetición crea recordación: tu marca pasa a ser parte de su rutina.' },
+  ].filter(Boolean) as { key: string; pct: number; title: string; why: string }[]
+})
+const subtotal = computed(() => RATES.reduce((t, r) => t + qty[r.key] * r.price, 0) * months.value)
+const finalTotal = computed(() => Math.round(discounts.value.reduce((t, d) => t * (1 - d.pct), subtotal.value)))
+const savings = computed(() => {
+  let base = subtotal.value
+  return discounts.value.map((d) => { const v = Math.round(base * d.pct); base -= v; return v })
+})
+const totalOff = computed(() => 1 - finalTotal.value / (subtotal.value || 1))
+const off = (v: number) => `${Math.round(v * 100)} %`
+// Siguiente escalón de descuento, para invitar a subir el paquete
+const nextDeal = computed(() => {
+  const n = perMonthPieces.value
+  if (n < 3) return `Con ${3 - n} ${3 - n === 1 ? 'pieza' : 'piezas'} más al mes, tu paquete baja 10 %.`
+  if (n < 6) return `Con ${6 - n} ${6 - n === 1 ? 'pieza' : 'piezas'} más al mes, el descuento sube a 15 %.`
+  if (months.value === 1) return 'Si la campaña dura 3 meses, baja 10 % más; con 6 meses, 20 %.'
+  if (months.value === 3) return 'Con 6 meses, el descuento por duración sube a 20 %.'
+  return null
+})
+const quoteValidUntil = computed(() => new Date(Date.now() + 15 * 864e5).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }))
+function printQuote() { window.print() }
+
+const pkgError = ref('')
+const sentBrand = ref('')
+const sentEmail = ref('')
+const quoteLines = computed(() => RATES.filter((r) => qty[r.key]).map((r) => ({
+  text: `${qty[r.key] * months.value} × ${r.label} ${r.where === 'TikTok' ? 'en TikTok' : ''}`.trim(),
+  amount: qty[r.key] * months.value * r.price,
+})))
+const money = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const usd = (v: number) => money.format(v)
+// El contrato de Alberto pide tipo y presupuesto: salen solos de la cotización
+const derivedTipo = computed(() => (months.value > 1 ? 'embajadora' : totalPieces.value > 1 ? 'campana' : 'reel'))
+const derivedPresupuesto = computed(() => {
+  const t = finalTotal.value
+  return t < 500 ? 'menos-500' : t <= 1500 ? '500-1500' : t <= 5000 ? '1500-5000' : 'mas-5000'
+})
 const STEP3 = {
-  presupuesto: { label: 'Presupuesto aproximado (USD)', options: [['canje', 'Canje de producto'], ['menos-500', 'Menos de 500'], ['500-1500', '500 a 1.500'], ['1500-5000', '1.500 a 5.000'], ['mas-5000', 'Más de 5.000']] as Opt[] },
   cuando: { label: '¿Para cuándo?', options: [['este-mes', 'Este mes'], ['1-3-meses', 'En 1 a 3 meses'], ['explorando', 'Estoy explorando']] as Opt[] },
   decide: { label: '¿Quién aprueba la colaboración?', options: [['yo', 'Yo decido'], ['comparto', 'Lo decido con mi equipo'], ['otro', 'Otra persona']] as Opt[] },
 }
-const ALL = { ...STEP1, ...STEP2, ...STEP3 }
-const STEPS = ['Objetivo', 'Formato', 'Inversión', 'Contacto'] as const
+const ALL = { ...STEP1, ...STEP3 }
+const STEPS = ['Objetivo', 'Tu paquete', 'Fechas', 'Contacto'] as const
 const step = ref(0)
 const pick = ref<Record<string, string>>({})
 const labelOf = (name: keyof typeof ALL) => ALL[name].options.find((o) => o[0] === pick.value[name])?.[1]
 
 // Panel "Tu campaña": medianas reales de sus reels para marcas (conservador: un viral no infla la cifra)
 type Metric = 'views' | 'reach' | 'interactions' | 'acts'
-const PIECES: Record<string, number> = { reel: 1, campana: 3, embajadora: 6, evento: 2, otro: 1 }
 // shortcut: medianas del 06/12/2026 para cuando la API no responde; con datos en vivo se recalculan.
 const FALLBACK: Record<Metric, number> = { views: 65000, reach: 34000, interactions: 1500, acts: 65 }
 const median = (v: number[]) => {
@@ -234,9 +299,10 @@ const perPiece = computed<Record<Metric, number>>(() => {
   const med = (k: Metric) => median(m.map((x) => x[k]).filter((x) => x > 0)) || FALLBACK[k]
   return { views: med('views'), reach: med('reach'), interactions: med('interactions'), acts: med('acts') }
 })
-const pieces = computed(() => PIECES[pick.value.tipo ?? 'reel'] ?? 1)
+// Solo los reels de Instagram tienen cifras por pieza en la API: el resto no suma a la estimación
+const reelPieces = computed(() => qty.reel * months.value)
 const target = computed(() => {
-  const k = pieces.value
+  const k = reelPieces.value
   const p = perPiece.value
   return { views: p.views * k, reach: p.reach * k, interactions: p.interactions * k, acts: p.acts * k }
 })
@@ -260,6 +326,9 @@ const KPIS = computed(() => [
   { key: 'interactions', label: 'Interacciones', value: shown.interactions },
   { key: 'acts', label: 'Compartidos y guardados', value: shown.acts },
 ] as const)
+
+// Costo por mil reproducciones de un reel, con la mediana real
+const cpm = computed(() => (perPiece.value.views ? (RATES[0].price / perPiece.value.views) * 1000 : null))
 
 // Caso real: el reel de marca que mejor rindió en lo que la marca quiere lograr
 const realCase = computed(() => {
@@ -286,18 +355,6 @@ const actRate = computed(() => {
   const a = data.value?.account28d
   return a?.reach && a.accountsEngaged ? (a.accountsEngaged / a.reach) * 100 : null
 })
-const audienceBars = computed(() => {
-  const a = audience.value
-  if (!a) return [] as { label: string; pct: number }[]
-  const women = a.gender.find((g) => g.key === 'Mujeres')?.pct ?? 0
-  const core = a.age.filter((x) => /^(25|35)/.test(x.key)).reduce((t, x) => t + x.pct, 0)
-  const top = a.country[0]
-  return [
-    { label: 'Mujeres', pct: women },
-    { label: 'De 25 a 44 años', pct: core },
-    ...(top ? [{ label: `En ${top.key}`, pct: top.pct }] : []),
-  ]
-})
 
 const offerState = ref<'idle' | 'sending' | 'done' | 'error'>('idle')
 const offerError = ref('')
@@ -314,20 +371,31 @@ function stepValid() {
   const box = formEl.value?.querySelector<HTMLElement>(`[data-step="${step.value}"]`)
   return [...(box?.querySelectorAll<HTMLInputElement>('input, textarea') ?? [])].every((el) => el.reportValidity())
 }
-function next() { if (stepValid()) step.value = Math.min(STEPS.length - 1, step.value + 1) }
+function next() {
+  if (step.value === 1 && !monthly.value) { pkgError.value = 'Agrega al menos una pieza a tu paquete.'; return }
+  pkgError.value = ''
+  if (stepValid()) step.value = Math.min(STEPS.length - 1, step.value + 1)
+}
 function back() { step.value = Math.max(0, step.value - 1) }
 // En los pasos de una sola pregunta, elegir ya es avanzar
 function choose(name: string) {
-  if ((name === 'objetivo' || name === 'tipo') && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(next, 280)
-  else if (name === 'objetivo' || name === 'tipo') next()
+  if (name !== 'objetivo') return
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) next()
+  else setTimeout(next, 280)
 }
 
 async function sendOffer(e: SubmitEvent) {
   const form = e.target as HTMLFormElement
   const fields = Object.fromEntries(new FormData(form)) as Record<string, string>
-  const { objetivo, ...rest } = fields
+  const { objetivo, meses: _meses, ...rest } = fields
   // El objetivo no está en el contrato de Alberto: va al inicio del mensaje
-  rest.mensaje = [`Objetivo: ${labelOf('objetivo') ?? objetivo}`, rest.mensaje].filter(Boolean).join('\n')
+  const offs = discounts.value.map((d) => `${d.title} −${off(d.pct)}`).join(', ')
+  const quote = `Cotización web: ${quoteLines.value.map((l) => l.text).join(', ')}${months.value > 1 ? ` (${months.value} meses)` : ''}. Subtotal ${usd(subtotal.value)}${offs ? `; ${offs}` : ''}; total ${usd(finalTotal.value)}`
+  rest.mensaje = [`Objetivo: ${labelOf('objetivo') ?? objetivo}`, quote, rest.mensaje].filter(Boolean).join('\n')
+  rest.tipo = derivedTipo.value
+  sentBrand.value = rest.marca ?? ''
+  sentEmail.value = rest.correo ?? ''
+  rest.presupuesto = derivedPresupuesto.value
   offerState.value = 'sending'
   offerError.value = ''
   try {
@@ -594,13 +662,46 @@ onBeforeUnmount(() => {
         <h2 class="mk-reveal">Hagamos que tu marca venda más</h2>
         <p class="lead mk-reveal">Arma tu propuesta en 4 pasos y mira, con cifras reales de su Instagram, cuánta gente podría ver tu marca. Sin PDFs, sin esperar.</p>
 
-        <div v-if="offerState === 'done'" class="offer__done" role="status">
-          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-          <div>
-            <strong>¡Recibido!</strong>
-            <p>El equipo de Scarlett revisa tu propuesta y te escribe al correo que dejaste en las próximas 48 horas.</p>
-          </div>
-        </div>
+        <article v-if="offerState === 'done'" class="final" role="status" aria-labelledby="final-title">
+          <header class="final__head">
+            <div>
+              <p class="eyebrow">Cotización para {{ sentBrand }}</p>
+              <h3 id="final-title">Tu campaña con Scarlett Córdova</h3>
+              <p class="final__meta">{{ labelOf('objetivo') }} · {{ months }} {{ months === 1 ? 'mes' : 'meses' }} · Válida hasta el {{ quoteValidUntil }}</p>
+            </div>
+            <button type="button" class="pill final__dl" @click="printQuote"><i class="fa-solid fa-download" aria-hidden="true"></i> Descargar PDF</button>
+          </header>
+
+          <table class="final__table">
+            <caption class="sr-only">Detalle de la cotización</caption>
+            <thead><tr><th scope="col">Pieza</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Importe</th></tr></thead>
+            <tbody>
+              <tr v-for="r in RATES.filter((x) => qty[x.key])" :key="r.key">
+                <th scope="row">{{ r.label }} en {{ r.where }}</th>
+                <td>{{ qty[r.key] * months }}</td>
+                <td>{{ usd(r.price) }}</td>
+                <td>{{ usd(qty[r.key] * months * r.price) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row" colspan="3">Subtotal</th><td>{{ usd(subtotal) }}</td></tr>
+              <tr v-for="(d, i) in discounts" :key="d.key" class="final__off">
+                <th scope="row" colspan="3">{{ d.title }} (−{{ off(d.pct) }})<small>{{ d.why }}</small></th>
+                <td>−{{ usd(savings[i] ?? 0) }}</td>
+              </tr>
+              <tr class="final__total"><th scope="row" colspan="3">Total{{ totalOff > 0.001 ? ` · ahorras ${usd(subtotal - finalTotal)}` : '' }}</th><td>{{ usd(finalTotal) }}</td></tr>
+            </tfoot>
+          </table>
+
+          <ul class="final__facts">
+            <li><strong>~{{ c(target.views) }}</strong> reproducciones estimadas en Instagram</li>
+            <li v-if="months > 1"><strong>{{ usd(Math.round(finalTotal / months)) }}</strong> al mes</li>
+            <li v-if="cpm && qty.reel"><strong>{{ usd(Math.round(cpm)) }}</strong> por cada mil reproducciones de un reel</li>
+            <li><strong>48 h</strong> para que el equipo de Scarlett te escriba a {{ sentEmail }}</li>
+          </ul>
+          <p class="final__commit"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Esta propuesta aparta tiempo en la agenda de Scarlett hasta el {{ quoteValidUntil }}. Si tu marca confirma en ese plazo, la mantenemos tal cual; después, priorizamos a las marcas que ya confirmaron.</p>
+          <p class="final__note">Precios en USD, sin impuestos y sujetos a disponibilidad de fechas. Tarifas de su media kit 2025; alcance estimado con la mediana real de sus reels para marcas, no es una garantía de resultados.</p>
+        </article>
 
         <div v-else class="offer__wrap mk-reveal">
           <form ref="formEl" class="offer__form" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="syncInvalid" @invalid.capture="syncInvalid">
@@ -611,7 +712,7 @@ onBeforeUnmount(() => {
             </ol>
             <div class="steps__bar" aria-hidden="true"><span :style="{ inlineSize: `${((step + 1) / STEPS.length) * 100}%` }"></span></div>
 
-            <template v-for="(group, gi) in [STEP1, STEP2]" :key="gi">
+            <template v-for="(group, gi) in [STEP1]" :key="gi">
               <div v-show="step === gi" :data-step="gi" class="step">
                 <fieldset v-for="(c, name) in group" :key="name" class="tiles">
                   <legend>{{ c.label }}</legend>
@@ -626,6 +727,45 @@ onBeforeUnmount(() => {
                 </fieldset>
               </div>
             </template>
+
+            <div v-show="step === 1" data-step="1" class="step">
+              <fieldset class="builder">
+                <legend>Arma tu paquete</legend>
+                <p class="builder__hint">Sube o baja las piezas y mira al instante tu alcance y tu descuento.</p>
+                <ul class="builder__list">
+                  <li v-for="r in RATES" :key="r.key" :class="{ 'is-on': qty[r.key] > 0 }">
+                    <i :class="r.icon" aria-hidden="true"></i>
+                    <span class="builder__name"><strong>{{ r.label }}</strong><small>{{ r.where }}</small></span>
+                    <span class="stepper" role="group" :aria-label="`${r.label} en ${r.where}`">
+                      <button type="button" :disabled="!qty[r.key]" :aria-label="`Quitar un ${r.label.toLowerCase()}`" @click="bump(r.key, -1)"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                      <output :key="qty[r.key]" aria-live="polite">{{ qty[r.key] }}</output>
+                      <button type="button" :disabled="qty[r.key] >= 20" :aria-label="`Agregar un ${r.label.toLowerCase()}`" @click="bump(r.key, 1)"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                    </span>
+                  </li>
+                </ul>
+              </fieldset>
+
+              <fieldset class="chips">
+                <legend>¿Por cuánto tiempo? <span class="opt">(las piezas se repiten cada mes)</span></legend>
+                <label v-for="[m, text] in MONTHS" :key="m" class="chip">
+                  <input v-model="months" type="radio" name="meses" :value="m" />
+                  <span>{{ text }}</span>
+                </label>
+              </fieldset>
+
+              <div class="level" :class="`level--${level.current.name.toLowerCase()}`">
+                <i :class="['fa-solid', level.current.icon]" aria-hidden="true"></i>
+                <div>
+                  <p>Nivel <strong>{{ level.current.name }}</strong> · {{ totalPieces }} {{ totalPieces === 1 ? 'pieza' : 'piezas' }}</p>
+                  <div class="level__bar" aria-hidden="true"><span :style="{ inlineSize: `${level.progress * 100}%` }"></span></div>
+                  <small v-if="level.next">Te {{ level.missing === 1 ? 'falta 1 pieza' : `faltan ${level.missing} piezas` }} para nivel {{ level.next.name }}</small>
+                  <small v-else>Nivel máximo: presencia constante con su comunidad</small>
+                  <p v-if="totalOff > 0.001" class="level__off"><i class="fa-solid fa-tag" aria-hidden="true"></i> Tu paquete ya tiene <strong>{{ off(totalOff) }} de descuento</strong></p>
+                  <small v-if="nextDeal" class="level__deal">{{ nextDeal }}</small>
+                </div>
+              </div>
+              <p v-if="pkgError" class="offer__error" role="alert">{{ pkgError }}</p>
+            </div>
 
             <div v-show="step === 2" data-step="2" class="step">
               <fieldset v-for="(c, name) in STEP3" :key="name" class="chips">
@@ -677,13 +817,14 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
+            <p v-if="step === STEPS.length - 1" class="offer__commit"><i class="fa-solid fa-handshake" aria-hidden="true"></i> Scarlett trabaja con pocas marcas a la vez y aparta tiempo para cada cotización. Pídela cuando tu marca esté lista para avanzar: priorizamos a quienes confirman dentro del plazo.</p>
             <p v-if="offerState === 'error'" class="offer__error" role="alert">{{ offerError }}</p>
 
             <div class="offer__nav">
               <button v-if="step > 0" type="button" class="ghost" @click="back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Atrás</button>
               <button v-if="step < STEPS.length - 1" type="button" class="pill" @click="next">Siguiente <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
               <button v-else class="pill" type="submit" :disabled="offerState === 'sending'">
-                {{ offerState === 'sending' ? 'Enviando…' : 'Enviar propuesta' }} <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                {{ offerState === 'sending' ? 'Preparando tu cotización…' : 'Ver mi cotización' }} <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
               </button>
             </div>
           </form>
@@ -694,13 +835,23 @@ onBeforeUnmount(() => {
               <span v-if="data" class="plan__live"><span class="dot" aria-hidden="true"></span>En vivo</span>
             </div>
 
+            <div class="quote">
+              <p class="quote__label">Tu paquete</p>
+              <ul class="quote__lines">
+                <li v-for="l in quoteLines" :key="l.text"><span>{{ l.text }}</span></li>
+                <li v-if="!quoteLines.length"><span>Aún no agregas piezas</span></li>
+              </ul>
+              <ul v-if="discounts.length" class="deals">
+                <li v-for="d in discounts" :key="d.key"><strong>−{{ off(d.pct) }}</strong><span><b>{{ d.title }}.</b> {{ d.why }}</span></li>
+              </ul>
+              <p class="quote__sub"><i class="fa-solid fa-lock" aria-hidden="true"></i> Ves el precio final, con su detalle, al terminar.</p>
+            </div>
+
             <p class="plan__big">
               <strong>~{{ c(Math.round(shown.views)) }}</strong>
-              <span>reproducciones estimadas</span>
+              <span>reproducciones estimadas en Instagram{{ qty.reel ? '' : ' · agrega un reel para verlas' }}</span>
             </p>
-            <p class="plan__pieces">
-              {{ labelOf('tipo') ?? 'Un reel' }} · {{ pieces }} {{ pieces === 1 ? 'pieza' : 'piezas' }}
-            </p>
+            <p v-if="qty.tiktok" class="plan__tt"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> Más su comunidad de {{ c(STATIC.tiktokFollowers) }} seguidores en TikTok</p>
 
             <ul class="kpis">
               <li v-for="k in KPIS" :key="k.key" :class="{ 'is-focus': focus?.metric === k.key }">
@@ -731,14 +882,8 @@ onBeforeUnmount(() => {
               </a>
             </Transition>
 
-            <ul v-if="audienceBars.length" class="aud" aria-label="Su audiencia en Instagram">
-              <li v-for="b in audienceBars" :key="b.label">
-                <span>{{ b.label }}</span><strong>{{ b.pct }} %</strong>
-                <span class="aud__bar" aria-hidden="true"><span :style="{ inlineSize: `${b.pct}%` }"></span></span>
-              </li>
-            </ul>
 
-            <p class="plan__note">Estimación conservadora con la mediana de sus 12 reels para marcas{{ data ? `, actualizada ${ago}` : '' }}. Es una referencia, no una garantía de resultados.</p>
+            <p class="plan__note">Tarifas de su media kit 2025. Alcance con la mediana real de sus 12 reels para marcas{{ data ? `, actualizada ${ago}` : '' }}. La propuesta final se ajusta a tu marca.</p>
           </aside>
         </div>
 
@@ -1565,6 +1710,9 @@ $serif: 'Fraunces', Georgia, serif;
   max-inline-size: 27rem;
   position: sticky;
   inset-block-start: 5.5rem;
+  max-block-size: calc(100dvh - 6.5rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
@@ -1639,8 +1787,284 @@ $serif: 'Fraunces', Georgia, serif;
     max-inline-size: none;
     order: -1;
     padding: 1.2rem;
-    .aud, .meter small { display: none; }
+    .meter small { display: none; }
   }
+}
+
+.deals {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  li { display: flex; gap: 0.6rem; font-size: 0.75rem; line-height: 1.45; color: rgba($lpb-crema, 0.7); }
+  strong { flex-shrink: 0; padding: 0.1rem 0.45rem; border-radius: 999px; background: $lpb-aqua; color: $lpb-cafe; font-size: 0.72rem; align-self: flex-start; }
+  b { color: $lpb-crema; font-weight: 600; }
+}
+
+.offer__commit, .final__commit {
+  margin: 0;
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  background: rgba($lpb-aqua, 0.08);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba($lpb-crema, 0.8);
+
+  i { color: $lpb-aqua; margin-block-start: 0.2rem; }
+}
+
+.final__commit { margin-block-start: 1.25rem; }
+
+.level__off { margin-block-start: 0.6rem; font-size: 0.88rem; i { color: $lpb-aqua; margin-inline-end: 0.3rem; } strong { color: $lpb-crema; } }
+.level__deal { color: $lpb-aqua !important; }
+
+.final {
+  margin-block-start: 2.5rem;
+  max-inline-size: 52rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid rgba($lpb-aqua, 0.35);
+  border-radius: 1.5rem;
+  background: radial-gradient(120% 60% at 100% 0%, rgba($lpb-aqua, 0.14), rgba($lpb-aqua, 0) 60%), rgba($lpb-crema, 0.03);
+
+  @media (prefers-reduced-motion: no-preference) { animation: step-in 0.5s $ease-soft; }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    h3 { margin: 0.3rem 0 0; font-family: $serif; font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  }
+
+  &__meta { margin: 0.4rem 0 0; font-size: 0.85rem; color: rgba($lpb-crema, 0.6); }
+
+  &__table {
+    inline-size: 100%;
+    margin-block-start: 1.75rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    th, td { padding: 0.7rem 0.5rem; text-align: end; font-weight: 400; border-block-end: 1px solid rgba($lpb-crema, 0.08); }
+    th:first-child { text-align: start; }
+    thead th { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba($lpb-crema, 0.5); }
+    tbody th { font-weight: 600; }
+    tfoot th { text-align: start; }
+    small { display: block; margin-block-start: 0.2rem; font-size: 0.75rem; color: rgba($lpb-crema, 0.55); max-inline-size: 34rem; }
+
+    @media (max-width: 520px) {
+      font-size: 0.8rem;
+      th, td { padding-inline: 0.2rem; }
+      thead th { font-size: 0.6rem; letter-spacing: 0.04em; }
+    }
+  }
+
+  &__off { th, td { color: $lpb-aqua; } }
+
+  &__total {
+    th, td { border: 0; padding-block-start: 1rem; }
+    th { font-size: 0.95rem; }
+    td { font-family: $serif; font-size: clamp(1.5rem, 4vw, 2.4rem); color: $lpb-crema; }
+  }
+
+  &__facts {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+
+    li { padding: 0.55rem 0.9rem; border-radius: 999px; background: rgba($lpb-crema, 0.05); font-size: 0.8rem; color: rgba($lpb-crema, 0.75); }
+    strong { color: $lpb-crema; }
+  }
+
+  &__note { margin: 1.25rem 0 0; font-size: 0.72rem; line-height: 1.5; color: rgba($lpb-crema, 0.45); }
+}
+
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+// PDF: solo la cotización, en claro
+@media print {
+  @page { size: A4; margin: 16mm; }
+  :global(html), :global(body) { background: #fff !important; }
+  // Oculta todo menos la cotización y sus contenedores
+  .mk *:not(:has(.final)):not(.final):not(.final *) { display: none !important; }
+  .mk, .mk *:has(.final) { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-block-size: 0 !important; box-shadow: none !important; }
+  .final {
+    margin: 0;
+    max-inline-size: none;
+    border: 0;
+    background: none;
+    color: $lpb-cafe;
+    animation: none;
+
+    .eyebrow, &__off th, &__off td, &__commit i { color: #2f7f7c !important; }
+    &__meta, &__note, &__table small, &__table thead th { color: rgba($lpb-cafe, 0.65) !important; }
+    &__table th, &__table td { border-color: rgba($lpb-cafe, 0.15); color: $lpb-cafe; }
+    &__total td { color: $lpb-cafe; }
+    &__facts li { background: rgba($lpb-cafe, 0.06); color: $lpb-cafe; strong { color: $lpb-cafe; } }
+    &__commit { background: rgba($lpb-aqua, 0.15) !important; color: $lpb-cafe !important; }
+    &__dl { display: none; }
+  }
+}
+
+.plan__tt { margin: -0.4rem 0 0; font-size: 0.78rem; color: rgba($lpb-crema, 0.75); i { margin-inline-end: 0.3rem; } }
+
+.quote {
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: rgba($night, 0.45);
+  border: 1px solid rgba($lpb-crema, 0.08);
+
+  &__label { margin: 0; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba($lpb-crema, 0.55); }
+
+  &__total {
+    margin: 0.2rem 0 0;
+    font-family: $serif;
+    font-size: clamp(2.2rem, 4.5vw, 2.8rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+
+    span { margin-inline-start: 0.4rem; font-family: inherit; font-size: 0.8rem; color: rgba($lpb-crema, 0.5); }
+  }
+
+  &__sub { margin: 0.3rem 0 0; font-size: 0.78rem; color: $lpb-aqua; }
+
+  &__lines {
+    list-style: none;
+    margin: 0.7rem 0 0;
+    padding: 0.6rem 0 0;
+    border-block-start: 1px dashed rgba($lpb-crema, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    li { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.8rem; color: rgba($lpb-crema, 0.75); font-variant-numeric: tabular-nums; }
+  }
+}
+
+.builder {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend { padding: 0; margin-block-end: 0.4rem; font-family: $serif; font-size: clamp(1.4rem, 3.5vw, 1.9rem); }
+  &__hint { margin: 0 0 1rem; font-size: 0.88rem; color: rgba($lpb-crema, 0.6); }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+      border: 1px solid rgba($lpb-crema, 0.12);
+      border-radius: 1rem;
+      background: rgba($lpb-crema, 0.03);
+      transition: border-color $dur-enter $ease-soft, background-color $dur-enter $ease-soft;
+
+      > i { inline-size: 1.4rem; font-size: 1.2rem; text-align: center; color: rgba($lpb-crema, 0.5); transition: color $dur-enter $ease-soft; }
+    }
+
+    .is-on { border-color: rgba($lpb-aqua, 0.7); background: rgba($lpb-aqua, 0.08); > i { color: $lpb-aqua; } }
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    margin-inline-end: auto;
+    strong { font-size: 1rem; }
+    small { font-size: 0.78rem; color: rgba($lpb-crema, 0.55); }
+  }
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    border: 1px solid rgba($lpb-crema, 0.18);
+    border-radius: 50%;
+    background: none;
+    color: $lpb-crema;
+    cursor: pointer;
+    transition: background-color $dur-enter $ease-soft, border-color $dur-enter $ease-soft, scale 0.15s $ease-soft;
+
+    &:hover:not(:disabled) { border-color: $lpb-aqua; background: rgba($lpb-aqua, 0.15); }
+    &:active:not(:disabled) { scale: 0.9; }
+    &:disabled { opacity: 0.3; cursor: not-allowed; }
+    &:focus-visible { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
+  }
+
+  output {
+    min-inline-size: 2rem;
+    text-align: center;
+    font-family: $serif;
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+
+    @media (prefers-reduced-motion: no-preference) { animation: pop 0.3s $ease-soft; }
+  }
+}
+
+@keyframes pop {
+  from { scale: 1.45; color: $lpb-aqua; }
+}
+
+.level {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba($lpb-aqua, 0.35);
+  background: linear-gradient(100deg, rgba($lpb-aqua, 0.14), rgba($lpb-celeste, 0.05));
+
+  > i {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 2.8rem;
+    block-size: 2.8rem;
+    border-radius: 50%;
+    background: $lpb-aqua;
+    color: $lpb-cafe;
+    font-size: 1.1rem;
+  }
+
+  > div { flex: 1; }
+  p { margin: 0; font-size: 0.95rem; strong { color: $lpb-aqua; } }
+  small { display: block; margin-block-start: 0.4rem; font-size: 0.78rem; color: rgba($lpb-crema, 0.65); }
+
+  &__bar {
+    margin-block-start: 0.5rem;
+    block-size: 6px;
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.1);
+    overflow: hidden;
+
+    span { display: block; block-size: 100%; border-radius: inherit; background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste); transition: inline-size 0.5s $ease-soft; }
+  }
+
+  &--embajadora > i { background: linear-gradient(135deg, #f5d27a, $lpb-aqua); }
 }
 
 @keyframes live-pulse {
@@ -1736,29 +2160,6 @@ $serif: 'Fraunces', Georgia, serif;
 .case-enter-from { opacity: 0; translate: 0 0.5rem; }
 .case-leave-to { opacity: 0; translate: 0 -0.5rem; }
 
-.aud {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-
-  li { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 0.78rem; color: rgba($lpb-crema, 0.75); }
-  strong { color: $lpb-crema; }
-
-  &__bar {
-    flex-basis: 100%;
-    margin-block-start: 0.3rem;
-    block-size: 4px;
-    border-radius: 999px;
-    background: rgba($lpb-crema, 0.08);
-    overflow: hidden;
-
-    span { display: block; block-size: 100%; border-radius: inherit; background: $lpb-aqua; transition: inline-size 0.8s $ease-soft; }
-  }
-}
-
 .field {
   display: flex;
   flex-direction: column;
@@ -1796,6 +2197,7 @@ $serif: 'Fraunces', Georgia, serif;
 
   input:user-invalid + &__err { display: block; }
 }
+
 
 .chips {
   margin: 0;
