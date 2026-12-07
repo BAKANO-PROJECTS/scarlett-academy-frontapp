@@ -2444,6 +2444,12 @@ $serif: 'Fraunces', Georgia, serif;
   strong { display: block; color: #fff; }
 }
 
+// En celular el calendario necesita ~320 px: la tarjeta deja de tener marco para darle todo el ancho
+@media (max-width: 640px) {
+  .final { padding-inline: 0.9rem; }
+  .final .book { padding-inline: 0; border: 0; background: none; }
+}
+
 .book {
   margin-block-start: 1.75rem;
   padding: clamp(1rem, 3vw, 1.5rem);
