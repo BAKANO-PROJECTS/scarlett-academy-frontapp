@@ -20,7 +20,7 @@ interface MediaKitData {
   audience: { gender: Breakdown; age: Breakdown; country: Breakdown; city: Breakdown } | null
   recent: { id: string; permalink: string; image: string; likes: number; comments: number }[]
   featured: Record<string, { likes: number | null; comments: number | null; views: number | null; reach: number | null; saves: number | null; shares: number | null }>
-  purchaseIntent?: { analyzed: number; intent: number; pct: number; byReel: Record<string, number>; examples: string[] } | null
+  purchaseIntent?: { analyzed: number; intent: number; pct: number; byReel: Record<string, number>; examples: { text: string; code: string }[] } | null
 }
 
 /** Mismo orden que FEATURED_REELS en el backend. likes/comments: cifras públicas al 06/12/2026, se reemplazan por las de la API. */
@@ -399,6 +399,7 @@ const usd2 = (v: number) => `$${v.toFixed(2).replace('.', ',')}`
 
 // "Su comunidad compra": datos reales de sus reels con marcas
 const intent = computed(() => data.value?.purchaseIntent ?? null)
+const intentQuotes = computed(() => (intent.value?.examples ?? []).filter((q) => typeof q === 'object').map((q) => ({ ...q, reel: REELS.find((r) => r.code === q.code) })))
 const brandActs = computed(() => reelMetrics.value.reduce((s, m) => s + m.acts, 0))
 const brandComments = computed(() => reelMetrics.value.reduce((s, m) => s + m.comments, 0))
 
@@ -724,10 +725,23 @@ onBeforeUnmount(() => {
           Sus seguidoras no la ven como una cuenta más: la siguen para entrenar, comer mejor y verse bien, y confían en lo que ella usa.
           Por eso preguntan dónde comprar, guardan el reel para después y se lo mandan a sus amigas.
         </p>
+        <div v-if="intentQuotes.length" class="buy__feed">
+          <p class="buy__feed-title mk-reveal"><span class="dot" aria-hidden="true"></span> Lo que escriben en sus reels con marcas · comentarios reales, en vivo</p>
+          <ul class="buy__quotes" aria-label="Comentarios reales con intención de compra">
+            <li v-for="q in intentQuotes" :key="q.text" class="mk-reveal">
+              <a v-if="q.reel" :href="`https://www.instagram.com/reel/${q.code}/`" target="_blank" rel="noopener" class="buy__brand">
+                <img v-for="h in q.reel.logos.slice(0, 1)" :key="h" :src="logo(h)" alt="" width="18" height="18" loading="lazy" />
+                Reel con {{ q.reel.brand }}
+              </a>
+              <p>“{{ q.text }}”</p>
+            </li>
+          </ul>
+        </div>
+
         <ul class="stats buy__stats">
           <li v-if="intent?.intent" class="stat mk-reveal">
             <strong>{{ n(intent.intent) }}</strong>
-            <span>comentarios con intención de compra en sus reels con marcas: “¿dónde lo compro?”, “¿precio?”, “ya lo compré”</span>
+            <span>comentarios que preguntan el precio, dónde comprar o dicen “corro a comprar”, en sus reels con marcas</span>
             <em class="stat__live">en vivo</em>
           </li>
           <li v-if="brandActs" class="stat mk-reveal">
@@ -744,9 +758,6 @@ onBeforeUnmount(() => {
             <strong>~{{ usd2(cpi) }}</strong>
             <span>por cada persona que interactúa con un reel. Un anuncio no logra que la gente pregunte, guarde y comparta así</span>
           </li>
-        </ul>
-        <ul v-if="intent?.examples.length" class="buy__quotes" aria-label="Comentarios reales en sus reels con marcas">
-          <li v-for="q in intent.examples" :key="q" class="mk-reveal"><i class="fa-solid fa-quote-left" aria-hidden="true"></i> {{ q }}</li>
         </ul>
         <p class="buy__note mk-reveal">
           {{ intent?.analyzed ? `Analizamos ${n(intent.analyzed)} comentarios de sus ${REELS.length} reels con marcas; ` : `${n(brandComments)} comentarios en sus reels con marcas; ` }}los textos se muestran sin nombres.
@@ -1537,24 +1548,51 @@ $serif: 'Fraunces', Georgia, serif;
 .buy {
   &__stats .stat span { max-inline-size: 26ch; }
 
+  &__feed { margin-block-start: 2.25rem; }
+
+  &__feed-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba($lpb-crema, 0.6);
+
+    .dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: #3ee08f; }
+  }
+
   &__quotes {
     list-style: none;
     padding: 0;
-    margin: 1.75rem 0 0;
+    margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.75rem;
 
     li {
-      padding: 0.6rem 0.95rem;
-      border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
-      background: rgba($lpb-crema, 0.07);
+      flex: 1 1 15rem;
+      max-inline-size: 22rem;
+      padding: 0.85rem 1rem 0.95rem;
+      border-radius: 1.25rem 1.25rem 1.25rem 0.35rem;
+      background: rgba($lpb-crema, 0.06);
       border: 1px solid rgba($lpb-crema, 0.1);
-      font-size: 0.9rem;
-      color: rgba($lpb-crema, 0.9);
     }
 
-    i { color: $lpb-aqua; font-size: 0.7rem; margin-inline-end: 0.3rem; }
+    p { margin: 0.45rem 0 0; font-family: $serif; font-size: 1.15rem; line-height: 1.3; color: $lpb-crema; }
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    color: $lpb-aqua;
+    text-decoration: none;
+
+    img { border-radius: 50%; background: #fff; }
+    &:hover { text-decoration: underline; }
   }
 
   &__note {
