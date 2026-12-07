@@ -70,7 +70,7 @@ function playCard(e: Event, on: boolean) {
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Celular: la barra de abajo lleva al panel completo de la campaña
-function showPlan(e?: Event, sel = '.plan') {
+function showPlan(sel = '.plan') {
   const el = document.querySelector<HTMLElement>(sel)
   if (!el) return
   const head = document.querySelector<HTMLElement>('.mk__bar')?.offsetHeight ?? 64
@@ -1063,7 +1063,7 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Celular: el panel queda abajo; esta barra muestra en vivo cómo suben las cifras mientras elige -->
-            <button v-if="step > 0" type="button" class="plan-mini" @click="showPlan">
+            <button v-if="step > 0" type="button" class="plan-mini" @click="showPlan()">
               <span class="plan-mini__info">
                 <span class="plan-mini__nums">
                   <span><i class="fa-solid fa-eye" aria-hidden="true"></i><strong>{{ c(Math.round(shown.views)) }}</strong></span>
@@ -1133,7 +1133,7 @@ onBeforeUnmount(() => {
 
 
             <p class="plan__note">Estimado con la mediana real de sus 12 reels para marcas{{ data ? ` (${ago})` : '' }}; TikTok 50 mil e historias 30 mil vistas, el piso de sus promedios.</p>
-            <button type="button" class="plan__back" @click="showPlan($event, '.offer__form')"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Seguir armando mi campaña</button>
+            <button type="button" class="plan__back" @click="showPlan('.offer__form')"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Seguir armando mi campaña</button>
           </div>
           </aside>
         </div>
