@@ -69,21 +69,15 @@ function playCard(e: Event, on: boolean) {
 }
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Celular: la barra de abajo lleva al panel completo de la campaña
-function showPlan(sel = '.plan') {
-  const el = document.querySelector<HTMLElement>(sel)
-  if (!el) return
-  const head = document.querySelector<HTMLElement>('.mk__bar')?.offsetHeight ?? 64
-  const y = el.getBoundingClientRect().top + scrollY - head - 12
-  if (motionReduced()) window.scrollTo({ top: y })
-  else gsap.to(window, { duration: 0.8, ease: 'power3.inOut', scrollTo: { y, autoKill: false } })
-}
-
 // "Colaborar": viaje suave hasta el formulario (atraviesa la escena 3D) y la sección ya aparece lista al llegar
 function goColaborar(e: MouseEvent) {
   const sec = document.getElementById('colaborar')
   if (!sec) return
   e.preventDefault()
+  if (isMobile() && offerState.value !== 'done') {
+    sec.scrollIntoView()
+    return openSheet()
+  }
   const reveal = sec.querySelectorAll('.mk-reveal')
   const land = () => {
     history.replaceState(null, '', '#colaborar')
@@ -108,7 +102,7 @@ function goColaborar(e: MouseEvent) {
   // Sin autoKill: en celular lo dispara la barra del navegador y la animación se corta en el primer cuadro
   gsap.timeline({ onComplete: ensure, onInterrupt: ensure })
     .to(window, { duration: far ? 1.8 : 1.1, ease: 'power3.inOut', scrollTo: { y, autoKill: false } })
-    .to(reveal, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }, '-=0.45')
+    .to(reveal, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true, clearProps: 'transform' }, '-=0.45')
 }
 let cardObserver: IntersectionObserver | null = null
 function watchCards() {
@@ -373,6 +367,22 @@ const STEP3 = {
 const ALL = { ...STEP1, ...STEP3 }
 const STEPS = ['Objetivo', 'Tu paquete', 'Fechas', 'Contacto'] as const
 const step = ref(0)
+// Celular: el formulario se abre como hoja a pantalla completa con las cifras arriba y los botones abajo
+const sheet = ref(false)
+const isMobile = () => matchMedia('(max-width: 760px)').matches
+function openSheet() {
+  // Un transform en un ancestro convierte position: fixed en relativo a él; se limpia para que la hoja tape la pantalla
+  const reveals = document.querySelectorAll('#colaborar .mk-reveal')
+  gsap.killTweensOf(reveals)
+  gsap.set(reveals, { opacity: 1, clearProps: 'transform' })
+  sheet.value = true
+  document.documentElement.style.overflow = 'hidden'
+  nextTick(() => document.querySelector<HTMLElement>('.sheet-top__close')?.focus())
+}
+function closeSheet() {
+  sheet.value = false
+  document.documentElement.style.overflow = ''
+}
 const pick = ref<Record<string, string>>({})
 const labelOf = (name: keyof typeof ALL) => ALL[name].options.find((o) => o[0] === pick.value[name])?.[1]
 
@@ -413,7 +423,9 @@ const target = computed(() => {
   const ig = p.views * k
   const tt = TIKTOK_AVG_VIEWS * qty.tiktok * months.value
   const st = STORY_AVG_VIEWS * qty.story * months.value
-  return { views: ig + tt + st, igViews: ig + st, ttViews: tt, reach: p.reach * k, interactions: p.interactions * k, acts: p.acts * k }
+  // shortcut: sin datos de alcance de TikTok/historias; se usa la proporción alcance/vistas de sus reels
+  const ratio = p.views ? p.reach / p.views : 0.5
+  return { views: ig + tt + st, igViews: ig + st, ttViews: tt, reach: p.reach * k + Math.round((tt + st) * ratio), interactions: p.interactions * k, acts: p.acts * k }
 })
 // Los números cuentan hacia su nuevo valor cada vez que la marca elige algo
 const shown = reactive({ views: 0, igViews: 0, ttViews: 0, reach: 0, interactions: 0, acts: 0 })
@@ -558,6 +570,7 @@ async function sendOffer(e: SubmitEvent) {
     serverQuote.value = body.cotizacion ?? null
     canBook.value = body.agendar === true
     offerState.value = 'done'
+    closeSheet()
   } catch (err) {
     offerState.value = 'error'
     offerError.value = err instanceof TypeError ? 'No hay conexión. Revisa tu internet e intenta de nuevo.' : (err as Error).message
@@ -639,7 +652,7 @@ onMounted(async () => {
     ScrollTrigger.batch('.mk-reveal', {
       start: 'top 90%',
       once: true,
-      onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08 }),
+      onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'transform' }),
     })
   }, root.value)
 })
@@ -925,7 +938,22 @@ onBeforeUnmount(() => {
         </article>
 
         <div v-else class="offer__wrap mk-reveal">
-          <form ref="formEl" class="offer__form" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="onFormInput" @invalid.capture="syncInvalid">
+          <button type="button" class="offer__start" @click="openSheet">
+            <span><strong>Arma tu campaña</strong> 4 pasos · mira en vivo cuánta gente verá tu marca</span>
+            <span class="offer__start-cta">Empezar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </button>
+          <form ref="formEl" class="offer__form" :class="{ 'is-sheet': sheet }" :role="sheet ? 'dialog' : undefined" :aria-modal="sheet ? 'true' : undefined" :aria-label="sheet ? 'Arma tu campaña con Scarlett' : undefined" @keydown.esc="sheet && closeSheet()" @submit.prevent="sendOffer" @blur.capture="syncInvalid" @input="onFormInput" @invalid.capture="syncInvalid">
+            <div v-if="sheet" class="sheet-top">
+              <div class="sheet-top__row">
+                <p class="eyebrow">Tu campaña con Scarlett</p>
+                <button type="button" class="sheet-top__close" aria-label="Cerrar" @click="closeSheet"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              </div>
+              <p class="sheet-top__nums" aria-live="polite">
+                <span><strong>{{ c(Math.round(shown.views)) }}</strong>reproducciones</span>
+                <span><strong>{{ c(Math.round(shown.reach)) }}</strong>personas</span>
+                <span v-if="totalOff > 0.001" class="sheet-top__off">−{{ off(totalOff) }}</span>
+              </p>
+            </div>
             <ol class="steps" aria-label="Pasos">
               <li v-for="(name, i) in STEPS" :key="name" :class="{ 'is-on': i === step, 'is-done': i < step }" :aria-current="i === step ? 'step' : undefined">
                 <span>{{ i + 1 }}</span>{{ name }}
@@ -1062,17 +1090,6 @@ onBeforeUnmount(() => {
               </button>
             </div>
 
-            <!-- Celular: el panel queda abajo; esta barra muestra en vivo cómo suben las cifras mientras elige -->
-            <button v-if="step > 0" type="button" class="plan-mini" @click="showPlan()">
-              <span class="plan-mini__info">
-                <span class="plan-mini__nums">
-                  <span><i class="fa-solid fa-eye" aria-hidden="true"></i><strong>{{ c(Math.round(shown.views)) }}</strong></span>
-                  <span><i class="fa-solid fa-user-group" aria-hidden="true"></i><strong>{{ c(Math.round(shown.reach)) }}</strong></span>
-                </span>
-                <small>Tu campaña{{ totalOff > 0.001 ? ` · −${off(totalOff)} de descuento` : ' en vivo' }}</small>
-              </span>
-              <span class="plan-mini__cta">Ver completo <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
-            </button>
           </form>
 
           <aside class="plan-col" aria-labelledby="plan-title">
@@ -1133,7 +1150,6 @@ onBeforeUnmount(() => {
 
 
             <p class="plan__note">Estimado con la mediana real de sus 12 reels para marcas{{ data ? ` (${ago})` : '' }}; TikTok 50 mil e historias 30 mil vistas, el piso de sus promedios.</p>
-            <button type="button" class="plan__back" @click="showPlan('.offer__form')"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Seguir armando mi campaña</button>
           </div>
           </aside>
         </div>
@@ -2112,78 +2128,111 @@ $serif: 'Fraunces', Georgia, serif;
   @media (max-width: 760px) { max-inline-size: none; }
 }
 
-.plan__back {
+.offer__start {
   display: none;
 
   @media (max-width: 760px) {
-    display: inline-flex;
-    align-self: center;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.6rem 1rem;
-    border: 1px solid rgba($lpb-aqua, 0.5);
-    border-radius: 999px;
-    background: none;
-    color: $lpb-aqua;
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-}
-
-.plan-mini {
-  display: none;
-
-  @media (max-width: 760px) {
-    position: sticky;
-    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
-    z-index: 5;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.9rem;
     inline-size: 100%;
-    min-inline-size: 0;
-    padding: 0.55rem 0.55rem 0.55rem 1rem;
+    padding: 1rem 1rem 1rem 1.2rem;
     border: 1px solid rgba($lpb-aqua, 0.5);
-    border-radius: 1.1rem;
-    background: rgba(darken($night, 2%), 0.92);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 14px 34px -12px rgba(#000, 0.8), 0 0 0 4px rgba($lpb-aqua, 0.06);
-    color: $lpb-crema;
+    border-radius: 1.2rem;
+    background: linear-gradient(135deg, rgba($lpb-aqua, 0.16), rgba($lpb-aqua, 0.04));
+    color: rgba($lpb-crema, 0.75);
     font: inherit;
+    font-size: 0.8rem;
+    line-height: 1.4;
     text-align: start;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
 
-    &:active { transform: scale(0.98); }
+    strong { display: block; font-family: $serif; font-weight: 400; font-size: 1.35rem; color: $lpb-crema; }
   }
 
-  &__info { display: flex; flex-direction: column; gap: 0.1rem; min-inline-size: 0; flex: 1; }
-  &__nums { display: flex; gap: 0.9rem; }
-  &__nums > span { display: inline-flex; align-items: baseline; gap: 0.35rem; white-space: nowrap; }
-  &__nums i { font-size: 0.72rem; color: $lpb-aqua; }
-  &__nums strong { font-family: $serif; font-weight: 400; font-size: 1.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  small { font-size: 0.68rem; color: rgba($lpb-crema, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  &__cta {
+  &-cta {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.6rem 0.85rem;
-    border-radius: 0.8rem;
+    gap: 0.4rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.9rem;
     background: $lpb-aqua;
     color: $lpb-cafe;
-    font-size: 0.78rem;
     font-weight: 700;
-    white-space: nowrap;
-
-    @media (prefers-reduced-motion: no-preference) { i { animation: mini-nudge 1.6s ease-in-out infinite; } }
   }
 }
 
-@keyframes mini-nudge { 50% { transform: translateY(2px); } }
+// La animación de entrada deja transform en el bloque: con la hoja abierta se anula para que position: fixed tape la pantalla
+.offer__wrap:has(.is-sheet) { transform: none !important; opacity: 1 !important; }
+
+// En celular el formulario solo se ve dentro de la hoja
+@media (max-width: 760px) {
+  .offer__form:not(.is-sheet) { display: none; }
+}
+
+.offer__form.is-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  margin: 0;
+  padding: 0 1.1rem;
+  gap: 1.4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: $night;
+
+  .offer__nav {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-block-start: auto;
+    margin-inline: -1.1rem;
+    padding: 0.8rem 1.1rem max(0.8rem, env(safe-area-inset-bottom));
+    background: rgba($night, 0.96);
+    border-block-start: 1px solid rgba($lpb-crema, 0.1);
+
+    .ghost { margin: 0; padding: 0.85rem 1.1rem; border-radius: 999px; border: 1px solid rgba($lpb-crema, 0.5); color: $lpb-crema; font-weight: 600; }
+    .pill { flex: 1; justify-content: center; padding: 0.9rem 1rem; border-radius: 999px; font-size: 1rem; font-weight: 700; }
+  }
+}
+
+.sheet-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  margin-inline: -1.1rem;
+  padding: max(0.8rem, env(safe-area-inset-top)) 1.1rem 0.9rem;
+  background: rgba($night, 0.96);
+  border-block-end: 1px solid rgba($lpb-aqua, 0.25);
+
+  &__row { display: flex; align-items: center; justify-content: space-between; .eyebrow { margin: 0; } }
+
+  &__close {
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid rgba($lpb-crema, 0.3);
+    background: none;
+    color: $lpb-crema;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  &__nums {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.2rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.7rem;
+    color: rgba($lpb-crema, 0.6);
+
+    > span { display: flex; flex-direction: column; }
+    strong { font-family: $serif; font-weight: 400; font-size: 1.9rem; line-height: 1; color: $lpb-crema; font-variant-numeric: tabular-nums; }
+  }
+
+  &__off { margin-inline-start: auto; align-self: center; padding: 0.25rem 0.6rem; border-radius: 999px; background: $lpb-aqua; color: $lpb-cafe; font-size: 0.8rem; font-weight: 700; }
+}
 
 .plan {
   display: flex;
