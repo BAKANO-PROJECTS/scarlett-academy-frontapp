@@ -3,11 +3,12 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowR
 import { RouterLink } from 'vue-router'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { API_BASE_URL } from '@/config/api'
 import { INSTAGRAM_URL, TIKTOK_URL } from '@/config/site'
 import { useCloudinary } from '@/composables/useCloudinary'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 
 type Breakdown = { key: string; value: number }[]
 interface MediaKitData {
@@ -67,6 +68,28 @@ function playCard(e: Event, on: boolean) {
   if (on) { v.preload = 'auto'; v.play().catch(() => {}) } else v.pause()
 }
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// "Colaborar": viaje suave hasta el formulario (atraviesa la escena 3D) y la sección ya aparece lista al llegar
+function goColaborar(e: MouseEvent) {
+  const sec = document.getElementById('colaborar')
+  if (!sec) return
+  e.preventDefault()
+  const reveal = sec.querySelectorAll('.mk-reveal')
+  const land = () => {
+    history.replaceState(null, '', '#colaborar')
+    sec.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
+  }
+  if (motionReduced()) {
+    gsap.set(reveal, { y: 0, opacity: 1 })
+    sec.scrollIntoView()
+    return land()
+  }
+  const head = document.querySelector<HTMLElement>('.mk__bar')?.offsetHeight ?? 64
+  const far = Math.abs(sec.getBoundingClientRect().top) > innerHeight * 3
+  gsap.timeline({ onComplete: land })
+    .to(window, { duration: far ? 1.8 : 1.1, ease: 'power3.inOut', scrollTo: { y: sec.querySelector<HTMLElement>('.eyebrow') ?? sec, offsetY: head + 56, autoKill: true } })
+    .to(reveal, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }, '-=0.45')
+}
 let cardObserver: IntersectionObserver | null = null
 function watchCards() {
   if (canHover || motionReduced()) return
@@ -626,7 +649,7 @@ onBeforeUnmount(() => {
         <template v-if="data"><span class="live__txt">En vivo</span><span class="live__more"> · {{ ago }}</span></template>
         <template v-else><span class="live__more">Cifras al </span>6 dic 2026</template>
       </p>
-      <a class="mk__cta" href="#colaborar">Colaborar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a class="mk__cta" href="#colaborar" @click="goColaborar">Colaborar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       <button v-if="motion" type="button" class="mk__pause" @click="togglePause">
         <i :class="paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
         {{ paused ? 'Reanudar' : 'Pausar' }}
@@ -827,7 +850,7 @@ onBeforeUnmount(() => {
 
       <section id="colaborar" class="band offer">
         <p class="eyebrow mk-reveal">Trabajemos juntos</p>
-        <h2 class="mk-reveal">Hagamos que tu marca venda más</h2>
+        <h2 class="mk-reveal" tabindex="-1">Hagamos que tu marca venda más</h2>
         <p class="lead mk-reveal">Arma tu propuesta en 4 pasos y mira, con cifras reales de su Instagram, cuánta gente podría ver tu marca. Sin PDFs, sin esperar.</p>
 
         <article v-if="offerState === 'done'" class="final" role="status" aria-labelledby="final-title">
@@ -1885,6 +1908,9 @@ $serif: 'Fraunces', Georgia, serif;
 .offer {
   scroll-margin-block-start: 4rem;
 
+  // El título recibe el foco al llegar con "Colaborar" (lectores de pantalla); sin anillo visible
+  h2:focus { outline: none; }
+
   &__form {
     margin-block-start: 2.5rem;
     display: flex;
@@ -2142,7 +2168,6 @@ $serif: 'Fraunces', Georgia, serif;
   @media (max-width: 760px) {
     position: static;
     max-inline-size: none;
-    order: -1;
     padding: 1.2rem;
     .meter small { display: none; }
   }
