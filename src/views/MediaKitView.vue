@@ -623,7 +623,7 @@ onBeforeUnmount(() => {
       <p class="mk__reach"><strong>{{ c(followers + STATIC.tiktokFollowers) }}</strong> seguidores <span><i class="fa-brands fa-instagram" aria-hidden="true"></i> <i class="fa-brands fa-tiktok" aria-hidden="true"></i></span></p>
       <p class="live" :class="{ 'live--on': data }" role="status">
         <span class="live__dot" aria-hidden="true"></span>
-        <template v-if="data">En vivo<span class="live__more"> · {{ ago }}</span></template>
+        <template v-if="data"><span class="live__txt">En vivo</span><span class="live__more"> · {{ ago }}</span></template>
         <template v-else><span class="live__more">Cifras al </span>6 dic 2026</template>
       </p>
       <a class="mk__cta" href="#colaborar">Colaborar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
@@ -1147,11 +1147,13 @@ $serif: 'Fraunces', Georgia, serif;
   text-decoration: none;
   margin-inline-end: auto;
   white-space: nowrap;
+  min-inline-size: 0;
 }
 
-.mk__id { display: flex; flex-direction: column; gap: 0.1rem; }
+.mk__id { display: flex; flex-direction: column; gap: 0.1rem; min-inline-size: 0; }
 
 .mk__avatar {
+  flex-shrink: 0;
   inline-size: 2.25rem;
   block-size: 2.25rem;
   border-radius: 50%;
@@ -1188,7 +1190,10 @@ $serif: 'Fraunces', Georgia, serif;
 }
 
 @media (max-width: 480px) {
-  .mk__name { font-size: 0.95rem; }
+  .mk__name { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; }
+  .live { padding: 0.45rem; }
+  .live__txt { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mk__cta { padding: 0.45rem 0.8rem; }
   .mk__tag { display: none; }
   .mk__avatar { inline-size: 1.9rem; block-size: 1.9rem; }
 }
@@ -2052,6 +2057,17 @@ $serif: 'Fraunces', Georgia, serif;
     rgba($lpb-crema, 0.03);
   box-shadow: 0 30px 80px -40px rgba($lpb-aqua, 0.45);
 
+  > * { flex-shrink: 0; }
+
+  @media (max-width: 760px) {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+    max-inline-size: none;
+    padding: 1.15rem;
+    border-radius: 1.25rem;
+  }
+
   .eyebrow { margin: 0; }
 
   &__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -2451,17 +2467,20 @@ $serif: 'Fraunces', Georgia, serif;
   li {
     position: relative;
     flex: 1 1 0;
+    min-inline-size: 0;
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
     padding: 0.8rem 0.7rem 0.7rem;
+
+    @media (max-width: 480px) { padding: 0.75rem 0.5rem 0.6rem; }
     border: 1px solid rgba($lpb-crema, 0.1);
     border-radius: 0.9rem;
     background: rgba($night, 0.35);
     transition: border-color $dur-enter $ease-soft, background-color $dur-enter $ease-soft;
 
-    strong { font-family: $serif; font-weight: 400; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
-    > span:last-child { font-size: 0.7rem; line-height: 1.3; color: rgba($lpb-crema, 0.6); }
+    strong { font-family: $serif; font-weight: 400; font-size: clamp(1.1rem, 5.2vw, 1.45rem); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    > span:last-child { font-size: 0.68rem; line-height: 1.3; color: rgba($lpb-crema, 0.6); overflow-wrap: anywhere; }
   }
 
   .is-focus { border-color: $lpb-aqua; background: rgba($lpb-aqua, 0.12); }
@@ -2521,8 +2540,10 @@ $serif: 'Fraunces', Georgia, serif;
 
     small { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: $lpb-aqua; }
     strong { display: flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; img { inline-size: 1.25rem; block-size: 1.25rem; border-radius: 50%; } }
-    span { font-size: 0.75rem; color: rgba($lpb-crema, 0.7); }
+    span { font-size: 0.75rem; line-height: 1.4; color: rgba($lpb-crema, 0.7); }
   }
+
+  @media (max-width: 480px) { > img { inline-size: 2.6rem; block-size: 3.9rem; } }
 }
 
 .case-enter-active, .case-leave-active { transition: opacity 0.25s $ease-soft, translate 0.25s $ease-soft; }
