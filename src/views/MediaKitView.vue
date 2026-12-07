@@ -69,6 +69,16 @@ function playCard(e: Event, on: boolean) {
 }
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// Celular: la barra de abajo lleva al panel completo de la campaña
+function showPlan(e?: Event, sel = '.plan') {
+  const el = document.querySelector<HTMLElement>(sel)
+  if (!el) return
+  const head = document.querySelector<HTMLElement>('.mk__bar')?.offsetHeight ?? 64
+  const y = el.getBoundingClientRect().top + scrollY - head - 12
+  if (motionReduced()) window.scrollTo({ top: y })
+  else gsap.to(window, { duration: 0.8, ease: 'power3.inOut', scrollTo: { y, autoKill: false } })
+}
+
 // "Colaborar": viaje suave hasta el formulario (atraviesa la escena 3D) y la sección ya aparece lista al llegar
 function goColaborar(e: MouseEvent) {
   const sec = document.getElementById('colaborar')
@@ -1053,11 +1063,16 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Celular: el panel queda abajo; esta barra muestra en vivo cómo suben las cifras mientras elige -->
-            <p v-if="step > 0" class="plan-mini" aria-hidden="true">
-              <span><strong>~{{ c(Math.round(shown.views)) }}</strong> reproducciones</span>
-              <span><strong>~{{ c(Math.round(shown.reach)) }}</strong> personas</span>
-              <span v-if="totalOff > 0.001" class="plan-mini__off">−{{ off(totalOff) }}</span>
-            </p>
+            <button v-if="step > 0" type="button" class="plan-mini" @click="showPlan">
+              <span class="plan-mini__info">
+                <span class="plan-mini__nums">
+                  <span><i class="fa-solid fa-eye" aria-hidden="true"></i><strong>{{ c(Math.round(shown.views)) }}</strong></span>
+                  <span><i class="fa-solid fa-user-group" aria-hidden="true"></i><strong>{{ c(Math.round(shown.reach)) }}</strong></span>
+                </span>
+                <small>Tu campaña{{ totalOff > 0.001 ? ` · −${off(totalOff)} de descuento` : ' en vivo' }}</small>
+              </span>
+              <span class="plan-mini__cta">Ver completo <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+            </button>
           </form>
 
           <aside class="plan-col" aria-labelledby="plan-title">
@@ -1118,6 +1133,7 @@ onBeforeUnmount(() => {
 
 
             <p class="plan__note">Estimado con la mediana real de sus 12 reels para marcas{{ data ? ` (${ago})` : '' }}; TikTok 50 mil e historias 30 mil vistas, el piso de sus promedios.</p>
+            <button type="button" class="plan__back" @click="showPlan($event, '.offer__form')"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Seguir armando mi campaña</button>
           </div>
           </aside>
         </div>
@@ -1140,6 +1156,7 @@ $night: #05070a;
 $serif: 'Fraunces', Georgia, serif;
 
 .mk {
+  overflow-x: clip;
   background: $night;
   color: $lpb-crema;
   min-block-size: 100svh;
@@ -1980,7 +1997,7 @@ $serif: 'Fraunces', Georgia, serif;
   margin-block-start: 2.5rem;
 }
 
-.offer__form { flex: 1 1 30rem; margin-block-start: 0; max-inline-size: none; }
+.offer__form { flex: 1 1 30rem; min-inline-size: 0; margin-block-start: 0; max-inline-size: none; }
 
 .offer__nav {
   display: flex;
@@ -2095,32 +2112,78 @@ $serif: 'Fraunces', Georgia, serif;
   @media (max-width: 760px) { max-inline-size: none; }
 }
 
+.plan__back {
+  display: none;
+
+  @media (max-width: 760px) {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba($lpb-aqua, 0.5);
+    border-radius: 999px;
+    background: none;
+    color: $lpb-aqua;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
 .plan-mini {
   display: none;
 
   @media (max-width: 760px) {
     position: sticky;
-    inset-block-end: 0.75rem;
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
     z-index: 5;
     display: flex;
     align-items: center;
-    gap: 0.9rem;
-    margin: 0;
-    padding: 0.7rem 1rem;
-    border: 1px solid rgba($lpb-aqua, 0.45);
-    border-radius: 999px;
-    background: rgba($night, 0.88);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 12px 30px -10px rgba(#000, 0.7);
-    font-size: 0.72rem;
-    color: rgba($lpb-crema, 0.7);
+    gap: 0.75rem;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0.55rem 0.55rem 0.55rem 1rem;
+    border: 1px solid rgba($lpb-aqua, 0.5);
+    border-radius: 1.1rem;
+    background: rgba(darken($night, 2%), 0.92);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 34px -12px rgba(#000, 0.8), 0 0 0 4px rgba($lpb-aqua, 0.06);
+    color: $lpb-crema;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
-    > span { display: inline-flex; align-items: baseline; gap: 0.3rem; white-space: nowrap; }
-    strong { font-family: $serif; font-weight: 400; font-size: 1.15rem; color: $lpb-crema; font-variant-numeric: tabular-nums; }
+    &:active { transform: scale(0.98); }
   }
 
-  &__off { margin-inline-start: auto; padding: 0.15rem 0.5rem; border-radius: 999px; background: $lpb-aqua; color: $lpb-cafe; font-weight: 700; white-space: nowrap; }
+  &__info { display: flex; flex-direction: column; gap: 0.1rem; min-inline-size: 0; flex: 1; }
+  &__nums { display: flex; gap: 0.9rem; }
+  &__nums > span { display: inline-flex; align-items: baseline; gap: 0.35rem; white-space: nowrap; }
+  &__nums i { font-size: 0.72rem; color: $lpb-aqua; }
+  &__nums strong { font-family: $serif; font-weight: 400; font-size: 1.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  small { font-size: 0.68rem; color: rgba($lpb-crema, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  &__cta {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.8rem;
+    background: $lpb-aqua;
+    color: $lpb-cafe;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    @media (prefers-reduced-motion: no-preference) { i { animation: mini-nudge 1.6s ease-in-out infinite; } }
+  }
 }
+
+@keyframes mini-nudge { 50% { transform: translateY(2px); } }
 
 .plan {
   display: flex;
