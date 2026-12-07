@@ -219,6 +219,8 @@ function onResize() { scene?.resize() }
 const OFFERS_URL = 'https://agentes.scarlettcordova.com/api/ofertas'
 const TARIFAS_URL = 'https://agentes.scarlettcordova.com/api/tarifas'
 const PRECAL_URL = 'https://agentes.scarlettcordova.com/api/precalificar'
+const BORRADOR_URL = 'https://agentes.scarlettcordova.com/api/borrador'
+const AGENDADA_URL = 'https://agentes.scarlettcordova.com/api/agendada'
 type Opt = readonly [value: string, text: string, hint?: string, icon?: string]
 const STEP1 = {
   objetivo: { label: '¿Qué quiere lograr tu marca?', options: [
@@ -229,19 +231,18 @@ const STEP1 = {
     ['contenido', 'Contenido para mis redes', 'Videos que puedo reutilizar', 'fa-camera'],
   ] as Opt[] },
 }
-// Tarifas del media kit en PDF (2025), en USD por pieza
+// Piezas del media kit. Los precios no viven en el navegador: la marca solo ve un rango que calcula el servidor.
 const RATES = [
-  { key: 'reel', label: 'Reel', where: 'Instagram', price: 1000, icon: 'fa-solid fa-clapperboard' },
-  { key: 'tiktok', label: 'Video', where: 'TikTok', price: 1000, icon: 'fa-brands fa-tiktok' },
-  { key: 'post', label: 'Post', where: 'Instagram', price: 600, icon: 'fa-solid fa-image' },
-  { key: 'story', label: 'Historia', where: 'Instagram', price: 400, icon: 'fa-solid fa-circle-play' },
+  { key: 'reel', label: 'Reel', where: 'Instagram', icon: 'fa-solid fa-clapperboard' },
+  { key: 'tiktok', label: 'Video', where: 'TikTok', icon: 'fa-brands fa-tiktok' },
+  { key: 'post', label: 'Post', where: 'Instagram', icon: 'fa-solid fa-image' },
+  { key: 'story', label: 'Historia', where: 'Instagram', icon: 'fa-solid fa-circle-play' },
 ] as const
 type RateKey = (typeof RATES)[number]['key']
 const MONTHS = [[1, '1 mes'], [3, '3 meses'], [6, '6 meses']] as const
 const qty = reactive<Record<RateKey, number>>({ reel: 1, tiktok: 0, post: 0, story: 0 })
 const months = ref<number>(1)
 const bump = (k: RateKey, d: number) => { qty[k] = Math.min(20, Math.max(0, qty[k] + d)) }
-const monthly = computed(() => RATES.reduce((t, r) => t + qty[r.key] * priceOf(r.key), 0))
 const totalPieces = computed(() => RATES.reduce((t, r) => t + qty[r.key], 0) * months.value)
 const LEVELS = [
   { min: 1, name: 'Prueba', icon: 'fa-seedling' },
@@ -258,10 +259,9 @@ const level = computed(() => {
     progress: nextLevel ? Math.min(1, totalPieces.value / nextLevel.min) : 1,
   }
 })
-// Las tarifas y descuentos los define el servidor de Alberto (GET /api/tarifas), el mismo que usa el cotizador del panel.
-// shortcut: estos valores solo se usan si esa API no responde; el precio final siempre lo calcula el servidor al enviar.
+// Los descuentos los define el servidor de Alberto (GET /api/tarifas, sin precios), el mismo que usa el cotizador del panel.
+// shortcut: estos valores solo se usan si esa API no responde.
 interface Tarifas {
-  piezas: { clave: string; precio: number }[]
   paquete: { min: number; pct: number }[]
   paqueteMotivo: string
   duracion: Record<string, number>
@@ -269,7 +269,6 @@ interface Tarifas {
   validezDias: number
 }
 const tarifas = ref<Tarifas>({
-  piezas: [{ clave: 'reel', precio: 1000 }, { clave: 'tiktok', precio: 1000 }, { clave: 'post', precio: 600 }, { clave: 'story', precio: 400 }],
   paquete: [{ min: 3, pct: 0.1 }, { min: 6, pct: 0.15 }],
   paqueteMotivo: 'Varias piezas se graban en una misma producción: menos días de rodaje y un solo guion base para todo el paquete.',
   duracion: { 1: 0, 3: 0.1, 6: 0.2 },
@@ -280,10 +279,9 @@ async function loadTarifas() {
   try {
     const res = await fetch(TARIFAS_URL)
     const body = await res.json()
-    if (res.ok && body.ok && body.tarifas?.piezas?.length) tarifas.value = body.tarifas
+    if (res.ok && body.ok && body.tarifas?.paquete) tarifas.value = body.tarifas
   } catch { /* se quedan los valores de respaldo */ }
 }
-const priceOf = (k: RateKey) => tarifas.value.piezas.find((p) => p.clave === k)?.precio ?? 0
 const pkgSteps = computed(() => [...tarifas.value.paquete].sort((a, b) => a.min - b.min))
 const perMonthPieces = computed(() => RATES.reduce((t, r) => t + qty[r.key], 0))
 const discounts = computed(() => {
@@ -295,14 +293,8 @@ const discounts = computed(() => {
     dur && { key: 'duracion', pct: dur, title: `Campaña de ${months.value} meses`, why: t.duracionMotivo },
   ].filter(Boolean) as { key: string; pct: number; title: string; why: string }[]
 })
-const subtotal = computed(() => monthly.value * months.value)
-// Mismo cálculo que calcular() del servidor: cada descuento se redondea y reduce la base del siguiente
-const savings = computed(() => {
-  let base = subtotal.value
-  return discounts.value.map((d) => { const v = Math.round(base * d.pct); base -= v; return v })
-})
-const finalTotal = computed(() => subtotal.value - savings.value.reduce((a, b) => a + b, 0))
-const totalOff = computed(() => 1 - finalTotal.value / (subtotal.value || 1))
+// Los descuentos se encadenan (cada uno sobre lo que deja el anterior), como calcular() del servidor
+const totalOff = computed(() => 1 - discounts.value.reduce((t, d) => t * (1 - d.pct), 1))
 const off = (v: number) => `${Math.round(v * 100)} %`
 // Siguiente escalón de descuento, para invitar a subir el paquete
 const nextDeal = computed(() => {
@@ -319,52 +311,71 @@ const nextDeal = computed(() => {
 const fmtDate = (d: Date) => d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })
 const quoteValidUntil = computed(() => fmtDate(new Date(Date.now() + tarifas.value.validezDias * 864e5)))
 
-// Respuesta del servidor al enviar: es la cotización oficial (número y montos); lo local es solo la vista previa
+// Respuesta del servidor al enviar: número de cotización y rango aproximado. El precio exacto se da en la reunión.
 interface ServerQuote {
   numero: string
-  subtotal: number
-  total: number
-  porMes: number
+  rango: [number, number] | null
   validaHasta: string
-  descuentos: { clave: string; titulo: string; pct: number; porque: string; monto: number }[]
-  lineas: { clave: string; nombre: string; red: string; cantidad: number; precio: number; importe: number }[]
+  descuentos: { clave: string; titulo: string; pct: number; porque: string }[]
+  lineas: { clave: string; nombre: string; red: string; cantidad: number }[]
 }
 const serverQuote = ref<ServerQuote | null>(null)
 // Calendario de Scarlett (LeadConnector): solo si el servidor de Alberto dice que la oferta califica
 const BOOKING_URL = 'https://api.leadconnectorhq.com/widget/booking/GOBpcAugh6qOUfeJGUbO'
 const canBook = ref(false)
-const finalQuote = computed(() => serverQuote.value ?? {
+const finalQuote = computed<ServerQuote>(() => ({
   numero: '',
-  subtotal: subtotal.value,
-  total: finalTotal.value,
-  porMes: Math.round(finalTotal.value / months.value),
   validaHasta: '',
-  descuentos: discounts.value.map((d, i) => ({ clave: d.key, titulo: d.title, pct: d.pct, porque: d.why, monto: savings.value[i] ?? 0 })),
-  lineas: RATES.filter((r) => qty[r.key]).map((r) => ({ clave: r.key, nombre: r.label, red: r.where, cantidad: qty[r.key] * months.value, precio: priceOf(r.key), importe: qty[r.key] * months.value * priceOf(r.key) })),
+  descuentos: discounts.value.map((d) => ({ clave: d.key, titulo: d.title, pct: d.pct, porque: d.why })),
+  lineas: RATES.filter((r) => qty[r.key]).map((r) => ({ clave: r.key, nombre: r.label, red: r.where, cantidad: qty[r.key] * months.value })),
+  ...serverQuote.value,
+  rango: serverQuote.value?.rango ?? precal.value?.rango ?? null,
+}))
+// Valor de lo que compra: cuánto cuesta cada reproducción con el punto medio del rango
+const perView = computed(() => {
+  const r = finalQuote.value.rango
+  return r && target.value.views ? (r[0] + r[1]) / 2 / target.value.views : null
 })
+const usdRange = (r: [number, number]) => `${usd(r[0])} – ${usd(r[1])}`
+
+// Calendario: el widget de LeadConnector avisa a esta página cuando la marca agenda y cuánto mide
+const booked = ref(false)
+const bookH = ref(0)
+const bookSrc = computed(() => {
+  const [first = '', ...last] = sentName.value.trim().split(/\s+/)
+  const q = new URLSearchParams({ first_name: first, last_name: last.join(' '), email: sentEmail.value, phone: sentPhone.value })
+  return `${BOOKING_URL}?${q}`
+})
+function onWidgetMessage(e: MessageEvent) {
+  if (!/^https:\/\/([a-z0-9-]+\.)*(leadconnectorhq|msgsndr)\.com$/.test(e.origin) || !Array.isArray(e.data)) return
+  if (e.data[0] === 'highlevel.setHeight' && typeof e.data[1]?.height === 'number') bookH.value = Math.min(1400, Math.max(560, e.data[1].height))
+  if (e.data[0] === 'msgsndr-booking-complete' && !booked.value) {
+    booked.value = true
+    if (finalQuote.value.numero) navigator.sendBeacon(AGENDADA_URL, JSON.stringify({ numero: finalQuote.value.numero }))
+    nextTick(() => document.querySelector('.booked')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+  }
+}
 const finalValid = computed(() => (finalQuote.value.validaHasta ? fmtDate(new Date(`${finalQuote.value.validaHasta}T12:00:00`)) : quoteValidUntil.value))
 function printQuote() { window.print() }
 
 const pkgError = ref('')
 const sentBrand = ref('')
 const sentEmail = ref('')
+const sentName = ref('')
+const sentPhone = ref('')
 const quoteLines = computed(() => RATES.filter((r) => qty[r.key]).map((r) => ({
   text: `${qty[r.key] * months.value} × ${r.label} ${r.where === 'TikTok' ? 'en TikTok' : ''}`.trim(),
-  amount: qty[r.key] * months.value * priceOf(r.key),
 })))
 const money = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const usd = (v: number) => money.format(v)
-// El contrato de Alberto pide tipo y presupuesto: salen solos de la cotización
+// El contrato de Alberto pide tipo y presupuesto: el tipo sale de las piezas; el presupuesto lo calcula el servidor
 const derivedTipo = computed(() => (months.value > 1 ? 'embajadora' : totalPieces.value > 1 ? 'campana' : 'reel'))
-const derivedPresupuesto = computed(() => {
-  const t = finalTotal.value
-  return t < 500 ? 'menos-500' : t <= 1500 ? '500-1500' : t <= 5000 ? '1500-5000' : 'mas-5000'
-})
 const STEP3 = {
   cuando: { label: '¿Para cuándo?', options: [['este-mes', 'Este mes'], ['1-3-meses', 'En 1 a 3 meses'], ['explorando', 'Estoy explorando']] as Opt[] },
   decide: { label: '¿Quién aprueba la colaboración?', options: [['yo', 'Yo decido'], ['comparto', 'Lo decido con mi equipo'], ['otro', 'Otra persona']] as Opt[] },
 }
-const ALL = { ...STEP1, ...STEP3 }
+const FONDOS: Opt[] = [['aprobado', 'Sí, está aprobado'], ['en-proceso', 'Lo estamos aprobando'], ['no', 'Aún no']]
+const ALL = { ...STEP1, ...STEP3, fondos: { label: 'Presupuesto', options: FONDOS } }
 const STEPS = ['Objetivo', 'Tu paquete', 'Fechas', 'Contacto'] as const
 const step = ref(0)
 // Celular: el formulario se abre como hoja a pantalla completa con las cifras arriba y los botones abajo
@@ -448,8 +459,6 @@ const KPIS = computed(() => [
   { key: 'acts', label: 'Compartidos y guardados', value: shown.acts },
 ] as const)
 
-// Costo por cada persona que interactúa con un reel (mediana real): la cifra que muestra lo que vale su comunidad
-const cpi = computed(() => (perPiece.value.interactions ? priceOf('reel') / perPiece.value.interactions : null))
 const usd2 = (v: number) => `$${v.toFixed(2).replace('.', ',')}`
 
 // "Su comunidad compra": datos reales de sus reels con marcas
@@ -491,7 +500,7 @@ const formEl = ref<HTMLFormElement>()
 // :user-invalid ya pinta el error; esto mantiene aria-invalid igual para lectores de pantalla
 // Calificación en vivo: el servidor de Alberto aplica la misma regla que al enviar, con lo que la marca va eligiendo y escribiendo.
 // La marca solo ve si ya puede agendar o una pista para lograrlo; nunca su nivel.
-const precal = ref<{ agendar: boolean; pistas: string[] } | null>(null)
+const precal = ref<{ agendar: boolean; pistas: string[]; rango: [number, number] | null } | null>(null)
 let precalTimer = 0
 let precalAbort: AbortController | null = null
 function schedulePrecal() {
@@ -499,13 +508,14 @@ function schedulePrecal() {
   precalTimer = window.setTimeout(runPrecal, 600)
 }
 async function runPrecal() {
-  if (!monthly.value || step.value < 1 || offerState.value === 'done') return
+  if (!totalPieces.value || step.value < 1 || offerState.value === 'done') return
   const f = formEl.value ? (Object.fromEntries(new FormData(formEl.value)) as Record<string, string>) : {}
   const body = {
     piezas: { ...qty },
     meses: months.value,
     decide: pick.value.decide ?? '',
     cuando: pick.value.cuando ?? '',
+    fondos: pick.value.fondos ?? '',
     mensaje: f.mensaje ?? '',
     marca: f.marca ?? '',
     sitio: f.sitio ?? '',
@@ -516,14 +526,34 @@ async function runPrecal() {
   try {
     const res = await fetch(PRECAL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: precalAbort.signal })
     const r = await res.json()
-    if (res.ok && r.ok) precal.value = { agendar: !!r.agendar, pistas: Array.isArray(r.pistas) ? r.pistas.slice(0, 2) : [] }
+    if (res.ok && r.ok) precal.value = { agendar: !!r.agendar, pistas: Array.isArray(r.pistas) ? r.pistas.slice(0, 2) : [], rango: Array.isArray(r.rango) ? r.rango : null }
   } catch { /* sin conexión o abortada: se mantiene el último estado */ }
 }
-watch([() => ({ ...qty }), months, () => pick.value.decide, () => pick.value.cuando, step], schedulePrecal, { deep: true })
+watch([() => ({ ...qty }), months, () => pick.value.decide, () => pick.value.cuando, () => pick.value.fondos, step], schedulePrecal, { deep: true })
 function onFormInput(e: Event) {
   syncInvalid(e)
-  if ((e.target as HTMLElement).matches?.('input[type=text], input:not([type]), input[type=email], input[type=url], textarea')) schedulePrecal()
+  if ((e.target as HTMLElement).matches?.('input[type=text], input:not([type]), input[type=email], input[type=url], input[type=tel], textarea')) { schedulePrecal(); scheduleDraft() }
 }
+
+// Seguimiento: desde que la marca escribe su nombre, el servidor guarda lo que lleva. Si no termina, Alberto la retoma.
+const draftToken = crypto.randomUUID()
+let draftTimer = 0
+function scheduleDraft() {
+  clearTimeout(draftTimer)
+  draftTimer = window.setTimeout(saveDraft, 1500)
+}
+function saveDraft() {
+  if (!formEl.value || offerState.value === 'done' || offerState.value === 'sending') return
+  const f = Object.fromEntries(new FormData(formEl.value)) as Record<string, string>
+  if (!f.nombre?.trim() || f.empresa_web) return
+  // text/plain vía sendBeacon: sin preflight y llega aunque la marca cierre la pestaña
+  navigator.sendBeacon(BORRADOR_URL, JSON.stringify({
+    token: draftToken, marca: f.marca, nombre: f.nombre, cargo: f.cargo, correo: f.correo, whatsapp: f.whatsapp, sitio: f.sitio,
+    mensaje: f.mensaje, decide: pick.value.decide, cuando: pick.value.cuando, fondos: pick.value.fondos,
+    objetivo: labelOf('objetivo'), paso: STEPS[step.value], piezas: { ...qty }, meses: months.value,
+  }))
+}
+watch([() => ({ ...qty }), months, () => ({ ...pick.value }), step], scheduleDraft, { deep: true })
 
 function syncInvalid(e: Event) {
   const el = e.target as HTMLInputElement
@@ -536,7 +566,7 @@ function stepValid() {
   return [...(box?.querySelectorAll<HTMLInputElement>('input, textarea') ?? [])].every((el) => el.reportValidity())
 }
 function next() {
-  if (step.value === 1 && !monthly.value) { pkgError.value = 'Agrega al menos una pieza a tu paquete.'; return }
+  if (step.value === 1 && !totalPieces.value) { pkgError.value = 'Agrega al menos una pieza a tu paquete.'; return }
   pkgError.value = ''
   if (stepValid()) step.value = Math.min(STEPS.length - 1, step.value + 1)
 }
@@ -554,12 +584,15 @@ async function sendOffer(e: SubmitEvent) {
   const { objetivo, meses: _meses, ...rest } = fields
   // El objetivo no está en el contrato de Alberto: va al inicio del mensaje
   const offs = discounts.value.map((d) => `${d.title} −${off(d.pct)}`).join(', ')
-  const quote = `Cotización web: ${quoteLines.value.map((l) => l.text).join(', ')}${months.value > 1 ? ` (${months.value} meses)` : ''}. Subtotal ${usd(subtotal.value)}${offs ? `; ${offs}` : ''}; total ${usd(finalTotal.value)}`
+  const quote = `Cotización web: ${quoteLines.value.map((l) => l.text).join(', ')}${months.value > 1 ? ` (${months.value} meses)` : ''}${offs ? `; ${offs}` : ''}`
   rest.mensaje = [`Objetivo: ${labelOf('objetivo') ?? objetivo}`, quote, rest.mensaje].filter(Boolean).join('\n')
   rest.tipo = derivedTipo.value
   sentBrand.value = rest.marca ?? ''
   sentEmail.value = rest.correo ?? ''
-  rest.presupuesto = derivedPresupuesto.value
+  sentName.value = rest.nombre ?? ''
+  sentPhone.value = rest.whatsapp ?? ''
+  rest.fondos = pick.value.fondos ?? ''
+  rest.token = draftToken
   offerState.value = 'sending'
   offerError.value = ''
   try {
@@ -585,6 +618,7 @@ function togglePause() {
 onMounted(async () => {
   loadData()
   loadTarifas()
+  window.addEventListener('message', onWidgetMessage)
   watchCards()
   tick = window.setInterval(() => { now.value = Date.now(); if (Date.now() % 600000 < 30000) loadData() }, 30000)
 
@@ -661,6 +695,7 @@ onBeforeUnmount(() => {
   cardObserver?.disconnect()
   window.clearInterval(tick)
   window.removeEventListener('resize', onResize)
+  window.removeEventListener('message', onWidgetMessage)
   ctx?.revert()
   scene?.dispose()
 })
@@ -810,10 +845,6 @@ onBeforeUnmount(() => {
             <span>de las cuentas que la ven interactúa con ella (últimos 28 días)</span>
             <em class="stat__live">en vivo</em>
           </li>
-          <li v-if="cpi" class="stat mk-reveal">
-            <strong>~{{ usd2(cpi) }}</strong>
-            <span>por cada persona que interactúa con un reel. Un anuncio no logra que la gente pregunte, guarde y comparta así</span>
-          </li>
         </ul>
         <p class="buy__note mk-reveal">
           {{ intent?.analyzed ? `Analizamos ${n(intent.analyzed)} comentarios de sus ${REELS.length} reels con marcas; ` : `${n(brandComments)} comentarios en sus reels con marcas; ` }}los textos se muestran sin nombres.
@@ -898,43 +929,41 @@ onBeforeUnmount(() => {
 
           <table class="final__table">
             <caption class="sr-only">Detalle de la cotización</caption>
-            <thead><tr><th scope="col">Pieza</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Importe</th></tr></thead>
+            <thead><tr><th scope="col">Pieza</th><th scope="col">Cantidad</th></tr></thead>
             <tbody>
               <tr v-for="l in finalQuote.lineas" :key="l.clave">
                 <th scope="row">{{ l.nombre }} en {{ l.red }}</th>
                 <td>{{ l.cantidad }}</td>
-                <td>{{ usd(l.precio) }}</td>
-                <td>{{ usd(l.importe) }}</td>
               </tr>
             </tbody>
             <tfoot>
-              <tr><th scope="row" colspan="3">Subtotal</th><td>{{ usd(finalQuote.subtotal) }}</td></tr>
               <tr v-for="d in finalQuote.descuentos" :key="d.clave" class="final__off">
-                <th scope="row" colspan="3">{{ d.titulo }} (−{{ off(d.pct) }})<small>{{ d.porque }}</small></th>
-                <td>−{{ usd(d.monto) }}</td>
+                <th scope="row">{{ d.titulo }}<small>{{ d.porque }}</small></th>
+                <td>−{{ off(d.pct) }}</td>
               </tr>
-              <tr class="final__total"><th scope="row" colspan="3">Total{{ finalQuote.total < finalQuote.subtotal ? ` · ahorras ${usd(finalQuote.subtotal - finalQuote.total)}` : '' }}</th><td>{{ usd(finalQuote.total) }}</td></tr>
+              <tr v-if="finalQuote.rango" class="final__total"><th scope="row">Inversión aproximada</th><td>{{ usdRange(finalQuote.rango) }}</td></tr>
             </tfoot>
           </table>
+          <p class="final__exact"><i class="fa-solid fa-lock" aria-hidden="true"></i> El precio exacto te lo damos en la reunión con Scarlett, con las fechas ya confirmadas.</p>
 
           <ul class="final__facts">
             <li v-if="target.views"><strong>~{{ c(target.views) }}</strong> reproducciones estimadas{{ target.igViews && target.ttViews ? ` (~${c(target.igViews)} en Instagram y ~${c(target.ttViews)} en TikTok)` : target.ttViews ? ' en TikTok' : ' en Instagram' }}</li>
-            <li v-if="months > 1"><strong>{{ usd(finalQuote.porMes) }}</strong> al mes</li>
-            <li v-if="cpi && qty.reel"><strong>~{{ usd2(cpi) }}</strong> por cada persona que interactúa con un reel</li>
+            <li v-if="perView"><strong>~{{ usd2(perView) }}</strong> por reproducción, en un contenido que su comunidad pide, guarda y comparte</li>
             <li><strong>48 h</strong> para que el equipo de Scarlett te escriba a {{ sentEmail }}</li>
           </ul>
-          <section v-if="canBook" class="book" aria-labelledby="book-title">
+          <p v-if="booked" class="booked" role="status"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <span><strong>¡Listo! Tu reunión con Scarlett quedó agendada.</strong> Te llega la confirmación a {{ sentEmail }}. Su equipo ya tiene tu propuesta para preparar la llamada.</span></p>
+          <section v-else-if="canBook" class="book" aria-labelledby="book-title">
             <p class="eyebrow">Siguiente paso</p>
             <h4 id="book-title">Tu propuesta califica: agenda tu llamada con Scarlett</h4>
-            <p class="book__lead">Elige el día y la hora para una videollamada corta con ella y su equipo. Así cerramos fechas y detalles de tu campaña.</p>
+            <p class="book__lead">Elige el día y la hora; tus datos ya están puestos. En la videollamada cerramos fechas y el precio exacto.</p>
             <!-- Sin form_embed.js: ese script oculta el iframe hasta que el widget le avisa, y a veces nunca lo muestra -->
-            <iframe :src="BOOKING_URL" title="Calendario para agendar con Scarlett Córdova" allow="payment"></iframe>
+            <iframe :src="bookSrc" title="Calendario para agendar con Scarlett Córdova" allow="payment" :style="bookH ? { blockSize: `${bookH}px` } : undefined"></iframe>
           </section>
           <p v-else class="final__next"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> El equipo de Scarlett revisa tu propuesta y te escribe en 48 horas con los siguientes pasos.</p>
 
           <p class="final__commit"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Esta propuesta aparta tiempo en la agenda de Scarlett hasta el {{ finalValid }}. Si tu marca confirma en ese plazo, la mantenemos tal cual; después, priorizamos a las marcas que ya confirmaron.</p>
           <p class="final__print">Scarlett Córdova · @scarlettcordova9 · scarlettcordova.com/media-kit</p>
-          <p class="final__note">Precios en USD, sin impuestos y sujetos a disponibilidad de fechas. Tarifas de su media kit 2025; reproducciones estimadas con la mediana real de sus reels para marcas y, en TikTok e historias, con el piso de sus promedios (50 y 30 mil vistas); no es una garantía de resultados.</p>
+          <p class="final__note">Rango aproximado en USD, sin impuestos y sujeto a disponibilidad de fechas; el precio final se confirma en la reunión. Reproducciones estimadas con la mediana real de sus reels para marcas y, en TikTok e historias, con el piso de sus promedios (50 y 30 mil vistas); no es una garantía de resultados.</p>
         </article>
 
         <div v-else class="offer__wrap mk-reveal">
@@ -952,6 +981,8 @@ onBeforeUnmount(() => {
                 <span><strong>{{ c(Math.round(shown.views)) }}</strong>reproducciones</span>
                 <span><strong>{{ c(Math.round(shown.reach)) }}</strong>personas</span>
                 <span v-if="totalOff > 0.001" class="sheet-top__off">−{{ off(totalOff) }}</span>
+              </p>
+              <p v-if="precal?.rango && step >= 1" class="sheet-top__range">Inversión aprox. <strong>{{ usdRange(precal.rango) }}</strong><template v-if="perView"> · ~{{ usd2(perView) }} por reproducción</template>
               </p>
             </div>
             <ol class="steps" aria-label="Pasos">
@@ -1017,6 +1048,19 @@ onBeforeUnmount(() => {
             </div>
 
             <div v-show="step === 2" data-step="2" class="step">
+              <fieldset class="chips budget">
+                <legend>¿Tu marca cuenta con este presupuesto?</legend>
+                <p class="budget__range">
+                  <span>Inversión aproximada de tu paquete</span>
+                  <strong>{{ precal?.rango ? usdRange(precal.rango) : 'Calculando…' }}</strong>
+                  <small v-if="perView">~{{ c(Math.round(target.views)) }} reproducciones · <b>~{{ usd2(perView) }} por reproducción</b></small>
+                </p>
+                <label v-for="[value, text] in FONDOS" :key="value" class="chip">
+                  <input v-model="pick.fondos" type="radio" name="fondos" :value="value" required />
+                  <span>{{ text }}</span>
+                </label>
+                <p class="budget__honest">Respóndelo con sinceridad: así Scarlett llega a la reunión con la propuesta correcta. Si aún no, ajusta el paquete en el paso anterior o envíala igual y la conversamos.</p>
+              </fieldset>
               <fieldset v-for="(c, name) in STEP3" :key="name" class="chips">
                 <legend>{{ c.label }}</legend>
                 <label v-for="[value, text] in c.options" :key="value" class="chip">
@@ -1076,7 +1120,7 @@ onBeforeUnmount(() => {
             </Transition>
             </div>
             <p v-if="step === STEPS.length - 1" class="offer__legal">
-              Al enviar aceptas que el equipo de Scarlett use estos datos para responder tu propuesta, según la
+              Guardamos lo que vas escribiendo para poder contactarte aunque no termines. Al enviar aceptas que el equipo de Scarlett use estos datos para responder tu propuesta, según la
               <RouterLink :to="{ name: 'privacy-policy' }" target="_blank">política de privacidad</RouterLink> y los
               <RouterLink :to="{ name: 'terms' }" target="_blank">términos</RouterLink>.
             </p>
@@ -1116,7 +1160,9 @@ onBeforeUnmount(() => {
               <ul v-if="discounts.length" class="deals">
                 <li v-for="d in discounts" :key="d.key" :title="d.why"><strong>−{{ off(d.pct) }}</strong><span>{{ d.title }}</span></li>
               </ul>
-              <p class="quote__sub"><i class="fa-solid fa-lock" aria-hidden="true"></i> Precio final y el porqué de cada descuento, al terminar.</p>
+              <p v-if="precal?.rango" class="quote__range"><span>Inversión aprox.</span><strong>{{ usdRange(precal.rango) }}</strong></p>
+              <p v-if="perView" class="quote__value">~{{ usd2(perView) }} por reproducción</p>
+              <p class="quote__sub"><i class="fa-solid fa-lock" aria-hidden="true"></i> Precio exacto en la reunión con Scarlett.</p>
             </div>
 
             <p class="plan__big">
@@ -2373,6 +2419,30 @@ $serif: 'Fraunces', Georgia, serif;
 
 .offer__legal { margin: 0; font-size: 0.75rem; color: rgba($lpb-crema, 0.55); a { color: $lpb-aqua; } }
 .final__next { margin: 1.25rem 0 0; font-size: 0.9rem; color: rgba($lpb-crema, 0.8); i { color: $lpb-aqua; margin-inline-end: 0.4rem; } }
+
+.budget {
+  &__range {
+    flex-basis: 100%;
+    display: flex; flex-direction: column; gap: 0.15rem;
+    margin: 0 0 0.4rem; padding: 0.9rem 1rem; border-radius: 1rem;
+    border: 1px solid rgba($lpb-aqua, 0.45); background: rgba($lpb-aqua, 0.07);
+    span { font-size: 0.78rem; color: rgba($lpb-crema, 0.7); }
+    strong { font-family: $serif; font-weight: 400; font-size: clamp(1.5rem, 5vw, 1.9rem); color: $lpb-crema; }
+    small { font-size: 0.8rem; color: rgba($lpb-crema, 0.75); b { color: $lpb-aqua; font-weight: 600; } }
+  }
+  &__honest { flex-basis: 100%; margin: 0.5rem 0 0; font-size: 0.78rem; color: rgba($lpb-crema, 0.6); }
+}
+.quote__range { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin: 0.6rem 0 0; span { font-size: 0.78rem; color: rgba($lpb-crema, 0.65); } strong { font-family: $serif; font-weight: 400; font-size: 1.25rem; } }
+.quote__value { margin: 0.1rem 0 0; font-size: 0.78rem; color: $lpb-aqua; text-align: end; }
+.sheet-top__range { margin: 0.35rem 0 0; font-size: 0.78rem; color: rgba($lpb-crema, 0.7); strong { color: $lpb-crema; } }
+.final__exact { margin: 0.75rem 0 0; font-size: 0.85rem; color: rgba($lpb-crema, 0.75); i { color: $lpb-aqua; margin-inline-end: 0.35rem; } }
+.booked {
+  display: flex; gap: 0.75rem; align-items: flex-start;
+  margin: 1.75rem 0 0; padding: 1.1rem 1.25rem; border-radius: 1.25rem;
+  background: rgba(#6ee7a8, 0.12); border: 1px solid rgba(#6ee7a8, 0.5); color: #dffbe9;
+  i { font-size: 1.4rem; color: #6ee7a8; margin-block-start: 0.1rem; }
+  strong { display: block; color: #fff; }
+}
 
 .book {
   margin-block-start: 1.75rem;
