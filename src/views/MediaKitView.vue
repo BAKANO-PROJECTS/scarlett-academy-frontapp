@@ -617,7 +617,7 @@ onBeforeUnmount(() => {
         <img class="mk__avatar" :src="scarlett('portrait', { w: 96, h: 96, crop: 'thumb', gravity: 'face', format: 'webp' })" alt="" width="36" height="36" />
         <span class="mk__id">
           <span class="mk__name">Scarlett Córdova<i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
-          <span class="mk__tag">Media kit 2026</span>
+          <span class="mk__tag"><span v-if="data" class="mk__dot" aria-hidden="true"></span>Media kit 2026</span>
         </span>
       </a>
       <p class="mk__reach"><strong>{{ c(followers + STATIC.tiktokFollowers) }}</strong> seguidores <span><i class="fa-brands fa-instagram" aria-hidden="true"></i> <i class="fa-brands fa-tiktok" aria-hidden="true"></i></span></p>
@@ -1189,13 +1189,27 @@ $serif: 'Fraunces', Georgia, serif;
   @media (max-width: 900px) { display: none; }
 }
 
-@media (max-width: 480px) {
-  .mk__name { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; }
-  .live { padding: 0.45rem; }
-  .live__txt { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-  .mk__cta { padding: 0.45rem 0.8rem; }
-  .mk__tag { display: none; }
-  .mk__avatar { inline-size: 1.9rem; block-size: 1.9rem; }
+.mk__dot {
+  display: none;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  margin-inline-end: 0.35rem;
+  border-radius: 50%;
+  background: #3ee08f;
+  vertical-align: 0.1em;
+}
+
+// Celular: avatar + nombre con "● Media kit 2026" debajo; el aviso "en vivo" vive ahí y no como pastilla aparte
+@media (max-width: 520px) {
+  .mk__bar { gap: 0.5rem; padding-block: 0.7rem; }
+  .mk__brand { gap: 0.55rem; }
+  .mk__avatar { inline-size: 2.1rem; block-size: 2.1rem; }
+  .mk__name { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; i { display: none; } }
+  .mk__tag { font-size: 0.56rem; letter-spacing: 0.16em; }
+  .mk__dot { display: inline-block; }
+  .mk__bar .live { display: none; }
+  .mk__cta { padding: 0.5rem 0.85rem; font-size: 0.78rem; }
+  .mk__pause { inline-size: 2.1rem; block-size: 2.1rem; padding: 0; justify-content: center; flex-shrink: 0; }
 }
 
 // Barra de progreso de lectura: solo decorativa, sin respaldo para navegadores sin scroll-driven animations
@@ -1274,7 +1288,7 @@ $serif: 'Fraunces', Georgia, serif;
 
   &:hover { color: $lpb-crema; }
 
-  @media (max-width: 480px) {
+  @media (max-width: 520px) {
     font-size: 0;
     gap: 0;
     i { font-size: 0.72rem; }
