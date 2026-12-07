@@ -85,9 +85,9 @@ function goColaborar(e: MouseEvent) {
     return land()
   }
   const head = document.querySelector<HTMLElement>('.mk__bar')?.offsetHeight ?? 64
-  const anchor = sec.querySelector<HTMLElement>('.eyebrow') ?? sec
+  const anchor = sec.querySelector<HTMLElement>('.offer__wrap') ?? sec
   // Destino en píxeles; +32 por el desplazamiento inicial de la animación de entrada
-  const y = Math.max(0, anchor.getBoundingClientRect().top + scrollY - head - 56)
+  const y = Math.max(0, anchor.getBoundingClientRect().top + scrollY - head - 48)
   const far = Math.abs(y - scrollY) > innerHeight * 3
   // Respaldo: si el viaje no llega (en iOS el navegador puede cortar la animación), salta directo
   const ensure = () => {
@@ -1051,9 +1051,17 @@ onBeforeUnmount(() => {
                 {{ offerState === 'sending' ? 'Preparando tu cotización…' : 'Ver mi cotización' }} <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
               </button>
             </div>
+
+            <!-- Celular: el panel queda abajo; esta barra muestra en vivo cómo suben las cifras mientras elige -->
+            <p v-if="step > 0" class="plan-mini" aria-hidden="true">
+              <span><strong>~{{ c(Math.round(shown.views)) }}</strong> reproducciones</span>
+              <span><strong>~{{ c(Math.round(shown.reach)) }}</strong> personas</span>
+              <span v-if="totalOff > 0.001" class="plan-mini__off">−{{ off(totalOff) }}</span>
+            </p>
           </form>
 
-          <aside class="plan" aria-labelledby="plan-title">
+          <aside class="plan-col" aria-labelledby="plan-title">
+          <div class="plan">
             <div class="plan__head">
               <p id="plan-title" class="eyebrow">Tu campaña con Scarlett</p>
               <span v-if="data" class="plan__live"><span class="dot" aria-hidden="true"></span>En vivo</span>
@@ -1093,12 +1101,6 @@ onBeforeUnmount(() => {
               </li>
             </ul>
 
-            <div v-if="actRate" class="meter">
-              <p><strong>{{ actRate.toFixed(1).replace('.', ',') }} %</strong> de las cuentas que la ven interactúa con ella</p>
-              <div class="meter__bar" aria-hidden="true"><span :style="{ inlineSize: `${Math.min(100, actRate * 4)}%` }"></span></div>
-            </div>
-            <p v-if="intent?.intent" class="plan__intent"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> {{ intent.intent }} comentarios en sus reels con marcas preguntan dónde comprar o el precio</p>
-
             <Transition name="case" mode="out-in">
               <a :key="realCase.r.code" class="case" :href="`https://www.instagram.com/reel/${realCase.r.code}/`" target="_blank" rel="noopener">
                 <img :src="reelSrc(realCase.r.code).cover" alt="" width="54" height="96" loading="lazy" />
@@ -1116,6 +1118,7 @@ onBeforeUnmount(() => {
 
 
             <p class="plan__note">Estimado con la mediana real de sus 12 reels para marcas{{ data ? ` (${ago})` : '' }}; TikTok 50 mil e historias 30 mil vistas, el piso de sus promedios.</p>
+          </div>
           </aside>
         </div>
 
@@ -2084,16 +2087,49 @@ $serif: 'Fraunces', Georgia, serif;
   input:focus-visible + .tile__box { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
 }
 
-.plan {
+.plan-col {
   flex: 1 1 20rem;
   max-inline-size: 27rem;
+  align-self: stretch;
+
+  @media (max-width: 760px) { max-inline-size: none; }
+}
+
+.plan-mini {
+  display: none;
+
+  @media (max-width: 760px) {
+    position: sticky;
+    inset-block-end: 0.75rem;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba($lpb-aqua, 0.45);
+    border-radius: 999px;
+    background: rgba($night, 0.88);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px -10px rgba(#000, 0.7);
+    font-size: 0.72rem;
+    color: rgba($lpb-crema, 0.7);
+
+    > span { display: inline-flex; align-items: baseline; gap: 0.3rem; white-space: nowrap; }
+    strong { font-family: $serif; font-weight: 400; font-size: 1.15rem; color: $lpb-crema; font-variant-numeric: tabular-nums; }
+  }
+
+  &__off { margin-inline-start: auto; padding: 0.15rem 0.5rem; border-radius: 999px; background: $lpb-aqua; color: $lpb-cafe; font-weight: 700; white-space: nowrap; }
+}
+
+.plan {
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
   padding: 1.3rem 1.4rem;
 
   // Sin scroll interno: se queda fijo al bajar solo en pantallas con alto suficiente para verlo entero
-  @media (min-width: 761px) and (min-height: 760px) {
+  @media (min-width: 761px) and (min-height: 640px) {
     position: sticky;
     inset-block-start: 5rem;
   }
