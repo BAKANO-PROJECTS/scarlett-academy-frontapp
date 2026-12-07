@@ -85,9 +85,19 @@ function goColaborar(e: MouseEvent) {
     return land()
   }
   const head = document.querySelector<HTMLElement>('.mk__bar')?.offsetHeight ?? 64
-  const far = Math.abs(sec.getBoundingClientRect().top) > innerHeight * 3
-  gsap.timeline({ onComplete: land })
-    .to(window, { duration: far ? 1.8 : 1.1, ease: 'power3.inOut', scrollTo: { y: sec.querySelector<HTMLElement>('.eyebrow') ?? sec, offsetY: head + 56, autoKill: true } })
+  const anchor = sec.querySelector<HTMLElement>('.eyebrow') ?? sec
+  // Destino en píxeles; +32 por el desplazamiento inicial de la animación de entrada
+  const y = Math.max(0, anchor.getBoundingClientRect().top + scrollY - head - 56)
+  const far = Math.abs(y - scrollY) > innerHeight * 3
+  // Respaldo: si el viaje no llega (en iOS el navegador puede cortar la animación), salta directo
+  const ensure = () => {
+    gsap.set(reveal, { y: 0, opacity: 1 })
+    if (Math.abs(scrollY - y) > 40) window.scrollTo({ top: y })
+    land()
+  }
+  // Sin autoKill: en celular lo dispara la barra del navegador y la animación se corta en el primer cuadro
+  gsap.timeline({ onComplete: ensure, onInterrupt: ensure })
+    .to(window, { duration: far ? 1.8 : 1.1, ease: 'power3.inOut', scrollTo: { y, autoKill: false } })
     .to(reveal, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }, '-=0.45')
 }
 let cardObserver: IntersectionObserver | null = null
