@@ -202,6 +202,7 @@ const audience = computed(() => {
 let scene: Awaited<ReturnType<typeof import('@/composables/mediaKitScene').createMediaKitScene>> | null = null
 let ctx: gsap.Context | null = null
 let tick = 0
+let progress: ScrollTrigger | null = null
 
 async function loadData() {
   try {
@@ -394,6 +395,15 @@ function closeSheet() {
   sheet.value = false
   document.documentElement.style.overflow = ''
 }
+// Cada paso empieza arriba: si no, el siguiente aparece a media altura y hay que subir a buscarlo
+watch(step, () => {
+  if (sheet.value) formEl.value?.scrollTo({ top: 0 })
+  else if (isMobile()) return
+  else {
+    const top = formEl.value?.getBoundingClientRect().top ?? 0
+    if (top < 0) formEl.value?.scrollIntoView({ block: 'start' })
+  }
+})
 const pick = ref<Record<string, string>>({})
 const labelOf = (name: keyof typeof ALL) => ALL[name].options.find((o) => o[0] === pick.value[name])?.[1]
 
@@ -604,6 +614,9 @@ async function sendOffer(e: SubmitEvent) {
     canBook.value = body.agendar === true
     offerState.value = 'done'
     closeSheet()
+    // El formulario desaparece y en su lugar queda la cotización: se muestra desde su inicio, sin saltos
+    await nextTick()
+    document.querySelector('.final')?.scrollIntoView({ block: 'start' })
   } catch (err) {
     offerState.value = 'error'
     offerError.value = err instanceof TypeError ? 'No hay conexión. Revisa tu internet e intenta de nuevo.' : (err as Error).message
@@ -622,11 +635,17 @@ onMounted(async () => {
   watchCards()
   tick = window.setInterval(() => { now.value = Date.now(); if (Date.now() % 600000 < 30000) loadData() }, 30000)
 
+  // Línea de avance: con ScrollTrigger y no con animation-timeline, que en Safari de iPhone se llenaba y volvía a cero
+  const bar = document.querySelector<HTMLElement>('.mk__progress')
+  progress = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (st) => bar?.style.setProperty('transform', `scaleX(${st.progress.toFixed(4)})`) })
+
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const gl = document.createElement('canvas').getContext('webgl2')
   if (reduce || !gl) { motion.value = false; return }
 
   const mobile = window.innerWidth < 768
+  // Con el dedo, encajar en cada reel se siente como si la página te subiera y bajara sola
+  const touch = matchMedia('(pointer: coarse)').matches
   const { createMediaKitScene } = await import('@/composables/mediaKitScene')
   try {
     scene = await createMediaKitScene({
@@ -667,7 +686,7 @@ onMounted(async () => {
         scrub: mobile ? 0.6 : 1,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        snap: {
+        snap: touch ? undefined : {
           // Solo encaja en los reels; el túnel se recorre libre
           snapTo: (v: number) => {
             const p = v * total
@@ -696,6 +715,7 @@ onBeforeUnmount(() => {
   window.clearInterval(tick)
   window.removeEventListener('resize', onResize)
   window.removeEventListener('message', onWidgetMessage)
+  progress?.kill()
   ctx?.revert()
   scene?.dispose()
 })
@@ -1334,16 +1354,6 @@ $serif: 'Fraunces', Georgia, serif;
   transform-origin: 0 50%;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    @keyframes mk-progress { to { transform: scaleX(1); } }
-
-    .mk__progress {
-      animation: mk-progress auto linear both;
-      animation-timeline: scroll(root);
-    }
-  }
-}
 
 .live {
   display: inline-flex;
@@ -2059,7 +2069,7 @@ $serif: 'Fraunces', Georgia, serif;
   margin-block-start: 2.5rem;
 }
 
-.offer__form { flex: 1 1 30rem; min-inline-size: 0; margin-block-start: 0; max-inline-size: none; }
+.offer__form { scroll-margin-block-start: 5.5rem; flex: 1 1 30rem; min-inline-size: 0; margin-block-start: 0; max-inline-size: none; }
 
 .offer__nav {
   display: flex;
@@ -2479,6 +2489,7 @@ $serif: 'Fraunces', Georgia, serif;
 .level__deal { color: $lpb-aqua !important; }
 
 .final {
+  scroll-margin-block-start: 5.5rem;
   margin-block-start: 2.5rem;
   max-inline-size: 52rem;
   padding: clamp(1.25rem, 4vw, 2.5rem);
