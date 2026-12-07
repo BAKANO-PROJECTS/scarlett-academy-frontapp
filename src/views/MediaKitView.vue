@@ -1033,7 +1033,7 @@ onBeforeUnmount(() => {
             <Transition name="case" mode="out-in">
               <p v-if="precal?.agendar" key="ok2" class="qual qual--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Tu propuesta califica para agendar directo con Scarlett</p>
               <ul v-else-if="precal?.pistas.length" key="tips2" class="qual qual--tip">
-                <li v-for="t in precal.pistas" :key="t"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> {{ t }}</li>
+                <li v-for="t in precal.pistas.slice(0, 1)" :key="t"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> {{ t }}</li>
               </ul>
             </Transition>
             </div>
@@ -1062,7 +1062,7 @@ onBeforeUnmount(() => {
             <Transition name="case" mode="out-in">
               <p v-if="precal?.agendar" key="ok" class="qual qual--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Tu propuesta califica para agendar directo con Scarlett</p>
               <ul v-else-if="precal?.pistas.length" key="tips" class="qual qual--tip">
-                <li v-for="t in precal.pistas" :key="t"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> {{ t }}</li>
+                <li v-for="t in precal.pistas.slice(0, 1)" :key="t"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> {{ t }}</li>
               </ul>
             </Transition>
             </div>
@@ -1074,9 +1074,9 @@ onBeforeUnmount(() => {
                 <li v-if="!quoteLines.length"><span>Aún no agregas piezas</span></li>
               </ul>
               <ul v-if="discounts.length" class="deals">
-                <li v-for="d in discounts" :key="d.key"><strong>−{{ off(d.pct) }}</strong><span><b>{{ d.title }}.</b> {{ d.why }}</span></li>
+                <li v-for="d in discounts" :key="d.key" :title="d.why"><strong>−{{ off(d.pct) }}</strong><span>{{ d.title }}</span></li>
               </ul>
-              <p class="quote__sub"><i class="fa-solid fa-lock" aria-hidden="true"></i> Ves el precio final, con su detalle, al terminar.</p>
+              <p class="quote__sub"><i class="fa-solid fa-lock" aria-hidden="true"></i> Precio final y el porqué de cada descuento, al terminar.</p>
             </div>
 
             <p class="plan__big">
@@ -1084,8 +1084,6 @@ onBeforeUnmount(() => {
               <span>reproducciones estimadas{{ qty.reel || qty.tiktok || qty.story ? '' : ' · agrega un reel, una historia o un video de TikTok para verlas' }}</span>
             </p>
             <p v-if="(qty.reel || qty.story) && qty.tiktok" class="plan__tt"><i class="fa-brands fa-instagram" aria-hidden="true"></i> ~{{ c(Math.round(shown.igViews)) }} en Instagram · <i class="fa-brands fa-tiktok" aria-hidden="true"></i> ~{{ c(Math.round(shown.ttViews)) }} en TikTok</p>
-            <p v-if="qty.tiktok" class="plan__tt">TikTok: entre 50 y 60 mil vistas por video en promedio, con {{ c(STATIC.tiktokFollowers) }} seguidores.</p>
-            <p v-if="qty.story" class="plan__tt">Historias: entre 30 y 50 mil vistas cada una.</p>
 
             <ul class="kpis">
               <li v-for="k in KPIS" :key="k.key" :class="{ 'is-focus': focus?.metric === k.key }">
@@ -1098,9 +1096,8 @@ onBeforeUnmount(() => {
             <div v-if="actRate" class="meter">
               <p><strong>{{ actRate.toFixed(1).replace('.', ',') }} %</strong> de las cuentas que la ven interactúa con ella</p>
               <div class="meter__bar" aria-hidden="true"><span :style="{ inlineSize: `${Math.min(100, actRate * 4)}%` }"></span></div>
-              <small>{{ c(data?.account28d.interactions) }} interacciones en los últimos 28 días · Instagram</small>
             </div>
-            <p v-if="intent?.intent" class="plan__intent"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> {{ intent.intent }} comentarios en sus reels con marcas preguntan dónde comprar, el precio o cuentan que ya compraron</p>
+            <p v-if="intent?.intent" class="plan__intent"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> {{ intent.intent }} comentarios en sus reels con marcas preguntan dónde comprar o el precio</p>
 
             <Transition name="case" mode="out-in">
               <a :key="realCase.r.code" class="case" :href="`https://www.instagram.com/reel/${realCase.r.code}/`" target="_blank" rel="noopener">
@@ -1118,7 +1115,7 @@ onBeforeUnmount(() => {
             </Transition>
 
 
-            <p class="plan__note">Tarifas de su media kit 2025. Instagram: mediana real de sus 12 reels para marcas; TikTok: 50 mil vistas por video e historias: 30 mil, el piso de sus promedios{{ data ? `, actualizada ${ago}` : '' }}. La propuesta final se ajusta a tu marca.</p>
+            <p class="plan__note">Estimado con la mediana real de sus 12 reels para marcas{{ data ? ` (${ago})` : '' }}; TikTok 50 mil e historias 30 mil vistas, el piso de sus promedios.</p>
           </aside>
         </div>
 
@@ -2090,15 +2087,16 @@ $serif: 'Fraunces', Georgia, serif;
 .plan {
   flex: 1 1 20rem;
   max-inline-size: 27rem;
-  position: sticky;
-  inset-block-start: 5.5rem;
-  max-block-size: calc(100dvh - 6.5rem);
-  overflow-y: auto;
-  scrollbar-width: thin;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  padding: 1.6rem;
+  gap: 0.8rem;
+  padding: 1.3rem 1.4rem;
+
+  // Sin scroll interno: se queda fijo al bajar solo en pantallas con alto suficiente para verlo entero
+  @media (min-width: 761px) and (min-height: 760px) {
+    position: sticky;
+    inset-block-start: 5rem;
+  }
   border: 1px solid rgba($lpb-aqua, 0.3);
   border-radius: 1.5rem;
   background:
@@ -2185,13 +2183,13 @@ $serif: 'Fraunces', Georgia, serif;
 
 .deals {
   list-style: none;
-  margin: 0.8rem 0 0;
+  margin: 0.6rem 0 0;
   padding: 0;
   display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
 
-  li { display: flex; gap: 0.6rem; font-size: 0.75rem; line-height: 1.45; color: rgba($lpb-crema, 0.7); }
+  li { display: flex; align-items: center; gap: 0.4rem; font-size: 0.74rem; line-height: 1.3; color: rgba($lpb-crema, 0.8); cursor: help; }
   strong { flex-shrink: 0; padding: 0.1rem 0.45rem; border-radius: 999px; background: $lpb-aqua; color: $lpb-cafe; font-size: 0.72rem; align-self: flex-start; }
   b { color: $lpb-crema; font-weight: 600; }
 }
@@ -2352,7 +2350,7 @@ $serif: 'Fraunces', Georgia, serif;
 .plan__tt { margin: -0.4rem 0 0; font-size: 0.78rem; color: rgba($lpb-crema, 0.75); i { margin-inline-end: 0.3rem; } }
 
 .quote {
-  padding: 1rem 1.1rem;
+  padding: 0.8rem 1rem;
   border-radius: 1rem;
   background: rgba($night, 0.45);
   border: 1px solid rgba($lpb-crema, 0.08);
@@ -2373,14 +2371,13 @@ $serif: 'Fraunces', Georgia, serif;
 
   &__lines {
     list-style: none;
-    margin: 0.7rem 0 0;
-    padding: 0.6rem 0 0;
-    border-block-start: 1px dashed rgba($lpb-crema, 0.15);
+    margin: 0.5rem 0 0;
+    padding: 0;
     display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+    flex-wrap: wrap;
+    gap: 0.35rem;
 
-    li { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.8rem; color: rgba($lpb-crema, 0.75); font-variant-numeric: tabular-nums; }
+    li { padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid rgba($lpb-crema, 0.14); font-size: 0.76rem; color: rgba($lpb-crema, 0.85); font-variant-numeric: tabular-nums; }
   }
 }
 
