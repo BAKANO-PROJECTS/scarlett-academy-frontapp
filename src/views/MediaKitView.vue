@@ -1171,7 +1171,7 @@ $serif: 'Fraunces', Georgia, serif;
   white-space: nowrap;
 
   strong { font-family: $serif; font-weight: 400; font-size: 1.05rem; color: $lpb-crema; margin-inline-end: 0.15rem; }
-  span { margin-inline-start: 0.3rem; color: $lpb-aqua; }
+  span { display: inline-flex; gap: 0.45rem; margin-inline-start: 0.45rem; color: $lpb-aqua; vertical-align: -0.05em; }
 
   @media (max-width: 900px) { display: none; }
 }
