@@ -1,0 +1,94 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Sección "Colaborar": bloque del formulario, botón de celular y enlaces finales.
+
+.offer {
+  scroll-margin-block-start: 4rem;
+
+  // El título recibe el foco al llegar con "Colaborar" (lectores de pantalla); sin anillo visible
+  h2:focus { outline: none; }
+
+  &__done {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-block-start: 2.5rem;
+    padding: 1.5rem;
+    max-inline-size: 46rem;
+    border: 1px solid rgba($lpb-aqua, 0.4);
+    border-radius: 1rem;
+    background: rgba($lpb-aqua, 0.08);
+
+    i { font-size: 1.6rem; color: $lpb-aqua; }
+    strong { font-family: $serif; font-weight: 400; font-size: 1.6rem; }
+    p { margin: 0.35rem 0 0; color: rgba($lpb-crema, 0.75); }
+  }
+
+  &__social { margin-block-start: 2.5rem; }
+}
+
+.offer__wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-start;
+  margin-block-start: 2.5rem;
+}
+
+.offer__ig { margin-block-start: 1.75rem; display: inline-flex; }
+
+.offer__start {
+  display: none;
+
+  @media (max-width: 760px) {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    inline-size: 100%;
+    padding: 1rem 1rem 1rem 1.2rem;
+    border: 1px solid rgba($lpb-aqua, 0.5);
+    border-radius: 1.2rem;
+    background: linear-gradient(135deg, rgba($lpb-aqua, 0.16), rgba($lpb-aqua, 0.04));
+    color: rgba($lpb-crema, 0.75);
+    font: inherit;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+
+    strong { display: block; font-family: $serif; font-weight: 400; font-size: 1.35rem; color: $lpb-crema; }
+  }
+
+  &-cta {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.9rem;
+    background: $lpb-aqua;
+    color: $lpb-cafe;
+    font-weight: 700;
+  }
+}
+
+// La animación de entrada deja transform en el bloque: con la hoja abierta se anula para que position: fixed tape la pantalla
+.offer__wrap:has(.is-sheet) { transform: none !important; opacity: 1 !important; }
+
+.offer__social { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 1rem; }
+
+.cta {
+  text-align: center;
+  padding-block-end: clamp(5rem, 12vw, 8rem);
+
+  h2 { margin-inline: auto; }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-block-start: 2rem;
+  }
+}
