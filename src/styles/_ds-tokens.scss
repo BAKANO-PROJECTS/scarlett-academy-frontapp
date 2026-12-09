@@ -1,0 +1,35 @@
+// Tokens del sistema de diseño: ritmo, radios, sombras, easing, breakpoints y tiempos.
+// Parcial de _designSystem.scss: solo variables, no emite CSS.
+
+// ── Ritmo vertical ───────────────────────────────────────────────────────────
+$sec-pad-y:       clamp(5rem, 11vw, 10.5rem);
+$sec-pad-y-tight: clamp(3.5rem, 7vw, 6rem);
+
+// ── Radios ───────────────────────────────────────────────────────────────────
+$r-sm:  8px;
+$r-md:  16px;
+$r-lg:  28px;
+$r-pill: 999px;
+
+// ── Sombras cálidas (no grises: la marca es cálida) ──────────────────────────
+$shadow-sm: 0 2px 12px rgba(109, 1, 1, 0.06);
+$shadow-md: 0 12px 40px rgba(109, 1, 1, 0.10);
+$shadow-lg: 0 32px 80px rgba(109, 1, 1, 0.16);
+
+// ── Easing ───────────────────────────────────────────────────────────────────
+$ease-out: cubic-bezier(0.2, 0.7, 0, 1);
+$ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+// ── Breakpoints ──────────────────────────────────────────────────────────────
+$bp-sm: 480px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+
+// ═════════════════════════════════════════════════════════════════════════════
+// MOVIMIENTO — una sola curva y unos pocos tiempos para que todo se sienta igual.
+// ═════════════════════════════════════════════════════════════════════════════
+$ease-soft: cubic-bezier(0.22, 1, 0.36, 1); // entra rápido y frena suave
+$ease-exit: cubic-bezier(0.4, 0, 1, 1);     // sale acelerando, sin rebote
+$dur-enter: 0.45s;
+$dur-exit:  0.25s;
