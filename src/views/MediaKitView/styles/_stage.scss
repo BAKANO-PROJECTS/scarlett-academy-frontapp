@@ -1,0 +1,202 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Escena 3D del inicio, tarjeta del reel activo y grilla sin animación.
+
+.stage {
+  position: relative;
+  block-size: 100svh;
+  overflow: hidden;
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+
+  &__intro {
+    --o: 1;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem;
+    opacity: var(--o);
+    transform: scale(calc(0.92 + var(--o) * 0.08));
+    pointer-events: none;
+    text-shadow: 0 2px 30px rgba($night, 0.9);
+    background: radial-gradient(ellipse 60% 45% at center, rgba($night, 0.78), rgba($night, 0));
+
+    h1 {
+      font-family: $serif;
+      font-weight: 400;
+      font-size: clamp(3.2rem, 13vw, 9rem);
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+  }
+
+  &__sub {
+    margin: 1.1rem 0 0;
+    color: rgba($lpb-crema, 0.75);
+    font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+  }
+
+  &__count {
+    margin: 0.5rem 0 0;
+    color: rgba($lpb-crema, 0.75);
+    strong { color: $lpb-aqua; font-weight: 700; }
+  }
+
+  &__hint {
+    position: absolute;
+    inset-block-end: 2rem;
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba($lpb-crema, 0.6);
+
+    i {
+      @media (prefers-reduced-motion: no-preference) {
+        animation: nudge 1.6s ease-in-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes nudge {
+  50% { translate: 0 4px; }
+}
+
+.reel {
+  --o: 0;
+  position: absolute;
+  inset-inline: clamp(1.25rem, 6vw, 5rem) auto;
+  inset-block-end: clamp(1.5rem, 12vh, 7rem);
+  max-inline-size: min(26rem, 44vw);
+  opacity: var(--o);
+  translate: 0 calc((1 - var(--o)) * 1.25rem);
+  pointer-events: none;
+  text-shadow: 0 2px 24px rgba($night, 0.95);
+
+  &__logos {
+    display: flex;
+    margin-block-end: 0.75rem;
+
+    img {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid $night;
+      box-shadow: 0 0 0 1px rgba($lpb-aqua, 0.5);
+      & + img { margin-inline-start: -0.65rem; }
+    }
+
+    @media (max-aspect-ratio: 1/1) { margin-block-end: 0.5rem; img { inline-size: 2.2rem; block-size: 2.2rem; } }
+  }
+
+  &__n {
+    margin: 0 0 0.6rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: $lpb-aqua;
+  }
+
+  &__brand {
+    font-family: $serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 5.5vw, 4.4rem);
+    line-height: 0.98;
+    margin: 0;
+  }
+
+  &__line {
+    margin: 0.75rem 0 0;
+    color: rgba($lpb-crema, 0.78);
+    line-height: 1.5;
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin: 1.1rem 0 0;
+
+    dt {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba($lpb-crema, 0.55);
+    }
+
+    dd {
+      margin: 0.15rem 0 0;
+      font-family: $serif;
+      font-size: 1.5rem;
+    }
+  }
+
+  &__link {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    margin-block-start: 1rem;
+    color: $lpb-aqua;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    pointer-events: auto;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  // En vertical el reel va arriba y el texto abajo, a lo ancho
+  @media (max-aspect-ratio: 1/1) {
+    inset-inline: 1.25rem;
+    inset-block-end: 1.25rem;
+    max-inline-size: none;
+
+    &__brand { font-size: clamp(1.9rem, 8.5vw, 2.8rem); }
+    &__line { font-size: 0.9rem; margin-block-start: 0.4rem; }
+    &__stats { margin-block-start: 0.6rem; dd { font-size: 1.2rem; } }
+    &__link { margin-block-start: 0.5rem; }
+  }
+}
+
+.still {
+  padding: 7rem clamp(1.25rem, 5vw, 4rem) 3rem;
+  text-align: center;
+
+  h1 {
+    font-family: $serif;
+    font-weight: 400;
+    font-size: clamp(2.8rem, 9vw, 6rem);
+    margin: 0;
+  }
+
+  &__grid {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem auto 0;
+    max-inline-size: 72rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+
+    li { flex: 0 1 calc((100% - 3rem) / 4); min-inline-size: 9.5rem; }
+    a { color: inherit; text-decoration: none; display: block; text-align: start; }
+    img { inline-size: 100%; block-size: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 0.75rem; }
+    strong { display: block; margin-block-start: 0.5rem; font-family: $serif; font-weight: 400; font-size: 1.15rem; }
+    span { font-size: 0.78rem; color: rgba($lpb-crema, 0.65); }
+  }
+}
