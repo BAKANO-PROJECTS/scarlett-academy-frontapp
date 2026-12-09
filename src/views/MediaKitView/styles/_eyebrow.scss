@@ -1,0 +1,12 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Antetítulo en mayúsculas, compartido por todas las piezas.
+
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: $lpb-aqua;
+  margin: 0 0 0.75rem;
+}
