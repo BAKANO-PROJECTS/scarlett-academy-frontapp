@@ -1,0 +1,18 @@
+// Campos de texto del formulario (datos básicos y la pregunta de lesiones).
+@use '@/styles/index.scss' as *;
+@use './tokens' as *;
+
+.field { display: flex; flex-direction: column; gap: .35rem; flex: 1 1 90px; min-width: 0;
+  label { font-size: .88rem; font-weight: 700; }
+  small { color: rgba($ink, .6); font-size: .8rem; }
+  input, textarea { font: inherit; font-size: max(1rem, 1em); padding: .7rem 1rem; min-height: 50px; width: 100%; box-sizing: border-box;
+    border: 1.5px solid $lpb-taupe; border-radius: 16px; background: $lpb-white; color: $ink;
+    &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; }
+    &:user-invalid { border-color: $alert-error; } }
+  textarea { resize: vertical; }
+}
+.field-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.field--wide { flex-basis: 220px; }
+.field__note { font-weight: 500; color: rgba($ink, .55); }
+.field small.is-ok { color: #2f7a3a; font-weight: 600; }
+.field small.is-bad { color: $alert-error; font-weight: 600; }
