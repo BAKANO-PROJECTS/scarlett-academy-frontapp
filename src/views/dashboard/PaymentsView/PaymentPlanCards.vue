@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import PlanCompare from './PaymentPlanCards/PlanCompare.vue'
+import PlanMethods from './PaymentPlanCards/PlanMethods.vue'
+
 defineProps<{
   loading: boolean
   /** Precio vigente en dólares. */
@@ -33,40 +36,9 @@ const emit = defineEmits<{
           Acceso completo durante {{ accessMonths }} meses desde que se aprueba tu pago.
         </p>
 
-        <div v-if="isPresale" class="plan__compare">
-          <div class="plan__compare-row">
-            <span class="plan__compare-label">Valor regular</span>
-            <span class="plan__compare-old">USD {{ regularPrice }}</span>
-          </div>
-          <div class="plan__compare-row">
-            <span class="plan__compare-label">Precio preventa</span>
-            <span class="plan__compare-new">USD {{ price }}</span>
-          </div>
-          <div class="plan__compare-divider" />
-          <div class="plan__compare-row plan__compare-row--total">
-            <span class="plan__compare-label">Ahorras</span>
-            <span class="plan__compare-save">USD {{ regularPrice - price }}</span>
-          </div>
-        </div>
+        <PlanCompare v-if="isPresale" :price="price" :regular-price="regularPrice" />
 
-        <div class="plan__methods">
-          <button class="plan__method plan__method--card" :disabled="loading" @click="emit('pay')">
-            <i class="fa-regular fa-credit-card" />
-            <div class="plan__method-body">
-              <span class="plan__method-title">
-                {{ loading ? 'Preparando…' : 'Pago con tarjeta' }}
-              </span>
-              <span class="plan__method-hint">Acceso inmediato</span>
-            </div>
-          </button>
-          <button class="plan__method" :disabled="loading" @click="emit('open-transfer')">
-            <i class="fa-solid fa-building-columns" />
-            <div class="plan__method-body">
-              <span class="plan__method-title">Transferencia bancaria</span>
-              <span class="plan__method-hint">Te guiamos por WhatsApp</span>
-            </div>
-          </button>
-        </div>
+        <PlanMethods :loading="loading" @pay="emit('pay')" @open-transfer="emit('open-transfer')" />
       </div>
     </div>
   </section>
@@ -246,121 +218,6 @@ const emit = defineEmits<{
 .plan__deal-arrow {
   color: $lpb-muted;
   font-size: 1rem;
-}
-
-/* ── Price comparison ── */
-.plan__compare {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.85rem 1rem;
-  background: $lpb-cream;
-  border-radius: 0.75rem;
-}
-
-.plan__compare-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  &--total { padding-top: 0.35rem; }
-}
-
-.plan__compare-label {
-  font-family: $font-sans;
-  font-size: 0.8rem;
-  color: $lpb-graphite;
-}
-
-.plan__compare-old {
-  font-family: $font-sans;
-  font-size: 0.85rem;
-  color: $lpb-muted;
-  text-decoration: line-through;
-}
-
-.plan__compare-new {
-  font-family: $font-mono;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: $lpb-green-deep;
-}
-
-.plan__compare-divider {
-  height: 1px;
-  background: var(--border);
-  margin: 0.15rem 0;
-}
-
-.plan__compare-save {
-  font-family: $font-mono;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: $lpb-green-deep;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-/* ── Payment methods ── */
-.plan__methods {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.plan__method {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.9rem 1rem;
-  border-radius: 0.75rem;
-  font-family: $font-sans;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-
-  i { font-size: 1.1rem; flex-shrink: 0; }
-
-  &--card {
-    background: $lpb-green-deep;
-    border: none;
-    color: $lpb-white;
-
-    &:hover:not(:disabled) { background: $lpb-vino-light; }
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
-  }
-
-  &--whatsapp {
-    background: #128C7E;
-    border: none;
-    color: $lpb-white;
-
-    &:hover:not(:disabled) { background: #0e6b5f; }
-  }
-}
-
-.plan__method-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.05rem;
-  text-align: left;
-}
-
-.plan__method-title {
-  font-family: $font-mono;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: $lpb-white;
-}
-
-.plan__method-hint {
-  font-family: $font-sans;
-  font-size: 0.75rem;
-  color: rgba($lpb-white, 0.85);
-  font-weight: 500;
 }
 
 /* ── Shared values ── */
