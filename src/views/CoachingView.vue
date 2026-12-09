@@ -59,6 +59,10 @@ const phonePreview = computed(() => {
   return 'Con o sin el 0 inicial, o con el código del país: lo ordenamos por ti.'
 })
 watch(country, (c) => { basics.country = c.name }, { immediate: true })
+/** El selector completo solo aparece con «Otro país» o si su país no está en las banderas. */
+const otherCountry = ref(false)
+const isQuickCountry = computed(() => QUICK_COUNTRIES.some((c) => c.code === countryCode.value))
+const showCountrySelect = computed(() => otherCountry.value || !isQuickCountry.value)
 
 /** Si pega un número con +código de otro país, se elige ese país solo. */
 function onPhoneInput() {
@@ -319,9 +323,9 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
     <section id="formulario" ref="formSection" class="intake section" :class="{ 'intake--focus': started }" aria-labelledby="intake-title">
       <button v-if="started && step === 0 && !resumed" type="button" class="intake__exit" @click="exitFlow">← Ver los planes</button>
       <div class="intake__card">
-        <div v-if="step >= 1 && step <= TOTAL" class="intake__progress">
-          <label for="intake-progress">Pregunta {{ step }} de {{ TOTAL }}</label>
-          <progress id="intake-progress" :max="TOTAL" :value="step" />
+        <div v-if="step <= TOTAL" class="intake__progress">
+          <label for="intake-progress">Paso {{ step + 1 }} de {{ TOTAL + 1 }}<span v-if="step === 0"> · menos de 2 minutos</span></label>
+          <progress id="intake-progress" :max="TOTAL + 1" :value="step + 1" />
         </div>
 
         <Transition name="insight" mode="out-in">
@@ -339,11 +343,18 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             <label for="website">No llenar</label>
             <input id="website" v-model="website" name="website" tabindex="-1" autocomplete="off" />
           </div>
+          <div class="grid">
           <div class="field">
             <label for="f-name">Nombre completo</label>
             <input id="f-name" v-model.trim="basics.name" name="name" autocomplete="name" required maxlength="120" enterkeyhint="next" />
           </div>
-          <div class="field-row">
+          <div class="field">
+            <label for="f-email">Correo</label>
+            <input id="f-email" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" aria-describedby="f-email-hint" @blur="onEmailBlur" @input="emailHint = null" />
+            <p v-if="emailHint" class="email-hint" role="status">¿Quisiste decir <strong>{{ emailHint }}</strong>? <button type="button" @click="useEmailHint">Usar este</button></p>
+            <small id="f-email-hint">Aquí te llega tu acceso.</small>
+          </div>
+          <div class="field-row span-2">
             <div class="field">
               <label for="f-age">Edad</label>
               <input id="f-age" v-model.number="basics.age" name="age" type="text" inputmode="numeric" pattern="\d{2}" required enterkeyhint="next" />
@@ -357,14 +368,17 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
               <input id="f-weight" v-model.number="basics.weightKg" name="weight" type="text" inputmode="decimal" pattern="\d{2,3}([.,]\d)?" required enterkeyhint="next" />
             </div>
           </div>
-          <div class="field">
+          <div class="field span-2">
               <label for="f-country">País</label>
               <div class="flags" role="group" aria-label="Países más elegidos">
-                <button v-for="c in QUICK_COUNTRIES" :key="c.code" type="button" class="flags__btn" :class="{ 'is-on': countryCode === c.code }" :aria-pressed="countryCode === c.code" @click="countryCode = c.code">
+                <button v-for="c in QUICK_COUNTRIES" :key="c.code" type="button" class="flags__btn" :class="{ 'is-on': countryCode === c.code && !otherCountry }" :aria-pressed="countryCode === c.code && !otherCountry" @click="countryCode = c.code; otherCountry = false">
                   <span class="flags__flag" aria-hidden="true">{{ c.flag }}</span><span>{{ c.name }}</span>
                 </button>
+                <button type="button" class="flags__btn" :class="{ 'is-on': showCountrySelect }" :aria-pressed="showCountrySelect" @click="otherCountry = true">
+                  <span class="flags__flag" aria-hidden="true">🌎</span><span>{{ showCountrySelect && !isQuickCountry ? country.name : 'Otro país' }}</span>
+                </button>
               </div>
-              <select id="f-country" v-model="countryCode" class="country" name="country" autocomplete="country" required>
+              <select v-show="showCountrySelect" id="f-country" v-model="countryCode" class="country" name="country" autocomplete="country" required>
                 <button type="button" class="country__button"><selectedcontent></selectedcontent></button>
                 <option v-for="c in COUNTRIES" :key="c.code" :value="c.code" class="country__option">
                   <span class="country__flag" aria-hidden="true">{{ c.flag }}</span>
@@ -387,11 +401,6 @@ const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
             </div>
             <small id="f-whatsapp-hint" :class="{ 'is-ok': phoneE164, 'is-bad': phoneTouched && phoneRaw && !phoneE164 }" aria-live="polite">{{ phonePreview }}</small>
           </div>
-          <div class="field">
-            <label for="f-email">Correo</label>
-            <input id="f-email" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" aria-describedby="f-email-hint" @blur="onEmailBlur" @input="emailHint = null" />
-            <p v-if="emailHint" class="email-hint" role="status">¿Quisiste decir <strong>{{ emailHint }}</strong>? <button type="button" @click="useEmailHint">Usar este</button></p>
-            <small id="f-email-hint">Aquí te llega tu acceso cuando se confirme el pago.</small>
           </div>
           <div class="intake__actions">
             <button type="submit" class="solid-link">Siguiente <span aria-hidden="true">→</span></button>
@@ -593,7 +602,7 @@ $display: 'Montserrat', $font-sans;
   scroll-margin-top: var(--header-h);
   &__card { max-width: 680px; margin-inline: auto; background: $paper; color: $ink; border-radius: 28px; padding: 1.75rem 1.25rem 2rem; }
   &__form { display: flex; flex-direction: column; gap: 1.15rem;
-    h2 { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; font-size: clamp(1.9rem, 7vw, 2.6rem); line-height: 1; outline: none; } }
+    h2 { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; font-size: clamp(1.7rem, 5vw, 2.2rem); line-height: 1; outline: none; } }
   &__progress { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.25rem; font-family: $display; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: $orange;
     progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: $cream; accent-color: $orange;
       &::-webkit-progress-bar { background: $cream; } &::-webkit-progress-value { background: $orange; border-radius: 999px; transition: width .3s; } &::-moz-progress-bar { background: $orange; } } }
@@ -607,7 +616,7 @@ $display: 'Montserrat', $font-sans;
 .field { display: flex; flex-direction: column; gap: .35rem; flex: 1 1 90px; min-width: 0;
   label { font-size: .88rem; font-weight: 700; }
   small { color: rgba($ink, .6); font-size: .8rem; }
-  input, textarea { font: inherit; font-size: max(1rem, 1em); padding: .85rem 1rem; min-height: 54px; width: 100%; box-sizing: border-box;
+  input, textarea { font: inherit; font-size: max(1rem, 1em); padding: .7rem 1rem; min-height: 50px; width: 100%; box-sizing: border-box;
     border: 1.5px solid $lpb-taupe; border-radius: 16px; background: $lpb-white; color: $ink;
     &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; }
     &:user-invalid { border-color: $alert-error; } }
@@ -619,12 +628,14 @@ $display: 'Montserrat', $font-sans;
 .field small.is-ok { color: #2f7a3a; font-weight: 600; }
 .field small.is-bad { color: $alert-error; font-weight: 600; }
 .flags { display: flex; gap: .5rem; overflow-x: auto; padding: .15rem .1rem .5rem; scrollbar-width: none; &::-webkit-scrollbar { display: none; }
-  &__btn { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .2rem; min-width: 76px; min-height: 76px; padding: .55rem .5rem; border-radius: 18px;
-    background: $cream; border: 2px solid transparent; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 700; color: $ink; transition: transform .15s, border-color .15s, background .15s;
+  &__btn { flex: 0 0 auto; display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .85rem .4rem .6rem; border-radius: 999px;
+    background: $cream; border: 2px solid transparent; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 700; color: $ink; white-space: nowrap; transition: transform .15s, border-color .15s, background .15s;
     &:hover { transform: translateY(-2px); border-color: rgba($orange, .4); }
     &.is-on { background: $ink; color: $paper; border-color: $ink; box-shadow: 0 10px 22px -12px rgba($ink, .8); }
     &:focus-visible { outline: 3px solid rgba($orange, .5); outline-offset: 2px; } }
-  &__flag { font-size: 1.9rem; line-height: 1; } }
+  &__flag { font-size: 1.3rem; line-height: 1; } }
+.grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.flags + .country { margin-top: .25rem; }
 @media (prefers-reduced-motion: reduce) { .flags__btn { transition: none; } }
 /* Selector de país: <select> personalizable nativo; en Firefox queda el selector del sistema. */
 .country { width: 100%; min-height: 58px; border: 1.5px solid $lpb-taupe; border-radius: 16px; background: $lpb-white; color: $ink;
@@ -699,9 +710,9 @@ input:checked + .option { background: $ink; border-color: $ink; color: $paper; e
 .option__presale { display: block; font-size: .75rem; font-weight: 600; color: $orange; margin-top: .15rem; }
 input:checked + .option .option__presale { color: $lime; }
 
-.insight { display: flex; gap: .85rem; align-items: flex-start; background: $ink; color: $paper; border-radius: 20px; padding: 1rem 1.1rem; margin-bottom: 1.25rem;
-  p { margin: 0; font-size: .9rem; line-height: 1.55; color: rgba($paper, .85); } strong { color: $lime; font-weight: 700; }
-  &__icon { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: rgba($lime, .15); color: $lime; font-size: .95rem; } }
+.insight { display: flex; gap: .7rem; align-items: flex-start; background: rgba($lime, .16); color: $ink; border-radius: 16px; padding: .7rem .9rem; margin-bottom: 1rem;
+  p { margin: 0; font-size: .85rem; line-height: 1.5; color: rgba($ink, .78); } strong { color: $ink; font-weight: 700; }
+  &__icon { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: $ink; color: $lime; font-size: .8rem; } }
 .step-enter-active { transition: opacity .35s ease, transform .45s $ease-soft; }
 .step-leave-active { transition: opacity .16s ease, transform .16s $ease-exit; }
 .step-enter-from { opacity: 0; transform: translateY(12px); }
@@ -741,7 +752,11 @@ input:disabled + .option { opacity: .55; cursor: not-allowed; &:hover { border-c
 
 @media (min-width: 760px) {
   .plans__list { flex-direction: row; align-items: stretch; > * { flex: 1 1 0; } }
-  .intake__card { padding: 2.75rem; }
+  .intake__card { padding: 2.25rem 2.5rem; max-width: 780px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+  .span-2 { grid-column: 1 / -1; }
+  .flags { flex-wrap: wrap; overflow: visible; }
+  .intake__exit { max-width: 780px; }
   .intake__actions > .solid-link { flex: 0 0 auto; }
 }
 @media (min-width: 1000px) {
