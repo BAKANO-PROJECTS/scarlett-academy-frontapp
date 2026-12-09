@@ -1,0 +1,18 @@
+// Base de cada sección de /asesorias: el texto dentro de .coaching (vive en la vista)
+// y los titulares. Va en cada componente porque los estilos scoped no bajan a los hijos.
+@use '@/styles/index.scss' as *;
+@use './tokens' as *;
+
+.coaching {
+  p { line-height: 1.6; margin: 0; }
+  h3 { margin: 0; }
+}
+.section { width: min(1200px, 100% - 32px); margin-inline: auto; padding-block: clamp(3.5rem, 9vw, 6.5rem); }
+
+.kicker { font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: $lime; }
+.display {
+  font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
+  font-size: clamp(2.9rem, 12vw, 5.6rem); text-wrap: balance;
+  span { @include aurora-text; }
+}
+.display--md { font-size: clamp(2.3rem, 9vw, 4.2rem); }
