@@ -1,0 +1,74 @@
+import type { RouteLocationNormalized } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from './meta'
+
+// Secciones con contenido de ejemplo: no se muestran hasta tener contenido real.
+const PLACEHOLDER_ROUTES = new Set(['courses', 'course-detail', 'lesson', 'live-classes', 'schedule', 'recipes', 'achievements'])
+
+export function accessGuard(to: RouteLocationNormalized) {
+  if (PLACEHOLDER_ROUTES.has(String(to.name))) return { name: 'dashboard' }
+  const userStore = useUserStore()
+  if (to.meta.requiresAuth && !userStore.isAuthenticated) {
+    return { name: 'login' }
+  }
+  if (to.meta.requiresAdmin && userStore.role !== 'admin') {
+    return { name: 'no-permission' }
+  }
+
+  // Sin acceso activo se queda en "Mi asesoría", que le explica cómo empezar.
+  // (Antes iba a Pagos, que muestra el reto viejo de $87.)
+
+  const publicAuthRoutes = ['login', 'register', 'forgot-password', 'reset-password']
+  if (publicAuthRoutes.includes(String(to.name)) && userStore.isAuthenticated) {
+    return userStore.role === 'admin' ? { name: 'admin-coaching' } : { name: 'dashboard' }
+  }
+}
+
+// ── SEO dinámico por ruta ──────────────────────────────────────────────────────
+const setMeta = (name: string, content: string) => {
+  let el = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
+  if (!el) {
+    el = document.createElement('meta')
+    el.name = name
+    document.head.appendChild(el)
+  }
+  el.content = content
+}
+
+const setOgMeta = (property: string, content: string) => {
+  let el = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`)
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute('property', property)
+    document.head.appendChild(el)
+  }
+  el.content = content
+}
+
+const setCanonical = (href: string) => {
+  let el = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (!el) {
+    el = document.createElement('link')
+    el.rel = 'canonical'
+    document.head.appendChild(el)
+  }
+  el.href = href
+}
+
+export function seoAfterEach(to: RouteLocationNormalized) {
+  const meta = to.meta
+  // metodosk.ec sigue apuntando a este frontend: normaliza cualquier copy
+  // heredado al dominio desde el que se sirve realmente la página.
+  const rebrand = (value: string) =>
+    value.replaceAll('metodosk.ec', new URL(SITE).hostname)
+  document.title = rebrand(meta.title ?? BRAND_TITLE)
+  setMeta('description', rebrand(meta.description ?? BRAND_DESC))
+  setOgMeta('og:title', rebrand(meta.ogTitle ?? meta.title ?? BRAND_TITLE))
+  setOgMeta('og:description', rebrand(meta.ogDescription ?? meta.description ?? BRAND_DESC))
+  setOgMeta('og:url', meta.ogUrl ?? SITE)
+  setOgMeta('og:image', meta.ogImage ?? OG_IMAGE)
+  setOgMeta('twitter:title', meta.ogTitle ?? meta.title ?? BRAND_TITLE)
+  setOgMeta('twitter:description', meta.ogDescription ?? meta.description ?? BRAND_DESC)
+  setOgMeta('twitter:image', meta.ogImage ?? OG_IMAGE)
+  setCanonical(meta.canonical ?? SITE)
+}
