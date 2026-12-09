@@ -192,6 +192,7 @@ const isCurrentUser = computed(() => (id: string) => id === userStore.id)
 @use '@/styles/admin-shared.scss';
 
 @use './_users-table.scss';
+@use './_users-table-states.scss';
 
 .fade-enter-active,
 .fade-leave-active {
