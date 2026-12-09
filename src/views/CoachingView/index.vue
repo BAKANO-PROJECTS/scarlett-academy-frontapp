@@ -12,11 +12,11 @@ import StepQuestions from './components/StepQuestions.vue'
 import StepPlan from './components/StepPlan.vue'
 import { TOTAL, provideCoachingIntake } from './useCoachingIntake'
 
-const { started, step, resumed, setFormSection, exitFlow, focusStep } = provideCoachingIntake()
+const { started, leaving, step, resumed, setFormSection, exitFlow, focusStep } = provideCoachingIntake()
 </script>
 
 <template>
-  <div class="coaching">
+  <div class="coaching" :class="{ 'coaching--leaving': leaving }">
     <CoachingHero v-if="!started" />
     <CoachingPlans v-if="!started" />
 
@@ -56,6 +56,13 @@ const { started, step, resumed, setFormSection, exitFlow, focusStep } = provideC
   background: $ink; color: $paper; font-family: $font-sans; padding-top: var(--header-h);
   p { line-height: 1.6; margin: 0; }
 }
+/* Al empezar: lo de arriba se desvanece y el formulario entra subiendo, sin saltos. */
+.coaching > :deep(*:not(.intake)) { transition: opacity .24s ease, transform .24s ease; }
+.coaching--leaving > :deep(*:not(.intake)) { opacity: 0; transform: translateY(-8px); }
+.intake--focus .intake__card { animation: intake-in .55s cubic-bezier(.16, 1, .3, 1) both; }
+.intake--focus .intake__exit { animation: intake-in .55s cubic-bezier(.16, 1, .3, 1) .05s both; }
+@keyframes intake-in { from { opacity: 0; transform: translateY(28px) scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .intake--focus .intake__card, .intake--focus .intake__exit { animation: none; } }
 .section { width: min(1200px, 100% - 32px); margin-inline: auto; padding-block: clamp(3.5rem, 9vw, 6.5rem); }
 
 /* Formulario */
