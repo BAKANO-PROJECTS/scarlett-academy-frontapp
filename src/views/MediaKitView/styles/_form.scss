@@ -1,0 +1,211 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Formulario por pasos: estructura, pasos, opciones y hoja de celular.
+
+.offer {
+  &__form {
+    margin-block-start: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-inline-size: 46rem;
+  }
+
+  &__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+
+    .field { flex: 1 1 18rem; }
+  }
+
+  &__trap {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  &__error {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: rgba(#ff6b6b, 0.12);
+    color: #ffb4b4;
+  }
+}
+
+.offer__form { scroll-margin-block-start: 5.5rem; flex: 1 1 30rem; min-inline-size: 0; margin-block-start: 0; max-inline-size: none; }
+
+.offer__nav {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+
+  .ghost { background: none; font: inherit; font-weight: 600; cursor: pointer; margin-inline-end: auto; }
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 0.5rem 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: rgba($lpb-crema, 0.45);
+
+  li { display: flex; align-items: center; gap: 0.45rem; transition: color $dur-enter $ease-soft; }
+
+  span {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .is-on { color: $lpb-crema; font-weight: 600; span { background: $lpb-aqua; border-color: $lpb-aqua; color: $lpb-cafe; } }
+  .is-done { color: $lpb-aqua; }
+
+  &__bar {
+    block-size: 3px;
+    margin-block-start: -0.75rem;
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.1);
+    overflow: hidden;
+
+    span {
+      display: block;
+      block-size: 100%;
+      background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste);
+      transition: inline-size 0.5s $ease-soft;
+    }
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: step-in 0.45s $ease-soft;
+  }
+}
+
+@keyframes step-in {
+  from { opacity: 0; translate: 1.25rem 0; }
+}
+
+.tiles {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  legend { padding: 0; margin-block-end: 1rem; font-family: $serif; font-size: clamp(1.4rem, 3.5vw, 1.9rem); }
+}
+
+.tile {
+  position: relative;
+  flex: 1 1 10.5rem;
+  cursor: pointer;
+
+  input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+
+  &__box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    block-size: 100%;
+    padding: 1.1rem 1.1rem 1.2rem;
+    border: 1px solid rgba($lpb-crema, 0.16);
+    border-radius: 1rem;
+    background: rgba($lpb-crema, 0.03);
+    transition: border-color $dur-enter $ease-soft, background-color $dur-enter $ease-soft, translate $dur-enter $ease-soft;
+
+    i { font-size: 1.25rem; color: $lpb-aqua; margin-block-end: 0.4rem; }
+    strong { font-size: 0.98rem; }
+    small { font-size: 0.8rem; color: rgba($lpb-crema, 0.55); }
+  }
+
+  &:hover .tile__box { border-color: rgba($lpb-aqua, 0.6); translate: 0 -2px; }
+  input:checked + .tile__box { border-color: $lpb-aqua; background: rgba($lpb-aqua, 0.14); box-shadow: inset 0 0 0 1px $lpb-aqua; }
+  input:focus-visible + .tile__box { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
+}
+
+// En celular el formulario solo se ve dentro de la hoja
+@media (max-width: 760px) {
+  .offer__form:not(.is-sheet) { display: none; }
+}
+
+.offer__form.is-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  margin: 0;
+  padding: 0 1.1rem;
+  gap: 1.4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: $night;
+
+  .offer__nav {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-block-start: auto;
+    margin-inline: -1.1rem;
+    padding: 0.8rem 1.1rem max(0.8rem, env(safe-area-inset-bottom));
+    background: rgba($night, 0.96);
+    border-block-start: 1px solid rgba($lpb-crema, 0.1);
+
+    .ghost { margin: 0; padding: 0.85rem 1.1rem; border-radius: 999px; border: 1px solid rgba($lpb-crema, 0.5); color: $lpb-crema; font-weight: 600; }
+    .pill { flex: 1; justify-content: center; padding: 0.9rem 1rem; border-radius: 999px; font-size: 1rem; font-weight: 700; }
+  }
+}
+
+.sheet-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  margin-inline: -1.1rem;
+  padding: max(0.8rem, env(safe-area-inset-top)) 1.1rem 0.9rem;
+  background: rgba($night, 0.96);
+  border-block-end: 1px solid rgba($lpb-aqua, 0.25);
+
+  &__row { display: flex; align-items: center; justify-content: space-between; .eyebrow { margin: 0; } }
+
+  &__close {
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid rgba($lpb-crema, 0.3);
+    background: none;
+    color: $lpb-crema;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  &__nums {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.2rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.7rem;
+    color: rgba($lpb-crema, 0.6);
+
+    > span { display: flex; flex-direction: column; }
+    strong { font-family: $serif; font-weight: 400; font-size: 1.9rem; line-height: 1; color: $lpb-crema; font-variant-numeric: tabular-nums; }
+  }
+
+  &__off { margin-inline-start: auto; align-self: center; padding: 0.25rem 0.6rem; border-radius: 999px; background: $lpb-aqua; color: $lpb-cafe; font-size: 0.8rem; font-weight: 700; }
+}
