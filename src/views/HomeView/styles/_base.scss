@@ -1,0 +1,22 @@
+// Base de cada sección: texto dentro de .home (vive en la vista), contenedores y titulares.
+// Va en cada componente porque los estilos scoped no bajan a los hijos.
+@use '@/styles/index.scss' as *;
+@use './tokens' as *;
+
+.home {
+  p { line-height: 1.6; margin: 0; }
+  h3 { margin: 0; }
+}
+
+.wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
+.wrap--narrow { width: min(820px, 100% - 32px); }
+
+.kicker { font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: rgba($paper, .75); }
+.kicker--lime { color: $lime; }
+
+.display {
+  font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0;
+  font-size: clamp(3rem, 12.5vw, 6rem); text-wrap: balance;
+  span { @include aurora-text; }
+}
+.display--md { font-size: clamp(2.3rem, 9vw, 4.4rem); margin-bottom: 2rem; }
