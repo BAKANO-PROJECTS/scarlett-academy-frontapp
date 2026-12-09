@@ -94,7 +94,7 @@ function createIntake() {
       if (saved?.countryCode) countryCode.value = saved.countryCode
       if (saved?.phoneRaw) phoneRaw.value = saved.phoneRaw
     } catch { /* sin almacenamiento: se empieza en blanco */ }
-    if (route.query.empezar) startWith()
+    if (route.query.empezar) startWith(undefined, true)
     // Sesión guardada: si ya envió el formulario y se fue antes de pagar, vuelve a "Tu plan".
     if (!route.query.f) {
       try {
@@ -141,10 +141,28 @@ function createIntake() {
     stepHeading.value?.focus({ preventScroll: true })
   }
 
-  function startWith(id?: PlanId) {
+  /** Mientras el hero y los planes se desvanecen, antes de mostrar el formulario. */
+  const leaving = ref(false)
+
+  /**
+   * Abre el formulario sin saltos: primero se desvanece lo de arriba, después
+   * el formulario entra ya arriba de la pantalla. Antes el hero desaparecía de
+   * golpe, la página se encogía y además hacía scroll: se sentía brusco.
+   * `instant` (llegó con ?empezar=1): no hay nada que desvanecer.
+   */
+  async function startWith(id?: PlanId, instant = false) {
     if (id && available.value[id]) plan.value = id
+    if (flowOpen.value || leaving.value) return goTo(step.value)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!instant && !reduced) {
+      leaving.value = true
+      await new Promise((r) => setTimeout(r, 240))
+    }
     flowOpen.value = true
-    goTo(step.value)
+    leaving.value = false
+    await nextTick()
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    stepHeading.value?.focus({ preventScroll: true })
   }
 
   /** El paso 0 valida el teléfono antes de llamar aquí (ver StepBasics). */
@@ -225,7 +243,7 @@ function createIntake() {
     flowOpen, acceptedTerms, acceptedRecurring, resumed, coupon, basics, answers, website,
     countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint,
     step, intakeId, suggestedPlan, plan, box, sending, error, stepHeading, formSection, setHeading, setFormSection,
-    questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, suggestedUnavailable,
+    questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving, suggestedUnavailable,
     exitFlow, focusStep, goTo, startWith, onStepSubmit, preparePayment,
   }
 }
