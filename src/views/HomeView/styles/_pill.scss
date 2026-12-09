@@ -1,0 +1,20 @@
+// Botones de píldora y enlace de texto.
+@use '@/styles/index.scss' as *;
+@use './tokens' as *;
+
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
+  min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px;
+  background: $lpb-aqua; color: $ink; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  box-shadow: 0 14px 34px -14px rgba($lpb-aqua, .55);
+  transition: transform .2s ease, background .2s ease;
+  &:hover { background: $lpb-white; transform: translateY(-2px); }
+  &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; }
+}
+.pill--wine { background: $orange; color: $lpb-white; box-shadow: 0 14px 34px -14px rgba($orange, .7); &:hover { background: $lpb-vino-light; } &:focus-visible { outline-color: $orange; } }
+.pill--ghost { background: transparent; color: $paper; box-shadow: inset 0 0 0 1.5px rgba($paper, .5); &:hover { background: rgba($paper, .08); } }
+.pill--dark { background: $ink; color: $paper; box-shadow: none; &:hover { background: $lpb-green-dark; } }
+.pill--sm { min-height: 48px; padding: .75rem 1.25rem; font-size: .78rem; white-space: nowrap; flex-shrink: 0; }
+.text-cta { display: inline-flex; gap: .5rem; margin-top: 2rem; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 4px; &:hover { color: $lpb-aqua; } }
+
+@media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
