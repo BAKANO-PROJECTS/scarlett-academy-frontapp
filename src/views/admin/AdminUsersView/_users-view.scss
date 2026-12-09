@@ -1,0 +1,163 @@
+@use '@/styles/index.scss' as *;
+
+// Estilos de la vista de usuarios: banner del lanzamiento, cabecera, alertas y transiciones.
+
+.admin-users {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 1400px;
+}
+
+.admin-users__timer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, $lpb-black 0%, $lpb-ink 100%);
+  color: $lpb-white;
+  border-radius: 1.25rem;
+  padding: 1.75rem 2rem;
+}
+
+.admin-users__timer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1 1 auto;
+}
+
+.admin-users__timer-eyebrow {
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba($lpb-white, 0.7);
+}
+
+.admin-users__timer-title {
+  font-family: $font-display;
+  font-size: 1.6rem;
+  font-weight: 400;
+  margin: 0;
+  color: $lpb-white;
+}
+
+.admin-users__timer-text {
+  font-family: $font-sans;
+  font-size: 0.9rem;
+  color: rgba($lpb-white, 0.75);
+  margin: 0;
+  max-width: 45ch;
+}
+
+.admin-users__timer-banner .countdown-timer :deep(.countdown-timer__block) {
+  background: rgba($lpb-white, 0.1);
+  border-color: rgba($lpb-white, 0.15);
+}
+
+.admin-users__timer-banner .countdown-timer :deep(.countdown-timer__value) {
+  color: $lpb-white;
+}
+
+.admin-users__timer-banner .countdown-timer :deep(.countdown-timer__label) {
+  color: rgba($lpb-white, 0.7);
+}
+
+.admin-users__timer-banner .countdown-timer :deep(.countdown-timer__unit) {
+  color: rgba($lpb-white, 0.6);
+}
+
+.admin-users__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-users__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-users__page-title {
+  font-family: $font-display;
+  font-size: 1.85rem;
+  font-weight: 400;
+  color: $lpb-black;
+  margin: 0;
+}
+
+.admin-users__page-subtitle {
+  font-family: $font-sans;
+  font-size: 0.95rem;
+  color: $lpb-muted;
+  margin: 0;
+}
+
+.admin-users__count {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $lpb-muted;
+}
+
+.admin-users__alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-users__alert {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.85rem;
+  font-family: $font-sans;
+  font-size: 0.9rem;
+
+  &--error {
+    background: $alert-error-bg;
+    color: $alert-error;
+  }
+
+  &--success {
+    background: $alert-success-bg;
+    color: $lpb-green-deep;
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.slide-down-enter-from,
+.slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (max-width: 720px) {
+  .admin-users__top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
