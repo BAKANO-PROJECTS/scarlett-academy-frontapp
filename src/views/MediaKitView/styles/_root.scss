@@ -1,0 +1,21 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Contenedor de la vista e impresión (PDF de la cotización).
+
+.mk {
+  overflow-x: clip;
+  background: $night;
+  color: $lpb-crema;
+  min-block-size: 100svh;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+// PDF: solo la cotización, en claro
+@media print {
+  @page { size: A4; margin: 16mm; }
+  :global(html), :global(body), :global(.app) { background: #fff !important; }
+  // Oculta todo menos la cotización y sus contenedores
+  .mk *:not(:has(.final)):not(.final):not(.final *) { display: none !important; }
+  .mk, .mk *:has(.final) { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-block-size: 0 !important; box-shadow: none !important; }
+}
