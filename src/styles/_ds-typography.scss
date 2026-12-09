@@ -1,0 +1,81 @@
+// Sistema de diseño — tipografía.
+// Parcial de _designSystem.scss: solo variables/mixins, no emite CSS.
+
+@use './colorVariables.module.scss' as *;
+@use './fonts.module.scss' as *;
+@use './ds-tokens' as *;
+
+// ═════════════════════════════════════════════════════════════════════════════
+// TIPOGRAFÍA
+// ═════════════════════════════════════════════════════════════════════════════
+
+/// Titular editorial en Fraunces. Es la voz de la marca.
+@mixin display($min: 2.4rem, $max: 5.2rem) {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: clamp($min, 6vw, $max);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 20, 'WONK' 1;
+}
+
+/// Titular contundente en mayúsculas — se usa solo en secciones oscuras,
+/// donde el lenguaje del ebook pide fuerza en vez de elegancia.
+@mixin display-impact($min: 2.2rem, $max: 4.6rem) {
+  font-family: $font-sans;
+  font-weight: 800;
+  font-size: clamp($min, 5.5vw, $max);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+/// Etiqueta pequeña sobre el titular. Coral, espaciada, con guion delante.
+@mixin eyebrow($color: null) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  font-family: $font-mono;
+  font-size: clamp(0.68rem, 1.1vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  @if $color {
+    color: $color;
+  } @else {
+    color: var(--s-accent, #{$lpb-green});
+  }
+
+  &::before {
+    content: '';
+    width: 2.2em;
+    height: 1px;
+    background: currentColor;
+    flex: none;
+  }
+}
+
+/// Numeración editorial 01 / 02 / 03.
+@mixin num {
+  font-family: $font-mono;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--s-accent, #{$lpb-green});
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin body-lg {
+  font-family: $font-sans;
+  font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+  line-height: 1.62;
+  color: var(--s-soft, #{$lpb-graphite});
+}
+
+@mixin body {
+  font-family: $font-sans;
+  font-size: clamp(0.95rem, 1.2vw, 1.03rem);
+  line-height: 1.65;
+  color: var(--s-soft, #{$lpb-graphite});
+}
