@@ -1,0 +1,46 @@
+<script setup lang="ts">
+/** Preguntas frecuentes; las de fecha y precio salen de la preventa vigente. */
+import { computed } from 'vue'
+import { COACHING_START } from '@/config/coaching'
+import { smoothToggle } from '@/composables/useSmoothDetails'
+import { useHomePricing } from '../usePricing'
+
+const { price, deadline, money } = useHomePricing()
+
+const FAQS = computed(() => [
+  { q: '¿Es un plan igual para todas?', a: 'No. Tu plan se arma según lo que respondas en el formulario: tu objetivo, tu experiencia, dónde y cuántos días entrenas, y cualquier lesión o condición de salud.' },
+  { q: '¿Cuál plan elijo?', a: 'Al terminar el formulario te recomendamos un plan según tus respuestas. Siempre puedes elegir otro.' },
+  { q: '¿Necesito ir al gimnasio?', a: 'No. Tu plan puede ser para gimnasio completo, para casa con mancuernas o bandas, o para casa sin equipo.' },
+  { q: '¿Y si tengo una lesión o una condición de salud?', a: 'La marcas en el formulario y Scarlett la revisa antes de enviarte tu plan. En embarazo o postparto se pide la autorización de tu médico.' },
+  { q: '¿Cuándo arranca?', a: `El ${COACHING_START}. Si compras en la preventa, tu lugar queda separado para ese día.` },
+  { q: '¿Hasta cuándo es la preventa?', a: `Hasta el ${deadline.value}. Después, el Anual VIP vuelve a ${money(price.value.annualRegular)} al año.` },
+  { q: '¿Cómo pago?', a: 'Con tarjeta a través de PayPhone: Visa, Mastercard, Diners y Discover.' },
+])
+</script>
+
+<template>
+  <section id="preguntas" class="band band--light" aria-labelledby="faq-title">
+    <div class="wrap wrap--narrow">
+      <h2 id="faq-title" class="display display--md">Preguntas<br /><span>frecuentes.</span></h2>
+      <div class="faq">
+        <details v-for="f in FAQS" :key="f.q" name="faq">
+          <summary @click="smoothToggle">{{ f.q }}<span aria-hidden="true">+</span></summary>
+          <p>{{ f.a }}</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped lang="scss">
+@use '../styles/tokens' as *;
+@use '../styles/base';
+@use '../styles/band';
+
+.faq { display: flex; flex-direction: column; gap: .75rem;
+  details { background: $lpb-celeste; border-radius: 20px; padding: 0 1.25rem; }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 64px; font-weight: 700; font-size: 1rem;
+    &::-webkit-details-marker { display: none; } span { font-size: 1.5rem; color: $orange; transition: rotate .35s $ease-soft; } }
+  details[open]:not([data-closing]) summary span { rotate: 45deg; }
+  details p { padding-bottom: 1.25rem; color: rgba($ink, .75); } }
+</style>
