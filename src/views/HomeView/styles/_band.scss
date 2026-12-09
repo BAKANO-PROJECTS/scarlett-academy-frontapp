@@ -1,0 +1,8 @@
+// Bandas de sección (oscura y aqua).
+@use '@/styles/index.scss' as *;
+@use './tokens' as *;
+
+.band { padding-block: clamp(4rem, 10vw, 7rem); }
+.band--light .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-amber; }
+.band--light { background: $lpb-aqua; color: $ink; .kicker { color: rgba($ink, .6); } .kicker--lime { color: $orange; } }
+.band__lead { margin: -1rem 0 2rem; color: rgba($ink, .7); max-width: 50ch; }
