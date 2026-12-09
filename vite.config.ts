@@ -32,5 +32,17 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
+    rollupOptions: {
+      output: {
+        // three.js ya llega con tree-shaking (solo lo que usa la escena del media kit), pero el
+        // WebGLRenderer y sus shaders pesan ~530 kB en un solo chunk. Se separa en el núcleo
+        // (three.core) y el renderer (three.module): se descargan en paralelo, quedan en caché
+        // aparte del código de la escena y ninguno pasa el límite de 500 kB.
+        manualChunks(id) {
+          if (id.includes('/node_modules/three/build/three.core')) return 'three-core'
+          if (id.includes('/node_modules/three/')) return 'three-renderer'
+        },
+      },
+    },
   },
 })
