@@ -1,0 +1,155 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Cotización final: tabla, calendario para agendar y versión impresa.
+
+@keyframes step-in {
+  from { opacity: 0; translate: 1.25rem 0; }
+}
+
+.final__commit {
+  margin: 0;
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  background: rgba($lpb-aqua, 0.08);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba($lpb-crema, 0.8);
+
+  i { color: $lpb-aqua; margin-block-start: 0.2rem; }
+}
+
+.final__commit { margin-block-start: 1.25rem; }
+
+.final__next { margin: 1.25rem 0 0; font-size: 0.9rem; color: rgba($lpb-crema, 0.8); i { color: $lpb-aqua; margin-inline-end: 0.4rem; } }
+
+.final__exact { margin: 0.75rem 0 0; font-size: 0.85rem; color: rgba($lpb-crema, 0.75); i { color: $lpb-aqua; margin-inline-end: 0.35rem; } }
+.booked {
+  display: flex; gap: 0.75rem; align-items: flex-start;
+  margin: 1.75rem 0 0; padding: 1.1rem 1.25rem; border-radius: 1.25rem;
+  background: rgba(#6ee7a8, 0.12); border: 1px solid rgba(#6ee7a8, 0.5); color: #dffbe9;
+  i { font-size: 1.4rem; color: #6ee7a8; margin-block-start: 0.1rem; }
+  strong { display: block; color: #fff; }
+}
+
+// En celular el calendario necesita ~320 px: la tarjeta deja de tener marco para darle todo el ancho
+@media (max-width: 640px) {
+  .final { padding-inline: 0.9rem; }
+  .final .book { padding-inline: 0; border: 0; background: none; }
+}
+
+.book {
+  margin-block-start: 1.75rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: 1.25rem;
+  border: 1px solid rgba($lpb-aqua, 0.5);
+  background: rgba($lpb-aqua, 0.06);
+
+  .eyebrow { margin: 0; }
+  h4 { margin: 0.35rem 0 0; font-family: $serif; font-weight: 400; font-size: clamp(1.3rem, 3vw, 1.7rem); }
+  &__lead { margin: 0.5rem 0 1rem; font-size: 0.9rem; color: rgba($lpb-crema, 0.75); }
+
+  iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 48rem;
+
+    @media (max-width: 640px) { block-size: 56rem; }
+    border: 0;
+    border-radius: 1rem;
+    background: #fff;
+    overflow: hidden;
+  }
+}
+.final__print { display: none; margin: 1.5rem 0 0; padding-block-start: 0.8rem; border-block-start: 1px solid rgba($lpb-cafe, 0.15); font-size: 0.75rem; letter-spacing: 0.04em; }
+
+.final {
+  scroll-margin-block-start: 5.5rem;
+  margin-block-start: 2.5rem;
+  max-inline-size: 52rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid rgba($lpb-aqua, 0.35);
+  border-radius: 1.5rem;
+  background: radial-gradient(120% 60% at 100% 0%, rgba($lpb-aqua, 0.14), rgba($lpb-aqua, 0) 60%), rgba($lpb-crema, 0.03);
+
+  @media (prefers-reduced-motion: no-preference) { animation: step-in 0.5s $ease-soft; }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    h3 { margin: 0.3rem 0 0; font-family: $serif; font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  }
+
+  &__meta { margin: 0.4rem 0 0; font-size: 0.85rem; color: rgba($lpb-crema, 0.6); }
+
+  &__table {
+    inline-size: 100%;
+    margin-block-start: 1.75rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    th, td { padding: 0.7rem 0.5rem; text-align: end; font-weight: 400; border-block-end: 1px solid rgba($lpb-crema, 0.08); }
+    th:first-child { text-align: start; }
+    thead th { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba($lpb-crema, 0.5); }
+    tbody th { font-weight: 600; }
+    tfoot th { text-align: start; }
+    small { display: block; margin-block-start: 0.2rem; font-size: 0.75rem; color: rgba($lpb-crema, 0.55); max-inline-size: 34rem; }
+
+    @media (max-width: 520px) {
+      font-size: 0.8rem;
+      th, td { padding-inline: 0.2rem; }
+      thead th { font-size: 0.6rem; letter-spacing: 0.04em; }
+    }
+  }
+
+  &__off { th, td { color: $lpb-aqua; } }
+
+  &__total {
+    th, td { border: 0; padding-block-start: 1rem; }
+    th { font-size: 0.95rem; }
+    td { font-family: $serif; font-size: clamp(1.5rem, 4vw, 2.4rem); color: $lpb-crema; }
+  }
+
+  &__facts {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+
+    li { padding: 0.55rem 0.9rem; border-radius: 999px; background: rgba($lpb-crema, 0.05); font-size: 0.8rem; color: rgba($lpb-crema, 0.75); }
+    strong { color: $lpb-crema; }
+  }
+
+  &__note { margin: 1.25rem 0 0; font-size: 0.72rem; line-height: 1.5; color: rgba($lpb-crema, 0.45); }
+}
+
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+// PDF: solo la cotización, en claro
+@media print {
+  .final {
+    margin: 0;
+    max-inline-size: none;
+    border: 0;
+    background: none;
+    color: $lpb-cafe;
+    animation: none;
+
+    .eyebrow, &__off th, &__off td, &__commit i { color: #2f7f7c !important; }
+    &__meta, &__note, &__table small, &__table thead th { color: rgba($lpb-cafe, 0.65) !important; }
+    &__table th, &__table td { border-color: rgba($lpb-cafe, 0.15); color: $lpb-cafe; }
+    &__total td { color: $lpb-cafe; }
+    &__facts li { background: rgba($lpb-cafe, 0.06); color: $lpb-cafe; strong { color: $lpb-cafe; } }
+    &__commit { background: rgba($lpb-aqua, 0.15) !important; color: $lpb-cafe !important; }
+    &__dl, .book, &__next { display: none !important; }
+    &__print { display: block; }
+  }
+}
