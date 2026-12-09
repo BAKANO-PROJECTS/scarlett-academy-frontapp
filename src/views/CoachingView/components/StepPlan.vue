@@ -1,0 +1,95 @@
+<script setup lang="ts">
+/** Paso final: plan recomendado, cupón, las dos casillas de consentimiento y el pago. */
+import { ref } from 'vue'
+import { PLAN_COPY, COACHING_START } from '@/config/coaching'
+import PayphoneBox from '@/components/presale/PayphoneBox.vue'
+import { EVERY, TOTAL, useCoachingIntake } from '../useCoachingIntake'
+
+const {
+  basics, suggestedPlan, presaleOnly, suggestedUnavailable, deadlineLabel, prices, regular, saveVsAnnual, money,
+  coupon, couponUntil, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring,
+  error, resumed, sending, selectedPlanCopy, setHeading, goTo, preparePayment,
+} = useCoachingIntake()
+
+const termsBox = ref<HTMLInputElement | null>(null)
+const recurringBox = ref<HTMLInputElement | null>(null)
+const pay = () => preparePayment({ terms: termsBox.value, recurring: recurringBox.value })
+</script>
+
+<template>
+  <div class="intake__form">
+    <h2 :ref="setHeading" tabindex="-1">Tu plan, {{ basics.name.split(' ')[0] }}.</h2>
+    <p v-if="suggestedPlan" class="intake__lead">
+      Según tus respuestas te recomendamos el plan <strong>{{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}</strong>. Puedes elegir otro.
+    </p>
+    <div v-if="presaleOnly" class="only" role="note">
+      <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
+      <p v-if="suggestedUnavailable">Te recomendamos el plan {{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}, pero por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>, que incluye todo eso y más.</p>
+      <p v-else>Por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>.</p>
+      <p>Después vuelve a {{ money(regular.annual) }}: si compras hoy, <strong>ahorras {{ money(saveVsAnnual) }}</strong>. Arrancamos el {{ COACHING_START }}.</p>
+    </div>
+    <div v-if="coupon" class="coupon" role="note">
+      <p class="coupon__tag">Tu cupón · {{ coupon.percent }}% de descuento</p>
+      <p class="coupon__code">{{ coupon.code }}</p>
+      <p>Válido hasta el {{ couponUntil }}. Es único e intransferible: solo funciona con tu formulario.<template v-if="isPresale('annual')"> El Anual VIP ya está en preventa, así que el cupón aplica al Mensual y al Semestral.</template></p>
+    </div>
+    <fieldset class="question">
+      <legend class="visually-hidden">Elige tu plan</legend>
+      <div class="options">
+        <template v-for="p in PLAN_COPY" :key="p.id">
+          <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" :disabled="!available[p.id]" />
+          <label :for="`plan-${p.id}`" class="option option--plan">
+            <span>{{ p.name }}<em v-if="p.id === suggestedPlan"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
+            <strong><s v-if="hasCoupon(p.id)" class="option__was">{{ money(prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
+          </label>
+        </template>
+      </div>
+    </fieldset>
+
+    <div v-if="!box" class="terms">
+      <input id="f-terms" ref="termsBox" v-model="acceptedTerms" type="checkbox" name="acceptedTerms" required />
+      <label for="f-terms">Acepto los <RouterLink :to="{ name: 'terms' }" target="_blank">términos y condiciones</RouterLink></label>
+    </div>
+    <div v-if="!box" class="terms">
+      <input id="f-recurring" ref="recurringBox" v-model="acceptedRecurring" type="checkbox" name="acceptedRecurring" required />
+      <label for="f-recurring">
+        Autorizo que mi tarjeta quede guardada de forma segura en PayPhone y que se cobren automáticamente
+        <strong>{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong> para renovar mi asesoría hasta que la cancele.
+        Te avisamos por correo antes de cada cobro y puedes cancelar cuando quieras desde tu cuenta (Pagos) o escribiendo a team@scarlettcordova.com.
+      </label>
+    </div>
+    <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
+    <div v-if="!box" class="intake__actions">
+      <button v-if="!resumed" type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
+      <button type="button" class="solid-link" :disabled="sending" @click="pay">
+        {{ sending ? 'Abriendo pago…' : `Pagar ${money(finalPrice(plan))}` }} <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <div v-else class="intake__pay" role="status">
+      <p>Asesoría {{ selectedPlanCopy.name }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }} · se renueva {{ EVERY[plan] }}</p>
+      <PayphoneBox :key="box.clientTransactionId" :config="box" @error="error = $event" />
+      <small>Pago seguro con PayPhone. Visa · Mastercard · Diners · Discover</small>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+@use '../styles/tokens' as *;
+@use '../styles/form';
+@use '../styles/options';
+
+.intake {
+  &__lead { color: rgba($ink, .75); }
+  &__pay { display: flex; flex-direction: column; gap: 1rem; small { color: rgba($ink, .6); font-size: .8rem; } }
+}
+.only { background: rgba($orange, .1); border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .4rem; font-size: .95rem;
+  &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: $orange; } strong { color: $ink; } }
+.coupon { background: $ink; color: $paper; border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .35rem;
+  &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: $lime; }
+  &__code { font-family: $display; font-weight: 900; font-size: 1.6rem; letter-spacing: .02em; }
+  p:last-child { font-size: .88rem; color: rgba($paper, .8); } }
+.terms { display: flex; align-items: flex-start; gap: .65rem; font-size: .95rem;
+  // Arriba y no centrada: la casilla de renovación tiene un texto de varias líneas.
+  input { width: 24px; height: 24px; flex-shrink: 0; margin-top: .6rem; accent-color: $orange; }
+  label { padding-block: .6rem; } a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; } }
+</style>
