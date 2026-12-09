@@ -15,7 +15,7 @@ const photo = scarlett('portrait', { w: 240, h: 240, crop: 'fill', gravity: 'fac
 
 const status = ref<'loading' | 'success' | 'error'>('loading')
 const message = ref('')
-const result = ref<(ConfirmPaymentResponse & { accessUntil?: string | null }) | null>(null)
+const result = ref<(ConfirmPaymentResponse & { accessUntil?: string | null; trial?: boolean }) | null>(null)
 const clientTxId = ref('')
 const sending = ref(false)
 const resendState = ref<'idle' | 'ok' | 'error'>('idle')
@@ -79,9 +79,14 @@ async function copyPassword() {
 
     <section v-else-if="status === 'success'" class="card" aria-live="polite">
       <span class="badge" aria-hidden="true">✓</span>
-      <h1 class="title">Pago <span>confirmado.</span></h1>
+      <h1 v-if="result?.trial" class="title">Tu prueba <span>empezó.</span></h1>
+      <h1 v-else class="title">Pago <span>confirmado.</span></h1>
+      <p v-if="result?.trial" class="lead">
+        Tienes 7 días gratis<template v-if="until">, hasta el <strong>{{ until }}</strong></template>. El $1 con el que verificamos tu tarjeta se anula hoy.
+        Puedes cancelar antes desde tu cuenta y no pagas nada.
+      </p>
       <p class="lead">
-        Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.
+        <template v-if="!result?.trial">Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.</template>
         <template v-if="result?.email"> Te enviamos todo a <strong>{{ result.email }}</strong>.</template>
       </p>
 
