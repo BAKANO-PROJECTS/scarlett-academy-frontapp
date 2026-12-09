@@ -1,0 +1,189 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Barra superior fija: marca, alcance, aviso en vivo, Colaborar y pausa.
+
+.mk__bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
+  background: rgba($night, 0.72);
+  backdrop-filter: blur(14px);
+  border-block-end: 1px solid rgba($lpb-crema, 0.06);
+
+  @media (max-width: 480px) {
+    gap: 0.45rem;
+    padding-inline: 0.85rem;
+  }
+}
+
+.mk__brand {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  color: $lpb-crema;
+  text-decoration: none;
+  margin-inline-end: auto;
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+
+.mk__id { display: flex; flex-direction: column; gap: 0.1rem; min-inline-size: 0; }
+
+.mk__avatar {
+  flex-shrink: 0;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  padding: 2px;
+  background: conic-gradient(from 140deg, $lpb-aqua, $lpb-celeste, #f4b8c8, $lpb-aqua);
+}
+
+.mk__name {
+  font-family: $serif;
+  font-size: 1.1rem;
+  line-height: 1.1;
+
+  i { font-size: 0.7rem; color: $lpb-aqua; margin-inline-start: 0.3rem; vertical-align: 0.15em; }
+}
+
+.mk__tag {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba($lpb-crema, 0.55);
+}
+
+.mk__reach {
+  margin: 0;
+  font-size: 0.74rem;
+  color: rgba($lpb-crema, 0.7);
+  white-space: nowrap;
+
+  strong { font-family: $serif; font-weight: 400; font-size: 1.05rem; color: $lpb-crema; margin-inline-end: 0.15rem; }
+  span { display: inline-flex; gap: 0.45rem; margin-inline-start: 0.45rem; color: $lpb-aqua; vertical-align: -0.05em; }
+
+  @media (max-width: 900px) { display: none; }
+}
+
+.mk__dot {
+  display: none;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  margin-inline-end: 0.35rem;
+  border-radius: 50%;
+  background: #3ee08f;
+  vertical-align: 0.1em;
+}
+
+// Celular: avatar + nombre con "● Media kit 2026" debajo; el aviso "en vivo" vive ahí y no como pastilla aparte
+@media (max-width: 520px) {
+  .mk__bar { gap: 0.5rem; padding-block: 0.7rem; }
+  .mk__brand { gap: 0.55rem; }
+  .mk__avatar { inline-size: 2.1rem; block-size: 2.1rem; }
+  .mk__name { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; i { display: none; } }
+  .mk__tag { font-size: 0.56rem; letter-spacing: 0.16em; }
+  .mk__dot { display: inline-block; }
+  .mk__bar .live { display: none; }
+  .mk__cta { padding: 0.5rem 0.85rem; font-size: 0.78rem; }
+  .mk__pause { inline-size: 2.1rem; block-size: 2.1rem; padding: 0; justify-content: center; flex-shrink: 0; }
+}
+
+// Barra de progreso de lectura: solo decorativa, sin respaldo para navegadores sin scroll-driven animations
+.mk__progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  block-size: 2px;
+  background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste, #f4b8c8);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba($lpb-crema, 0.18);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: rgba($lpb-crema, 0.75);
+
+  &__dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: rgba($lpb-crema, 0.4);
+  }
+
+  &--on {
+    color: $lpb-crema;
+    border-color: rgba($lpb-aqua, 0.5);
+    text-transform: uppercase;
+
+    .live__dot {
+      background: #3ee08f;
+      box-shadow: 0 0 0 0 rgba(#3ee08f, 0.6);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: pulse 1.8s ease-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  to { box-shadow: 0 0 0 0.55rem rgba(#3ee08f, 0); }
+}
+
+.mk__pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba($lpb-crema, 0.18);
+  border-radius: 999px;
+  background: none;
+  color: rgba($lpb-crema, 0.75);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+
+  &:hover { color: $lpb-crema; }
+
+  @media (max-width: 520px) {
+    font-size: 0;
+    gap: 0;
+    i { font-size: 0.72rem; }
+  }
+}
+
+.mk__cta {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: $lpb-aqua;
+  color: $lpb-cafe;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color $dur-enter $ease-soft, box-shadow $dur-enter $ease-soft;
+  box-shadow: 0 0 0 0 rgba($lpb-aqua, 0);
+
+  i { margin-inline-start: 0.3rem; font-size: 0.7rem; transition: transform $dur-enter $ease-soft; }
+
+  &:hover { background: $lpb-celeste; box-shadow: 0 0 1.4rem rgba($lpb-aqua, 0.45); i { transform: translateX(3px); } }
+}
+
+.live__more {
+  @media (max-width: 480px) { display: none; }
+}
