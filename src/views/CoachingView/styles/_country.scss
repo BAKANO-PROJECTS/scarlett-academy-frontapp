@@ -1,0 +1,74 @@
+// Datos básicos: banderas, selector de país, teléfono y sugerencia de correo.
+@use '@/styles/index.scss' as *;
+@use './tokens' as *;
+
+.flags { display: flex; gap: .5rem; overflow-x: auto; padding: .15rem .1rem .5rem; scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+  &__btn { flex: 0 0 auto; display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .85rem .4rem .6rem; border-radius: 999px;
+    background: $cream; border: 2px solid transparent; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 700; color: $ink; white-space: nowrap; transition: transform .15s, border-color .15s, background .15s;
+    &:hover { transform: translateY(-2px); border-color: rgba($orange, .4); }
+    &.is-on { background: $ink; color: $paper; border-color: $ink; box-shadow: 0 10px 22px -12px rgba($ink, .8); }
+    &:focus-visible { outline: 3px solid rgba($orange, .5); outline-offset: 2px; } }
+  &__flag { font-size: 1.3rem; line-height: 1; } }
+.grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.flags + .country { margin-top: .25rem; }
+@media (prefers-reduced-motion: reduce) { .flags__btn { transition: none; } }
+/* Selector de país: <select> personalizable nativo; en Firefox queda el selector del sistema. */
+.country { width: 100%; min-height: 58px; border: 1.5px solid $lpb-taupe; border-radius: 16px; background: $lpb-white; color: $ink;
+  font: inherit; font-size: max(1rem, 1em); padding: .6rem 1rem; cursor: pointer;
+  &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; } }
+@supports (appearance: base-select) {
+  .country, .country::picker(select) { appearance: base-select; }
+  .country { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1rem; transition: border-color .2s ease, box-shadow .2s ease; }
+  .country:open { border-color: $orange; box-shadow: 0 0 0 4px rgba($orange, .15); }
+  .country::picker-icon { color: $ink; transition: rotate .32s cubic-bezier(.16, 1, .3, 1); }
+  .country:open::picker-icon { rotate: 180deg; }
+  .country__button { display: contents; }
+  .country selectedcontent { display: flex; align-items: center; gap: .75rem; font-weight: 700; }
+  .country selectedcontent .country__dial { margin-left: auto; }
+  .country::picker(select) { border: 0; border-radius: 22px; padding: .5rem; margin-top: .4rem; background: $lpb-white; color: $ink;
+    box-shadow: 0 24px 60px -18px rgba($ink, .45); max-height: min(60vh, 440px); width: anchor-size(width);
+    overscroll-behavior: contain; scroll-padding-block: .5rem;
+    /* Entrada y salida suaves: solo opacidad y transform (compositor), sin animar alturas. */
+    opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: top center;
+    transition: opacity .22s ease, transform .32s cubic-bezier(.16, 1, .3, 1), display .32s, overlay .32s;
+    transition-behavior: allow-discrete; }
+  .country:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { .country:open::picker(select) { opacity: 0; transform: translateY(-8px) scale(.98); } }
+
+  /* Celular: hoja que sube desde abajo, a todo el ancho y al alcance del pulgar. */
+  @media (max-width: 600px) {
+    .country::picker(select) {
+      position-area: none; inset: auto 0 0 0; margin: 0; width: 100%; max-height: 72svh;
+      border-radius: 26px 26px 0 0; padding: .75rem .75rem calc(.75rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -20px 60px -10px rgba($ink, .55);
+      transform: translateY(100%); transform-origin: bottom center;
+      transition: opacity .2s ease, transform .42s cubic-bezier(.16, 1, .3, 1), display .42s, overlay .42s;
+      transition-behavior: allow-discrete; }
+    .country:open::picker(select) { transform: none; }
+    @starting-style { .country:open::picker(select) { opacity: 0; transform: translateY(100%); } }
+    .country__option { min-height: 56px; padding: .8rem 1rem; font-size: 1.02rem; }
+    .country__flag { font-size: 1.8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .country::picker(select), .country::picker-icon { transition: none !important; }
+  }
+  .country__option { display: flex; align-items: center; gap: .85rem; padding: .7rem .85rem; border-radius: 14px; font-weight: 600; cursor: pointer; transition: background .15s ease, color .15s ease;
+    &:hover, &:focus-visible { background: $cream; outline: none; }
+    &:checked { background: $ink; color: $paper; .country__dial { color: $lime; } }
+    &::checkmark { display: none; } }
+  .country__flag { font-size: 1.6rem; line-height: 1; }
+  .country__dial { margin-left: auto; font-size: .85rem; font-weight: 700; color: rgba($ink, .55); }
+}
+.phone { display: flex; align-items: stretch; border: 1.5px solid $lpb-taupe; border-radius: 16px; background: $lpb-white; overflow: hidden;
+  &:focus-within { outline: 3px solid rgba($orange, .35); border-color: $orange; }
+  &__code { display: flex; align-items: center; padding: 0 .9rem; background: $cream; font-weight: 700; white-space: nowrap; font-size: .98rem; }
+  input { border: 0 !important; border-radius: 0 !important; outline: none !important; min-width: 0; flex: 1; } }
+.email-hint { margin: .15rem 0 0 !important; font-size: .88rem; background: rgba($orange, .1); border-radius: 12px; padding: .55rem .75rem;
+  button { background: none; border: 0; padding: .25rem; min-height: 32px; font: inherit; font-weight: 700; color: $orange; text-decoration: underline; cursor: pointer; } }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+@media (min-width: 760px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+  .span-2 { grid-column: 1 / -1; }
+  .flags { flex-wrap: wrap; overflow: visible; }
+}
