@@ -1,0 +1,28 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Banda de sección: título serif y párrafo de entrada.
+
+.band {
+  padding: clamp(4rem, 10vw, 7rem) clamp(1.25rem, 5vw, 4rem);
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  border-block-start: 1px solid rgba($lpb-crema, 0.08);
+
+  h2 {
+    font-family: $serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 5.5vw, 3.6rem);
+    line-height: 1.02;
+    margin: 0;
+    max-inline-size: 18ch;
+  }
+}
+
+.lead {
+  margin: 1.25rem 0 0;
+  max-inline-size: 38rem;
+  color: rgba($lpb-crema, 0.75);
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  line-height: 1.6;
+}
