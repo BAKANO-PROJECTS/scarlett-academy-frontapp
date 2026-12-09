@@ -1,0 +1,50 @@
+/** Textos fijos de la home: pilares, pasos, certificaciones y las 7 preguntas. */
+
+export const PILLARS = [
+  { title: 'Contenido', text: 'Módulos de entrenamiento y estilo de vida de Scarlett, en video, para casa o gimnasio.' },
+  { title: 'Eventos', text: 'Eventos exclusivos solo para alumnas y descuento o entrada gratis a los eventos que organiza Scarlett.' },
+  { title: 'Marcas', text: 'Descuentos en las marcas con las que trabaja Scarlett: ropa deportiva, suplementos, implementos.' },
+  { title: 'Scarlett en vivo', text: 'Reuniones grupales, y en el anual reuniones personales y un canal directo con ella.' },
+]
+
+export const STEPS = [
+  { title: 'Respondes 7 preguntas', text: 'Tu objetivo, tu experiencia, dónde entrenas y cualquier lesión. Te toma 2 minutos.' },
+  { title: 'Eliges tu plan', text: 'Según tus respuestas te recomendamos uno. Pagas con tarjeta a través de PayPhone.' },
+  { title: 'Scarlett arma tu Fase 1', text: 'Revisa tu formulario y recibes tus primeras 4 semanas, en casa o en el gimnasio.' },
+]
+
+/** Certificaciones de Scarlett, tal como figuran en los originales (fotos en public/certificaciones, revisadas el 06/12/2026). */
+export const CERTS = [
+  { file: 'issa', seal: 'ISSA', org: 'International Sports Sciences Association', where: 'Estados Unidos',
+    title: 'Certified Personal Trainer', badge: 'Vigente',
+    meta: [['Emitido', 'Junio 2026'], ['Vigente hasta', 'Junio 2028'], ['N.º', '6418197']],
+    url: 'https://www.issaonline.com/', site: 'issaonline.com' },
+  { file: 'ifbb', seal: 'IFBB', org: 'Federación Internacional de Culturismo y Fitness', where: 'Internacional',
+    title: 'Instructora especializada en musculación', badge: 'Diploma',
+    meta: [['Emitido', 'Febrero 2025'], ['N.º', 'IFBB-C/56373']],
+    url: 'https://ifbb.com/', site: 'ifbb.com' },
+  { file: 'espe', seal: 'ESPE', org: 'Universidad de las Fuerzas Armadas ESPE · IFBB Academy', where: 'Ecuador',
+    title: 'Curso Internacional Entrenador de Musculación', badge: 'Aprobado',
+    meta: [['Duración', '80 horas'], ['Emitido', 'Febrero 2025'], ['Registro', 'N.º 187']],
+    url: 'https://www.espe.edu.ec/', site: 'espe.edu.ec' },
+  { file: 'feficulp', seal: 'FEF', org: 'Federación Ecuatoriana de Fisicoculturismo y Levantamiento de Potencia', where: 'Ecuador',
+    title: 'Certificación Nacional de Entrenador de Musculación', badge: 'Aprobado',
+    meta: [['Duración', '80 horas'], ['Período', 'Nov 2024 – Feb 2025']],
+    url: '', site: '' },
+  { file: 'rcp', seal: 'CPR', org: 'International CPR Institute', where: 'Estados Unidos',
+    title: 'RCP y DEA: adultos, niños y bebés', badge: 'Vigente',
+    meta: [['Emitido', 'Junio 2026'], ['Vigente hasta', 'Junio 2028'], ['N.º', '1159277']],
+    url: 'https://app.icpri.com/verify/', site: 'Verificar en icpri.com' },
+]
+export type Cert = (typeof CERTS)[number]
+
+/** Las 7 preguntas del formulario y lo que cada una decide en el plan. */
+export const ANSWERS = [
+  { q: 'Tu objetivo', a: 'Bajar grasa, ganar músculo, las dos cosas o ganar fuerza.' },
+  { q: 'Cómo responde tu cuerpo', a: 'Si te cuesta subir de peso, si subes en abdomen o en cadera y piernas.' },
+  { q: 'Tu experiencia con pesas', a: 'Desde cero hasta más de 2 años entrenando constante.' },
+  { q: 'Dónde y cuántos días', a: 'Gimnasio, casa con mancuernas o bandas, o casa sin equipo. De 2 a 5 o más días.' },
+  { q: 'Lesiones y salud', a: 'Rodilla, espalda, hombro, embarazo o postparto, condición hormonal. Scarlett lo revisa antes.' },
+  { q: 'Tu relación con la comida', a: 'Para que entrenes sin culpa ni castigo por lo que comes.' },
+  { q: 'Lo que te ha frenado', a: 'Tiempo, constancia, miedo a las pesas o un estancamiento.' },
+]
