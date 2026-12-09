@@ -103,6 +103,8 @@ export interface Renewal {
   status: 'active' | 'past_due'
   nextChargeAt: string
   card: string
+  /** En prueba gratis: el día que termina, que es el del primer cobro. */
+  trialEndsAt?: string | null
 }
 
 export const paymentService = new PaymentService()
