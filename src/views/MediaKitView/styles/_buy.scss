@@ -1,0 +1,63 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// "Una comunidad que compra": comentarios reales y notas.
+
+.buy {
+  &__stats .stat span { max-inline-size: 26ch; }
+
+  &__feed { margin-block-start: 2.25rem; }
+
+  &__feed-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba($lpb-crema, 0.6);
+
+    .dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: #3ee08f; }
+  }
+
+  &__quotes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    li {
+      flex: 1 1 15rem;
+      max-inline-size: 22rem;
+      padding: 0.85rem 1rem 0.95rem;
+      border-radius: 1.25rem 1.25rem 1.25rem 0.35rem;
+      background: rgba($lpb-crema, 0.06);
+      border: 1px solid rgba($lpb-crema, 0.1);
+    }
+
+    p { margin: 0.45rem 0 0; font-family: $serif; font-size: 1.15rem; line-height: 1.3; color: $lpb-crema; }
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    color: $lpb-aqua;
+    text-decoration: none;
+
+    img { border-radius: 50%; background: #fff; }
+    &:hover { text-decoration: underline; }
+  }
+
+  &__note {
+    margin: 1.5rem 0 0;
+    font-size: 0.8rem;
+    color: rgba($lpb-crema, 0.55);
+    max-inline-size: 44rem;
+    strong { color: $lpb-aqua; font-weight: 600; }
+  }
+}
