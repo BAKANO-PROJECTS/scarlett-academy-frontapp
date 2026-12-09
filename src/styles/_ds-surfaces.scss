@@ -1,0 +1,82 @@
+// Sistema de diseño — superficies.
+// Parcial de _designSystem.scss: solo variables/mixins, no emite CSS.
+
+@use './colorVariables.module.scss' as *;
+@use './fonts.module.scss' as *;
+@use './ds-tokens' as *;
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SUPERFICIES
+// Cada mixin fija bg + variables locales de texto, para que el contenido
+// interior (títulos, párrafos, bordes) se adapte solo al tema de la sección.
+// ═════════════════════════════════════════════════════════════════════════════
+
+@mixin surface-light {
+  background: $lpb-paper;
+  --s-text:   #{$lpb-black};
+  --s-soft:   #{$lpb-graphite};
+  --s-mute:   #{$lpb-muted};
+  --s-line:   #{rgba($lpb-black, 0.10)};
+  --s-accent: #{$lpb-green};
+  --s-card:   #{$lpb-white};
+  color: var(--s-text);
+}
+
+@mixin surface-cream {
+  background: $lpb-cream;
+  --s-text:   #{$lpb-black};
+  --s-soft:   #{$lpb-graphite};
+  --s-mute:   #{$lpb-muted};
+  --s-line:   #{rgba($lpb-black, 0.12)};
+  --s-accent: #{$lpb-green};
+  --s-card:   #{$lpb-paper};
+  color: var(--s-text);
+}
+
+/// Aurora boreal: velos aqua y celeste sobre la noche café. Solo dos colores
+/// de luz para respetar la paleta de cuatro.
+@mixin aurora($base: $lpb-cafe) {
+  background-color: $base;
+  background-image:
+    radial-gradient(75% 55% at 8% -8%, rgba($lpb-aqua, 0.38), transparent 70%),
+    radial-gradient(60% 50% at 92% 0%, rgba($lpb-celeste, 0.26), transparent 70%),
+    radial-gradient(55% 45% at 50% 108%, rgba($lpb-aqua, 0.16), transparent 70%);
+}
+
+/// Hero claro: crema con un velo aqua y celeste muy suave, letras café, botón café.
+/// Se incluye dentro de `.hero` de cada vista.
+@mixin hero-crema {
+  background-color: $lpb-crema;
+  background-image:
+    radial-gradient(70% 60% at 5% -10%, rgba($lpb-aqua, 0.22), transparent 70%),
+    radial-gradient(55% 50% at 100% 100%, rgba($lpb-celeste, 0.25), transparent 70%);
+  color: $lpb-cafe;
+  .kicker { color: rgba($lpb-cafe, 0.72); }
+  .kicker--lime { color: $lpb-cafe-medio; }
+  .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-cafe-medio; }
+  .pill { background: $lpb-cafe; color: $lpb-crema; box-shadow: 0 14px 34px -14px rgba($lpb-cafe, 0.6);
+    &:hover { background: $lpb-vino-light; } &:focus-visible { outline-color: $lpb-cafe; } }
+  .pill--ghost { background: transparent; color: $lpb-cafe; box-shadow: inset 0 0 0 1.5px rgba($lpb-cafe, 0.45);
+    &:hover { background: rgba($lpb-aqua, 0.25); } }
+}
+
+/// Palabra destacada sobre la noche: degradado aqua → celeste en la letra.
+@mixin aurora-text {
+  color: $lpb-aqua; // si no hay background-clip: text
+  background: linear-gradient(100deg, $lpb-aqua 15%, $lpb-celeste 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/// Oscuro con tinte cálido — es el fondo del funnel del ebook, no un negro plano.
+@mixin surface-dark {
+  @include aurora;
+  --s-text:   #{$lpb-light};
+  --s-soft:   #{rgba($lpb-light, 0.76)};
+  --s-mute:   #{rgba($lpb-light, 0.52)};
+  --s-line:   #{rgba($lpb-light, 0.14)};
+  --s-accent: #{$lpb-aqua};
+  --s-card:   #{rgba($lpb-light, 0.045)};
+  color: var(--s-text);
+}
