@@ -1,0 +1,217 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Controles del formulario: armador de paquete, contador, nivel, campos y chips.
+
+.offer__commit {
+  margin: 0;
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  background: rgba($lpb-aqua, 0.08);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba($lpb-crema, 0.8);
+
+  i { color: $lpb-aqua; margin-block-start: 0.2rem; }
+}
+
+.offer__legal { margin: 0; font-size: 0.75rem; color: rgba($lpb-crema, 0.55); a { color: $lpb-aqua; } }
+
+.sheet-top__range { margin: 0.35rem 0 0; font-size: 0.78rem; color: rgba($lpb-crema, 0.7); strong { color: $lpb-crema; } }
+
+.level__off { margin-block-start: 0.6rem; font-size: 0.88rem; i { color: $lpb-aqua; margin-inline-end: 0.3rem; } strong { color: $lpb-crema; } }
+.level__deal { color: $lpb-aqua !important; }
+
+.builder {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend { padding: 0; margin-block-end: 0.4rem; font-family: $serif; font-size: clamp(1.4rem, 3.5vw, 1.9rem); }
+  &__hint { margin: 0 0 1rem; font-size: 0.88rem; color: rgba($lpb-crema, 0.6); }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+      border: 1px solid rgba($lpb-crema, 0.12);
+      border-radius: 1rem;
+      background: rgba($lpb-crema, 0.03);
+      transition: border-color $dur-enter $ease-soft, background-color $dur-enter $ease-soft;
+
+      > i { inline-size: 1.4rem; font-size: 1.2rem; text-align: center; color: rgba($lpb-crema, 0.5); transition: color $dur-enter $ease-soft; }
+    }
+
+    .is-on { border-color: rgba($lpb-aqua, 0.7); background: rgba($lpb-aqua, 0.08); > i { color: $lpb-aqua; } }
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    margin-inline-end: auto;
+    strong { font-size: 1rem; }
+    small { font-size: 0.78rem; color: rgba($lpb-crema, 0.55); }
+  }
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    border: 1px solid rgba($lpb-crema, 0.18);
+    border-radius: 50%;
+    background: none;
+    color: $lpb-crema;
+    cursor: pointer;
+    transition: background-color $dur-enter $ease-soft, border-color $dur-enter $ease-soft, scale 0.15s $ease-soft;
+
+    &:hover:not(:disabled) { border-color: $lpb-aqua; background: rgba($lpb-aqua, 0.15); }
+    &:active:not(:disabled) { scale: 0.9; }
+    &:disabled { opacity: 0.3; cursor: not-allowed; }
+    &:focus-visible { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
+  }
+
+  output {
+    min-inline-size: 2rem;
+    text-align: center;
+    font-family: $serif;
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+
+    @media (prefers-reduced-motion: no-preference) { animation: pop 0.3s $ease-soft; }
+  }
+}
+
+@keyframes pop {
+  from { scale: 1.45; color: $lpb-aqua; }
+}
+
+.level {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba($lpb-aqua, 0.35);
+  background: linear-gradient(100deg, rgba($lpb-aqua, 0.14), rgba($lpb-celeste, 0.05));
+
+  > i {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 2.8rem;
+    block-size: 2.8rem;
+    border-radius: 50%;
+    background: $lpb-aqua;
+    color: $lpb-cafe;
+    font-size: 1.1rem;
+  }
+
+  > div { flex: 1; }
+  p { margin: 0; font-size: 0.95rem; strong { color: $lpb-aqua; } }
+  small { display: block; margin-block-start: 0.4rem; font-size: 0.78rem; color: rgba($lpb-crema, 0.65); }
+
+  &__bar {
+    margin-block-start: 0.5rem;
+    block-size: 6px;
+    border-radius: 999px;
+    background: rgba($lpb-crema, 0.1);
+    overflow: hidden;
+
+    span { display: block; block-size: 100%; border-radius: inherit; background: linear-gradient(90deg, $lpb-aqua, $lpb-celeste); transition: inline-size 0.5s $ease-soft; }
+  }
+
+  &--embajadora > i { background: linear-gradient(135deg, #f5d27a, $lpb-aqua); }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label { font-size: 0.85rem; font-weight: 600; }
+  .opt { font-weight: 400; color: rgba($lpb-crema, 0.5); }
+
+  input,
+  textarea {
+    inline-size: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba($lpb-crema, 0.18);
+    border-radius: 0.75rem;
+    background: rgba($lpb-crema, 0.04);
+    color: $lpb-crema;
+    font: inherit;
+    transition: border-color $dur-enter $ease-soft;
+
+    &::placeholder { color: rgba($lpb-crema, 0.35); }
+    &:focus-visible { outline: 2px solid $lpb-aqua; outline-offset: 1px; }
+    &:user-invalid { border-color: #ff8a8a; background: rgba(#ff6b6b, 0.08); }
+  }
+
+  textarea { resize: vertical; }
+
+  &__err {
+    display: none;
+    margin: 0;
+    font-size: 0.8rem;
+    color: #ffb4b4;
+
+    span { font-weight: 800; margin-inline-end: 0.3rem; }
+  }
+
+  input:user-invalid + &__err { display: block; }
+}
+
+.chips {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  legend { padding: 0; margin-block-end: 0.75rem; font-size: 0.85rem; font-weight: 600; }
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba($lpb-crema, 0.2);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    transition: background-color $dur-enter $ease-soft, border-color $dur-enter $ease-soft, color $dur-enter $ease-soft;
+  }
+
+  &:hover span { border-color: rgba($lpb-aqua, 0.6); }
+  input:checked + span { background: $lpb-aqua; border-color: $lpb-aqua; color: $lpb-cafe; font-weight: 600; }
+  input:focus-visible + span { outline: 2px solid $lpb-aqua; outline-offset: 2px; }
+  input:user-invalid + span { border-color: #ff8a8a; }
+}
