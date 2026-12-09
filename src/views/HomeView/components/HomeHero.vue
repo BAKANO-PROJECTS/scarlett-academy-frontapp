@@ -1,0 +1,80 @@
+<script setup lang="ts">
+/** Hero de la home con la foto y el precio de preventa. */
+import { RouterLink } from 'vue-router'
+import { COACHING_START } from '@/config/coaching'
+import { useHomeImage } from '../useHomeImage'
+import { useHomePricing } from '../usePricing'
+
+const img = useHomeImage()
+const { price, deadline, annualIsPresale, money } = useHomePricing()
+</script>
+
+<template>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__copy">
+      <p class="kicker">Scarlett Córdova</p>
+      <p class="kicker kicker--lime">Así entrena Scarlett</p>
+      <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>Todo el año.</span></h1>
+      <p class="hero__lead">Asesorías online <strong>100% personalizadas</strong>: respondes 7 preguntas y tu plan se arma según tus respuestas.</p>
+      <div class="hero__actions">
+        <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
+        <a href="#planes" class="pill pill--ghost">Ver planes</a>
+      </div>
+      <p v-if="annualIsPresale" class="hero__note">
+        Arrancamos el <strong>{{ COACHING_START }}</strong>. Preventa hasta el {{ deadline }}: Anual VIP a <strong>{{ money(price.annual) }}</strong> <s>{{ money(price.annualRegular) }}</s>
+      </p>
+    </div>
+    <figure class="hero__photo">
+      <img :src="img('warm', 1000, 1250)" alt="Scarlett Córdova sonriendo" width="1000" height="1250" fetchpriority="high" />
+      <p v-if="annualIsPresale" class="blob" aria-hidden="true"><strong>{{ money(price.annual) }}</strong><span>Anual<br />preventa</span></p>
+    </figure>
+  </section>
+</template>
+
+<style scoped lang="scss">
+@use '../styles/tokens' as *;
+@use '../styles/base';
+@use '../styles/pill';
+
+/* Hero */
+.hero {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 2rem;
+  padding: 2.5rem 16px 3.5rem;
+  @include hero-crema;
+  &__copy { display: flex; flex-direction: column; gap: 1rem; .kicker + .kicker { margin-top: -.5rem; } }
+  &__lead { font-size: clamp(1.05rem, 3.8vw, 1.35rem); font-weight: 600; max-width: 34ch; }
+  &__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; > .pill { flex: 1 1 auto; } }
+  &__note { font-size: .9rem; color: rgba($ink, .8); strong { color: $ink; } s { opacity: .6; } }
+  &__photo {
+    position: relative; margin: 0; align-self: center; width: min(100%, 460px);
+    img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 28px 28px; }
+  }
+}
+.blob {
+  position: absolute; top: 6%; right: -4%;
+  width: 7.5rem; height: 7.5rem; border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
+  background: $lpb-cafe; color: $lpb-aqua; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  transform: rotate(-10deg); box-shadow: 0 12px 30px -12px rgba($lpb-cafe, .6);
+  strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; letter-spacing: -.04em; }
+  span { font-family: $display; font-weight: 800; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; margin-top: .2rem; }
+}
+
+/* Luz aqua y celeste que se mueve despacio sobre la crema. Solo transform: no repinta. */
+.hero { isolation: isolate; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero::before {
+    content: ''; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(35% 28% at 30% 25%, rgba($lpb-aqua, .22), transparent 70%),
+      radial-gradient(30% 25% at 72% 35%, rgba($lpb-celeste, .25), transparent 70%);
+    animation: aurora-drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-drift { to { transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1.1); } }
+}
+
+@media (min-width: 1000px) {
+  .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - var(--header-h)); padding: 3rem max(16px, calc((100% - 1200px) / 2)); gap: 3rem;
+    &__copy { flex: 1 1 55%; } &__photo { flex: 0 1 420px; } &__actions > .pill { flex: 0 0 auto; } }
+}
+</style>
