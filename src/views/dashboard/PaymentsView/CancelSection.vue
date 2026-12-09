@@ -22,7 +22,12 @@ const emit = defineEmits<{
         <p class="cancel__text">
           Puedes cancelar para que no se renueve automáticamente. Borramos tu tarjeta guardada y sigues con acceso hasta el final de tu período pagado. <strong>No aplicamos reembolsos.</strong>
         </p>
-        <p v-if="renewal?.status === 'active'" class="cancel__text">
+        <p v-if="renewal?.status === 'active' && renewal.trialEndsAt" class="cancel__text">
+          Estás en tu <strong>prueba gratis</strong> hasta el
+          {{ new Date(renewal.trialEndsAt).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }) }}.
+          Ese día se cobran <strong>${{ renewal.amount }} USD</strong> con tu {{ renewal.card }}. Si cancelas antes, no pagas nada.
+        </p>
+        <p v-else-if="renewal?.status === 'active'" class="cancel__text">
           Próxima renovación: <strong>${{ renewal.amount }} USD</strong> el
           {{ new Date(renewal.nextChargeAt).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }) }}
           con tu {{ renewal.card }}.
