@@ -1,0 +1,27 @@
+// Base de los pasos del formulario: tarjeta del paso, acciones, errores y botones.
+@use '@/styles/index.scss' as *;
+@use './tokens' as *;
+
+.coaching {
+  p { line-height: 1.6; margin: 0; }
+}
+
+/* Botones */
+.solid-link { @include solid-button; }
+.ghost-link { background: none; border: 0; font: inherit; font-weight: 600; font-size: .95rem; color: rgba($ink, .7); min-height: 48px; padding-inline: .25rem; cursor: pointer; &:hover { color: $ink; } }
+:is(.solid-link, .ghost-link):focus-visible, input:focus-visible + .option { outline: 3px solid $ink; outline-offset: 3px; }
+
+.intake {
+  &__form { display: flex; flex-direction: column; gap: 1.15rem;
+    h2 { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; font-size: clamp(1.7rem, 5vw, 2.2rem); line-height: 1; outline: none; } }
+  &__actions { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-top: .5rem;
+    > .solid-link { flex: 1 1 auto; } > .solid-link:only-child { width: 100%; } }
+  &__error { color: $alert-error; background: $alert-error-bg; padding: .8rem 1rem; border-radius: 14px; font-size: .92rem; }
+}
+
+.visually-hidden { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
+
+@media (min-width: 760px) {
+  .intake__actions > .solid-link { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .solid-link { transition: none; } }
