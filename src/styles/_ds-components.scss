@@ -1,0 +1,95 @@
+// Sistema de diseño — componentes.
+// Parcial de _designSystem.scss: solo variables/mixins, no emite CSS.
+
+@use './colorVariables.module.scss' as *;
+@use './fonts.module.scss' as *;
+@use './ds-tokens' as *;
+
+// ═════════════════════════════════════════════════════════════════════════════
+// COMPONENTES
+// ═════════════════════════════════════════════════════════════════════════════
+
+/// Botón principal — píldora coral. El CTA de compra siempre usa este.
+@mixin btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  padding: 1.05rem 2.2rem;
+  border-radius: $r-pill;
+  background: $lpb-green;
+  color: $lpb-white;
+  font-family: $font-mono;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.4s $ease-out, background 0.3s ease, box-shadow 0.4s $ease-out;
+  box-shadow: 0 8px 28px rgba($lpb-green, 0.32);
+
+  &:hover:not(:disabled) {
+    background: $lpb-green-dark;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 38px rgba($lpb-green, 0.42);
+  }
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+}
+
+/// Botón secundario — contorno que hereda el tema de la sección.
+@mixin btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  padding: 1.05rem 2rem;
+  border-radius: $r-pill;
+  background: transparent;
+  color: var(--s-text, #{$lpb-black});
+  border: 1px solid var(--s-line, #{rgba($lpb-black, 0.2)});
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.4s $ease-out;
+
+  &:hover:not(:disabled) {
+    border-color: var(--s-accent, #{$lpb-green});
+    color: var(--s-accent, #{$lpb-green});
+    transform: translateY(-2px);
+  }
+}
+
+/// Badge lima — el acento de alta energía del ebook. Úsalo con moderación:
+/// precio, "más elegido", countdown. Nunca para texto largo.
+@mixin badge-lime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.42rem 0.9rem;
+  border-radius: $r-pill;
+  background: $lpb-gold;
+  color: $lpb-black;
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@mixin card {
+  background: var(--s-card, #{$lpb-white});
+  border: 1px solid var(--s-line, #{rgba($lpb-black, 0.1)});
+  border-radius: $r-lg;
+  overflow: hidden;
+}
+
+/// Palabra acentuada dentro de un titular.
+@mixin accent-word {
+  color: var(--s-accent, #{$lpb-green});
+}
