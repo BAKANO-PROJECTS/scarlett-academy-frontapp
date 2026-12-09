@@ -1,0 +1,34 @@
+@use '@/styles/index.scss' as *;
+@use 'vars' as *;
+
+// Botones pastilla (relleno) y fantasma (borde).
+
+.pill,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color $dur-enter $ease-soft, color $dur-enter $ease-soft;
+}
+
+.pill {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: $lpb-aqua;
+  color: $lpb-cafe;
+  &:hover { background: $lpb-celeste; }
+}
+
+.ghost {
+  border: 1px solid rgba($lpb-crema, 0.25);
+  color: $lpb-crema;
+  &:hover { background: rgba($lpb-crema, 0.08); }
+}
+
+.pill:disabled { opacity: 0.6; cursor: progress; }
