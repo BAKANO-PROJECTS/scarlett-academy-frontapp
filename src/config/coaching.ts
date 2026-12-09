@@ -153,7 +153,7 @@ export const ARCHETYPE_LABELS: Record<string, string> = {
  * por qué se pregunta, con criterios de los planes de Scarlett.
  */
 export const STEP_INSIGHTS: string[] = [
-  'Con tu edad, estatura y peso, Scarlett decide desde qué cargas empiezas y cómo vas a progresar. Tu WhatsApp lo usamos solo para avisarte cuando tu plan esté listo.',
+  'Con tu edad, estatura y peso Scarlett define desde qué cargas empiezas. Tu WhatsApp es solo para avisarte cuando tu plan esté listo.',
   'Tu objetivo cambia la estructura del plan: bajar grasa prioriza cuerpo completo y pasos diarios; ganar pierna y glúteo, más volumen en tren inferior.',
   'Si te cuesta subir de peso, entrenar sin comer más rinde poco. Scarlett lo tiene en cuenta al armar tu entrenamiento.',
   'La primera semana siempre es para aprender la técnica y encontrar tus cargas. Si ya entrenas, el avance depende de progresar la carga.',
