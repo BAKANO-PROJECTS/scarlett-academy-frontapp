@@ -1,0 +1,19 @@
+// Tokens de /asesorias: solo variables y mixins, nada que emita CSS.
+@use '@/styles/index.scss' as *;
+
+$ink: $lpb-vino;
+$orange: $lpb-green; // vino
+$lime: $lpb-gold; // aqua
+$paper: $lpb-paper;
+$cream: $lpb-cream;
+$display: 'Montserrat', $font-sans;
+
+/** Botón lleno (.pill y .solid-link comparten la misma base). */
+@mixin solid-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
+  min-height: 56px; padding: 1rem 1.75rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: $orange; color: $lpb-white; font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  box-shadow: 0 14px 34px -14px rgba($orange, .7); transition: background .2s ease, transform .2s ease;
+  &:hover:not(:disabled) { background: $lpb-vino-light; transform: translateY(-2px); }
+  &:disabled { opacity: .6; cursor: progress; }
+}
