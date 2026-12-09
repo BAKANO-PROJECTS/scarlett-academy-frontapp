@@ -28,9 +28,12 @@ function createIntake() {
   const acceptedTerms = ref(false)
   /** Casilla aparte y sin marcar: Payphone exige consentimiento explícito para guardar la tarjeta y renovar. */
   const acceptedRecurring = ref(false)
+  /** Prueba gratis de 7 días: $1 de verificación que se anula el mismo día. */
+  const trial = ref(true)
   /** Llegó desde un correo de seguimiento: su formulario ya está guardado. */
   const resumed = ref(false)
   const coupon = ref<Coupon | null>(null)
+  const pricing = useCoachingPricing(coupon)
 
   const basics = reactive<IntakeBasics>({ name: '', age: null, heightCm: null, weightKg: null, city: '', country: '', whatsapp: '', email: '' })
   const answers = reactive<IntakeAnswers>({ goal: '', bodyResponse: '', experience: '', place: '', days: '', conditions: [], otherCondition: '', injuryDescription: '', hasMedicalAuthorization: false, food: '', blocker: '' })
@@ -223,10 +226,10 @@ function createIntake() {
     error.value = ''
     box.value = null
     try {
-      const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code)
+      const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code, trial.value)
       box.value = data.data
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
-      if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
+      if (typeof fbq !== 'undefined') fbq('track', trial.value ? 'StartTrial' : 'InitiateCheckout', { value: trial.value ? pricing.finalPrice(plan.value) : data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
     } catch (err: unknown) {
       const e = err as { message?: string; status?: number }
       if (e.status === 409) { try { localStorage.removeItem(SAVED_KEY) } catch { /* ignorar */ } }
@@ -236,11 +239,11 @@ function createIntake() {
     }
   }
 
-  watch(plan, () => { box.value = null })
+  watch([plan, trial], () => { box.value = null })
 
   return {
-    ...presaleState, ...useCoachingPricing(coupon),
-    flowOpen, acceptedTerms, acceptedRecurring, resumed, coupon, basics, answers, website,
+    ...presaleState, ...pricing,
+    flowOpen, acceptedTerms, acceptedRecurring, trial, resumed, coupon, basics, answers, website,
     countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint,
     step, intakeId, suggestedPlan, plan, box, sending, error, stepHeading, formSection, setHeading, setFormSection,
     questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving, suggestedUnavailable,
