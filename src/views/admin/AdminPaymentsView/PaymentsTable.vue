@@ -146,4 +146,5 @@ function formatAmount(amount: number) {
 <style lang="scss" scoped>
 @use '@/styles/admin-shared.scss';
 @use './_payments-table.scss';
+@use './_payments-table-states.scss';
 </style>
