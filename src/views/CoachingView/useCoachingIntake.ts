@@ -229,7 +229,7 @@ function createIntake() {
       const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code, trial.value)
       box.value = data.data
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
-      if (typeof fbq !== 'undefined') fbq('track', trial.value ? 'StartTrial' : 'InitiateCheckout', { value: trial.value ? pricing.finalPrice(plan.value) : data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
+      if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: trial.value ? pricing.finalPrice(plan.value) : data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
     } catch (err: unknown) {
       const e = err as { message?: string; status?: number }
       if (e.status === 409) { try { localStorage.removeItem(SAVED_KEY) } catch { /* ignorar */ } }
