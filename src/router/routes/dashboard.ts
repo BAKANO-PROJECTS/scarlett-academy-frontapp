@@ -9,6 +9,12 @@ export const dashboardRoutes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       {
+        path: 'cuestionario',
+        name: 'paid-intake',
+        component: () => import('@/views/CoachingView/PaidIntake.vue'),
+        meta: { title: 'Tu cuestionario | Scarlett Córdova' },
+      },
+      {
         path: '',
         name: 'dashboard',
         component: () => import('@/views/dashboard/DashboardView.vue'),
