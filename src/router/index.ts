@@ -34,7 +34,10 @@ router.afterEach(seoAfterEach)
 router.afterEach((to, from, failure) => {
   if (failure || typeof fbq === 'undefined' || !['home', 'coaching', 'presale', 'media-kit'].includes(String(to.name))) return
   if (from.matched.length && from.path !== to.path) fbq('track', 'PageView')
-  if (to.name === 'coaching' && (!from.matched.length || from.path !== to.path)) {
+  if (from.path === to.path && from.matched.length) return
+  if (to.name === 'presale') {
+    fbq('track', 'ViewContent', { content_name: 'Asesoría Anual VIP' })
+  } else if (to.name === 'coaching' && !(from.name === 'presale' && to.query.empezar)) {
     fbq('track', 'ViewContent', { content_name: 'Asesorías online' })
   }
 })
