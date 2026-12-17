@@ -16,7 +16,7 @@ import { ANSWERS } from '../content'
           <div><h3>{{ x.q }}</h3><p>{{ x.a }}</p></div>
         </li>
       </ol>
-      <RouterLink :to="{ name: 'coaching' }" class="pill pill--wine">Responder mis 7 preguntas <span aria-hidden="true">↘</span></RouterLink>
+      <RouterLink :to="{ name: 'coaching' }" class="pill pill--wine">Ver precio y pagar <span aria-hidden="true">↘</span></RouterLink>
     </div>
   </section>
 </template>
