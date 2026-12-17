@@ -13,7 +13,7 @@ export function accessGuard(to: RouteLocationNormalized) {
   if (PLACEHOLDER_ROUTES.has(String(to.name))) return { name: 'dashboard' }
   const userStore = useUserStore()
   if (to.meta.requiresAuth && !userStore.isAuthenticated) {
-    return { name: 'login' }
+    return { name: 'login', query: to.name === 'paid-intake' ? { siguiente: 'cuestionario' } : {} }
   }
   if (to.meta.requiresAdmin && userStore.role !== 'admin') {
     return { name: 'no-permission' }
