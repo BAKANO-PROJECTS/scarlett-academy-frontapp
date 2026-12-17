@@ -4,6 +4,7 @@
  * reales de su formulario. Celular primero.
  */
 import { computed, onMounted, ref } from 'vue'
+import OpeningNotice from '../CoachingView/OpeningNotice.vue'
 import { RouterLink } from 'vue-router'
 import { coachingService, type MyCoaching } from '@/services/coachingService'
 import { trainingService, dayTitle, type TrainingData } from '@/services/trainingService'
@@ -32,18 +33,24 @@ const date = (v: string | null | undefined) => v
 const activeAccess = computed(() => Boolean(data.value?.accessUntil && new Date(data.value.accessUntil) > new Date()))
 
 /** Etapa actual: formulario → pago → Scarlett lo revisa → plan en esta misma página (WhatsApp y correo solo avisan). */
-const steps = computed(() => [
+const steps = computed(() => {
+  const timeline = [
   { title: 'Formulario recibido', text: intake.value ? `Lo llenaste el ${date(intake.value.createdAt)}.` : '', done: Boolean(intake.value) },
   { title: 'Pago confirmado', text: intake.value?.paidAt ? `Asesoría ${intake.value.plan}, el ${date(intake.value.paidAt)}.` : 'Elige tu plan para empezar.', done: paid.value },
   { title: 'Scarlett revisa tus respuestas', text: intake.value?.reviewed ? 'Ya las revisó.' : 'Lee tu formulario antes de armar tu plan.', done: Boolean(intake.value?.reviewed) },
   { title: 'Tu Fase 1 aparece aquí', text: 'Tus primeras 4 semanas, en esta página. Te avisamos por WhatsApp y correo cuando esté lista.', done: false },
-])
+  ]
+  if (intake.value?.paidAt && new Date(intake.value.paidAt) <= new Date(intake.value.createdAt)) {
+    return [timeline[1]!, timeline[0]!, ...timeline.slice(2)]
+  }
+  return timeline
+})
 
 onMounted(async () => {
   try {
     const res = await coachingService.mine()
     data.value = res.data.data
-    if (res.data.data.intake?.status === 'paid') {
+    if (!res.data.data.pendingIntake && res.data.data.intake?.status === 'paid') {
       try { training.value = (await trainingService.plan()).data.data } catch { /* el plan se verá en Mi plan */ }
     }
   } catch (err: unknown) {
@@ -66,9 +73,11 @@ onMounted(async () => {
         <p v-if="activeAccess">Tu acceso está activo hasta el <strong>{{ date(data.accessUntil) }}</strong>.</p>
         <p v-else-if="intake && !paid">Tu formulario está guardado. Elige tu plan para que Scarlett empiece a armarlo.</p>
         <p v-else>Todavía no tienes una asesoría activa.</p>
-        <RouterLink v-if="!paid" :to="{ name: 'coaching' }" class="pill">{{ intake ? 'Elegir mi plan' : 'Empezar mi asesoría' }} <span aria-hidden="true">↘</span></RouterLink>
+        <RouterLink v-if="data.pendingIntake" to="/app/cuestionario" class="pill">Completar mi cuestionario <span aria-hidden="true">→</span></RouterLink>
+        <RouterLink v-else-if="!paid" :to="{ name: 'coaching' }" class="pill">{{ intake ? 'Elegir mi plan' : 'Empezar mi asesoría' }} <span aria-hidden="true">↘</span></RouterLink>
       </section>
 
+      <OpeningNotice v-if="data.pendingIntake || (paid && intake?.plan === 'Anual VIP' && activeAccess)" />
       <section v-if="training?.plan" class="next" aria-labelledby="next-title">
         <template v-if="training.plan.status === 'review'">
           <p class="kicker">Tu plan</p>
@@ -89,7 +98,7 @@ onMounted(async () => {
         </template>
       </section>
 
-      <section v-if="intake" class="block" aria-labelledby="etapa">
+      <section v-if="intake && !data.pendingIntake" class="block" aria-labelledby="etapa">
         <h2 id="etapa">En qué va tu plan</h2>
         <ol class="steps">
           <li v-for="(s, i) in steps" :key="s.title" :class="{ 'is-done': s.done }">
@@ -99,7 +108,7 @@ onMounted(async () => {
         </ol>
       </section>
 
-      <section v-if="intake" class="block" aria-labelledby="resumen">
+      <section v-if="intake && !data.pendingIntake" class="block" aria-labelledby="resumen">
         <h2 id="resumen">Lo que nos contaste</h2>
         <dl class="facts">
           <div><dt>Objetivo</dt><dd>{{ optionLabel('goal', intake.answers.goal) }}</dd></div>
