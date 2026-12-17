@@ -5,6 +5,9 @@
   pago) quedan fuera a propósito: son privadas o de un solo uso.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://scarlettcordova.com/inicio</loc></url>
+  <url><loc>https://scarlettcordova.com/asesorias</loc></url>
+  <url><loc>https://scarlettcordova.com/terminos</loc></url>
   <url>
     <loc>https://scarlettcordova.com/</loc>
     <changefreq>weekly</changefreq>
