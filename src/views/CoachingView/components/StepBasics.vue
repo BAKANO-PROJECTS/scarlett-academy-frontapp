@@ -87,7 +87,7 @@ function onSubmit(event: Event) {
       </div>
       <div class="field">
         <label for="f-weight">Peso actual (kg)</label>
-        <input id="f-weight" v-model.number="basics.weightKg" name="weight" type="text" inputmode="decimal" pattern="\d{2,3}([.,]\d)?" required enterkeyhint="next" />
+        <input id="f-weight" v-model="basics.weightKg" name="weight" type="text" inputmode="decimal" pattern="\d{2,3}([.,]\d)?" required enterkeyhint="next" />
       </div>
     </div>
     <div class="field span-2">
