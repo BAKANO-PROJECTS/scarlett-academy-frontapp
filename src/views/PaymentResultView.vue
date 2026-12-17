@@ -4,12 +4,13 @@
  * qué sigue. Pensada para el celular, que es donde paga casi todo el mundo.
  */
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { paymentService, type ConfirmPaymentResponse } from '@/services/paymentService'
 import { useCloudinary } from '@/composables/useCloudinary'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 
 const route = useRoute()
+const router = useRouter()
 const { scarlett } = useCloudinary()
 const photo = scarlett('portrait', { w: 240, h: 240, crop: 'fill', gravity: 'face' })
 
@@ -27,6 +28,11 @@ const until = computed(() => result.value?.accessUntil
 
 onMounted(async () => {
   const { id, clientTransactionId, ctoken } = route.query
+  if (ctoken !== undefined) {
+    const cleanQuery = { ...route.query }
+    delete cleanQuery.ctoken
+    void router.replace({ query: cleanQuery })
+  }
   if (typeof id !== 'string' || typeof clientTransactionId !== 'string') {
     status.value = 'error'
     message.value = 'Los datos de la transacción no son válidos.'
@@ -37,6 +43,9 @@ onMounted(async () => {
     const { data } = await paymentService.confirmPayment(id, clientTransactionId, typeof ctoken === 'string' ? ctoken : undefined)
     result.value = data.data
     status.value = data.data.status === 'approved' ? 'success' : 'error'
+    if (status.value === 'success' && data.data.needsIntake) {
+      try { localStorage.removeItem('coaching-intake-saved') } catch { /* navegación privada */ }
+    }
     if (status.value === 'error') message.value = 'No pudimos confirmar tu pago. Si se hizo el cargo, escríbenos y lo revisamos.'
   } catch (err: unknown) {
     status.value = 'error'
@@ -82,12 +91,14 @@ async function copyPassword() {
       <h1 v-if="result?.trial" class="title">Tu prueba <span>empezó.</span></h1>
       <h1 v-else class="title">Pago <span>confirmado.</span></h1>
       <p v-if="result?.trial" class="lead">
-        Tienes 7 días gratis<template v-if="until">, hasta el <strong>{{ until }}</strong></template>. El $1 con el que verificamos tu tarjeta se anula hoy.
-        Puedes cancelar antes desde tu cuenta y no pagas nada.
+        Tienes 7 días gratis<template v-if="until">, hasta el <strong>{{ until }}</strong></template>. <template v-if="result.trialReversed">Se anuló la verificación de $1.</template>
+        <template v-else>Si el cargo de verificación de $1 sigue pendiente, escríbenos a team@scarlettcordova.com.</template>
+        <template v-if="result.renewalActive !== false">Puedes cancelar antes desde tu cuenta para evitar el cobro anual.</template>
       </p>
       <p class="lead">
         <template v-if="!result?.trial">Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.</template>
-        <template v-if="result?.email"> Te enviamos todo a <strong>{{ result.email }}</strong>.</template>
+        <template v-if="result?.email"> El correo de tu cuenta es <strong>{{ result.email }}</strong>.</template>
+        <template v-if="result?.emailSent"> Revisa tu bandeja de entrada.</template>
       </p>
 
       <div v-if="result?.plainPassword" class="creds">
@@ -98,6 +109,15 @@ async function copyPassword() {
         <small>Cámbiala cuando entres por primera vez.</small>
       </div>
 
+      <p v-if="result?.renewalActive === false" class="lead">No se activó la renovación automática. Si tienes dudas, escribe a team@scarlettcordova.com.</p>
+      <template v-if="result?.needsIntake">
+        <h2 class="subtitle">Solo falta tu cuestionario</h2>
+        <p class="lead">Si eres nueva, crea tu contraseña desde el enlace que recibirás en el correo del pago. Si ya tenías cuenta, usa tu contraseña habitual. Encontrarás las 7 preguntas en Mi asesoría.</p>
+        <RouterLink to="/app/cuestionario" class="pill">Completar mi cuestionario <span aria-hidden="true">→</span></RouterLink>
+        <RouterLink to="/recuperar-contrasena" class="link">Recuperar contraseña</RouterLink>
+      </template>
+      <RouterLink v-else-if="result?.needsIntake === false" to="/app" class="pill">Ir a Mi asesoría <span aria-hidden="true">→</span></RouterLink>
+      <template v-else>
       <h2 class="subtitle">Lo que sigue</h2>
       <ol class="steps">
         <li><span>1</span><div><strong>Scarlett revisa tu formulario</strong><p>Lee tus respuestas antes de armar tu plan.</p></div></li>
@@ -107,6 +127,7 @@ async function copyPassword() {
 
       <RouterLink :to="{ name: 'login' }" class="pill">Entrar a mi cuenta <span aria-hidden="true">→</span></RouterLink>
 
+      </template>
       <div class="resend">
         <span>¿No te llegó el correo?</span>
         <button type="button" :disabled="sending" @click="resend">{{ sending ? 'Enviando…' : 'Reenviarlo' }}</button>
