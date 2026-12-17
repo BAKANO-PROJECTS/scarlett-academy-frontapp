@@ -15,7 +15,7 @@ const { price, deadline, annualIsPresale, money } = useHomePricing()
       <p class="kicker">Scarlett Córdova</p>
       <p class="kicker kicker--lime">Así entrena Scarlett</p>
       <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>Todo el año.</span></h1>
-      <p class="hero__lead">Asesorías online <strong>100% personalizadas</strong>: respondes 7 preguntas y tu plan se arma según tus respuestas.</p>
+      <p class="hero__lead">Asesorías online <strong>personalizadas</strong>. Después del pago, responde 7 preguntas para que pueda armar tu plan.</p>
       <div class="hero__actions">
         <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
         <a href="#planes" class="pill pill--ghost">Ver planes</a>
