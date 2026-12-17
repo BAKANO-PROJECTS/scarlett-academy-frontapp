@@ -140,7 +140,7 @@ function createIntake() {
     error.value = ''
     step.value = next
     await nextTick()
-    formSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    formSection.value?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
     stepHeading.value?.focus({ preventScroll: true })
   }
 
@@ -180,12 +180,14 @@ function createIntake() {
     else submitIntake()
   }
 
+  // Volver desde el plan y avanzar sin cambios reutiliza el registro y sus eventos.
+  let lastSubmission = ''
   async function submitIntake() {
     if (sending.value) return
     sending.value = true
     error.value = ''
     try {
-      const { data } = await coachingService.submit({
+      const payload = {
         basics: { ...basics, weightKg: Number(String(basics.weightKg).replace(',', '.')) },
         answers: {
           ...answers,
@@ -194,7 +196,12 @@ function createIntake() {
           hasMedicalAuthorization: isPostpartum.value ? answers.hasMedicalAuthorization : undefined,
         },
         website: website.value,
-      })
+      }
+      const fingerprint = JSON.stringify(payload)
+      if (intakeId.value && lastSubmission === fingerprint) return goTo(TOTAL + 1)
+      const { data } = await coachingService.submit(payload)
+      if (!data.data.intakeId) throw new Error('No se pudo confirmar el registro.')
+      lastSubmission = fingerprint
       intakeId.value = data.data.intakeId
       suggestedPlan.value = data.data.suggestedPlan
       plan.value = bestPlan(data.data.suggestedPlan)
@@ -211,7 +218,7 @@ function createIntake() {
 
   /** Las casillas llegan desde el paso del plan para enfocar la que falte. */
   async function preparePayment(boxes: { terms: HTMLInputElement | null; recurring: HTMLInputElement | null }) {
-    if (!intakeId.value || sending.value) return
+    if (!intakeId.value || sending.value || presaleState.status.value !== 'ready') return
     if (!acceptedTerms.value) {
       error.value = 'Acepta los términos y condiciones para continuar.'
       boxes.terms?.focus()
@@ -226,6 +233,17 @@ function createIntake() {
     error.value = ''
     box.value = null
     try {
+      // Vuelve a verificar el importe que la alumna acaba de autorizar antes de abrir PayPhone.
+      const chosen = plan.value
+      const acceptedPrice = pricing.finalPrice(chosen)
+      await presaleState.recheck()
+      if (!acceptedTerms.value || !acceptedRecurring.value) return
+      if (presaleState.status.value !== 'ready' || chosen !== plan.value ||
+          !available.value[chosen] || acceptedPrice !== pricing.finalPrice(chosen)) {
+        acceptedRecurring.value = false
+        error.value = 'La oferta cambió o no se pudo verificar. Revisa el plan y autoriza el importe actualizado.'
+        return
+      }
       const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code, trial.value)
       box.value = data.data
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
@@ -239,7 +257,14 @@ function createIntake() {
     }
   }
 
-  watch([plan, trial], () => { box.value = null })
+  watch([presaleState.status, available], ([state]) => {
+    if (state === 'ready' && !available.value[plan.value]) plan.value = bestPlan(plan.value)
+  }, { deep: true })
+
+  watch([plan, trial], () => {
+    box.value = null
+    acceptedRecurring.value = false
+  })
 
   return {
     ...presaleState, ...pricing,
