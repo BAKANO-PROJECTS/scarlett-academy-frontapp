@@ -37,6 +37,9 @@ export interface ConfirmPaymentResponse {
   transactionId?: number
   isNewUser?: boolean
   plainPassword?: string
+  needsIntake?: boolean
+  trialReversed?: boolean
+  renewalActive?: boolean
   emailSent?: boolean
   email?: string
 }
@@ -57,8 +60,8 @@ class PaymentService extends APIBase {
 
   /** `ctoken` llega en la URL de respuesta cuando Payphone tokeniza la tarjeta. */
   async confirmPayment(id: string, clientTransactionId: string, ctoken?: string) {
-    return this.get<ApiResponse<ConfirmPaymentResponse>>('payments/confirm', undefined, {
-      params: { id, clientTransactionId, ...(ctoken ? { ctoken } : {}) },
+    return this.post<ApiResponse<ConfirmPaymentResponse>>('payments/confirm', {
+      id, clientTransactionId, ...(ctoken ? { ctoken } : {}),
     })
   }
 
