@@ -125,9 +125,10 @@ onBeforeUnmount(() => {
           <p>El foco es el entrenamiento. Hablamos de tus hábitos y recibes orientación general sobre alimentación. Para una dieta clínica o individual, consulta con un profesional de nutrición.</p>
         </details>
         <details>
-          <summary>¿Cuándo empieza el cobro?</summary>
-          <p>Puedes pagar el año con tarjeta por PayPhone o activar la prueba de 7 días si aún no la has usado. Después de la confirmación, entra con el correo del pago y responde las 7 preguntas para personalizar tu rutina.</p>
-          <p>La prueba empieza al activarla. PayPhone cobra USD 1 para verificar la tarjeta y se solicita su anulación ese día. Al terminar los 7 días se cobra el año completo si no cancelas antes, incluso si la fecha de inicio del grupo es posterior.</p>
+          <summary>¿Cuándo se cobra el Anual VIP?</summary>
+          <p v-if="live">Pagas hoy los {{ money(prices.annual) }} USD de la preventa con tarjeta a través de PayPhone. El grupo empieza el {{ COACHING_START }}.</p>
+          <p v-else>Consulta el precio y las condiciones vigentes antes de confirmar el pago.</p>
+          <p>Una vez confirmado el pago, entra con el correo de tu compra y responde las 7 preguntas para personalizar tu rutina.</p>
         </details>
         <details>
           <summary>¿Cómo cancelo la renovación?</summary>
