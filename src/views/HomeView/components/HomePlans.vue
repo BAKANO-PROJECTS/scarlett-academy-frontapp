@@ -36,7 +36,7 @@ const { price, deadline, annualIsPresale, money } = useHomePricing()
           <RouterLink :to="{ name: 'presale' }" class="pill">Asegurar mi preventa <span aria-hidden="true">↘</span></RouterLink>
         </article>
       </div>
-      <RouterLink :to="{ name: 'coaching' }" class="text-cta">Comparar los planes completos <span aria-hidden="true">→</span></RouterLink>
+      <RouterLink :to="{ name: 'coaching' }" class="text-cta">Ver condiciones del Anual VIP <span aria-hidden="true">→</span></RouterLink>
 
       <article class="ebook reveal">
         <img :src="img('editorial', 600, 600)" alt="" width="600" height="600" loading="lazy" />
