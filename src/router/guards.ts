@@ -6,6 +6,10 @@ import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from './meta'
 const PLACEHOLDER_ROUTES = new Set(['courses', 'course-detail', 'lesson', 'live-classes', 'schedule', 'recipes', 'achievements'])
 
 export function accessGuard(to: RouteLocationNormalized) {
+  // Los enlaces anteriores a secciones de la portada siguen llegando a su contenido.
+  if (to.name === 'presale' && ['#certificaciones', '#programas', '#planes', '#como-funciona', '#reto'].includes(to.hash)) {
+    return { name: 'home', hash: to.hash, query: to.query, replace: true }
+  }
   if (PLACEHOLDER_ROUTES.has(String(to.name))) return { name: 'dashboard' }
   const userStore = useUserStore()
   if (to.meta.requiresAuth && !userStore.isAuthenticated) {
@@ -67,8 +71,8 @@ export function seoAfterEach(to: RouteLocationNormalized) {
   setOgMeta('og:description', rebrand(meta.ogDescription ?? meta.description ?? BRAND_DESC))
   setOgMeta('og:url', meta.ogUrl ?? SITE)
   setOgMeta('og:image', meta.ogImage ?? OG_IMAGE)
-  setOgMeta('twitter:title', meta.ogTitle ?? meta.title ?? BRAND_TITLE)
-  setOgMeta('twitter:description', meta.ogDescription ?? meta.description ?? BRAND_DESC)
-  setOgMeta('twitter:image', meta.ogImage ?? OG_IMAGE)
+  setMeta('twitter:title', meta.ogTitle ?? meta.title ?? BRAND_TITLE)
+  setMeta('twitter:description', meta.ogDescription ?? meta.description ?? BRAND_DESC)
+  setMeta('twitter:image', meta.ogImage ?? OG_IMAGE)
   setCanonical(meta.canonical ?? SITE)
 }
