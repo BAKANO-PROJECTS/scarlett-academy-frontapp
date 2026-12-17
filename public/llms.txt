@@ -4,8 +4,8 @@
 
 ## Cómo funciona
 
-1. La clienta responde 7 preguntas: objetivo, cómo responde su cuerpo, experiencia con pesas, dónde y cuántos días entrena, lesiones o condiciones de salud, relación con la comida y lo que la ha frenado.
-2. La web muestra los planes disponibles y el precio vigente antes del pago.
+1. Para el Anual VIP, la clienta revisa el precio y las condiciones y paga con PayPhone. Recibe el acceso en el correo de la compra.
+2. Después de la confirmación, entra en Mi asesoría con ese correo y responde 7 preguntas para personalizar su entrenamiento.
 3. Scarlett revisa el formulario y arma la Fase 1 (4 semanas), en casa o en el gimnasio.
 
 ## Planes
