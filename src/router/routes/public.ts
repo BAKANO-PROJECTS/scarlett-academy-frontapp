@@ -146,7 +146,7 @@ export const publicRoutes: RouteRecordRaw[] = [
   {
     path: '/asesorias',
     name: 'coaching',
-    component: () => import('@/views/CoachingView/index.vue'),
+    component: () => import('@/views/CoachingView/Entry.vue'),
     meta: {
       ...offerMeta.asesorias,
       canonical: `${SITE}/asesorias`,
