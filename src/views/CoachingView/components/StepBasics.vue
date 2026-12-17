@@ -5,7 +5,7 @@ import { COUNTRIES, countryByCode, e164, nationalNumber, emailSuggestion } from 
 import { useCoachingIntake } from '../useCoachingIntake'
 
 const {
-  basics, website, countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint, setHeading, onStepSubmit,
+  paidFlow, basics, website, countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint, setHeading, onStepSubmit,
 } = useCoachingIntake()
 
 const QUICK_COUNTRIES = ['EC', 'CO', 'PE', 'MX', 'US', 'ES'].map(countryByCode)
@@ -40,6 +40,7 @@ function onPhoneInput() {
 }
 
 function onEmailBlur() {
+  if (paidFlow) return
   basics.email = basics.email.trim().toLowerCase()
   emailHint.value = emailSuggestion(basics.email)
 }
@@ -68,13 +69,13 @@ function onSubmit(event: Event) {
     <div class="grid">
     <div class="field">
       <label for="f-name">Nombre completo</label>
-      <input id="f-name" v-model.trim="basics.name" name="name" autocomplete="name" required maxlength="120" enterkeyhint="next" />
+      <input id="f-name" :readonly="paidFlow" v-model.trim="basics.name" name="name" autocomplete="name" required maxlength="120" enterkeyhint="next" />
     </div>
     <div class="field">
       <label for="f-email">Correo</label>
-      <input id="f-email" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" aria-describedby="f-email-hint" @blur="onEmailBlur" @input="emailHint = null" />
+      <input id="f-email" :readonly="paidFlow" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" aria-describedby="f-email-hint" @blur="onEmailBlur" @input="emailHint = null" />
       <p v-if="emailHint" class="email-hint" role="status">¿Quisiste decir <strong>{{ emailHint }}</strong>? <button type="button" @click="useEmailHint">Usar este</button></p>
-      <small id="f-email-hint">Aquí te llega tu acceso.</small>
+      <small id="f-email-hint">{{ paidFlow ? 'Este es el correo de tu compra.' : 'Aquí te llega tu acceso.' }}</small>
     </div>
     <div class="field-row span-2">
       <div class="field">
@@ -91,7 +92,7 @@ function onSubmit(event: Event) {
       </div>
     </div>
     <div class="field span-2">
-        <label for="f-country">País</label>
+        <label for="f-country">{{ paidFlow ? 'País de tu WhatsApp' : 'País' }}</label>
         <div class="flags" role="group" aria-label="Países más elegidos">
           <button v-for="c in QUICK_COUNTRIES" :key="c.code" type="button" class="flags__btn" :class="{ 'is-on': countryCode === c.code && !otherCountry }" :aria-pressed="countryCode === c.code && !otherCountry" @click="countryCode = c.code; otherCountry = false">
             <span class="flags__flag" aria-hidden="true">{{ c.flag }}</span><span>{{ c.name }}</span>
@@ -109,13 +110,13 @@ function onSubmit(event: Event) {
           </option>
         </select>
     </div>
-    <div class="field">
+    <div v-if="!paidFlow" class="field">
         <label for="f-city">Ciudad</label>
         <input id="f-city" v-model.trim="basics.city" name="city" list="f-city-list" autocomplete="address-level2" placeholder="Escribe y elige" required enterkeyhint="next" aria-describedby="f-city-hint" />
         <datalist id="f-city-list"><option v-for="c in country.cities" :key="c" :value="c" /></datalist>
         <small id="f-city-hint">¿No está tu ciudad? Escríbela igual.</small>
     </div>
-    <div class="field">
+    <div class="field" :class="{ 'span-2': paidFlow }">
       <label for="f-whatsapp">WhatsApp <span class="field__note">· solo para avisos de tu plan</span></label>
       <div class="phone">
         <span class="phone__code" aria-hidden="true">{{ country.flag }} +{{ country.dial }}</span>
