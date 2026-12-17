@@ -1,0 +1,124 @@
+$ink: $lpb-cafe;
+$aqua: $lpb-aqua;
+$paper: $lpb-crema;
+.vip {
+  --gutter: clamp(20px, 6vw, 96px);
+  --accent-deep: #285d5b;
+  --line: #{rgba($ink,.18)};
+  background: $paper;
+  color: $ink;
+  font-family: $font-sans;
+  overflow-wrap: anywhere;
+  :is(a, button, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  .skip { position: fixed; top: -120px; padding: 1rem; background: white; z-index: 3; &:focus { top: 1rem; left: 1rem; } }
+  .wrap { width: min(1180px, 100% - var(--gutter) * 2); margin-inline: auto; }
+  .cover { overflow: clip; background: radial-gradient(ellipse at 80% 96%, rgba($aqua,.55), transparent 48%), $paper; }
+  .mast, footer, nav, .access, .action, .quick, .eyeline, .price, .perks, .perks li, summary { display: flex; align-items: center; }
+  .mast { justify-content: space-between; height: 68px; border-bottom: 1px solid var(--line); }
+  .mast a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .brand { font: 650 clamp(1.27rem, 2.3vw, 1.8rem)/1 $font-display; letter-spacing: -.055em; gap: .18em; }
+  nav { display: none; gap: 2.25rem; font-size: .9rem; font-weight: 600; }
+  .access { gap: .5rem; font-weight: 650; font-size: .81rem; }
+  .hero { display: flex; flex-direction: column; padding-top: 2rem; }
+  .pitch { position: relative; z-index: 1; }
+  .eyeline { gap: .8rem; font: 700 .74rem/1.3 $font-mono; text-transform: uppercase; letter-spacing: .11em; }
+  .eyeline span, .price span { padding: .38rem .68rem; background: $aqua; border-radius: 2rem; }
+  h1, h2 { font: 550 clamp(3.1rem, 13.6vw, 5.4rem)/.99 $font-display; letter-spacing: -.045em; word-spacing: .045em; }
+  h1 { margin: 1.2rem 0; font-size: clamp(3rem, 15vw, 5.9rem); }
+  h2 { text-wrap: balance; }
+  h1 em, h2 em { font-weight: 430; color: var(--accent-deep); }
+  h2 { font-size: clamp(2.8rem, 6vw, 4.85rem); }
+  .intro { font-size: clamp(.98rem, 1.5vw, 1.18rem); max-width: 39ch; line-height: 1.55; }
+  .offer { margin: 1.4rem 0 1.2rem; font-size: .94rem; }
+  .offer button, .answers a, .textlink { text-decoration: underline; text-underline-offset: .22em; font-weight: 700; }
+  .offer button { min-height: 44px; }
+  .price { gap: .42rem; flex-wrap: wrap; font-size: .8rem; font-weight: 600; }
+  .price strong { font: 700 2.15rem/1 $font-mono; letter-spacing: -.06em; }
+  .price s { font-size: 1rem; color: $lpb-muted; margin-inline: .18em; }
+  .price span { font-size: .77rem; background: $lpb-aqua-soft; color: var(--accent-deep); font-weight: 800; }
+  .terms, .hint { font-size: .77rem; margin-top: .7rem; color: $lpb-muted; font-weight: 550; }
+  .hint { text-align: center; }
+  .action {
+    width: 100%; min-height: 58px; padding: .9rem 1.5rem; justify-content: center; gap: 1.75rem;
+    background: $ink; color: white; font-weight: 750; border-radius: 99px; transition: background .2s;
+    i { transition: transform .25s; }
+    &:focus-visible { outline-color: $ink; }
+    &:active { background: var(--accent-deep); }
+  }
+  .skeleton { background: rgba($ink,.08); width: min(100%, 335px); height: 66px; border-radius: 8px; }
+  .skeleton.button { width: 100%; border-radius: 99px; height: 58px; }
+  .perks {
+    list-style: none; background: $ink; color: $paper; flex-direction: column; align-items: stretch;
+    padding: 1rem max(var(--gutter), (100% - 1180px) / 2);
+    li { gap: 1.15rem; padding-block: 1.2rem; font-weight: 700; font-size: 1.04rem; }
+    li + li { border-top: 1px solid rgba($paper,.2); }
+    i { font-size: 1.45rem; color: $aqua; width: 1.75rem; text-align: center; }
+    small { display: block; font-size: .85rem; font-weight: 500; }
+  }
+  .split { display: flex; flex-direction: column; gap: 2.25rem; padding-block: clamp(3.5rem, 8vw, 7.6rem); }
+  .split p:not(.eyeline) { line-height: 1.72; margin-top: 1.15rem; max-width: 51ch; }
+  .eyeline + h2 { margin-top: 1rem; }
+  .proof {
+    background: $lpb-aqua-soft;
+    figure { width: min(94%, 425px); margin: auto; text-align: center; }
+    img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; transform: rotate(2deg); border: 10px solid white; box-shadow: 0 14px 34px rgba($ink,.12); }
+    figcaption { margin-top: 1.65rem; font-size: .8rem; }
+  }
+  .textlink { display: inline-block; padding-block: .8rem; margin-top: .8rem; i { margin-left: .6rem; font-size: .85rem; } }
+  .answers { flex: 1; }
+  details { border-top: 1px solid var(--line); &:last-child { border-bottom: 1px solid var(--line); } }
+  details p { margin: 0 0 1.5rem !important; }
+  summary {
+    list-style: none; cursor: pointer; font-weight: 700; gap: 1rem; justify-content: space-between; padding-block: 1.35rem;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: '+'; font: 500 1.6rem/1 $font-mono; }
+  }
+  details[open] summary::after { content: '−'; }
+  .closing {
+    display: flex; flex-direction: column; align-items: center; gap: 1.6rem; text-align: center;
+    padding: clamp(3.5rem, 7vw, 6.5rem) var(--gutter); background: $aqua;
+    em { color: inherit; }
+    p { font-weight: 600; }
+  }
+  footer { flex-wrap: wrap; gap: 0 1.15rem; padding-block: 1.25rem; font-size: .8rem; .brand { width: 100%; } }
+  .quick {
+    position: fixed; z-index: 4; inset: auto 0 0; padding: .65rem var(--gutter) calc(.65rem + env(safe-area-inset-bottom));
+    justify-content: space-between; background: $paper; border-top: 1px solid var(--line);
+    .action { width: auto; min-height: 46px; font-size: .87rem; padding-inline: 1.2rem; gap: .85rem; }
+  }
+  :is(summary, button, a) { scroll-margin-bottom: 88px; }
+  @media (min-width: 540px) {
+    .action, .skeleton.button { width: fit-content; min-width: 310px; }
+    .hint { text-align: left; }
+    .price { gap: .75rem; strong { font-size: 2.5rem; } }
+    .terms, .hint { font-size: .84rem; }
+  }
+  @media (min-width: 880px) {
+    .mast { height: 84px; }
+    nav { display: flex; }
+    .access { border: 1px solid rgba($ink,.4); border-radius: 99px; padding-inline: 1.25rem; }
+    .hero { flex-direction: row; align-items: center; padding-top: 0; }
+    .pitch { width: 52%; flex: none; padding-block: clamp(3.25rem, 4vw, 4.4rem); }
+    h1 { font-size: min(7.3vw, 6.12rem); margin-block: 1.65rem; }
+    .intro { width: 94%; }
+    .offer { margin-block: 1.7rem 1.35rem; }
+    .action { min-height: 62px; font-size: 1.05rem; }
+    .cover { background: radial-gradient(ellipse 55% 86% at 90% 87%, rgba($aqua,.62), transparent), $paper; }
+    .perks {
+      flex-direction: row; align-items: center; justify-content: space-between; padding-block: 2.1rem;
+      li { font-size: clamp(.95rem, 1.35vw, 1.2rem); padding-block: 0; gap: min(1.3vw, 20px); }
+      li + li { border: 0; border-left: 1px solid rgba($paper,.25); padding-left: min(3vw, 50px); }
+      i { font-size: 1.75rem; }
+    }
+    .split { flex-direction: row; align-items: center; gap: 8%; > :first-child { width: 44%; } }
+    .questions { align-items: flex-start; }
+    .quick { display: none; }
+    .sample { min-width: 0; }
+    footer .brand { width: auto; margin-right: auto; }
+  }
+  @media (hover:hover) {
+    .action:hover { background: var(--accent-deep); i { transform: translateX(4px); } }
+    :is(nav a, footer a, summary, .access, .textlink):hover { color: var(--accent-deep); text-decoration: underline; }
+  }
+  @media (prefers-reduced-motion: reduce) { .action, .action i { transition: none; } }
+}
