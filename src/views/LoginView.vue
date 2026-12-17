@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { authService } from '@/services/authService'
 import AuthLayout from '@/components/auth/AuthLayout.vue'
@@ -10,6 +10,7 @@ import AuthError from '@/components/auth/AuthError.vue'
 import AuthToggle from '@/components/auth/AuthToggle.vue'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 
 const email = ref('')
@@ -39,7 +40,8 @@ const onSubmit = async () => {
       foundingMember: data.data.user.foundingMember,
     })
 
-    router.push({ name: data.data.user.role === 'admin' ? 'admin-coaching' : 'dashboard' })
+    const destination = route.query.siguiente === 'cuestionario' ? 'paid-intake' : 'dashboard'
+    router.push({ name: data.data.user.role === 'admin' ? 'admin-coaching' : destination })
   } catch (err: unknown) {
     const e = err as { message?: string }
     error.value = e.message || 'Error al iniciar sesión. Verifica tus datos.'
@@ -50,7 +52,7 @@ const onSubmit = async () => {
 </script>
 
 <template>
-  <AuthLayout title="Bienvenida de nuevo" subtitle="Ingresa para continuar con tu proceso.">
+  <AuthLayout title="Bienvenida de nuevo" :subtitle="route.query.siguiente === 'cuestionario' ? 'Usa el correo con el que pagaste para responder tu cuestionario.' : 'Ingresa para continuar con tu proceso.'">
     <form class="auth-form" @submit.prevent="onSubmit">
       <AuthError :message="error" />
       <AuthInput
