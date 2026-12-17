@@ -7,7 +7,7 @@ import { EVERY, TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
 const {
   basics, suggestedPlan, status, reload, presaleOnly, suggestedUnavailable, deadlineLabel, prices, regular, saveVsAnnual, money,
-  coupon, couponUntil, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trial,
+  coupon, couponUntil, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trialAvailable, trial,
   error, resumed, sending, selectedPlanCopy, setHeading, goTo, preparePayment,
 } = useCoachingIntake()
 
@@ -55,7 +55,7 @@ const trialEnd = computed(() => {
         </div>
       </fieldset>
 
-      <fieldset v-if="!box" class="question trial">
+      <fieldset v-if="!box && trialAvailable" class="question trial">
         <legend class="trial__legend">¿Cómo quieres empezar?</legend>
         <div class="options">
           <input id="start-trial" v-model="trial" type="radio" class="visually-hidden" name="start" :value="true" />
