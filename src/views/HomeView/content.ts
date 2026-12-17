@@ -8,8 +8,8 @@ export const PILLARS = [
 ]
 
 export const STEPS = [
-  { title: 'Respondes 7 preguntas', text: 'Tu objetivo, tu experiencia, dónde entrenas y cualquier lesión. Te toma 2 minutos.' },
-  { title: 'Eliges tu plan', text: 'Según tus respuestas te recomendamos uno. Pagas con tarjeta a través de PayPhone.' },
+  { title: 'Compras el Anual VIP', text: 'Pagas con tarjeta en PayPhone. El correo de tu compra será el de tu cuenta.' },
+  { title: 'Respondes 7 preguntas', text: 'Entra en Mi asesoría y cuéntame tu objetivo, tu experiencia y dónde entrenas.' },
   { title: 'Scarlett arma tu Fase 1', text: 'Revisa tu formulario y recibes tus primeras 4 semanas, en casa o en el gimnasio.' },
 ]
 
