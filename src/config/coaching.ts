@@ -120,7 +120,7 @@ export const PLAN_COPY: PlanCopy[] = [
     note: 'Pago de 6 meses',
   },
   {
-    id: 'annual', name: 'Anual VIP', tagline: 'VIP · cupos limitados', period: '/ año',
+    id: 'annual', name: 'Anual VIP', tagline: 'Seguimiento individual', period: '/ año',
     forWho: 'Para quien quiere a Scarlett de cerca.',
     includes: [
       'Todo el contenido desbloqueado desde el día 1',
