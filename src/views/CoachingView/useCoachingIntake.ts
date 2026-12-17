@@ -6,10 +6,10 @@
 import { computed, inject, nextTick, onMounted, provide, reactive, ref, watch, type InjectionKey } from 'vue'
 import { useRoute } from 'vue-router'
 import { QUESTIONS, PLAN_COPY, INJURY_IDS, type PlanId, type Question } from '@/config/coaching'
-import { coachingService, type Coupon, type IntakeAnswers, type IntakeBasics } from '@/services/coachingService'
+import { coachingService, type Coupon, type IntakeAnswers, type IntakeBasics, type PendingIntake } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import { usePresale } from '@/composables/usePresale'
-import { countryByCode, guessCountry } from '@/config/countries'
+import { COUNTRIES, countryByCode, guessCountry } from '@/config/countries'
 import { useCoachingPricing } from './useCoachingPricing'
 
 const DRAFT_KEY = 'coaching-intake-draft'
@@ -17,7 +17,8 @@ const SAVED_KEY = 'coaching-intake-saved'
 export const TOTAL = QUESTIONS.length
 export const EVERY: Record<PlanId, string> = { monthly: 'cada mes', semester: 'cada 6 meses', annual: 'cada año' }
 
-function createIntake() {
+function createIntake(paidFlow = false) {
+  const completed = ref(false)
   // Precios compartidos con home y /preventa; el que se cobra lo decide el servidor.
   const presaleState = usePresale()
   const { available } = presaleState
@@ -89,6 +90,7 @@ function createIntake() {
   }
 
   onMounted(async () => {
+    if (paidFlow) return
     resumeFromEmail()
     try {
       const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
@@ -126,13 +128,9 @@ function createIntake() {
     nextTick(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   }
 
-  watch([basics, answers], () => {
+  if (!paidFlow) watch([basics, answers, countryCode, phoneRaw], () => {
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ basics, answers, countryCode: countryCode.value, phoneRaw: phoneRaw.value })) } catch { /* ignorar */ }
   }, { deep: true })
-  watch([countryCode, phoneRaw], () => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ basics, answers, countryCode: countryCode.value, phoneRaw: phoneRaw.value })) } catch { /* ignorar */ }
-  })
-
   // Con la transición el paso nuevo se monta después de que sale el anterior: ahí se enfoca.
   function focusStep() { stepHeading.value?.focus({ preventScroll: true }) }
 
@@ -147,12 +145,6 @@ function createIntake() {
   /** Mientras el hero y los planes se desvanecen, antes de mostrar el formulario. */
   const leaving = ref(false)
 
-  /**
-   * Abre el formulario sin saltos: primero se desvanece lo de arriba, después
-   * el formulario entra ya arriba de la pantalla. Antes el hero desaparecía de
-   * golpe, la página se encogía y además hacía scroll: se sentía brusco.
-   * `instant` (llegó con ?empezar=1): no hay nada que desvanecer.
-   */
   async function startWith(id?: PlanId, instant = false) {
     if (id && available.value[id]) plan.value = id
     if (flowOpen.value || leaving.value) return goTo(step.value)
@@ -196,6 +188,13 @@ function createIntake() {
           hasMedicalAuthorization: isPostpartum.value ? answers.hasMedicalAuthorization : undefined,
         },
         website: website.value,
+      }
+      if (paidFlow) {
+        if (completed.value) return
+        const { data } = await coachingService.finishIntake({ basics: payload.basics, answers: payload.answers })
+        if (!data.data.intakeId) throw new Error('No se pudo confirmar el cuestionario.')
+        completed.value = true
+        return
       }
       const fingerprint = JSON.stringify(payload)
       if (intakeId.value && lastSubmission === fingerprint) return goTo(TOTAL + 1)
@@ -267,7 +266,7 @@ function createIntake() {
   })
 
   return {
-    ...presaleState, ...pricing,
+    ...presaleState, ...pricing, paidFlow, completed,
     flowOpen, acceptedTerms, acceptedRecurring, trial, resumed, coupon, basics, answers, website,
     countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint,
     step, intakeId, suggestedPlan, plan, box, sending, error, stepHeading, formSection, setHeading, setFormSection,
@@ -280,8 +279,12 @@ export type CoachingIntake = ReturnType<typeof createIntake>
 const KEY: InjectionKey<CoachingIntake> = Symbol('coaching-intake')
 
 /** La vista crea el estado una vez y lo comparte con sus secciones y pasos. */
-export function provideCoachingIntake(): CoachingIntake {
-  const intake = createIntake()
+export function provideCoachingIntake(profile?: PendingIntake): CoachingIntake {
+  const intake = createIntake(Boolean(profile))
+  if (profile) {
+    intake.countryCode.value = COUNTRIES.find(c => c.name === profile.country)?.code ?? 'EC'
+    Object.assign(intake.basics, profile)
+  }
   provide(KEY, intake)
   return intake
 }
