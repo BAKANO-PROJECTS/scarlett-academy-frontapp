@@ -5,7 +5,9 @@ import type { PlanId } from '@/config/coaching'
 
 export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean; available?: boolean }
 export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>>; onlyPresale?: boolean }
+export type PendingIntake = Pick<IntakeBasics, 'name' | 'email' | 'city' | 'country'>
 export interface MyCoaching {
+  pendingIntake?: PendingIntake | null
   name: string
   accessUntil: string | null
   intake: {
@@ -66,6 +68,16 @@ export interface CoachingIntake {
 class CoachingService extends APIBase {
   plans() {
     return this.get<ApiResponse<PlansResponse>>('coaching/plans')
+  }
+
+  buyAnnual(payload: PendingIntake & {
+    plan: 'annual'; expectedPrice: number; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
+  }) {
+    return this.post<ApiResponse<PaymentBoxConfig & { isNewUser: boolean }>>('coaching/checkout', payload)
+  }
+
+  finishIntake(payload: { basics: IntakeBasics; answers: IntakeAnswers }) {
+    return this.post<ApiResponse<{ intakeId: string }>>('coaching/mine/intake', payload)
   }
 
   submit(payload: { basics: IntakeBasics; answers: IntakeAnswers; website: string }) {
