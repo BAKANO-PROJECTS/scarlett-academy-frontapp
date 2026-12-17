@@ -1,12 +1,35 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { offerMeta } from './src/config/offerMeta'
 
 export default defineConfig({
   plugins: [vue({
     // <selectedcontent> es parte del <select> personalizable nativo (appearance: base-select).
     template: { compilerOptions: { isCustomElement: (tag) => tag === 'selectedcontent' } },
-  })],
+  }), {
+    name: 'offer-pages',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const index = bundle['index.html']
+      if (index?.type !== 'asset') this.error('No se generó index.html')
+      const template = String(index.source)
+      for (const [route, { title, description }] of Object.entries(offerMeta)) {
+        const url = 'https://scarlettcordova.com/' + (route === 'preventa' ? '' : route)
+        const html = template
+          .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+          .replace(/(<meta (?:property|name)="(?:og:|twitter:)title" content=")[^"]*/g, '$1' + title)
+          .replace(/(<meta (?:property|name)="(?:og:|twitter:)?description" content=")[^"]*/g, '$1' + description)
+          .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g, '$1' + url)
+          .replace(/<h1>.*?<\/h1>/, `<h1>${title}</h1><p>${description}</p>`)
+          .replace('</head>', route === 'preventa'
+            ? '<link rel="preload" as="image" href="/media-kit/scarlett.webp"></head>'
+            : '</head>')
+        if (route === 'preventa') index.source = html
+        else this.emitFile({ type: 'asset', fileName: route + '.html', source: html })
+      }
+    },
+  }],
   server: {
     port: 5173,
     // Sin strictPort: si 5173 esta ocupado, Vite prueba 5174, 5175, etc.
