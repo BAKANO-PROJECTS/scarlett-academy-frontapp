@@ -2,7 +2,7 @@
 /** Pasos 1..7 del formulario: las preguntas del grupo del paso actual. */
 import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
-const { step, questionGroup, answers, needsInjury, isPostpartum, error, sending, setHeading, goTo, onStepSubmit } = useCoachingIntake()
+const { paidFlow, step, questionGroup, answers, needsInjury, isPostpartum, error, sending, setHeading, goTo, onStepSubmit } = useCoachingIntake()
 
 function toggleCondition(id: string, checked: boolean) {
   if (id === 'none') answers.conditions = checked ? ['none'] : []
@@ -58,7 +58,7 @@ function toggleCondition(id: string, checked: boolean) {
     <div class="intake__actions">
       <button type="button" class="ghost-link" @click="goTo(step - 1)">← Atrás</button>
       <button type="submit" class="solid-link" :disabled="sending">
-        {{ step < TOTAL ? 'Siguiente' : sending ? 'Guardando…' : 'Ver mi plan' }} <span aria-hidden="true">→</span>
+        {{ step < TOTAL ? 'Siguiente' : sending ? 'Guardando…' : paidFlow ? 'Enviar respuestas' : 'Ver mi plan' }} <span aria-hidden="true">→</span>
       </button>
     </div>
   </form>
