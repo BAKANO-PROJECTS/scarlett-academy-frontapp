@@ -19,7 +19,6 @@ export const EVERY: Record<PlanId, string> = { monthly: 'cada mes', semester: 'c
 
 function createIntake(paidFlow = false) {
   const completed = ref(false)
-  // Precios compartidos con home y /preventa; el que se cobra lo decide el servidor.
   const presaleState = usePresale()
   const { available } = presaleState
   const route = useRoute()
@@ -29,8 +28,12 @@ function createIntake(paidFlow = false) {
   const acceptedTerms = ref(false)
   /** Casilla aparte y sin marcar: Payphone exige consentimiento explícito para guardar la tarjeta y renovar. */
   const acceptedRecurring = ref(false)
-  /** Prueba gratis de 7 días: $1 de verificación que se anula el mismo día. */
-  const trial = ref(true)
+  const trialAvailable = computed(() => presaleState.status.value === 'ready' && !presaleState.presale.value.active)
+  const trialChoice = ref(true)
+  const trial = computed({
+    get: () => trialAvailable.value && trialChoice.value,
+    set: (value: boolean) => { trialChoice.value = value },
+  })
   /** Llegó desde un correo de seguimiento: su formulario ya está guardado. */
   const resumed = ref(false)
   const coupon = ref<Coupon | null>(null)
@@ -40,7 +43,6 @@ function createIntake(paidFlow = false) {
   const answers = reactive<IntakeAnswers>({ goal: '', bodyResponse: '', experience: '', place: '', days: '', conditions: [], otherCondition: '', injuryDescription: '', hasMedicalAuthorization: false, food: '', blocker: '' })
   const website = ref('') // honeypot
 
-  // País → código de WhatsApp y ciudades. El número se guarda siempre como +593995254965.
   const countryCode = ref(guessCountry())
   const country = computed(() => countryByCode(countryCode.value))
   const phoneRaw = ref('')
@@ -267,7 +269,7 @@ function createIntake(paidFlow = false) {
 
   return {
     ...presaleState, ...pricing, paidFlow, completed,
-    flowOpen, acceptedTerms, acceptedRecurring, trial, resumed, coupon, basics, answers, website,
+    flowOpen, acceptedTerms, acceptedRecurring, trialAvailable, trial, resumed, coupon, basics, answers, website,
     countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint,
     step, intakeId, suggestedPlan, plan, box, sending, error, stepHeading, formSection, setHeading, setFormSection,
     questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving, suggestedUnavailable,
