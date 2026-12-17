@@ -1,125 +1,156 @@
 <script setup lang="ts">
-/** /preventa: la única forma de comprar ahora, con la fecha y el ahorro claros. */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useCloudinary } from '@/composables/useCloudinary'
+import { useRoute } from 'vue-router'
+import { COACHING_START } from '@/config/coaching'
 import { usePresale } from '@/composables/usePresale'
-import { PLAN_COPY, COACHING_START } from '@/config/coaching'
-import ExitIntent from '@/components/ui/ExitIntent.vue'
+import PlanSample from './Presale/PlanSample.vue'
+import CoachPortrait from './Presale/CoachPortrait.vue'
+import './Presale/landing.scss'
 
-const { scarlett } = useCloudinary()
-const { prices, regular, deadline, deadlineLabel, afterLabel, saveVsAnnual, saveVsMonthly, presaleOnly, money } = usePresale()
-const annualIncludes = PLAN_COPY.find((p) => p.id === 'annual')!.includes
+const route = useRoute()
+const {
+  prices, regular, available, status, reload, isPresale, deadlineLabel, deadline, saveVsAnnual, money,
+} = usePresale()
 
 const now = ref(Date.now())
-let timer: number | undefined
-onMounted(() => { timer = window.setInterval(() => (now.value = Date.now()), 1000) })
-onBeforeUnmount(() => window.clearInterval(timer))
-const left = computed(() => {
-  const ms = Math.max(0, deadline.value.getTime() - now.value)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return [
-    { n: Math.floor(ms / 86_400_000), l: 'días' },
-    { n: pad(Math.floor(ms / 3_600_000) % 24), l: 'horas' },
-    { n: pad(Math.floor(ms / 60_000) % 60), l: 'min' },
-    { n: pad(Math.floor(ms / 1000) % 60), l: 'seg' },
-  ]
+const live = computed(() => status.value === 'ready' && available.value.annual &&
+  isPresale('annual') && now.value < deadline.value.getTime())
+const start = computed(() => {
+  if (!live.value) return { name: 'coaching' }
+  const tags = Object.fromEntries(Object.entries(route.query).filter(([k, v]) =>
+    /^(utm_(source|medium|campaign|term|content|id)|fbclid)$/.test(k) && typeof v === 'string'))
+  return { name: 'coaching', query: { empezar: '1', ...tags } }
 })
-const start = { name: 'coaching', query: { empezar: '1' } }
+const label = computed(() => live.value ? 'Empezar mi registro' : 'Ver planes disponibles')
+const hero = ref<HTMLElement>()
+const closing = ref<HTMLElement>()
+const showBar = ref(false)
+let observer: IntersectionObserver | undefined
+let timer: number | undefined
+
+function checkTime() {
+  now.value = Date.now()
+}
+onMounted(() => {
+  timer = window.setInterval(checkTime, 15000)
+  document.addEventListener('visibilitychange', checkTime)
+  if (!window.IntersectionObserver) return
+  observer = new IntersectionObserver(() => {
+    showBar.value = Boolean(hero.value && hero.value.getBoundingClientRect().bottom < 1 &&
+      closing.value && closing.value.getBoundingClientRect().top > window.innerHeight)
+  })
+  observer.observe(hero.value!)
+  observer.observe(closing.value!)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.clearInterval(timer)
+  document.removeEventListener('visibilitychange', checkTime)
+})
 </script>
 
 <template>
-  <div class="presale">
-    <section class="hero" aria-labelledby="pv-title">
-      <div class="hero__copy">
-        <p class="kicker">Preventa · hasta el {{ deadlineLabel }}</p>
-        <h1 id="pv-title" class="display">Anual VIP.<br /><span>{{ money(prices.annual) }}.</span></h1>
-        <p class="hero__lead"><strong>Arrancamos el {{ COACHING_START }}.</strong> Precio normal <s>{{ money(regular.annual) }}</s>. Si entras ahora, <strong>ahorras {{ money(saveVsAnnual) }}</strong>.</p>
-        <div class="clock" role="timer" aria-label="Tiempo que queda de preventa">
-          <div v-for="u in left" :key="u.l"><strong>{{ u.n }}</strong><span>{{ u.l }}</span></div>
+  <div class="vip">
+    <a class="skip" href="#oferta">Saltar a la oferta</a>
+    <div class="cover">
+      <header class="mast wrap">
+        <RouterLink class="brand" to="/inicio">Scarlett <em>Córdova</em></RouterLink>
+        <nav aria-label="Asesoría Anual VIP">
+          <a href="#plan">El plan</a>
+          <a href="#scarlett">Sobre mí</a>
+          <a href="#preguntas">Preguntas</a>
+        </nav>
+        <RouterLink class="access" to="/login"><i class="fa-regular fa-user" aria-hidden="true"></i> Mi cuenta</RouterLink>
+      </header>
+      <section id="oferta" ref="hero" class="hero wrap" aria-labelledby="vip-title">
+        <div class="pitch">
+          <p class="eyeline"><span v-if="live">Preventa</span>Asesoría online · Anual VIP</p>
+          <h1 id="vip-title">Tu rutina,<br /><em>a tu medida.</em></h1>
+          <p class="intro">Entrena conmigo <strong>en casa o en el gimnasio.</strong> Armo tu plan según tu nivel, tu objetivo y tus horarios.</p>
+          <div class="offer" aria-live="polite">
+            <template v-if="live">
+              <p class="price"><strong>{{ money(prices.annual) }}</strong> USD / año <s :aria-label="`Precio regular ${money(regular.annual)}`">{{ money(regular.annual) }}</s>
+                <span>Ahorras {{ money(saveVsAnnual) }}</span>
+              </p>
+              <p class="terms">Hasta el {{ deadlineLabel }} · Renovación anual automática</p>
+            </template>
+            <div v-else-if="status === 'loading'" class="skeleton" role="status" aria-label="Consultando precio"></div>
+            <p v-else-if="status === 'error'">No pudimos verificar el precio. <button @click="reload">Reintentar</button></p>
+            <p v-else>La preventa del Anual VIP está cerrada. Consulta los planes vigentes.</p>
+          </div>
+          <RouterLink v-if="status === 'ready'" class="action" :to="start">{{ label }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></RouterLink>
+          <div v-else-if="status === 'loading'" class="skeleton button" aria-hidden="true"></div>
+          <a v-else class="action" href="#plan">Ver un ejemplo del plan</a>
+          <p v-if="live" class="hint">Datos y 7 preguntas · Sin pago en este paso</p>
         </div>
-        <RouterLink :to="start" class="pill">Asegurar mi preventa <span aria-hidden="true">↘</span></RouterLink>
-        <p v-if="presaleOnly" class="hero__note">Por ahora solo se puede comprar la preventa del Anual VIP. Los demás planes se abren después.</p>
-      </div>
-      <figure class="hero__photo"><img :src="scarlett('warm', { w: 900, h: 1125, crop: 'fill', gravity: 'face' })" alt="Scarlett Córdova" width="900" height="1125" fetchpriority="high" /></figure>
-    </section>
-
-    <section class="band band--light" aria-labelledby="pv-cuenta">
-      <div class="wrap">
-        <h2 id="pv-cuenta" class="display display--md">Haz<br /><span>la cuenta.</span></h2>
-        <div class="compare">
-          <article class="compare__now">
-            <p class="kicker">Ahora, en preventa</p>
-            <p class="compare__price">{{ money(prices.annual) }} <small>todo el año</small></p>
-            <p>Sale a {{ money(Math.round(prices.annual / 12 * 100) / 100) }} al mes.</p>
-          </article>
-          <article class="compare__later">
-            <p class="kicker">Desde el {{ afterLabel }}</p>
-            <ul>
-              <li><span>Anual VIP</span><strong>{{ money(regular.annual) }}</strong></li>
-              <li><span>Semestral × 2</span><strong>{{ money(regular.semester * 2) }}</strong></li>
-              <li><span>Mensual × 12</span><strong>{{ money(regular.monthly * 12) }}</strong></li>
-            </ul>
-          </article>
-        </div>
-        <p class="save">Comprando hoy ahorras <strong>{{ money(saveVsAnnual) }}</strong> frente al anual normal y <strong>{{ money(saveVsMonthly) }}</strong> frente a pagar mes a mes.</p>
-      </div>
-    </section>
-
-    <section class="band" aria-labelledby="pv-incluye">
-      <div class="wrap">
-        <h2 id="pv-incluye" class="display display--md">Lo que<br /><span>incluye tu año.</span></h2>
-        <ul class="includes">
-          <li v-for="item in annualIncludes" :key="item">{{ item }}</li>
-        </ul>
-        <p class="band__lead">Y tu plan se arma según tus respuestas al formulario: nada es igual para todas.</p>
-        <RouterLink :to="start" class="pill">Responder mis 7 preguntas <span aria-hidden="true">↘</span></RouterLink>
-      </div>
-    </section>
-
-    <div class="bar">
-      <p><span>Preventa hasta el {{ deadlineLabel }}</span><strong>{{ money(prices.annual) }} <s>{{ money(regular.annual) }}</s></strong></p>
-      <RouterLink :to="start" class="pill pill--sm">Asegurar</RouterLink>
+        <CoachPortrait :start="live ? COACHING_START : ''" />
+      </section>
     </div>
-    <ExitIntent :to="'/asesorias?empezar=1'" />
+
+    <ul class="perks" aria-label="Qué incluye el plan Anual VIP">
+      <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>12 meses de asesoría<small>Entrenamiento personalizado</small></span></li>
+      <li><i class="fa-regular fa-comments" aria-hidden="true"></i><span>6 sesiones individuales<small>Una conmigo cada dos meses</small></span></li>
+      <li><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Comunidad de alumnas<small>Una reunión grupal al mes</small></span></li>
+    </ul>
+
+    <PlanSample />
+    <section id="scarlett" class="proof" aria-labelledby="coach">
+      <div class="wrap split">
+        <div>
+          <p class="eyeline">Tu entrenadora</p>
+          <h2 id="coach">Soy Scarlett <em>Córdova.</em></h2>
+          <p>Quiero que sepas qué hacer cuando llega la hora de entrenar. Por eso empiezo por escucharte. Reviso tus respuestas y preparo tus primeras cuatro semanas.</p>
+          <p>En nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
+          <a class="textlink" href="/certificaciones/issa.webp" target="_blank" rel="noopener">Ver mi certificado ISSA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </div>
+        <figure>
+          <img src="/certificaciones/issa.webp" alt="Certificado de entrenadora personal de Scarlett Córdova Ortiz emitido por ISSA" loading="lazy" />
+          <figcaption>Certified Personal Trainer · ISSA · 2026</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="preguntas" class="questions wrap split" aria-labelledby="faq">
+      <h2 id="faq">Antes de <em>empezar.</em></h2>
+      <div class="answers">
+        <details>
+          <summary>¿Y si nunca he entrenado con pesas?</summary>
+          <p>Puedes empezar desde cero. En la primera semana trabajamos la técnica y buscamos tus cargas. En el formulario puedes indicar si entrenas sin equipo, con bandas o mancuernas, o en un gimnasio.</p>
+        </details>
+        <details>
+          <summary>¿Qué más incluye el Anual VIP?</summary>
+          <p>Desde el primer día tienes acceso a todo el contenido, incluidos videos de entrenamiento. También tienes descuentos en marcas aliadas y entrada gratuita a los eventos que organizo.</p>
+        </details>
+        <details>
+          <summary>¿Incluye una dieta personalizada?</summary>
+          <p>El foco es el entrenamiento. Hablamos de tus hábitos y recibes orientación general sobre alimentación. Para una dieta clínica o individual, consulta con un profesional de nutrición.</p>
+        </details>
+        <details>
+          <summary>¿Cuándo empieza el cobro?</summary>
+          <p>Después del formulario eliges pagar el año con tarjeta por PayPhone o, si aún no la has usado, activar la prueba de 7 días. El formulario por sí solo no genera un cobro.</p>
+          <p>La prueba empieza al activarla. PayPhone cobra USD 1 para verificar la tarjeta y se solicita su anulación ese día. Al terminar los 7 días se cobra el año completo si no cancelas antes, incluso si la fecha de inicio del grupo es posterior.</p>
+        </details>
+        <details>
+          <summary>¿Cómo cancelo la renovación?</summary>
+          <p>El plan se renueva automáticamente cada año por el importe que aceptas al pagar. Antes del siguiente cobro puedes cancelar en Mi cuenta → Pagos o escribir a <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>. Conservas el acceso del período pagado.</p>
+        </details>
+      </div>
+    </section>
+    <section ref="closing" class="closing" aria-labelledby="closing-title">
+      <h2 id="closing-title">¿Entrenamos <em>juntas?</em></h2>
+      <p v-if="live">Anual VIP · {{ money(prices.annual) }} USD por 12 meses · Renovación automática anual</p>
+      <RouterLink v-if="status === 'ready'" class="action" :to="start">{{ label }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
+      <button v-else-if="status === 'error'" class="action" @click="reload">Volver a consultar precio</button>
+    </section>
+    <footer class="wrap">
+      <RouterLink class="brand" to="/inicio">Scarlett <em>Córdova</em></RouterLink>
+      <RouterLink to="/inicio">Todos los programas</RouterLink>
+      <RouterLink to="/terminos">Términos</RouterLink>
+      <RouterLink to="/politicas-privacidad">Privacidad</RouterLink>
+      <RouterLink to="/aviso-legal">Aviso legal</RouterLink>
+    </footer>
+    <div v-if="live && showBar" class="quick">
+      <strong>{{ money(prices.annual) }} / año</strong>
+      <RouterLink class="action" :to="start">Registrarme <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
+    </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-$ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $display: 'Montserrat', $font-sans;
-.presale { background: $ink; color: $paper; font-family: $font-sans; padding-top: var(--header-h); p { margin: 0; line-height: 1.6; } }
-.wrap { width: min(1100px, 100% - 32px); margin-inline: auto; }
-.kicker { font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: $lime; }
-.display { font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: 1; margin: 0; font-size: clamp(3rem, 13vw, 6rem); span { @include aurora-text; } }
-.display--md { font-size: clamp(2.3rem, 9vw, 4rem); margin-bottom: 1.75rem; }
-.pill { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 56px; padding: 1rem 1.75rem; border-radius: 999px; background: $lpb-aqua; color: $ink;
-  font-family: $display; font-weight: 800; font-size: .88rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; box-shadow: 0 14px 34px -14px rgba($lpb-aqua, .55);
-  &:hover { background: $lpb-white; } &:focus-visible { outline: 3px solid $lime; outline-offset: 3px; } }
-.pill--sm { min-height: 48px; padding: .7rem 1.25rem; font-size: .78rem; white-space: nowrap; }
-
-.hero { display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem 16px 3.5rem; @include hero-crema;
-  &__copy { display: flex; flex-direction: column; gap: 1.1rem; .pill { align-self: stretch; } }
-  &__lead { font-size: 1.15rem; font-weight: 600; s { opacity: .6; } strong { color: $lpb-cafe-medio; } }
-  &__note { font-size: .88rem; color: rgba($ink, .75); }
-  &__photo { margin: 0; align-self: center; width: min(100%, 420px); img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 28px 28px; } } }
-.clock { display: flex; gap: .5rem;
-  div { flex: 1; background: rgba($lpb-aqua, .22); border-radius: 18px; padding: .75rem .25rem; display: flex; flex-direction: column; align-items: center; }
-  strong { font-family: $display; font-weight: 900; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; } span { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: rgba($ink, .7); } }
-
-.band--light .display span { background: none; -webkit-text-fill-color: currentColor; color: $lpb-amber; }
-.band { padding-block: clamp(3.5rem, 9vw, 6rem); &--light { background: $lpb-aqua; color: $ink; .kicker { color: $orange; } } &__lead { margin: 1.5rem 0; color: rgba($paper, .8); } }
-.compare { display: flex; flex-direction: column; gap: 1rem;
-  article { border-radius: 24px; padding: 1.5rem; display: flex; flex-direction: column; gap: .5rem; }
-  &__now { background: $ink; color: $paper; .kicker { color: $lime !important; } }
-  &__price { font-family: $display; font-weight: 900; font-size: 3rem; line-height: 1; small { font-family: $font-sans; font-weight: 500; font-size: .9rem; } }
-  &__later { background: $lpb-celeste; ul { list-style: none; padding: 0; margin: .25rem 0 0; display: flex; flex-direction: column; gap: .5rem; }
-    li { display: flex; justify-content: space-between; gap: 1rem; font-size: 1rem; } strong { font-family: $display; font-weight: 900; color: $orange; } } }
-.save { margin-top: 1.5rem !important; font-size: 1.05rem; strong { color: $orange; } }
-.includes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .65rem;
-  li { background: rgba($paper, .06); border-radius: 18px; padding: 1rem 1.1rem 1rem 2.6rem; position: relative; &::before { content: '✓'; position: absolute; left: 1.1rem; color: $lime; font-weight: 900; } } }
-.bar { position: sticky; bottom: 0; z-index: 900; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 16px calc(.75rem + env(safe-area-inset-bottom)); background: rgba($ink, .97);
-  p { display: flex; flex-direction: column; line-height: 1.2; } span { font-family: $display; font-weight: 800; font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: $lime; }
-  strong { font-family: $display; font-weight: 900; font-size: 1.5rem; s { font-size: .55em; opacity: .5; } } }
-@media (min-width: 760px) { .compare { flex-direction: row; > * { flex: 1 1 0; } } .includes { display: grid; grid-template-columns: 1fr 1fr; } .bar { padding-inline: max(16px, calc((100% - 1100px) / 2)); } }
-@media (min-width: 1000px) { .hero { flex-direction: row; align-items: center; justify-content: space-between; min-height: calc(100svh - var(--header-h)); padding: 3rem max(16px, calc((100% - 1100px) / 2)); &__copy { flex: 1 1 55%; .pill { align-self: flex-start; } } &__photo { flex: 0 1 400px; } } }
-</style>
