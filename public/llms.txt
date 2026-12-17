@@ -5,16 +5,14 @@
 ## Cómo funciona
 
 1. La clienta responde 7 preguntas: objetivo, cómo responde su cuerpo, experiencia con pesas, dónde y cuántos días entrena, lesiones o condiciones de salud, relación con la comida y lo que la ha frenado.
-2. La web recomienda un plan según sus respuestas; puede elegir otro.
+2. La web muestra los planes disponibles y el precio vigente antes del pago.
 3. Scarlett revisa el formulario y arma la Fase 1 (4 semanas), en casa o en el gimnasio.
 
 ## Planes
 
-- Mensual: 37 USD al mes.
-- Semestral: 246 USD cada 6 meses.
-- Anual VIP: 397 USD al año, con reunión personal con Scarlett cada 2 meses. Preventa a 297 USD hasta el 15 de enero de 2027.
-
-Pago con tarjeta mediante PayPhone en https://scarlettcordova.com/asesorias
+- Anual VIP con una reunión individual cada dos meses y reunión grupal mensual.
+- Precio y disponibilidad en https://scarlettcordova.com/
+- Pago con tarjeta mediante PayPhone y renovación automática por período. Se puede cancelar antes de la próxima renovación.
 
 ## Enlaces
 
