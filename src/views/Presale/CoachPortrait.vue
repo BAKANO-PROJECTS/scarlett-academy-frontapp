@@ -69,7 +69,7 @@ onBeforeUnmount(() => motion?.revert())
 </template>
 
 <style scoped lang="scss">
-.portrait { position: relative; align-self: center; width: min(100%, 430px); aspect-ratio: 1.12; margin-top: 1.4rem; }
+.portrait { position: relative; align-self: center; width: min(90%, 340px); aspect-ratio: 1.2; margin-top: .9rem; }
 .disc, canvas, .photo, img, .date { position: absolute; }
 .disc {
   inset: 12% -2% -27% 0; border-radius: 50%;
@@ -87,7 +87,7 @@ img { width: 90%; max-width: none; bottom: auto; right: 0; }
   strong { display: block; font-size: 1.05rem; font-weight: 800; }
 }
 @media (min-width: 880px) {
-  .portrait { margin: 0; align-self: flex-end; width: 48%; aspect-ratio: .94; }
+  .portrait { margin: 0; align-self: flex-end; width: 45%; aspect-ratio: .99; }
   .photo { right: -8%; clip-path: ellipse(55% 77% at 43% 57%); }
   img { width: 95%; right: -4%; }
   .disc { inset: 10% -8% -14% -2%; }
