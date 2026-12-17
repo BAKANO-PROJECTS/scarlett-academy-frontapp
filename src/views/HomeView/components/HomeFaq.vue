@@ -9,7 +9,7 @@ const { price, deadline, money } = useHomePricing()
 
 const FAQS = computed(() => [
   { q: '¿Es un plan igual para todas?', a: 'No. Tu plan se arma según lo que respondas en el formulario: tu objetivo, tu experiencia, dónde y cuántos días entrenas, y cualquier lesión o condición de salud.' },
-  { q: '¿Cuál plan elijo?', a: 'Al terminar el formulario te recomendamos un plan según tus respuestas. Siempre puedes elegir otro.' },
+  { q: '¿Cuándo completo el cuestionario?', a: 'Después de confirmar tu pago. Te enviamos el acceso al correo de la compra. Entra con ese correo en Mi asesoría y responde las 7 preguntas.' },
   { q: '¿Necesito ir al gimnasio?', a: 'No. Tu plan puede ser para gimnasio completo, para casa con mancuernas o bandas, o para casa sin equipo.' },
   { q: '¿Y si tengo una lesión o una condición de salud?', a: 'La marcas en el formulario y Scarlett la revisa antes de enviarte tu plan. En embarazo o postparto se pide la autorización de tu médico.' },
   { q: '¿Cuándo arranca?', a: `El ${COACHING_START}. Si compras en la preventa, tu lugar queda separado para ese día.` },
