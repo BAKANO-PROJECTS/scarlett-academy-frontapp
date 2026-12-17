@@ -14,7 +14,7 @@ import { STEPS } from '../content'
           <div><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>
         </li>
       </ol>
-      <RouterLink :to="{ name: 'coaching' }" class="pill">Responder las 7 preguntas <span aria-hidden="true">↘</span></RouterLink>
+      <RouterLink :to="{ name: 'coaching' }" class="pill">Ver precio y pagar <span aria-hidden="true">↘</span></RouterLink>
     </div>
   </section>
 </template>
