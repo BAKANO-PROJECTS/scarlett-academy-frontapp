@@ -34,7 +34,7 @@ const AUTH_ROUTES = new Set([
   'presale',
 ])
 const isStandalone = computed(
-  () => isDashboard.value || AUTH_ROUTES.has(String(route.name ?? '')),
+  () => isDashboard.value || (route.name === 'coaching' && route.query.comprar === 'annual') || AUTH_ROUTES.has(String(route.name ?? '')),
 )
 </script>
 
