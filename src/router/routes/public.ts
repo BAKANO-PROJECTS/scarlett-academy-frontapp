@@ -1,33 +1,32 @@
+import { offerMeta } from '@/config/offerMeta'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
 import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from '../meta'
 
 // Páginas públicas: landing, legales, autenticación y pagos.
 export const publicRoutes: RouteRecordRaw[] = [
   {
-    path: '/',
+    path: '/inicio',
     name: 'home',
     component: () => import('@/views/HomeView/index.vue'),
     meta: {
       title: BRAND_TITLE,
       description: BRAND_DESC,
-      canonical: `${SITE}/`,
+      canonical: `${SITE}/inicio`,
       ogTitle: BRAND_TITLE,
       ogDescription: BRAND_DESC,
-      ogUrl: `${SITE}/`,
+      ogUrl: `${SITE}/inicio`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
   },
   {
-    path: '/preventa',
+    path: '/',
+    alias: '/preventa',
     name: 'presale',
     component: () => import('@/views/PresaleView.vue'),
     meta: {
-      title: 'Preventa Anual VIP | Scarlett Córdova',
-      description: 'Preventa del Anual VIP de las asesorías online de Scarlett Córdova, con precio especial por tiempo limitado.',
-      canonical: `${SITE}/preventa`,
-      ogTitle: 'Preventa Anual VIP | Scarlett Córdova',
-      ogDescription: 'El Anual VIP con precio especial de preventa, por tiempo limitado.',
-      ogUrl: `${SITE}/preventa`,
+      ...offerMeta.preventa,
+      canonical: `${SITE}/`,
+      ogUrl: `${SITE}/`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
   },
@@ -149,11 +148,8 @@ export const publicRoutes: RouteRecordRaw[] = [
     name: 'coaching',
     component: () => import('@/views/CoachingView/index.vue'),
     meta: {
-      title: 'Asesorías online | Scarlett Córdova',
-      description: 'Asesorías online con Scarlett Córdova. Responde 7 preguntas y elige tu plan: mensual, semestral o anual VIP.',
+      ...offerMeta.asesorias,
       canonical: `${SITE}/asesorias`,
-      ogTitle: 'Asesorías online | Scarlett Córdova',
-      ogDescription: 'Responde 7 preguntas y elige tu plan: mensual, semestral o anual VIP.',
       ogUrl: `${SITE}/asesorias`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
