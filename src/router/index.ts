@@ -37,7 +37,7 @@ router.afterEach((to, from, failure) => {
   if (from.path === to.path && from.matched.length) return
   if (to.name === 'presale') {
     fbq('track', 'ViewContent', { content_name: 'Asesoría Anual VIP' })
-  } else if (to.name === 'coaching' && !(from.name === 'presale' && to.query.empezar)) {
+  } else if (to.name === 'coaching' && !(from.name === 'presale' && (to.query.empezar || to.query.comprar))) {
     fbq('track', 'ViewContent', { content_name: 'Asesorías online' })
   }
 })
