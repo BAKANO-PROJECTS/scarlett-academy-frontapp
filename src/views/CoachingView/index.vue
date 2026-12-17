@@ -20,11 +20,11 @@ const { started, leaving, step, resumed, setFormSection, exitFlow, focusStep } =
     <CoachingHero v-if="!started" />
     <CoachingPlans v-if="!started" />
 
-    <section id="formulario" :ref="setFormSection" class="intake section" :class="{ 'intake--focus': started }" aria-labelledby="intake-title">
+    <section id="formulario" :ref="setFormSection" class="intake section" :class="{ 'intake--focus': started }" aria-label="Registro de asesoría">
       <button v-if="started && step === 0 && !resumed" type="button" class="intake__exit" @click="exitFlow">← Ver los planes</button>
       <div class="intake__card">
         <div v-if="step <= TOTAL" class="intake__progress">
-          <label for="intake-progress">Paso {{ step + 1 }} de {{ TOTAL + 1 }}<span v-if="step === 0"> · menos de 2 minutos</span></label>
+          <label for="intake-progress">Paso {{ step + 1 }} de {{ TOTAL + 1 }}<span v-if="step === 0"> · Datos y 7 preguntas</span></label>
           <progress id="intake-progress" :max="TOTAL + 1" :value="step + 1" />
         </div>
 
@@ -45,7 +45,7 @@ const { started, leaving, step, resumed, setFormSection, exitFlow, focusStep } =
         </Transition>
       </div>
     </section>
-    <ExitIntent :to="'/asesorias?empezar=1'" />
+    <ExitIntent v-if="!started" :to="'/asesorias?empezar=1'" />
   </div>
 </template>
 
@@ -76,7 +76,7 @@ const { started, leaving, step, resumed, setFormSection, exitFlow, focusStep } =
 
 .insight { display: flex; gap: .7rem; align-items: flex-start; background: rgba($lime, .16); color: $ink; border-radius: 16px; padding: .7rem .9rem; margin-bottom: 1rem;
   p { margin: 0; font-size: .85rem; line-height: 1.5; color: rgba($ink, .78); } strong { color: $ink; font-weight: 700; }
-  &__icon { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: $ink; color: $lime; font-size: .8rem; } }
+  &__icon { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: $ink; color: $lime; font-size: .8rem; } }
 /* Las clases de la transición caen en la raíz de cada paso, que también lleva el scope de esta vista. */
 .step-enter-active { transition: opacity .35s ease, transform .45s $ease-soft; }
 .step-leave-active { transition: opacity .16s ease, transform .16s $ease-exit; }
