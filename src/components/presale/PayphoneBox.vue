@@ -49,7 +49,10 @@ function loadScript(src: string): Promise<void> {
       script.dataset.loaded = 'true'
       resolve()
     }
-    script.onerror = () => reject(new Error('No se pudo cargar el SDK de Payphone'))
+    script.onerror = () => {
+      script.remove()
+      reject(new Error('No se pudo cargar PayPhone. Revisa tu conexión.'))
+    }
     document.head.appendChild(script)
     injectedScript = script
   })
@@ -128,9 +131,10 @@ onUnmounted(() => {
       <i class="fa-solid fa-circle-notch fa-spin" />
       <span>Cargando pasarela de pago…</span>
     </div>
-    <div v-else-if="error" class="payphone-box__error">
+    <div v-else-if="error" class="payphone-box__error" role="alert">
       <i class="fa-solid fa-triangle-exclamation" />
       <span>{{ error }}</span>
+      <button type="button" @click="renderBox">Reintentar</button>
     </div>
     <div :id="boxContainerId" class="payphone-box__container" />
   </div>
@@ -155,6 +159,9 @@ onUnmounted(() => {
   border-radius: 0.75rem;
   text-align: center;
 }
+
+.payphone-box__error { flex-wrap: wrap; }
+.payphone-box__error button { padding: .7rem; font-weight: 700; text-decoration: underline; }
 
 .payphone-box__loading {
   color: $lpb-graphite;
