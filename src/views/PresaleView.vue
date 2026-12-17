@@ -19,9 +19,9 @@ const start = computed(() => {
   if (!live.value) return { name: 'coaching' }
   const tags = Object.fromEntries(Object.entries(route.query).filter(([k, v]) =>
     /^(utm_(source|medium|campaign|term|content|id)|fbclid)$/.test(k) && typeof v === 'string'))
-  return { name: 'coaching', query: { empezar: '1', ...tags } }
+  return { name: 'coaching', query: { comprar: 'annual', ...tags } }
 })
-const label = computed(() => live.value ? 'Empezar mi registro' : 'Ver planes disponibles')
+const label = computed(() => live.value ? 'Comprar el Anual VIP' : 'Ver planes disponibles')
 const hero = ref<HTMLElement>()
 const closing = ref<HTMLElement>()
 const showBar = ref(false)
@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
           <RouterLink v-if="status === 'ready'" class="action" :to="start">{{ label }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></RouterLink>
           <div v-else-if="status === 'loading'" class="skeleton button" aria-hidden="true"></div>
           <a v-else class="action" href="#plan">Ver un ejemplo del plan</a>
-          <p v-if="live" class="hint">Datos y 7 preguntas · Sin pago en este paso</p>
+          <p v-if="live" class="hint">Tu correo de pago será el de tu cuenta.</p>
         </div>
         <CoachPortrait :start="live ? COACHING_START : ''" />
       </section>
@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
         <div>
           <p class="eyeline">Tu entrenadora</p>
           <h2 id="coach">Soy Scarlett <em>Córdova.</em></h2>
-          <p>Quiero que sepas qué hacer cuando llega la hora de entrenar. Por eso empiezo por escucharte. Reviso tus respuestas y preparo tus primeras cuatro semanas.</p>
+          <p>Quiero que sepas qué hacer cuando llega la hora de entrenar. Por eso empiezo por escucharte. Después del pago, respondes 7 preguntas en tu cuenta. Con eso preparo tus primeras cuatro semanas.</p>
           <p>En nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
           <a class="textlink" href="/certificaciones/issa.webp" target="_blank" rel="noopener">Ver mi certificado ISSA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
         </div>
@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary>¿Cuándo empieza el cobro?</summary>
-          <p>Después del formulario eliges pagar el año con tarjeta por PayPhone o, si aún no la has usado, activar la prueba de 7 días. El formulario por sí solo no genera un cobro.</p>
+          <p>Puedes pagar el año con tarjeta por PayPhone o activar la prueba de 7 días si aún no la has usado. Después de la confirmación, entra con el correo del pago y responde las 7 preguntas para personalizar tu rutina.</p>
           <p>La prueba empieza al activarla. PayPhone cobra USD 1 para verificar la tarjeta y se solicita su anulación ese día. Al terminar los 7 días se cobra el año completo si no cancelas antes, incluso si la fecha de inicio del grupo es posterior.</p>
         </details>
         <details>
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
     </footer>
     <div v-if="live && showBar" class="quick">
       <strong>{{ money(prices.annual) }} / año</strong>
-      <RouterLink class="action" :to="start">Registrarme <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
+      <RouterLink class="action" :to="start">Comprar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
     </div>
   </div>
 </template>
