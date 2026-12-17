@@ -11,25 +11,25 @@ $paper: $lpb-crema;
   overflow-wrap: anywhere;
   :is(a, button, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   .skip { position: fixed; top: -120px; padding: 1rem; background: white; z-index: 3; &:focus { top: 1rem; left: 1rem; } }
-  .wrap { width: min(1180px, 100% - var(--gutter) * 2); margin-inline: auto; }
+  .wrap { width: min(1080px, 100% - var(--gutter) * 2); margin-inline: auto; }
   .cover { overflow: clip; background: radial-gradient(ellipse at 80% 96%, rgba($aqua,.55), transparent 48%), $paper; }
   .mast, footer, nav, .access, .action, .quick, .eyeline, .price, .perks, .perks li, summary { display: flex; align-items: center; }
-  .mast { justify-content: space-between; height: 68px; border-bottom: 1px solid var(--line); }
+  .mast { justify-content: space-between; height: 58px; border-bottom: 1px solid var(--line); }
   .mast a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .brand { font: 650 clamp(1.27rem, 2.3vw, 1.8rem)/1 $font-display; letter-spacing: -.055em; gap: .18em; }
   nav { display: none; gap: 2.25rem; font-size: .9rem; font-weight: 600; }
   .access { gap: .5rem; font-weight: 650; font-size: .81rem; }
-  .hero { display: flex; flex-direction: column; padding-top: 2rem; }
+  .hero { display: flex; flex-direction: column; padding-top: 1.25rem; }
   .pitch { position: relative; z-index: 1; }
   .eyeline { gap: .8rem; font: 700 .74rem/1.3 $font-mono; text-transform: uppercase; letter-spacing: .11em; }
   .eyeline span, .price span { padding: .38rem .68rem; background: $aqua; border-radius: 2rem; }
   h1, h2 { font: 550 clamp(3.1rem, 13.6vw, 5.4rem)/.99 $font-display; letter-spacing: -.045em; word-spacing: .045em; }
-  h1 { margin: 1.2rem 0; font-size: clamp(3rem, 15vw, 5.9rem); }
+  h1 { margin: .9rem 0; font-size: clamp(2.65rem, 12vw, 4.6rem); }
   h2 { text-wrap: balance; }
   h1 em, h2 em { font-weight: 430; color: var(--accent-deep); }
-  h2 { font-size: clamp(2.8rem, 6vw, 4.85rem); }
+  h2 { font-size: clamp(2.15rem, 4.1vw, 3.7rem); }
   .intro { font-size: clamp(.98rem, 1.5vw, 1.18rem); max-width: 39ch; line-height: 1.55; }
-  .offer { margin: 1.4rem 0 1.2rem; font-size: .94rem; }
+  .offer { margin: 1rem 0; font-size: .94rem; }
   .offer button, .answers a, .textlink { text-decoration: underline; text-underline-offset: .22em; font-weight: 700; }
   .offer button { min-height: 44px; }
   .price { gap: .42rem; flex-wrap: wrap; font-size: .8rem; font-weight: 600; }
@@ -39,7 +39,7 @@ $paper: $lpb-crema;
   .terms, .hint { font-size: .77rem; margin-top: .7rem; color: $lpb-muted; font-weight: 550; }
   .hint { text-align: center; }
   .action {
-    width: 100%; min-height: 58px; padding: .9rem 1.5rem; justify-content: center; gap: 1.75rem;
+    width: 100%; min-height: 52px; padding: .9rem 1.5rem; justify-content: center; gap: 1.75rem;
     background: $ink; color: white; font-weight: 750; border-radius: 99px; transition: background .2s;
     i { transition: transform .25s; }
     &:focus-visible { outline-color: $ink; }
@@ -55,7 +55,7 @@ $paper: $lpb-crema;
     i { font-size: 1.45rem; color: $aqua; width: 1.75rem; text-align: center; }
     small { display: block; font-size: .85rem; font-weight: 500; }
   }
-  .split { display: flex; flex-direction: column; gap: 2.25rem; padding-block: clamp(3.5rem, 8vw, 7.6rem); }
+  .split { display: flex; flex-direction: column; gap: 2.25rem; padding-block: clamp(2rem, 4.2vw, 4rem); }
   .split p:not(.eyeline) { line-height: 1.72; margin-top: 1.15rem; max-width: 51ch; }
   .eyeline + h2 { margin-top: 1rem; }
   .proof {
@@ -69,14 +69,14 @@ $paper: $lpb-crema;
   details { border-top: 1px solid var(--line); &:last-child { border-bottom: 1px solid var(--line); } }
   details p { margin: 0 0 1.5rem !important; }
   summary {
-    list-style: none; cursor: pointer; font-weight: 700; gap: 1rem; justify-content: space-between; padding-block: 1.35rem;
+    list-style: none; cursor: pointer; font-weight: 700; gap: 1rem; justify-content: space-between; padding-block: 1rem;
     &::-webkit-details-marker { display: none; }
     &::after { content: '+'; font: 500 1.6rem/1 $font-mono; }
   }
   details[open] summary::after { content: '−'; }
   .closing {
     display: flex; flex-direction: column; align-items: center; gap: 1.6rem; text-align: center;
-    padding: clamp(3.5rem, 7vw, 6.5rem) var(--gutter); background: $aqua;
+    padding: clamp(2rem, 4vw, 4rem) var(--gutter); background: $aqua;
     em { color: inherit; }
     p { font-weight: 600; }
   }
@@ -94,18 +94,18 @@ $paper: $lpb-crema;
     .terms, .hint { font-size: .84rem; }
   }
   @media (min-width: 880px) {
-    .mast { height: 84px; }
+    .mast { height: 68px; }
     nav { display: flex; }
     .access { border: 1px solid rgba($ink,.4); border-radius: 99px; padding-inline: 1.25rem; }
     .hero { flex-direction: row; align-items: center; padding-top: 0; }
-    .pitch { width: 52%; flex: none; padding-block: clamp(3.25rem, 4vw, 4.4rem); }
-    h1 { font-size: min(7.3vw, 6.12rem); margin-block: 1.65rem; }
+    .pitch { width: 52%; flex: none; padding-block: clamp(2rem, 3vw, 3.2rem); }
+    h1 { font-size: min(5.7vw, 4.8rem); margin-block: 1.15rem; }
     .intro { width: 94%; }
-    .offer { margin-block: 1.7rem 1.35rem; }
-    .action { min-height: 62px; font-size: 1.05rem; }
+    .offer { margin-block: 1.2rem; }
+    .action { min-height: 54px; font-size: 1.05rem; }
     .cover { background: radial-gradient(ellipse 55% 86% at 90% 87%, rgba($aqua,.62), transparent), $paper; }
     .perks {
-      flex-direction: row; align-items: center; justify-content: space-between; padding-block: 2.1rem;
+      flex-direction: row; align-items: center; justify-content: space-between; padding-block: 1rem;
       li { font-size: clamp(.95rem, 1.35vw, 1.2rem); padding-block: 0; gap: min(1.3vw, 20px); }
       li + li { border: 0; border-left: 1px solid rgba($paper,.25); padding-left: min(3vw, 50px); }
       i { font-size: 1.75rem; }
