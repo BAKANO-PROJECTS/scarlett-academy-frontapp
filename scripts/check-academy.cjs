@@ -16,6 +16,7 @@ async function check(browser, width) {
   let initialFailure = true
   let saved
   let conflict = false
+  let walletFailure = false
   const title = 'Movimiento y fuerza'
   const extras = Array.from({ length: 12 }, (_, i) => ({
     title: 'Sesión ' + i, id: String(i), category: 'Movilidad', published: true, total: 3,
@@ -31,6 +32,13 @@ async function check(browser, width) {
       const req = route.request()
       const url = new URL(req.url())
       const method = req.method()
+      if (url.pathname === '/api/academy/wallet' && method === 'GET') {
+        return route.fulfill({
+          status: walletFailure ? 503 : 200,
+          headers: { 'access-control-allow-origin': base },
+          json: { enabled: true, balance: 0, pending: [], packs: [] },
+        })
+      }
       if (url.pathname !== courses && url.pathname !== courses + '/demo') {
         if (url.origin === base && method === 'GET') return route.continue()
         return route.abort()
@@ -89,6 +97,15 @@ async function check(browser, width) {
     await click('Publicar curso')
     await visible('Escribe el título del curso.')
     await page.getByLabel('Título del curso').fill(title)
+    const cost = page.getByLabel(/Precio en créditos/)
+    await cost.waitFor()
+    assert.equal(await cost.inputValue(), '0')
+    for (const input of ['1.5', '-1', '10001']) {
+      await cost.fill(input)
+      await click('Guardar borrador')
+      await visible('Indica un número entero entre 0 y 10 000.')
+    }
+    await cost.fill('19')
     await page.getByLabel(/Categoría \(opcional/).fill('Fuerza')
     await click('Publicar curso')
     await visible('Agrega al menos una clase antes de publicar.')
@@ -107,6 +124,7 @@ async function check(browser, width) {
     await click('Guardar borrador')
     await visible(title)
     assert.equal(writes.length, 1)
+    assert.equal(saved.cost, 19)
     assert.deepEqual([writes[0].method, writes[0].path, saved.published], ['POST', courses, false])
     assert.deepEqual(Object.keys(writes[0].data.lessons[0]).sort(), ['body', 'title', 'videoUrl'])
     await checkLayout('list')
@@ -130,7 +148,12 @@ async function check(browser, width) {
     assert.deepEqual([writes[1].method, writes[1].path, writes[1].data.version], ['PUT', courses + '/demo', 1])
     assert.deepEqual(saved.lessons.map(l => l.id), ['lesson-1', 'lesson-0'])
     assert.equal(saved.published, true)
+    assert.equal(saved.cost, 19)
+    walletFailure = true
+    await page.reload()
     await edit()
+    await page.getByText(/No se pudo consultar la configuración de créditos/).waitFor()
+    assert.equal(await cost.count(), 0)
     await click('Volver a borrador')
     const dialog = page.getByRole('dialog')
     await dialog.waitFor()
@@ -143,6 +166,7 @@ async function check(browser, width) {
     await visible(title)
     assert.equal(saved.published, false)
     assert.equal(writes[2].data.version, 2)
+    assert.equal(writes[2].data.cost, 19)
     await edit()
     conflict = true
     await page.getByLabel('Título del curso').fill('Cambio en conflicto')
