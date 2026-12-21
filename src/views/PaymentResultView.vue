@@ -93,7 +93,7 @@ async function copyPassword() {
       <p v-if="result?.trial" class="lead">
         Tienes 7 días gratis<template v-if="until">, hasta el <strong>{{ until }}</strong></template>. <template v-if="result.trialReversed">Se anuló la verificación de $1.</template>
         <template v-else>Si el cargo de verificación de $1 sigue pendiente, escríbenos a team@scarlettcordova.com.</template>
-        <template v-if="result.renewalActive !== false">Puedes cancelar antes desde tu cuenta para evitar el cobro anual.</template>
+        <template v-if="result.renewalActive !== false">Puedes cancelar antes desde tu cuenta para evitar el primer cobro.</template>
       </p>
       <p class="lead">
         <template v-if="!result?.trial">Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.</template>
