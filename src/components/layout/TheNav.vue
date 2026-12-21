@@ -3,7 +3,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
-import { coachingService } from '@/services/coachingService'
+import { usePresale } from '@/composables/usePresale'
 import { useUserStore } from '@/stores/user'
 import { useCloudinary } from '@/composables/useCloudinary'
 
@@ -18,29 +18,24 @@ const user = useUserStore()
 const { scarlett } = useCloudinary()
 
 // Franja de anuncio: la preventa vigente, o el mensaje de siempre si ya terminó.
-const announcement = ref('Asesorías online 100% personalizadas')
+const { status, presale, deadlineLabel } = usePresale()
+const announcement = computed(() => status.value === 'ready' && presale.value.active
+  ? `Preventa hasta el ${deadlineLabel.value} · Ver precios`
+  : 'Asesorías online 100% personalizadas')
 const sentinel = ref<HTMLElement | null>(null)
 const scrolled = ref(false)
 let scrollObserver: IntersectionObserver | undefined
-onMounted(async () => {
+onMounted(() => {
   // Sin escuchar el scroll: un marcador arriba de la página dice si ya se bajó.
   if (sentinel.value) {
     scrollObserver = new IntersectionObserver(([e]) => { scrolled.value = !e?.isIntersecting })
     scrollObserver.observe(sentinel.value)
   }
-  try {
-    const { data } = await coachingService.plans()
-    const annual = data.data.plans.find((p) => p.id === 'annual')
-    if (data.data.presale.active && annual?.isPresale) {
-      const until = new Date(data.data.presale.deadline).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
-      announcement.value = `Preventa: Anual VIP $${annual.price} hasta el ${until}`
-    }
-  } catch { /* queda el mensaje de siempre */ }
 })
 onBeforeUnmount(() => scrollObserver?.disconnect())
 const account = computed(() => ({ name: user.isAuthenticated ? (user.role === 'admin' ? 'admin-users' : 'dashboard') : 'login' }))
 const links = [
-  { label: 'Preventa', hash: '', photo: 0, to: { name: 'presale' } as { name: string } | undefined },
+  { label: 'Precios', hash: '', photo: 0, to: { name: 'presale' } as { name: string } | undefined },
   { label: 'Asesorías', hash: '', photo: 1, to: { name: 'coaching' } as { name: string } | undefined },
   { label: 'Tu plan', hash: '#programas', photo: 2, to: undefined },
   { label: 'Planes', hash: '#planes', photo: 1, to: undefined },
@@ -140,7 +135,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
       <div class="site-nav__actions">
         <RouterLink :to="account" class="site-nav__account">Mi cuenta</RouterLink>
         <button v-if="user.isAuthenticated" type="button" class="site-nav__logout" @click="logout">Salir</button>
-        <RouterLink :to="{ name: 'coaching', query: { empezar: '1' } }" class="site-nav__cta">Empezar <span aria-hidden="true">↘</span></RouterLink>
+        <RouterLink :to="{ name: 'coaching' }" class="site-nav__cta">Empezar <span aria-hidden="true">↘</span></RouterLink>
         <button ref="toggleButton" type="button" class="site-nav__toggle" :aria-expanded="open" aria-controls="mobile-navigation" aria-haspopup="dialog" aria-label="Abrir menú" @click="open = true"><span class="site-nav__menu-icon" aria-hidden="true"><i /><i /></span></button>
       </div>
     </div>
