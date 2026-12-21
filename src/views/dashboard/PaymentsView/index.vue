@@ -54,7 +54,9 @@ const currentPlan = computed(() => {
 const planLabel = computed(() => {
   if (userStore.foundingMember) return 'Miembro Fundadora'
   if (currentPlan.value === 'reto') return `Reto ${accessMonths.value} meses`
-  if (currentPlan.value === 'annual') return 'Plan Anual'
+  if (currentPlan.value === 'annual') return 'Plan Anual VIP'
+  if (currentPlan.value === 'semester') return 'Plan Semestral'
+  if (currentPlan.value === 'quarterly') return 'Plan Trimestral'
   if (currentPlan.value === 'monthly') return 'Plan Mensual'
   return 'Sin plan activo'
 })
