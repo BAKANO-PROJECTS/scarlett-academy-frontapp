@@ -1,6 +1,10 @@
 $ink: $lpb-cafe;
 $aqua: $lpb-aqua;
 $paper: $lpb-crema;
+html:has(.vip) {
+  scroll-padding-top: 0;
+  @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+}
 .vip {
   --gutter: clamp(20px, 6vw, 96px);
   --accent-deep: #285d5b;
@@ -42,10 +46,11 @@ $paper: $lpb-crema;
   .offer .terms strong { color: var(--accent-deep); }
   .action {
     width: 100%; min-height: 52px; padding: .9rem 1.5rem; justify-content: center; gap: 1.75rem;
-    background: $ink; color: white; font-weight: 750; border-radius: 99px; transition: background .2s;
+    background: $ink; color: white; font-weight: 750; border-radius: 99px; transition: background .2s, scale .14s;
     i { transition: transform .25s; }
     &:focus-visible { outline-color: $ink; }
     &:active { background: var(--accent-deep); }
+    @media (prefers-reduced-motion: no-preference) { &:active { scale: .975; } }
   }
   .skeleton { background: rgba($ink,.08); width: min(100%, 335px); height: 66px; border-radius: 8px; }
   .skeleton.button { width: 100%; border-radius: 99px; height: 58px; }
