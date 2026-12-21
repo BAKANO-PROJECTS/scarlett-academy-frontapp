@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Los tres planes de /asesorias, antes de empezar el formulario. */
+/** Los planes de /asesorias, antes de empezar el formulario. */
 import { PLAN_COPY } from '@/config/coaching'
 import { useCoachingIntake } from '../useCoachingIntake'
 
@@ -9,7 +9,7 @@ const { available, isPresale, deadlineLabel, afterLabel, prices, regular, money,
 <template>
   <section class="plans section" aria-labelledby="plans-title">
     <h2 id="plans-title" class="display display--md">Elige<br /><span>tu plan.</span></h2>
-    <p class="plans__lead">Mensual para probar, semestral para avanzar, anual para tener a Scarlett cerca.</p>
+    <p class="plans__lead">Empieza con tres meses, avanza con seis o elige el año con seguimiento individual.</p>
     <div class="plans__list">
       <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual', 'plan--off': !available[p.id] }">
         <p class="plan__tag">{{ p.tagline }}</p>
@@ -24,7 +24,7 @@ const { available, isPresale, deadlineLabel, afterLabel, prices, regular, money,
         <ul><li v-for="item in p.includes" :key="item">{{ item }}</li></ul>
         <p v-if="!available[p.id]" class="plan__locked">Precio normal · se abre después de la preventa</p>
         <button v-if="available[p.id]" type="button" class="plan__cta" @click="startWith(p.id)">Quiero el {{ p.name }}</button>
-        <button v-else type="button" class="plan__cta plan__cta--off" disabled>Disponible después del {{ afterLabel }}</button>
+        <button v-else type="button" class="plan__cta plan__cta--off" disabled>Disponible desde el {{ afterLabel }}</button>
       </article>
     </div>
   </section>
@@ -46,7 +46,7 @@ const { available, isPresale, deadlineLabel, afterLabel, prices, regular, money,
 }
 .plan {
   display: flex; flex-direction: column; gap: .5rem; background: $lpb-crema; border-radius: 28px; padding: 1.75rem 1.5rem;
-  &:nth-child(2) { background: $lpb-celeste; }
+  &:nth-child(3) { background: $lpb-celeste; }
   &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: $orange; }
   h3 { font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1.6rem; letter-spacing: -.02em; }
   &__badge { align-self: flex-start; background: $lpb-celeste; color: $lpb-ink; font-family: $display; font-weight: 800; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; padding: .35rem .75rem; border-radius: 999px; margin-top: .25rem; }
@@ -68,6 +68,6 @@ const { available, isPresale, deadlineLabel, afterLabel, prices, regular, money,
 .plan__cta--off { background: rgba($ink, .12) !important; color: rgba($ink, .55) !important; cursor: not-allowed; }
 
 @media (min-width: 760px) {
-  .plans__list { flex-direction: row; align-items: stretch; > * { flex: 1 1 0; } }
+  .plans__list { flex-flow: row wrap; align-items: stretch; > * { flex: 1 1 16rem; min-width: 0; } }
 }
 </style>
