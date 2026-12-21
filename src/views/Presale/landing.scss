@@ -38,6 +38,8 @@ $paper: $lpb-crema;
   .price span { font-size: .77rem; background: $lpb-aqua-soft; color: var(--accent-deep); font-weight: 800; }
   .terms, .hint { font-size: .77rem; margin-top: .7rem; color: $lpb-muted; font-weight: 550; }
   .hint { text-align: center; }
+  .offer .terms { color: $ink; font-size: .96rem; line-height: 1.5; }
+  .offer .terms strong { color: var(--accent-deep); }
   .action {
     width: 100%; min-height: 52px; padding: .9rem 1.5rem; justify-content: center; gap: 1.75rem;
     background: $ink; color: white; font-weight: 750; border-radius: 99px; transition: background .2s;
