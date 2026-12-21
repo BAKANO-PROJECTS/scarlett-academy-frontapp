@@ -21,7 +21,7 @@ function offer(sale) {
 async function check(browser, base, width, sale) {
   const ctx = await browser.newContext({
     viewport: { width, height: 820 }, timezoneId: 'America/Guayaquil',
-    reducedMotion: 'reduce', serviceWorkers: 'block',
+    reducedMotion: width === 360 ? 'reduce' : 'no-preference', serviceWorkers: 'block',
   })
   const errors = []
   try {
@@ -52,12 +52,18 @@ async function check(browser, base, width, sale) {
     } else assert.doesNotMatch(text, /preventa/i)
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
+    const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
     await page.locator('.hero .action').click()
+    await page.waitForFunction(() => Math.abs(document.querySelector('#precios').getBoundingClientRect().top) < 12)
     for (const { id, price, regularPrice } of visible) {
       const card = await link(id).locator('..').innerText()
       assert(card.includes('$' + price) && card.includes('$' + regularPrice))
+      await link(id).scrollIntoViewIfNeeded()
+      const before = await page.evaluate(() => scrollY)
       await link(id).click()
       await page.locator('#vip-name').waitFor()
+      await settled()
+      assert.equal(await page.evaluate(() => scrollY), 0)
       const params = new URL(page.url()).searchParams
       assert.equal(params.get('comprar'), id)
       assert.equal(params.get('utm_source'), 'control')
@@ -67,7 +73,18 @@ async function check(browser, base, width, sale) {
       await checkWidth()
       await page.goBack({ waitUntil: 'domcontentloaded' })
       await link('semester').waitFor()
+      await settled()
+      await page.waitForFunction(y => Math.abs(scrollY - y) < 3, before)
     }
+    // La selección y el formulario comparten la ruta /asesorias.
+    await link('semester').click()
+    await page.locator('.checkout .back').click()
+    await page.locator('.selector').waitFor()
+    await settled()
+    await link('quarterly').click()
+    await page.locator('#vip-name').waitFor()
+    await settled()
+    assert.equal(new URL(page.url()).searchParams.get('comprar'), 'quarterly')
     assert.deepEqual(errors, [])
     console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))
   } finally {
