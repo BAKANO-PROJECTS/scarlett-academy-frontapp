@@ -7,7 +7,7 @@
  */
 import { onBeforeUnmount, onMounted, ref, type ComponentPublicInstance } from 'vue'
 import { RouterLink } from 'vue-router'
-import { provideHomePricing } from './usePricing'
+import { useHomePricing } from './usePricing'
 import HomeHero from './components/HomeHero.vue'
 import HomePersonal from './components/HomePersonal.vue'
 import HomePillars from './components/HomePillars.vue'
@@ -18,14 +18,14 @@ import HomeCerts from './components/HomeCerts.vue'
 import HomeFaq from './components/HomeFaq.vue'
 import HomeClosing from './components/HomeClosing.vue'
 
-const { price, annualIsPresale, money, load } = provideHomePricing()
+const { prices, sale, first, money } = useHomePricing()
 
 const hero = ref<ComponentPublicInstance | null>(null)
 const finalCta = ref<ComponentPublicInstance | null>(null)
 const showBar = ref(false)
 let observer: IntersectionObserver | undefined
 
-onMounted(async () => {
+onMounted(() => {
   if (typeof fbq !== 'undefined') fbq('track', 'ViewContent', { content_name: 'Scarlett Córdova — Home', content_type: 'product_group' })
   // La barra de compra aparece al dejar atrás el hero y se esconde en el cierre, que ya tiene su botón.
   const heroEl = hero.value?.$el as Element | undefined
@@ -37,7 +37,6 @@ onMounted(async () => {
   })
   if (heroEl) observer.observe(heroEl)
   if (finalEl) observer.observe(finalEl)
-  await load()
 })
 onBeforeUnmount(() => observer?.disconnect())
 </script>
@@ -65,9 +64,9 @@ onBeforeUnmount(() => observer?.disconnect())
 
     <!-- Barra de compra -->
     <div class="bar" :class="{ 'is-visible': showBar }" :inert="!showBar">
-      <p class="bar__price">
-        <span>{{ annualIsPresale ? 'Anual VIP · preventa' : 'Asesoría desde' }}</span>
-        <strong>{{ annualIsPresale ? money(price.annual) : money(price.monthly) }}</strong>
+      <p v-if="first" class="bar__price">
+        <span>{{ sale ? 'Preventa desde' : 'Asesoría desde' }}</span>
+        <strong>{{ money(prices[first]) }}</strong>
       </p>
       <RouterLink :to="{ name: 'coaching' }" class="pill pill--sm">Empezar <span aria-hidden="true">↘</span></RouterLink>
     </div>
