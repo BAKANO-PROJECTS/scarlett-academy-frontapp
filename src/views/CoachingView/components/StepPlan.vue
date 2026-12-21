@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /** Paso final: plan recomendado, cupón, las dos casillas de consentimiento y el pago. */
 import { computed, ref } from 'vue'
-import { PLAN_COPY, COACHING_START } from '@/config/coaching'
+import { EVERY, PLAN_COPY, COACHING_START } from '@/config/coaching'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
-import { EVERY, TOTAL, useCoachingIntake } from '../useCoachingIntake'
+import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
 const {
-  basics, suggestedPlan, status, reload, presaleOnly, suggestedUnavailable, deadlineLabel, prices, regular, saveVsAnnual, money,
+  basics, suggestedPlan, status, reload, presaleOnly, deadlineLabel, afterLabel, prices, regular, money,
   coupon, couponUntil, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trialAvailable, trial,
   error, resumed, sending, selectedPlanCopy, setHeading, goTo, preparePayment,
 } = useCoachingIntake()
@@ -33,14 +33,13 @@ const trialEnd = computed(() => {
       </p>
       <div v-if="presaleOnly" class="only" role="note">
         <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
-        <p v-if="suggestedUnavailable">Te recomendamos el plan {{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}, pero por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>, que incluye todo eso y más.</p>
-        <p v-else>Por ahora solo está abierta la preventa del <strong>Anual VIP a {{ money(prices.annual) }}</strong>.</p>
-        <p>Después vuelve a {{ money(regular.annual) }}: si compras hoy, <strong>ahorras {{ money(saveVsAnnual) }}</strong>. Arrancamos el {{ COACHING_START }}.</p>
+        <p>El precio especial termina a las 23:59, hora de Ecuador continental. Desde el {{ afterLabel }} se aplican los precios normales a las nuevas compras.</p>
+        <p>Pagas hoy el plan completo. Si compras antes del {{ COACHING_START }}, tus meses cuentan desde ese día.</p>
       </div>
-      <div v-if="coupon" class="coupon" role="note">
+      <div v-if="coupon && !presaleOnly" class="coupon" role="note">
         <p class="coupon__tag">Tu cupón · {{ coupon.percent }}% de descuento</p>
         <p class="coupon__code">{{ coupon.code }}</p>
-        <p>Válido hasta el {{ couponUntil }}. Es único e intransferible: solo funciona con tu formulario.<template v-if="isPresale('annual')"> El Anual VIP ya está en preventa, así que el cupón aplica al Mensual y al Semestral.</template></p>
+        <p>Válido hasta el {{ couponUntil }}. Solo se aplica a planes sin precio de preventa.</p>
       </div>
       <fieldset class="question">
         <legend class="visually-hidden">Elige tu plan</legend>
@@ -48,8 +47,8 @@ const trialEnd = computed(() => {
           <template v-for="p in PLAN_COPY" :key="p.id">
             <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" :disabled="!available[p.id]" />
             <label :for="`plan-${p.id}`" class="option option--plan">
-              <span>{{ p.name }}<em v-if="p.id === suggestedPlan && available[p.id]"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
-              <strong><s v-if="hasCoupon(p.id)" class="option__was">{{ money(prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
+              <span>{{ p.name }}<em v-if="(p.id === suggestedPlan || (suggestedPlan && !available[suggestedPlan] && p.id === 'semester')) && available[p.id]"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
+              <strong><s v-if="hasCoupon(p.id) || isPresale(p.id)" class="option__was">{{ money(isPresale(p.id) ? regular[p.id] : prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
             </label>
           </template>
         </div>
