@@ -36,3 +36,6 @@ jobs:
       - name: Verificar el panel con cursos simulados
         if: env.LIVE != 'true'
         run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/check-academy.cjs
+      - name: Verificar el QR y los estados de recarga con pagos simulados
+        if: env.LIVE != 'true'
+        run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/check-wallet.cjs
