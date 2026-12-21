@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { publicRoutes } from './routes/public'
 import { dashboardRoutes } from './routes/dashboard'
 import { adminRoutes } from './routes/admin'
+import { installPageMotion } from './pageMotion'
 import { accessGuard, seoAfterEach } from './guards'
 
 const routes: RouteRecordRaw[] = [
@@ -15,13 +16,13 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: (to, _from, savedPosition) => {
-    if (savedPosition) return savedPosition
+  scrollBehavior: (to, from, savedPosition) => {
+    if (savedPosition) return { ...savedPosition, behavior: 'instant' }
     if (to.hash) {
-      const offset = 96 // altura del header (--header-h)
+      const offset = to.name === 'presale' ? 0 : 96
       return {
         el: to.hash,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        behavior: to.path !== from.path || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         top: offset,
       }
     }
@@ -30,6 +31,7 @@ const router = createRouter({
 })
 
 router.beforeEach(accessGuard)
+installPageMotion(router)
 router.afterEach(seoAfterEach)
 router.afterEach((to, from, failure) => {
   if (failure || typeof fbq === 'undefined' || !['home', 'coaching', 'presale', 'media-kit'].includes(String(to.name))) return
