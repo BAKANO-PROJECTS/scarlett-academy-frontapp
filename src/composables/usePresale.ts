@@ -2,19 +2,38 @@
  * Precios y estado de la preventa, compartidos por home, /asesorias y /preventa.
  * Los valores iniciales son solo de referencia: el servidor decide lo que se cobra.
  */
-import { computed, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { coachingService } from '@/services/coachingService'
-import type { PlanId } from '@/config/coaching'
+import { MONTHS, type PlanId } from '@/config/coaching'
 
-const prices = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 297 })
-const regular = ref<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 397 })
-const available = ref<Record<PlanId, boolean>>({ monthly: false, semester: false, annual: true })
-const presale = ref({ active: true, onlyPresale: true, deadline: '2027-01-11T23:59:59-05:00' })
+const prices = ref<Record<PlanId, number>>({ monthly: 37, quarterly: 97, semester: 177, annual: 297 })
+const regular = ref<Record<PlanId, number>>({ monthly: 37, quarterly: 111, semester: 246, annual: 397 })
+const available = ref<Record<PlanId, boolean>>({ monthly: false, quarterly: false, semester: false, annual: false })
+const presale = ref({ active: false, onlyPresale: false, deadline: '2027-01-11T23:59:59.999-05:00' })
 const status = ref<'loading' | 'ready' | 'error'>('loading')
 let pending: Promise<void> | undefined
 let checkedAt = 0
 
-const MONTHS: Record<PlanId, number> = { monthly: 1, semester: 6, annual: 12 }
+// Una misma consulta para todas las secciones, también en pestañas abiertas al cierre.
+let subscribers = 0
+let refreshTimer: number | undefined
+function crossedDeadline() {
+  const end = Date.parse(presale.value.deadline)
+  return presale.value.active && checkedAt < end && end <= Date.now()
+}
+function scheduleRefresh() {
+  window.clearTimeout(refreshTimer)
+  if (!subscribers || !presale.value.active || status.value !== 'ready') return
+  const remaining = Date.parse(presale.value.deadline) - Date.now()
+  // Si el reloj local está adelantado, el servidor sigue decidiendo cuándo termina.
+  const delay = remaining > 0 ? Math.min(remaining + 1, 2_000_000_000) : 60_000
+  refreshTimer = window.setTimeout(() => loadPrices(), delay)
+}
+function resume() {
+  if (document.hidden) return
+  if (crossedDeadline() || status.value === 'error') loadPrices()
+  else if (Date.now() - checkedAt > 60_000) loadPrices(true)
+}
 
 export const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`
 const dateLabel = (d: Date) => d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
@@ -26,7 +45,7 @@ function loadPrices(background = false) {
     const { presale: p, plans } = data.data
     if (!Number.isFinite(Date.parse(p.deadline)) || typeof p.active !== 'boolean' ||
         !Object.keys(MONTHS).every(id => plans.some(plan => plan.id === id)) ||
-        !plans.every(plan => Number.isFinite(plan.price) && plan.price > 0 &&
+        !plans.every(plan => MONTHS[plan.id] === plan.months && typeof plan.available === 'boolean' && Number.isFinite(plan.price) && plan.price > 0 &&
           Number.isFinite(plan.regularPrice) && plan.regularPrice > 0)) {
       throw new Error('Oferta incompleta')
     }
@@ -34,18 +53,29 @@ function loadPrices(background = false) {
     for (const plan of plans) {
       prices.value[plan.id] = plan.price
       regular.value[plan.id] = plan.regularPrice
-      available.value[plan.id] = plan.available ?? true
+      available.value[plan.id] = plan.available === true
     }
     checkedAt = Date.now()
     status.value = 'ready'
-  }).catch(() => { status.value = 'error' }).finally(() => { pending = undefined })
+  }).catch(() => { status.value = 'error' }).finally(() => { pending = undefined; scheduleRefresh() })
   return pending
 }
 
 export function usePresale() {
   const reload = () => loadPrices()
   const recheck = () => loadPrices(true)
-  if (status.value !== 'ready' || Date.now() - checkedAt > 60_000) reload()
+  if (++subscribers === 1) {
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('pageshow', resume)
+    scheduleRefresh()
+  }
+  onScopeDispose(() => {
+    if (--subscribers) return
+    window.clearTimeout(refreshTimer)
+    document.removeEventListener('visibilitychange', resume)
+    window.removeEventListener('pageshow', resume)
+  })
+  if (status.value !== 'ready' || crossedDeadline() || Date.now() - checkedAt > 60_000) reload()
 
   const isPresale = (id: PlanId) => presale.value.active && prices.value[id] < regular.value[id]
   const perMonth = (id: PlanId) => money(Math.round((prices.value[id] / MONTHS[id]) * 100) / 100)
