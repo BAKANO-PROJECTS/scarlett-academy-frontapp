@@ -30,6 +30,7 @@ const pageTitle = computed(() => {
     achievements: 'Logros',
     settings: 'Configuración',
     payments: 'Pagos',
+    'top-up': 'Recargas',
     'training-plan': 'Mi plan',
     'training-session': 'Entrenar',
     'training-progress': 'Mi progreso',
