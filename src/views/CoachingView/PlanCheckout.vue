@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { EVERY, MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
+import { registeredVisit } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 import { COUNTRIES, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
 import { coachingService } from '@/services/coachingService'
@@ -49,7 +50,7 @@ async function pay() {
   try {
     const { data } = await coachingService.buyPlan({
       name: name.value, email: email.value.toLowerCase(), country: country.value.name, city: city.value,
-      plan, expectedPrice, acceptedTerms: terms.value, acceptedRecurring: renew.value, trial: false,
+      plan, expectedPrice, visitId: registeredVisit(), acceptedTerms: terms.value, acceptedRecurring: renew.value, trial: false,
     })
     if (data.data.amount !== Math.round(expectedPrice * 100) || data.data.accessMonths !== MONTHS[plan] ||
         expectedPrice !== prices.value[plan] || !renew.value || !available.value[plan]) {
