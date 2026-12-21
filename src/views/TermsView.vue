@@ -19,7 +19,7 @@ onMounted(() => {
           Volver al sitio
         </RouterLink>
         <h1>Términos y condiciones</h1>
-        <p class="legal__updated">Última actualización: 6 de diciembre de 2026</p>
+        <p class="legal__updated">Última actualización: 21 de diciembre de 2026</p>
       </header>
 
       <p>
@@ -39,7 +39,7 @@ onMounted(() => {
       <section>
         <h2>2. Qué incluye la asesoría</h2>
         <p>
-          La asesoría es un servicio digital y personal. Antes de armar tu plan respondes un formulario de ingreso; con tus respuestas y una evaluación inicial, Scarlett y su equipo preparan tu plan de entrenamiento por fases. Los beneficios de cada plan (mensual, semestral o anual) son los que se muestran en la página de asesorías al momento de la compra.
+          La asesoría es un servicio digital y personal. Antes de armar tu plan respondes un formulario de ingreso; con tus respuestas y una evaluación inicial, Scarlett y su equipo preparan tu plan de entrenamiento por fases. Los beneficios de cada plan (mensual, trimestral, semestral o anual) son los que se muestran en la página de asesorías al momento de la compra.
         </p>
         <p>
           El acceso es personal e intransferible, dura el tiempo del plan comprado y se entrega al correo registrado. Los resultados dependen de cada persona: de su constancia, su alimentación, su descanso y su condición de partida. No se garantiza un resultado específico de peso, medidas o apariencia.
@@ -49,20 +49,20 @@ onMounted(() => {
       <section>
         <h2>3. Precios y preventa</h2>
         <p>
-          Los precios se muestran en dólares de Estados Unidos e incluyen todo lo que pagas. Durante la preventa algunos planes tienen un precio especial que vale solo hasta la fecha indicada en la página; después se aplican los precios normales. El precio que pagas es el que se muestra en el momento de completar el pago.
+          Los precios se muestran en dólares de Estados Unidos e incluyen todo lo que pagas. La preventa de lanzamiento termina el 11 de enero de 2027 a las 23:59, hora de Ecuador continental. Pagas hoy el periodo completo. Si compras antes del 11 de enero, tus meses cuentan desde ese día. Si compras a partir del 11, cuentan desde la aprobación del pago. Desde el 12 de enero de 2027 las nuevas compras se realizan a precio normal. Las renovaciones mantienen el importe que aceptaste al comprar.
         </p>
       </section>
 
       <section>
         <h2>4. Pagos, renovación automática y devoluciones</h2>
         <p>
-          Los pagos se procesan a través de PayPhone. Cada pago cubre el periodo del plan elegido: un mes (Mensual), seis meses (Semestral) o doce meses (Anual VIP).
+          Los pagos se procesan a través de PayPhone. Cada pago cubre el periodo del plan elegido: un mes (Mensual), tres meses (Trimestral), seis meses (Semestral) o doce meses (Anual VIP).
         </p>
         <p>
-          <strong>Los planes se renuevan automáticamente.</strong> Antes de pagar ves el monto y la frecuencia del plan y los aceptas marcando una casilla aparte, que no viene marcada. Si la aceptas, PayPhone guarda tu tarjeta de forma segura (nosotros nunca vemos ni guardamos su número) y al terminar cada periodo cobramos el mismo monto que pagaste, con la misma frecuencia: cada mes, cada 6 meses o cada año, hasta que canceles. Solo se cobra la renovación de tu plan, nunca otros montos ni conceptos.
+          <strong>Los planes se renuevan automáticamente.</strong> Antes de pagar ves el monto y la frecuencia del plan y los aceptas marcando una casilla aparte, que no viene marcada. Si la aceptas, PayPhone guarda tu tarjeta de forma segura (nosotros nunca vemos ni guardamos su número) y al terminar cada periodo cobramos el mismo monto que pagaste, con la misma frecuencia: cada mes, cada 3 meses, cada 6 meses o cada año, hasta que canceles. Solo se cobra la renovación de tu plan, nunca otros montos ni conceptos.
         </p>
         <p>
-          Te escribimos al correo registrado antes de cada renovación (3 días antes en el plan Mensual y 7 días antes en el Semestral y el Anual VIP) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro. Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
+          Te escribimos al correo registrado antes de cada renovación (3 días antes en los planes Mensual y Trimestral y 7 días antes en el Semestral y el Anual VIP) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro. Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
         </p>
         <p>
           <strong>Puedes cancelar cuando quieras</strong>, desde tu cuenta en la sección Pagos o escribiendo a <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>. Al cancelar borramos tu tarjeta guardada, no se hacen más cobros y conservas el acceso hasta el final del periodo que ya pagaste. Para que no se cobre una renovación, cancela antes de su fecha.
