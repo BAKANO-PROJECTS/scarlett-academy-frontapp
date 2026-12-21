@@ -18,7 +18,7 @@ onMounted(() => {
           Volver al sitio
         </RouterLink>
         <h1>Política de privacidad</h1>
-        <p class="legal__updated">Última actualización: 6 de diciembre de 2026</p>
+        <p class="legal__updated">Última actualización del 21 de diciembre de 2026</p>
       </header>
 
       <p>
@@ -131,6 +131,12 @@ onMounted(() => {
 
       <section>
         <h2>9. Cookies y tecnologías similares</h2>
+        <p>
+          Para comparar los textos del botón que lleva a los planes, guardamos un identificador aleatorio en el almacenamiento de sesión de tu pestaña. Así podemos contar visitas, selecciones de plan, inicios de pago y compras por versión del botón. En el informe de esta prueba no incluimos tu nombre, correo, datos de tarjeta ni respuestas del cuestionario.
+        </p>
+        <p>
+          Esta medición propia funciona de forma independiente de Meta. Si tu navegador envía la señal Do Not Track (DNT) o Global Privacy Control (GPC), omitimos esta prueba. Puedes elegir y pagar tu plan igualmente.
+        </p>
         <p>
           Usamos cookies propias y de terceros (el píxel de Meta) para medir el tráfico y optimizar la publicidad. Puedes desactivarlas desde tu navegador, aunque algunas funciones del sitio pueden dejar de funcionar.
         </p>
