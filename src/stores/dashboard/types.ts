@@ -81,7 +81,7 @@ export interface Recipe {
 
 export interface Subscription {
   status: 'none' | 'pending' | 'active'
-  plan: 'reto' | 'monthly' | 'semester' | 'annual' | null
+  plan: 'reto' | 'monthly' | 'quarterly' | 'semester' | 'annual' | null
   startedAt: string | null
   expiresAt: string | null
   amount: number | null
