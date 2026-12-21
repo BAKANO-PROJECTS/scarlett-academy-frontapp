@@ -4,6 +4,7 @@ import { coachingService, type CoachingIntake } from '@/services/coachingService
 import { trainingService, dayTitle, type AdminPlanData } from '@/services/trainingService'
 import { ALERT_LABELS, ARCHETYPE_LABELS, PLAN_COPY, QUESTIONS, optionLabel, type PlanId, type Question } from '@/config/coaching'
 import { TEMPLATES, TEMPLATE_RULES } from '@/config/coachingTemplates'
+import ConversionPanel from './ConversionPanel.vue'
 import AdminModal from '@/components/admin/AdminModal.vue'
 
 const intakes = ref<CoachingIntake[]>([])
@@ -147,6 +148,8 @@ onMounted(load)
 
     <p v-if="error" class="coach__alert coach__alert--error" role="alert">{{ error }}</p>
     <p v-if="success" class="coach__alert coach__alert--success" role="status">{{ success }}</p>
+
+    <ConversionPanel />
 
     <section class="coach__card">
       <h2 class="coach__card-title">Precios (USD)</h2>
