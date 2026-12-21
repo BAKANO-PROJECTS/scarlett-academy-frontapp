@@ -9,6 +9,12 @@ export const adminRoutes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, requiresAdmin: true },
     children: [
       {
+        path: 'cursos',
+        name: 'admin-courses',
+        component: () => import('@/views/admin/AdminCoursesView/index.vue'),
+        meta: { title: 'Cursos | Scarlett Academy', description: 'Crea y publica los cursos de la academia.' },
+      },
+      {
         path: '',
         redirect: { name: 'admin-users' },
       },
