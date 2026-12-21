@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { EVERY, MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
 import { usePresale } from '@/composables/usePresale'
 import { COUNTRIES, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
 import { coachingService } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 
-const { prices, status, reload, available, money, isPresale } = usePresale()
+const { prices, regular, status, reload, available, money, isPresale, deadlineLabel, afterLabel } = usePresale()
 const route = useRoute()
+const selection = computed(() => ({
+  name: 'coaching',
+  query: { planes: '1', ...Object.fromEntries(Object.entries(route.query).filter(([k, v]) =>
+    /^(utm_(source|medium|campaign|term|content|id)|fbclid)$/.test(k) && typeof v === 'string')) },
+}))
+const { plan } = defineProps<{ plan: PlanId }>()
+const choice = computed(() => PLAN_COPY.find(p => p.id === plan)!)
 const name = ref('')
 const email = ref('')
 const city = ref('')
@@ -21,11 +29,15 @@ const sending = ref(false)
 const error = ref('')
 const box = ref<PaymentBoxConfig>()
 const paymentTitle = ref<HTMLElement>()
-const price = computed(() => money(prices.value.annual))
+const price = computed(() => money(prices.value[plan]))
 
-watch(price, () => { renew.value = false })
+watch([price, () => available.value[plan], () => isPresale(plan)], () => {
+  if (renew.value || box.value) error.value = 'La oferta cambió. Revisa el nuevo importe y vuelve a autorizar el pago.'
+  box.value = undefined
+  renew.value = false
+})
 async function pay() {
-  if (sending.value || box.value || status.value !== 'ready' || !available.value.annual) return
+  if (sending.value || box.value || status.value !== 'ready' || !available.value[plan]) return
   if (!terms.value || !renew.value) return
   if (!country.value) {
     error.value = 'Elige un país de la lista.'
@@ -33,13 +45,14 @@ async function pay() {
   }
   sending.value = true
   error.value = ''
-  const expectedPrice = prices.value.annual
+  const expectedPrice = prices.value[plan]
   try {
-    const { data } = await coachingService.buyAnnual({
+    const { data } = await coachingService.buyPlan({
       name: name.value, email: email.value.toLowerCase(), country: country.value.name, city: city.value,
-      plan: 'annual', expectedPrice, acceptedTerms: terms.value, acceptedRecurring: renew.value, trial: false,
+      plan, expectedPrice, acceptedTerms: terms.value, acceptedRecurring: renew.value, trial: false,
     })
-    if (data.data.amount !== Math.round(expectedPrice * 100)) {
+    if (data.data.amount !== Math.round(expectedPrice * 100) || data.data.accessMonths !== MONTHS[plan] ||
+        expectedPrice !== prices.value[plan] || !renew.value || !available.value[plan]) {
       throw new Error('El importe cambió. Vuelve a consultar el plan antes de pagar.')
     }
     box.value = data.data
@@ -47,8 +60,8 @@ async function pay() {
     paymentTitle.value?.focus()
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (typeof fbq !== 'undefined') {
-      if (data.data.isNewUser) fbq('track', 'Lead', { content_name: 'Anual VIP' })
-      fbq('track', 'InitiateCheckout', { value: expectedPrice, currency: 'USD', content_name: 'Asesoría Anual VIP' })
+      if (data.data.isNewUser) fbq('track', 'Lead', { content_name: choice.value.name })
+      fbq('track', 'InitiateCheckout', { value: expectedPrice, currency: 'USD', content_name: 'Asesoría ' + choice.value.name, content_ids: [plan] })
     }
   } catch (err: unknown) {
     const e = err as { message?: string, status?: number }
@@ -64,16 +77,20 @@ async function pay() {
 </script>
 
 <template>
-  <section class="checkout" :class="{ framed: route.query.comprar !== 'annual' }">
+  <section class="checkout">
     <div class="inner">
-      <RouterLink class="back" to="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a la oferta</RouterLink>
+      <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Cambiar de plan</RouterLink>
       <div class="heading">
-        <h1>Anual VIP</h1>
-        <strong v-if="status === 'ready' && available.annual"><small v-if="isPresale('annual')">Preventa</small>{{ price }} USD / año</strong>
+        <h1>{{ choice.name }}</h1>
+        <strong v-if="status === 'ready' && available[plan]"><small v-if="isPresale(plan)">Preventa</small>{{ price }} USD {{ choice.period }}</strong>
       </div>
+      <p v-if="status === 'ready' && available[plan] && isPresale(plan)" class="deadline">
+        <strong>Preventa hasta el {{ deadlineLabel }} a las 23:59</strong> (Ecuador continental).
+        Desde el {{ afterLabel }}, las nuevas compras cuestan {{ money(regular[plan]) }}.
+      </p>
       <div v-if="status === 'loading'" role="status" aria-label="Verificando precio" class="placeholder"></div>
       <p v-else-if="status === 'error'" role="alert">No se pudo verificar el precio. <button @click="reload">Volver a intentar</button></p>
-      <p v-else-if="!available.annual">El plan anual no está disponible. <RouterLink to="/asesorias">Ver otros planes</RouterLink></p>
+      <p v-else-if="!available[plan]">Este plan no está disponible. <RouterLink to="/asesorias">Ver otros planes</RouterLink></p>
       <div v-else-if="box" class="payment">
         <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
         <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
@@ -95,7 +112,7 @@ async function pay() {
             <datalist id="cities"><option v-for="c in country?.cities" :key="c" :value="c" /></datalist>
           </div>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
-          <label class="check"><input id="vip-renew" v-model="renew" type="checkbox" required /><span>Autorizo a PayPhone a guardar mi tarjeta y cobrar <strong>{{ price }} USD cada año</strong> desde hoy. Puedo cancelar la renovación en Mi cuenta → Pagos.</span></label>
+          <label class="check"><input id="vip-renew" v-model="renew" type="checkbox" required /><span>Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar el plan por <strong>{{ price }} USD {{ EVERY[plan] }}</strong> al terminar cada periodo.<template v-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template> Puedo cancelar la renovación en Mi cuenta → Pagos.</span></label>
           <p v-if="error" role="alert">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Continuar al pago de ' + price }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </fieldset>
@@ -107,7 +124,7 @@ async function pay() {
 
 <style scoped lang="scss">
 .checkout { min-height: 100svh; background: $lpb-crema; color: $lpb-cafe; padding: .5rem 18px 2rem; }
-.framed { padding-top: var(--header-h); }
+.deadline { padding: .8rem 1rem; margin-bottom: 1rem; border-left: 4px solid $lpb-aqua; background: white; line-height: 1.45; }
 .inner { max-width: 610px; margin: auto; font-size: .9rem; overflow-wrap: anywhere; }
 .back, .heading, .pair, .check, .submit { display: flex; align-items: center; gap: .7rem; }
 .back { min-height: 44px; font-weight: 650; width: fit-content; font-size: .82rem; }
@@ -124,7 +141,7 @@ label:not(.check) { font-size: .84rem; font-weight: 700; }
 input { font: inherit; accent-color: $lpb-cafe; }
 input:not([type=checkbox]) { margin-top: .3rem; border: 1px solid $lpb-muted; border-radius: 12px; padding: .65rem .75rem; background: white; min-height: 46px; width: 100%; font-size: 1rem; font-weight: 450; color: $lpb-cafe; }
 input[type=checkbox] { flex: none; width: 19px; height: 19px; }
-.check { font-size: .86rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
+.check { min-height: 44px; font-size: .86rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
 .login { text-align: center; margin-top: 1rem; }
 #email-info { background: $lpb-aqua-soft; padding: .75rem; border-radius: 12px; font-size: .85rem; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
