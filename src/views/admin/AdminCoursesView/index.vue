@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
 import academy, { type AcademyCourse, type AcademyPage } from '@/services/academyService'
+import wallet from '@/services/walletService'
 import CourseEditor from './CourseEditor.vue'
 
+const credits = ref(false)
+const unavailable = ref(false)
 const editing = ref(false)
 const current = ref<AcademyCourse>()
 const search = ref('')
@@ -57,18 +60,25 @@ function goTo(number: number) {
 function close(saved?: AcademyCourse) {
   editing.value = false
   if (saved) {
-    notice.value = saved.published ? 'Curso publicado. Las alumnas con acceso vigente ya pueden verlo.' : 'Borrador guardado. Solo el equipo administrador puede verlo.'
+    notice.value = saved.published ? 'Curso publicado.' : 'Borrador guardado. Solo el equipo administrador puede verlo.'
     load(1, '')
   } else load(page.value)
   nextTick(() => heading.value?.focus())
 }
 
+onMounted(async () => {
+  try {
+    credits.value = (await wallet.read()).enabled
+  } catch {
+    unavailable.value = true
+  }
+})
 onMounted(() => load())
 </script>
 
 <template>
   <section class="academy-admin">
-    <CourseEditor v-if="editing" :course="current" @close="close" />
+    <CourseEditor v-if="editing" :course="current" :credits="credits" :unavailable="unavailable" @close="close" />
     <template v-else>
       <header class="spread">
         <div>
@@ -104,7 +114,9 @@ onMounted(() => load())
           <li v-for="item in result.items" :key="item.id" class="surface spread">
             <div class="grow">
               <h3>{{ item.title }}</h3>
-              <p>{{ item.category ? item.category + ' · ' : '' }}{{ item.total }} {{ item.total === 1 ? 'clase' : 'clases' }}</p>
+              <p>{{ item.category ? item.category + ' · ' : '' }}{{ item.total }} {{ item.total === 1 ? 'clase' : 'clases' }}
+                <span v-if="credits"> · {{ item.cost ? item.cost + (item.cost === 1 ? ' crédito' : ' créditos') : 'Incluido' }}</span>
+              </p>
             </div>
             <span class="status" :class="{ live: item.published }">{{ item.published ? 'Publicado' : 'Borrador' }}</span>
             <button :aria-label="'Editar ' + item.title" @click="edit(item.id)">
