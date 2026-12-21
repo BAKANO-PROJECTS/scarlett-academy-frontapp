@@ -100,6 +100,12 @@ article {
 .choose {
   margin-top: auto; width: 100%; min-height: 50px; border-radius: 2rem; border: 1px solid currentColor;
   display: flex; align-items: center; justify-content: center; gap: .8rem; font-weight: 750;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale .14s, background-color .18s, color .18s;
+    i { transition: translate .2s ease-out; }
+    &:active { scale: .97; }
+    &:is(:hover, :focus-visible) i { translate: 4px; }
+  }
   &:focus-visible { outline: 3px solid var(--deep); outline-offset: 4px; }
 }
 .best {
