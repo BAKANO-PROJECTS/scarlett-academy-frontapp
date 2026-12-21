@@ -1,0 +1,178 @@
+// Tras pnpm build, con playwright-core y Chrome. Sin llamadas de red fuera del servidor local.
+const assert = require('node:assert/strict')
+const { chromium } = require('playwright-core')
+const base = 'http://127.0.0.1:4282'
+const courses = '/api/academy/admin/courses'
+
+async function check(browser, width) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 820 },
+    reducedMotion: width === 360 ? 'reduce' : 'no-preference',
+    serviceWorkers: 'block',
+  })
+  const page = await ctx.newPage()
+  const errors = []
+  const writes = []
+  let initialFailure = true
+  let saved
+  let conflict = false
+  const title = 'Movimiento y fuerza'
+  const extras = Array.from({ length: 12 }, (_, i) => ({
+    title: 'Sesión ' + i, id: String(i), category: 'Movilidad', published: true, total: 3,
+  }))
+  try {
+    page.setDefaultTimeout(10000)
+    page.on('pageerror', e => errors.push(e.message))
+    await page.addInitScript(() => {
+      localStorage.setItem('access_token', 'test-only')
+      localStorage.setItem('user_role', 'admin')
+    })
+    await page.route('**/*', route => {
+      const req = route.request()
+      const url = new URL(req.url())
+      const method = req.method()
+      if (url.pathname !== courses && url.pathname !== courses + '/demo') {
+        if (url.origin === base && method === 'GET') return route.continue()
+        return route.abort()
+      }
+      const reply = (json, status = 200) => route.fulfill({
+        json, status, headers: { 'access-control-allow-origin': base },
+      })
+      if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: {
+        'access-control-allow-origin': base,
+        'access-control-allow-methods': 'GET, POST, PUT',
+        'access-control-allow-headers': 'authorization, content-type',
+      } })
+      if (req.headers().authorization !== 'Bearer test-only') return reply({}, 401)
+      if (method === 'GET') {
+        if (initialFailure) {
+          initialFailure = false
+          return reply({}, 503)
+        }
+        if (url.pathname.endsWith('/demo')) return reply(saved)
+        const q = url.searchParams.get('q')
+        const offset = (Number(url.searchParams.get('page')) - 1) * 12
+        const all = saved ? [{ ...saved, total: saved.lessons.length }, ...extras] : []
+        const matches = all.filter(course => !q || course.category.includes(q) || course.title.includes(q))
+        return reply({ items: matches.slice(offset, offset + 12), total: matches.length })
+      }
+      if (conflict) return reply({}, 409)
+      const data = req.postDataJSON()
+      writes.push({ method, path: url.pathname, data })
+      saved = {
+        ...data, id: 'demo', version: (saved?.version || 0) + 1,
+        lessons: data.lessons.map((lesson, i) => ({ id: 'lesson-' + i, ...lesson })),
+      }
+      return reply(saved)
+    })
+
+    const button = name => page.getByRole('button', { name, exact: true })
+    const click = name => button(name).click()
+    const visible = text => page.getByText(text, { exact: true }).waitFor()
+    const checkLayout = async name => {
+      const overflow = await page.evaluate(() => {
+        const clipped = [...document.querySelectorAll('.academy-admin :is(input, button, textarea, li, dialog)')]
+          .filter(node => node.getBoundingClientRect().right > innerWidth + 1)
+        return document.documentElement.scrollWidth > innerWidth || clipped.length > 0
+      })
+      assert.equal(overflow, false, name + ' ' + width)
+      if (process.env.QA_SHOTS) await page.screenshot({ animations: 'disabled', path: process.env.QA_SHOTS + '/' + name + '-' + width + '.png' })
+    }
+    await page.goto(base + '/admin/cursos', { waitUntil: 'domcontentloaded' })
+    await visible('No se pudieron cargar los cursos.')
+    await click('Actualizar lista')
+    await visible('Todavía no hay cursos')
+    if (width < 900) await click('Abrir menú')
+    await page.getByRole('link', { name: 'Cursos', exact: true }).click()
+    await checkLayout('empty')
+    await click('Nuevo curso')
+    await click('Publicar curso')
+    await visible('Escribe el título del curso.')
+    await page.getByLabel('Título del curso').fill(title)
+    await page.getByLabel(/Categoría \(opcional/).fill('Fuerza')
+    await click('Publicar curso')
+    await visible('Agrega al menos una clase antes de publicar.')
+    await click('Agregar clase')
+    await page.getByLabel('Título de la clase').fill('Primera')
+    await click('Publicar curso')
+    await visible('Cada clase necesita texto o un enlace de video para publicarse.')
+    await page.getByLabel('Texto de la clase').fill('Contenido de prueba')
+    await click('Agregar clase')
+    await page.getByLabel('Título de la clase').fill('Segunda')
+    await page.getByLabel(/Enlace de video/).fill('https://example.org/incorrecto')
+    await click('Publicar curso')
+    await visible('Usa un enlace HTTPS de YouTube, Vimeo o Bunny Stream.')
+    await page.getByLabel(/Enlace de video/).fill('https://vimeo.com/123456')
+    await checkLayout('edit')
+    await click('Guardar borrador')
+    await visible(title)
+    assert.equal(writes.length, 1)
+    assert.deepEqual([writes[0].method, writes[0].path, saved.published], ['POST', courses, false])
+    assert.deepEqual(Object.keys(writes[0].data.lessons[0]).sort(), ['body', 'title', 'videoUrl'])
+    await checkLayout('list')
+    await click('Siguiente')
+    await visible('2 de 2')
+    await click('Anterior')
+    await visible('1 de 2')
+    await page.getByRole('searchbox').fill('Fuerza')
+    await click('Buscar')
+    await visible('1 curso')
+    const edit = () => click('Editar ' + title)
+    await edit()
+    await button('Subir clase 2').waitFor()
+    await checkLayout('classes')
+    await click('Subir clase 2')
+    await click('Agregar clase')
+    await click('Quitar clase 3')
+    await page.getByRole('dialog').getByRole('button', { name: 'Quitar clase' }).click()
+    await click('Publicar curso')
+    await visible(title)
+    assert.deepEqual([writes[1].method, writes[1].path, writes[1].data.version], ['PUT', courses + '/demo', 1])
+    assert.deepEqual(saved.lessons.map(l => l.id), ['lesson-1', 'lesson-0'])
+    assert.equal(saved.published, true)
+    await edit()
+    await click('Volver a borrador')
+    const dialog = page.getByRole('dialog')
+    await dialog.waitFor()
+    await checkLayout('confirm')
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert.equal(writes.length, 2)
+    await click('Volver a borrador')
+    await dialog.getByRole('button', { name: 'Volver a borrador' }).click()
+    await visible(title)
+    assert.equal(saved.published, false)
+    assert.equal(writes[2].data.version, 2)
+    await edit()
+    conflict = true
+    await page.getByLabel('Título del curso').fill('Cambio en conflicto')
+    await click('Guardar borrador')
+    await page.getByText(/Otra persona guardó cambios/).waitFor()
+    assert.equal(await page.getByLabel('Título del curso').inputValue(), 'Cambio en conflicto')
+    await click('Volver a cursos')
+    await dialog.getByRole('button', { name: 'Descartar cambios' }).click()
+    await visible(title)
+    assert.deepEqual(errors, [])
+    console.log(width, 'Panel de cursos verificado')
+  } finally {
+    await ctx.unrouteAll({ behavior: 'ignoreErrors' })
+    await ctx.close()
+  }
+}
+
+async function main() {
+  let server, browser
+  try {
+    server = await (await import('vite')).preview({
+      preview: { host: '127.0.0.1', port: 4282, strictPort: true },
+      build: { outDir: process.env.QA_DIST || 'dist' },
+    })
+    browser = await chromium.launch({ channel: 'chrome', headless: true })
+    const results = await Promise.allSettled([360, 390, 1366].map(width => check(browser, width)))
+    for (const result of results) if (result.status === 'rejected') throw result.reason
+  } finally {
+    await browser?.close()
+    await server?.close()
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1 })
