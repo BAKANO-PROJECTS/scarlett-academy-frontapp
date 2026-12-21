@@ -7,17 +7,16 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { usePresale } from '@/composables/usePresale'
-import { COACHING_START } from '@/config/coaching'
 
 const props = defineProps<{ to?: string }>()
-const { prices, regular, deadlineLabel, saveVsAnnual, presaleOnly, money } = usePresale()
+const { deadlineLabel, afterLabel, presaleOnly, status } = usePresale()
 const dialog = ref<HTMLDialogElement | null>(null)
 const KEY = 'exit-intent-seen'
 
 function onLeave(e: MouseEvent) {
   if (e.clientY > 0 || e.relatedTarget) return
   try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1') } catch { /* sin storage: se muestra igual una vez */ }
-  if (!presaleOnly.value || dialog.value?.open) return
+  if (status.value !== 'ready' || !presaleOnly.value || dialog.value?.open) return
   dialog.value?.showModal()
 }
 
@@ -58,7 +57,7 @@ async function close() {
     <div class="exit__card">
       <p class="exit__tag">Preventa limitada</p>
       <h2 id="exit-title">¡Espera! <span>No te vayas todavía.</span></h2>
-      <p>El Anual VIP está a <strong>{{ money(prices.annual) }}</strong> solo hasta el {{ deadlineLabel }}. Después vuelve a {{ money(regular.annual) }}: si esperas, pagas <strong>{{ money(saveVsAnnual) }} más</strong>. Arrancamos el {{ COACHING_START }}.</p>
+      <p>La preventa termina el <strong>{{ deadlineLabel }}</strong>. Desde el {{ afterLabel }}, las nuevas compras tendrán precio normal.</p>
       <p>Tus respuestas quedan guardadas en este dispositivo.</p>
       <RouterLink :to="props.to ?? '/asesorias'" class="exit__cta" @click="close">Seguir con mi preventa →</RouterLink>
       <button type="button" class="exit__close" @click="close">Salir igual</button>
