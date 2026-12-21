@@ -183,6 +183,12 @@ export const dashboardRoutes: RouteRecordRaw[] = [
         } satisfies RouteMeta,
       },
       {
+        path: 'recargas',
+        name: 'top-up',
+        component: () => import('@/views/dashboard/TopUpView.vue'),
+        meta: { title: 'Recargas | Scarlett Academy', description: 'Consulta y recarga tus créditos de la academia.' },
+      },
+      {
         path: 'pagos',
         name: 'payments',
         component: () => import('@/views/dashboard/PaymentsView/index.vue'),
