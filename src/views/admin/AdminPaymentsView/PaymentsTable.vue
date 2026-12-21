@@ -14,7 +14,10 @@ const emit = defineEmits<{
 const skeletonRows = Array.from({ length: 5 }, (_, i) => i)
 
 function planLabel(plan: string) {
-  return plan === 'annual' ? 'Anual' : 'Mensual'
+  if (plan === 'annual') return 'Anual VIP'
+  if (plan === 'semester') return 'Semestral'
+  if (plan === 'quarterly') return 'Trimestral'
+  return plan === 'monthly' ? 'Mensual' : 'Reto'
 }
 
 function statusLabel(status: string) {
