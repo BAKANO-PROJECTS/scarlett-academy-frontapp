@@ -1,0 +1,93 @@
+// Ejecutar contra la compilación local o, con LIVE=true, solo en lectura contra producción.
+const assert = require('node:assert/strict')
+const { chromium } = require('playwright-core')
+const live = process.env.LIVE === 'true'
+const cutoff = Date.parse('2027-01-12T00:00:00-05:00')
+const rows = [
+  ['monthly', 1, 37, 37],
+  ['quarterly', 3, 97, 111],
+  ['semester', 6, 177, 246],
+  ['annual', 12, 297, 397],
+]
+function offer(sale) {
+  return {
+    presale: { active: sale, onlyPresale: sale, deadline: new Date(cutoff - 1).toISOString() },
+    plans: rows.map(([id, months, promo, regularPrice]) => ({
+      id, months, price: sale ? promo : regularPrice, regularPrice,
+      available: !sale || id !== 'monthly', isPresale: sale && id !== 'monthly',
+    })),
+  }
+}
+async function check(browser, base, width, sale) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 820 }, timezoneId: 'America/Guayaquil',
+    reducedMotion: 'reduce', serviceWorkers: 'block',
+  })
+  const errors = []
+  try {
+    const page = await ctx.newPage()
+    page.setDefaultTimeout(18000)
+    if (!live) await page.clock.setFixedTime(new Date(cutoff + (sale ? -60000 : 60000)))
+    page.on('pageerror', e => errors.push(e.name))
+    await page.route('**/*', route => {
+      const req = route.request()
+      const url = new URL(req.url())
+      if (!['GET', 'OPTIONS', 'HEAD'].includes(req.method())) return route.abort()
+      if (url.pathname === '/api/coaching/plans') {
+        if (!live) return route.fulfill({ json: { data: offer(sale) } })
+        if (url.origin === 'https://scarlett-academy-backapp.vercel.app') return route.continue()
+      }
+      // Sin Meta, analítica, SDK de pago, servicios externos ni escrituras.
+      return url.origin === base ? route.continue() : route.abort()
+    })
+    await page.goto(base + '/?utm_source=control', { waitUntil: 'domcontentloaded' })
+    const visible = offer(sale).plans.filter(p => p.available)
+    const link = id => page.locator('[data-plan="' + id + '"]')
+    await link('semester').waitFor()
+    assert.equal(await page.locator('[data-plan]').count(), visible.length)
+    const text = await page.locator('#precios').innerText()
+    if (sale) {
+      assert.match(text, /11 de enero de 2027 a las 23:59/)
+      assert.match(text, /12 de enero/)
+    } else assert.doesNotMatch(text, /preventa/i)
+    const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await checkWidth()
+    await page.locator('.hero .action').click()
+    for (const { id, price, regularPrice } of visible) {
+      const card = await link(id).locator('..').innerText()
+      assert(card.includes('$' + price) && card.includes('$' + regularPrice))
+      await link(id).click()
+      await page.locator('#vip-name').waitFor()
+      const params = new URL(page.url()).searchParams
+      assert.equal(params.get('comprar'), id)
+      assert.equal(params.get('utm_source'), 'control')
+      assert((await page.locator('.heading').innerText()).includes('$' + price + ' USD'))
+      assert.equal(await page.locator('#vip-renew').isChecked(), false)
+      assert.equal(await page.locator('#vip-terms').isChecked(), false)
+      await checkWidth()
+      await page.goBack({ waitUntil: 'domcontentloaded' })
+      await link('semester').waitFor()
+    }
+    assert.deepEqual(errors, [])
+    console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))
+  } finally {
+    await ctx.unrouteAll({ behavior: 'ignoreErrors' })
+    await ctx.close()
+  }
+}
+async function main() {
+  let server, browser
+  try {
+    const base = live ? 'https://scarlettcordova.com' : 'http://127.0.0.1:4279'
+    if (!live) server = await (await import('vite')).preview({ preview: { host: '127.0.0.1', port: 4279, strictPort: true } })
+    browser = await chromium.launch({ channel: 'chrome', headless: true })
+    for (const sale of live ? [Date.now() < cutoff] : [true, false]) {
+      const results = await Promise.allSettled([360, 390, 1366].map(width => check(browser, base, width, sale)))
+      for (const result of results) if (result.status === 'rejected') throw result.reason
+    }
+  } finally {
+    await browser?.close()
+    await server?.close()
+  }
+}
+main().catch(e => { console.error(e); process.exitCode = 1 })
