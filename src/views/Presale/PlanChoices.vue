@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { PlanId } from '@/config/coaching'
+import { recordSelection } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 
 const route = useRoute()
@@ -18,6 +19,7 @@ const year = computed(() => deadline.value.toLocaleDateString('es-EC', { year: '
 const tags = computed(() => Object.fromEntries(Object.entries(route.query).filter(([k, v]) =>
   /^(utm_(source|medium|campaign|term|content|id)|fbclid)$/.test(k) && typeof v === 'string')))
 function track(id: PlanId) {
+  void recordSelection(id)
   if (typeof fbq === 'undefined') return
   fbq('trackCustom', 'PlanSelected_' + id, { content_ids: [id], value: prices.value[id], currency: 'USD' })
 }
