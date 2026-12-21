@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { conversionService, LABELS, type ConversionReport, type Variant } from '@/services/conversionService'
+
+const stages = { baseline: 'Medición inicial', testing: 'Prueba en curso', winner: 'Ganador elegido', hold: 'En espera' }
+const report = ref<ConversionReport>()
+const loading = ref(false)
+const failed = ref(false)
+const variants = computed(() => {
+  const data = report.value
+  if (!data) return []
+  return (Object.keys(LABELS) as Variant[]).filter(id =>
+    data.stats[id].views || id === data.decision.active || id === data.decision.challenger)
+})
+const dates = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Guayaquil' })
+const day = (value: string) => dates.format(new Date(value + 'T12:00:00-05:00'))
+const percentage = new Intl.NumberFormat('es-EC', { style: 'percent', maximumFractionDigits: 2 })
+
+async function refresh() {
+  if (loading.value) return
+  failed.value = false
+  loading.value = true
+  try {
+    report.value = (await conversionService.report()).data.data
+  } catch {
+    failed.value = true
+  } finally {
+    loading.value = false
+  }
+}
+onMounted(refresh)
+</script>
+
+<template>
+  <section class="conversion" aria-labelledby="conversion-title" :aria-busy="loading">
+    <div class="heading">
+      <h2 id="conversion-title">Conversión de la portada</h2>
+      <button type="button" :disabled="loading" @click="refresh">
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+        {{ failed ? 'Reintentar' : 'Actualizar' }}
+      </button>
+    </div>
+    <p v-if="failed" role="alert">No se pudo consultar la medición. {{ report ? 'Se mantienen las últimas cifras disponibles.' : '' }}</p>
+    <div v-if="loading && !report" class="placeholder" role="status" aria-label="Consultando resultados"></div>
+    <template v-if="report">
+      <p class="scope">{{ report.offer === 'presale' ? 'Preventa' : 'Precio regular' }} · {{ day(report.decision.since) }} al {{ day(report.today) }} · Ecuador</p>
+      <p class="stage"><strong>{{ stages[report.decision.stage] }}</strong> {{ report.decision.reason }}</p>
+      <div v-for="id in variants" :key="id" class="row">
+        <h3>{{ LABELS[id] }}
+          <small v-if="id === report.decision.active">Principal</small>
+          <small v-else-if="id === report.decision.challenger">En prueba</small>
+        </h3>
+        <dl v-if="report.stats[id].views">
+          <div><dt>Visitas</dt><dd>{{ report.stats[id].views }}</dd></div>
+          <div><dt>Selecciones</dt><dd>{{ report.stats[id].selections }}</dd></div>
+          <div><dt>Inicios de pago</dt><dd>{{ report.stats[id].checkouts }}</dd></div>
+          <div><dt>Compras</dt><dd>{{ report.stats[id].purchases }}</dd></div>
+          <div><dt>Compra por visita</dt><dd>{{ percentage.format(report.stats[id].purchases / report.stats[id].views) }}</dd></div>
+        </dl>
+        <p v-else>Sin visitas registradas en este período.</p>
+      </div>
+      <p class="scope">Solo incluye visitas medidas en la portada. La prueba cambia el texto del botón que lleva a los planes.</p>
+    </template>
+  </section>
+</template>
+
+<style scoped lang="scss">
+.conversion {
+  background: $lpb-white; border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem);
+  font-size: .9rem; color: $lpb-cafe; min-width: 0; overflow-wrap: anywhere;
+  display: flex; flex-direction: column; gap: .7rem;
+}
+.heading, .row, dl { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.heading { justify-content: space-between; }
+h2 { font-size: 1.1rem; font-weight: 800; }
+button {
+  min-height: 44px; padding-inline: .9rem; background: $lpb-aqua-soft; border-radius: 2rem; font-weight: 700;
+  i { margin-right: .4rem; }
+  &:focus-visible { outline: 2px solid $lpb-cafe; outline-offset: 3px; }
+  &:disabled { opacity: .6; }
+}
+.scope, dt { font-size: .8rem; color: $lpb-muted; }
+.stage { line-height: 1.5; }
+.stage strong { display: inline-block; margin-right: .4rem; }
+.row { border-top: 1px solid rgba($lpb-cafe, .15); padding-top: .75rem; }
+h3 { flex: 1 1 11rem; font-size: .94rem; }
+small { display: block; width: fit-content; padding: .1rem .55rem; margin-top: .25rem; background: $lpb-aqua-soft; border-radius: 1rem; }
+dl { flex: 4 1 36rem; align-items: flex-start; }
+dl div { flex: 1 1 6.25rem; }
+dd { font-weight: 750; font-size: 1rem; font-variant-numeric: tabular-nums; margin: .2rem 0 0; }
+.placeholder { height: 8rem; background: $lpb-paper; border-radius: .6rem; }
+[role=alert] { color: $alert-error; }
+</style>
