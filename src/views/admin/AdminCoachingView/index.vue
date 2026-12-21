@@ -11,8 +11,8 @@ const loading = ref(false)
 const error = ref('')
 const success = ref('')
 const filters = reactive({ status: '', alerts: false })
-const prices = reactive<Record<PlanId, number>>({ monthly: 37, semester: 246, annual: 397 })
-const presalePrices = reactive<Record<PlanId, number | ''>>({ monthly: '', semester: '', annual: 297 })
+const prices = reactive<Record<PlanId, number>>({ monthly: 37, quarterly: 111, semester: 246, annual: 397 })
+const presalePrices = reactive<Record<PlanId, number | ''>>({ monthly: '', quarterly: 97, semester: 177, annual: 297 })
 const presaleUntil = ref('2027-01-11')
 const presaleActive = ref(false)
 const onlyPresale = ref(true)
@@ -74,7 +74,7 @@ async function savePrices() {
   try {
     const { data } = await coachingService.adminUpdatePrices({
       regular: { ...prices },
-      presale: { deadline: `${presaleUntil.value}T23:59:59-05:00`, prices: { ...presalePrices }, onlyPresale: onlyPresale.value },
+      presale: { deadline: `${presaleUntil.value}T23:59:59.999-05:00`, prices: { ...presalePrices }, onlyPresale: onlyPresale.value },
     })
     presaleActive.value = data.data.presale.active
     success.value = 'Precios guardados. Se aplican desde el próximo pago y ya se ven en la página.'
