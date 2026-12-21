@@ -6,7 +6,7 @@ import { useHomeImage } from '../useHomeImage'
 import { useHomePricing } from '../usePricing'
 
 const img = useHomeImage()
-const { price, deadline, annualIsPresale, money } = useHomePricing()
+const { prices, deadlineLabel, afterLabel, first, sale, money } = useHomePricing()
 </script>
 
 <template>
@@ -14,19 +14,19 @@ const { price, deadline, annualIsPresale, money } = useHomePricing()
     <div class="hero__copy">
       <p class="kicker">Scarlett Córdova</p>
       <p class="kicker kicker--lime">Así entrena Scarlett</p>
-      <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>Todo el año.</span></h1>
+      <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>A tu ritmo.</span></h1>
       <p class="hero__lead">Asesorías online <strong>personalizadas</strong>. Después del pago, responde 7 preguntas para que pueda armar tu plan.</p>
       <div class="hero__actions">
         <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
         <a href="#planes" class="pill pill--ghost">Ver planes</a>
       </div>
-      <p v-if="annualIsPresale" class="hero__note">
-        Arrancamos el <strong>{{ COACHING_START }}</strong>. Preventa hasta el {{ deadline }}: Anual VIP a <strong>{{ money(price.annual) }}</strong> <s>{{ money(price.annualRegular) }}</s>
+      <p v-if="sale && first" class="hero__note">
+        Arrancamos el <strong>{{ COACHING_START }}</strong>. Preventa desde <strong>{{ money(prices[first]) }}</strong> hasta el {{ deadlineLabel }}. Precios normales desde el {{ afterLabel }}.
       </p>
     </div>
     <figure class="hero__photo">
       <img :src="img('warm', 1000, 1250)" alt="Scarlett Córdova sonriendo" width="1000" height="1250" fetchpriority="high" />
-      <p v-if="annualIsPresale" class="blob" aria-hidden="true"><strong>{{ money(price.annual) }}</strong><span>Anual<br />preventa</span></p>
+      <p v-if="sale && first" class="blob" aria-hidden="true"><strong>{{ money(prices[first]) }}</strong><span>Desde<br />en preventa</span></p>
     </figure>
   </section>
 </template>
