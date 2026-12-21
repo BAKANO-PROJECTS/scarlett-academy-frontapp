@@ -59,7 +59,7 @@ export interface ManualPayment {
     lastName: string
     email: string
   }
-  plan: 'reto' | 'monthly' | 'semester' | 'annual'
+  plan: 'reto' | 'monthly' | 'quarterly' | 'semester' | 'annual'
   amount: number
   currency: 'USD'
   status: 'pending' | 'approved'
@@ -97,7 +97,7 @@ export interface ListPaymentsResponse {
 
 export interface CreatePaymentPayload {
   userId: string
-  plan: 'reto' | 'monthly' | 'semester' | 'annual'
+  plan: 'reto' | 'monthly' | 'quarterly' | 'semester' | 'annual'
   amount: number
   notes: string
   receipt: File
