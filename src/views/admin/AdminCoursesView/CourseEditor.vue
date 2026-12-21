@@ -4,7 +4,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import academy, { type AcademyCourse, type AcademyDraft, type AcademyLesson } from '@/services/academyService'
 import CourseConfirm from './CourseConfirm.vue'
 
-const props = defineProps<{ course?: AcademyCourse }>()
+const props = defineProps<{ course?: AcademyCourse; credits: boolean; unavailable: boolean }>()
 const emit = defineEmits<{ close: [course?: AcademyCourse] }>()
 let sequence = 0
 function row(lesson: AcademyLesson = { title: '', videoUrl: '', body: '' }) {
@@ -16,6 +16,7 @@ const draft = reactive({
   title: props.course?.title ?? '',
   category: props.course?.category ?? '',
   description: props.course?.description ?? '',
+  cost: String(props.course?.cost ?? 0),
   lessons: props.course?.lessons.map(row) ?? [],
 })
 const original = JSON.stringify(draft)
@@ -95,6 +96,9 @@ async function save(published: boolean) {
   if (saving.value || conflict.value) return
   clearError()
   if (!draft.title.trim()) return fail('title', 'Escribe el título del curso.')
+  if (props.credits && (!/^\d+$/.test(draft.cost) || Number(draft.cost) > 10000)) {
+    return fail('cost', 'Indica un número entero entre 0 y 10 000.')
+  }
   if (published && !draft.lessons.length) return fail('add', 'Agrega al menos una clase antes de publicar.')
   const lessons: AcademyLesson[] = []
   for (const lesson of draft.lessons) {
@@ -116,6 +120,7 @@ async function save(published: boolean) {
   )) return
 
   const payload: AcademyDraft = {
+    cost: props.credits ? Number(draft.cost) : props.course?.cost,
     title: draft.title.trim(), category: draft.category.trim(), description: draft.description.trim(), published, lessons,
   }
   saving.value = true
@@ -154,6 +159,12 @@ async function save(published: boolean) {
           <span v-if="invalid === 'title'" role="alert">{{ error }}</span>
         </label>
         <label>Categoría (opcional)<input v-model="draft.category" maxlength="60" /></label>
+        <label v-if="credits">Precio en créditos
+          <input id="cost" v-model="draft.cost" inputmode="numeric" required :aria-invalid="invalid === 'cost'" />
+          <span v-if="invalid === 'cost'" role="alert">{{ error }}</span>
+          <small>Con 0, el curso se incluye en el acceso vigente. De 1 a 10 000, la alumna canjea créditos y conserva el acceso al curso.</small>
+        </label>
+        <p v-else-if="unavailable" role="status">No se pudo consultar la configuración de créditos. Se conservará el precio actual.</p>
         <label>Descripción (opcional)<textarea v-model="draft.description" rows="3" maxlength="600" /></label>
       </div>
       <h3>Clases ({{ draft.lessons.length }}/100)</h3>
@@ -197,7 +208,7 @@ async function save(published: boolean) {
       </button>
       <p v-if="invalid === 'add'" role="alert">{{ error }}</p>
       <div class="surface stack">
-        <p>Al publicar, las alumnas con acceso vigente verán el curso de inmediato. Incluye texto o video en cada clase.</p>
+        <p>El curso aparecerá en el catálogo en cuanto lo publiques. Incluye texto o video en cada clase.</p>
         <p v-if="error && !invalid" id="save-error" tabindex="-1" role="alert">{{ error }}</p>
         <div class="spread">
           <button type="button" :disabled="conflict" @click="save(false)">
