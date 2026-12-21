@@ -77,7 +77,7 @@ onMounted(async () => {
         <RouterLink v-else-if="!paid" :to="{ name: 'coaching' }" class="pill">{{ intake ? 'Elegir mi plan' : 'Empezar mi asesoría' }} <span aria-hidden="true">↘</span></RouterLink>
       </section>
 
-      <OpeningNotice v-if="data.pendingIntake || (paid && intake?.plan === 'Anual VIP' && activeAccess)" />
+      <OpeningNotice v-if="data.pendingIntake || (paid && activeAccess)" />
       <section v-if="training?.plan" class="next" aria-labelledby="next-title">
         <template v-if="training.plan.status === 'review'">
           <p class="kicker">Tu plan</p>
