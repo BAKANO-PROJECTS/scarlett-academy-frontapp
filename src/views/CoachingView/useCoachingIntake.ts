@@ -15,7 +15,7 @@ import { useCoachingPricing } from './useCoachingPricing'
 const DRAFT_KEY = 'coaching-intake-draft'
 const SAVED_KEY = 'coaching-intake-saved'
 export const TOTAL = QUESTIONS.length
-export const EVERY: Record<PlanId, string> = { monthly: 'cada mes', semester: 'cada 6 meses', annual: 'cada año' }
+
 
 function createIntake(paidFlow = false) {
   const completed = ref(false)
@@ -29,7 +29,7 @@ function createIntake(paidFlow = false) {
   /** Casilla aparte y sin marcar: Payphone exige consentimiento explícito para guardar la tarjeta y renovar. */
   const acceptedRecurring = ref(false)
   const trialAvailable = computed(() => presaleState.status.value === 'ready' && !presaleState.presale.value.active)
-  const trialChoice = ref(true)
+  const trialChoice = ref(false)
   const trial = computed({
     get: () => trialAvailable.value && trialChoice.value,
     set: (value: boolean) => { trialChoice.value = value },
@@ -71,7 +71,6 @@ function createIntake(paidFlow = false) {
   const isPostpartum = computed(() => answers.conditions.includes('pregnancy_postpartum'))
   const selectedPlanCopy = computed(() => PLAN_COPY.find((p) => p.id === plan.value)!)
   const started = computed(() => flowOpen.value || step.value > 0)
-  const suggestedUnavailable = computed(() => Boolean(suggestedPlan.value && !available.value[suggestedPlan.value]))
 
   async function resumeFromEmail() {
     const f = route.query.f, t = route.query.t
@@ -80,7 +79,7 @@ function createIntake(paidFlow = false) {
       const { data } = await coachingService.resume(f, t)
       intakeId.value = data.data.intakeId
       suggestedPlan.value = data.data.suggestedPlan
-      plan.value = data.data.suggestedPlan
+      plan.value = bestPlan(data.data.suggestedPlan)
       basics.name = data.data.name
       coupon.value = data.data.coupon
       resumed.value = true
@@ -121,7 +120,8 @@ function createIntake(paidFlow = false) {
 
   /** Plan a preseleccionar: el sugerido si se puede comprar; si no, el de preventa. */
   function bestPlan(id: PlanId): PlanId {
-    return available.value[id] ? id : (PLAN_COPY.find((p) => available.value[p.id])?.id ?? id)
+    if (available.value[id]) return id
+    return available.value.semester ? 'semester' : PLAN_COPY.find((p) => available.value[p.id])?.id ?? id
   }
 
   function exitFlow() {
@@ -245,10 +245,11 @@ function createIntake(paidFlow = false) {
         error.value = 'La oferta cambió o no se pudo verificar. Revisa el plan y autoriza el importe actualizado.'
         return
       }
-      const { data } = await coachingService.checkout(intakeId.value, plan.value, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code, trial.value)
+      const { data } = await coachingService.checkout(intakeId.value, chosen, acceptedPrice, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code, trial.value)
+      if (!acceptedRecurring.value || chosen !== plan.value || data.data.amount !== Math.round((trial.value ? 1 : acceptedPrice) * 100)) throw new Error('La oferta cambió. Revisa el importe antes de volver a pagar.')
       box.value = data.data
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
-      if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: trial.value ? pricing.finalPrice(plan.value) : data.data.displayAmount, currency: 'USD', content_name: `Asesoría ${selectedPlanCopy.value.name}` })
+      if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: trial.value ? pricing.finalPrice(plan.value) : data.data.displayAmount, currency: 'USD', content_ids: [chosen], content_name: `Asesoría ${selectedPlanCopy.value.name}` })
     } catch (err: unknown) {
       const e = err as { message?: string; status?: number }
       if (e.status === 409) { try { localStorage.removeItem(SAVED_KEY) } catch { /* ignorar */ } }
@@ -262,7 +263,7 @@ function createIntake(paidFlow = false) {
     if (state === 'ready' && !available.value[plan.value]) plan.value = bestPlan(plan.value)
   }, { deep: true })
 
-  watch([plan, trial], () => {
+  watch([plan, trial, () => pricing.finalPrice(plan.value)], () => {
     box.value = null
     acceptedRecurring.value = false
   })
@@ -272,7 +273,7 @@ function createIntake(paidFlow = false) {
     flowOpen, acceptedTerms, acceptedRecurring, trialAvailable, trial, resumed, coupon, basics, answers, website,
     countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint,
     step, intakeId, suggestedPlan, plan, box, sending, error, stepHeading, formSection, setHeading, setFormSection,
-    questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving, suggestedUnavailable,
+    questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving,
     exitFlow, focusStep, goTo, startWith, onStepSubmit, preparePayment,
   }
 }
