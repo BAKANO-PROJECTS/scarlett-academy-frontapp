@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { isPlanId } from '@/config/coaching'
 // import { useUserStore } from '@/stores/user'
 import TheNav from '@/components/layout/TheNav.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
@@ -34,7 +35,7 @@ const AUTH_ROUTES = new Set([
   'presale',
 ])
 const isStandalone = computed(
-  () => isDashboard.value || (route.name === 'coaching' && route.query.comprar === 'annual') || AUTH_ROUTES.has(String(route.name ?? '')),
+  () => isDashboard.value || (route.name === 'coaching' && isPlanId(route.query.comprar)) || AUTH_ROUTES.has(String(route.name ?? '')),
 )
 </script>
 
