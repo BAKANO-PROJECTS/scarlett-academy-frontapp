@@ -2,7 +2,7 @@
 // Textos tomados de "Formulario de ingreso — Asesorías online" y "Planes de suscripción" (nov 2026).
 // Los ids deben coincidir con scarlett-academy-backapp/src/config/coaching.ts.
 
-export type PlanId = 'monthly' | 'semester' | 'annual'
+export type PlanId = 'monthly' | 'quarterly' | 'semester' | 'annual'
 
 /** Día en que arrancan las asesorías (texto fijo; cámbialo aquí si se mueve). */
 export const COACHING_START = '11 de enero'
@@ -92,6 +92,10 @@ export interface PlanCopy {
   note: string
 }
 
+export const EVERY: Record<PlanId, string> = { monthly: 'cada mes', quarterly: 'cada 3 meses', semester: 'cada 6 meses', annual: 'cada año' }
+export const MONTHS: Record<PlanId, number> = { monthly: 1, quarterly: 3, semester: 6, annual: 12 }
+export const isPlanId = (id: unknown): id is PlanId => typeof id === 'string' && Object.hasOwn(MONTHS, id)
+
 export const PLAN_COPY: PlanCopy[] = [
   {
     id: 'monthly', name: 'Mensual', tagline: 'Premios por quedarse', period: '/ mes',
@@ -105,6 +109,16 @@ export const PLAN_COPY: PlanCopy[] = [
       'Comunidad de alumnas',
     ],
     note: 'Pago de 1 mes',
+  },
+  {
+    id: 'quarterly', name: 'Trimestral', tagline: 'Empieza a tu ritmo', period: '/ 3 meses',
+    forWho: 'Para construir el hábito con un plan que se adapta a ti.',
+    includes: [
+      'Rutina personalizada para casa o gimnasio',
+      'Actualización mensual del entrenamiento',
+      'Comunidad de alumnas',
+    ],
+    note: 'Pago de 3 meses',
   },
   {
     id: 'semester', name: 'Semestral', tagline: 'Todo abierto desde el día 1', period: '/ 6 meses',
