@@ -13,11 +13,11 @@ const { presalePlans, deadlineLabel, afterLabel, prices, regular, money, startWi
     <div class="hero__copy">
       <p class="kicker">Asesorías online con Scarlett Córdova</p>
       <h1 id="hero-title" class="display">Tu plan.<br /><span>Hecho para ti.</span></h1>
-      <p class="hero__lead">Arrancamos el <strong>{{ COACHING_START }}</strong>. Respondes 7 preguntas y tu plan se arma según tus respuestas: nada es igual para todas.</p>
+      <p class="hero__lead"><template v-if="presalePlans.length">Arrancamos el <strong>{{ COACHING_START }}</strong>. </template>Respondes 7 preguntas y tu plan se arma según tus respuestas: nada es igual para todas.</p>
       <a href="#formulario" class="pill" @click.prevent="startWith()">Empezar ahora <span aria-hidden="true">↘</span></a>
       <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
         <strong>Preventa hasta el {{ deadlineLabel }}</strong>
-        {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} vuelve a su precio normal. Arrancamos el {{ COACHING_START }}.
+        {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} se aplica el precio normal.
       </p>
     </div>
     <figure class="hero__photo">
