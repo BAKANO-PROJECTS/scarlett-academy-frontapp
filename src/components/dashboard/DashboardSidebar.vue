@@ -38,7 +38,7 @@ function onLinkClick() {
 }
 
 function handleNavClick(name: string) {
-  if (name === 'payments') {
+  if (name === 'payments' || name === 'top-up') {
     router.push({ name })
     emit('close')
     return
