@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import wallet from '@/services/walletService'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 
@@ -10,6 +11,11 @@ const emit = defineEmits<{
 const route = useRoute()
 const userStore = useUserStore()
 
+const credits = ref(false)
+onMounted(async () => {
+  try { credits.value = (await wallet.read()).enabled } catch { credits.value = false }
+})
+
 const menuItems = computed(() => {
   const items = [
     { name: 'dashboard', label: 'Mi asesoría', icon: 'home' },
@@ -19,6 +25,7 @@ const menuItems = computed(() => {
     { name: 'payments', label: 'Pagos', icon: 'credit-card' },
   ]
 
+  if (credits.value) items.push({ name: 'top-up', label: 'Recargas', icon: 'wallet' })
   if (userStore.role === 'admin') {
     items.push({ name: 'admin-coaching', label: 'Panel admin', icon: 'user-shield' })
   }
@@ -52,6 +59,7 @@ function isActive(name: string): boolean {
             'fa-calendar-days': item.icon === 'calendar',
             'fa-utensils': item.icon === 'utensils',
             'fa-trophy': item.icon === 'trophy',
+            'fa-wallet': item.icon === 'wallet',
             'fa-credit-card': item.icon === 'credit-card',
             'fa-dumbbell': item.icon === 'dumbbell',
             'fa-chart-line': item.icon === 'chart',
