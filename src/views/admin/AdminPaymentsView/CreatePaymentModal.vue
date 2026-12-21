@@ -23,7 +23,7 @@ const previewUrl = ref<string | null>(null)
 
 const form = reactive({
   userId: '',
-  plan: 'reto' as 'reto' | 'monthly' | 'semester' | 'annual',
+  plan: 'reto' as 'reto' | 'monthly' | 'quarterly' | 'semester' | 'annual',
   amount: 0,
   notes: '',
   receipt: null as File | null,
@@ -201,7 +201,7 @@ async function onSubmit() {
           type="button"
           class="admin-payments__plan-option"
           :class="{ 'admin-payments__plan-option--active': form.plan === opt.value }"
-          @click="form.plan = opt.value as 'reto' | 'monthly' | 'semester' | 'annual'"
+          @click="form.plan = opt.value as 'reto' | 'monthly' | 'quarterly' | 'semester' | 'annual'"
         >
           <span class="admin-payments__plan-option-name">{{ opt.label }}</span>
           <span class="admin-payments__plan-option-desc">{{ opt.description }}</span>
