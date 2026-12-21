@@ -12,6 +12,7 @@ export interface AcademyDraft {
   description: string
   category: string
   published: boolean
+  cost?: number
   lessons: AcademyLesson[]
 }
 
@@ -27,6 +28,7 @@ export interface AcademySummary {
   description: string
   category: string
   published: boolean
+  cost?: number
   total: number
   completed: number
 }
