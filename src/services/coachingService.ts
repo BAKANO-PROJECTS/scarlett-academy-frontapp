@@ -70,8 +70,8 @@ class CoachingService extends APIBase {
     return this.get<ApiResponse<PlansResponse>>('coaching/plans')
   }
 
-  buyAnnual(payload: PendingIntake & {
-    plan: 'annual'; expectedPrice: number; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
+  buyPlan(payload: PendingIntake & {
+    plan: PlanId; expectedPrice: number; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
   }) {
     return this.post<ApiResponse<PaymentBoxConfig & { isNewUser: boolean }>>('coaching/checkout', payload)
   }
@@ -84,8 +84,8 @@ class CoachingService extends APIBase {
     return this.post<ApiResponse<{ intakeId: string; suggestedPlan: PlanId }>>('coaching/intakes', payload)
   }
 
-  checkout(intakeId: string, plan: PlanId, acceptedTerms: boolean, acceptedRecurring: boolean, coupon?: string, trial = false) {
-    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, acceptedTerms, acceptedRecurring, coupon, trial })
+  checkout(intakeId: string, plan: PlanId, expectedPrice: number, acceptedTerms: boolean, acceptedRecurring: boolean, coupon?: string, trial = false) {
+    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, expectedPrice, acceptedTerms, acceptedRecurring, coupon, trial })
   }
 
   /** "Mi asesoría" de la clienta con sesión. */
