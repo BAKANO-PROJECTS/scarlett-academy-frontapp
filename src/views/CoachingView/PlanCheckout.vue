@@ -58,7 +58,7 @@ async function pay() {
     }
     box.value = data.data
     await nextTick()
-    paymentTitle.value?.focus()
+    paymentTitle.value?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (typeof fbq !== 'undefined') {
       if (data.data.isNewUser) fbq('track', 'Lead', { content_name: choice.value.name })
@@ -151,6 +151,15 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
 [role=alert] { color: #8d2828; }
 :focus-visible { outline: 3px solid $lpb-cafe; outline-offset: 3px; }
 .placeholder { height: 240px; background: $lpb-aqua-soft; border-radius: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .back i, .submit { transition: translate .18s, scale .14s; }
+  .back:is(:hover, :focus-visible) i { translate: -4px; }
+  .submit:active { scale: .975; }
+  .payment, form { animation: step-in .24s ease-out; }
+}
+@keyframes step-in {
+  from { opacity: .72; translate: 0 10px; }
+}
 @media(max-width: 589px) {
   .heading { margin-block: .25rem .75rem; }
   form > fieldset { gap: .55rem; }
