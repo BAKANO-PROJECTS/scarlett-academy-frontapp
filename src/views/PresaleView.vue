@@ -3,16 +3,17 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PlanChoices from './Presale/PlanChoices.vue'
 import type { PlanId } from '@/config/coaching'
 import { COACHING_START } from '@/config/coaching'
+import { useConversion } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 import PlanSample from './Presale/PlanSample.vue'
 import CoachPortrait from './Presale/CoachPortrait.vue'
 import './Presale/landing.scss'
 
-const { prices, regular, available, status, reload, isPresale, deadlineLabel, afterLabel, money } = usePresale()
+const { presale, prices, regular, available, status, reload, isPresale, deadlineLabel, afterLabel, money } = usePresale()
 const first = computed(() => (['monthly', 'quarterly', 'semester', 'annual'] as PlanId[]).find(id => available.value[id]))
 const live = computed(() => status.value === 'ready' && first.value && isPresale(first.value))
 const period = { monthly: '1 mes', quarterly: '3 meses', semester: '6 meses', annual: '12 meses' }
-const label = 'Elegir mi plan'
+const { label, lockLabel } = useConversion(presale, status)
 const closing = ref<HTMLElement>()
 const showBar = ref(false)
 let observer: IntersectionObserver | undefined
@@ -61,7 +62,7 @@ onBeforeUnmount(() => {
             <p v-else-if="status === 'error'">No pudimos verificar el precio. <button @click="reload">Reintentar</button></p>
             <p v-else>Por ahora no hay planes disponibles.</p>
           </div>
-          <a v-if="status === 'ready' && first" class="action" href="#precios">{{ label }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></a>
+          <a v-if="status === 'ready' && first" class="action" href="#precios" @pointerenter="lockLabel" @pointerdown="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></a>
           <div v-else-if="status === 'loading'" class="skeleton button" aria-hidden="true"></div>
           <a v-else class="action" href="#plan">Ver un ejemplo del plan</a>
           <p v-if="status === 'ready'" class="hint">Pago completo · Renovación automática cancelable</p>
@@ -123,7 +124,7 @@ onBeforeUnmount(() => {
     <section ref="closing" class="closing" aria-labelledby="closing-title">
       <h2 id="closing-title">¿Entrenamos <em>juntas?</em></h2>
       <p v-if="live">Preventa hasta el {{ deadlineLabel }}. Desde el {{ afterLabel }} rigen los precios normales.</p>
-      <a v-if="status === 'ready' && first" class="action" href="#precios">{{ label }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a v-if="status === 'ready' && first" class="action" href="#precios" @pointerenter="lockLabel" @pointerdown="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       <button v-else-if="status === 'error'" class="action" @click="reload">Volver a consultar precio</button>
     </section>
     <footer class="wrap">
