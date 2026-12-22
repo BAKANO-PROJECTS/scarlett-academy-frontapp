@@ -1,34 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import type { PlanId } from '@/config/coaching'
-import { recordSelection } from '@/composables/useConversion'
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
-import { usePresale } from '@/composables/usePresale'
+import { useOffers } from './useOffers'
 
-const route = useRoute()
-const { status, reload, prices, regular, available, isPresale, money, perMonth, deadlineLabel, afterLabel, deadline } = usePresale()
-const choices: { id: PlanId; duration: string; benefit: string; detail: string }[] = [
-  { id: 'monthly', duration: '1 mes', benefit: 'Mes a mes', detail: 'Tu rutina y acceso progresivo al contenido de la academia.' },
-  { id: 'quarterly', duration: '3 meses', benefit: 'Para empezar', detail: 'Una rutina a tu medida, ajustes cada mes y comunidad de alumnas.' },
-  { id: 'semester', duration: '6 meses', benefit: 'Recomendado', detail: 'Todo el contenido desde el primer día y una reunión grupal conmigo cada mes.' },
-  { id: 'annual', duration: '12 meses', benefit: 'Anual VIP', detail: 'Todo lo del semestral y una reunión individual conmigo cada dos meses.' },
-]
-const plans = computed(() => choices.filter(p => available.value[p.id]))
-const sale = computed(() => plans.value.some(p => isPresale(p.id)))
-const year = computed(() => deadline.value.toLocaleDateString('es-EC', { year: 'numeric', timeZone: 'America/Guayaquil' }))
-const tags = computed(() => Object.fromEntries(Object.entries(route.query).filter(([k, v]) =>
-  /^(utm_(source|medium|campaign|term|content|id)|fbclid)$/.test(k) && typeof v === 'string')))
-function track(id: PlanId) {
-  void recordSelection(id)
-  if (typeof fbq === 'undefined') return
-  fbq('trackCustom', 'PlanSelected_' + id, { content_ids: [id], value: prices.value[id], currency: 'USD' })
-}
+const { status, reload, prices, regular, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year } = useOffers()
 </script>
 
 <template>
   <section id="precios" class="choices" aria-labelledby="compare-title" tabindex="-1">
-    <h2 id="compare-title">Elige tu <em>plan.</em></h2>
+    <h2 id="compare-title">Compara los <em>planes.</em></h2>
     <template v-if="status === 'ready' && plans.length">
       <p v-if="sale" class="cutoff">
         <strong>La preventa termina el {{ deadlineLabel }} de {{ year }} a las 23:59</strong> (hora de Ecuador continental).
@@ -44,9 +23,9 @@ function track(id: PlanId) {
           <p v-else class="next">Precio regular</p>
           <p class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
           <p class="benefit">{{ plan.detail }}</p>
-          <RouterLink :to="{ name: 'coaching', query: { ...tags, comprar: plan.id } }"
+          <RouterLink :to="checkout(plan.id)"
             class="choose" :data-plan="plan.id" @click="track(plan.id)">
-            Elegir {{ plan.duration }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i>
+            Comprar {{ plan.duration }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i>
           </RouterLink>
         </article>
       </div>
