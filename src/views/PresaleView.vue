@@ -4,15 +4,22 @@ import PlanChoices from './Presale/PlanChoices.vue'
 import type { PlanId } from '@/config/coaching'
 import { COACHING_START } from '@/config/coaching'
 import { useConversion } from '@/composables/useConversion'
-import { usePresale } from '@/composables/usePresale'
+import { useOffers } from './Presale/useOffers'
+import { useRoute } from 'vue-router'
 import PlanSample from './Presale/PlanSample.vue'
 import CoachPortrait from './Presale/CoachPortrait.vue'
 import './Presale/landing.scss'
 
-const { presale, prices, regular, available, status, reload, isPresale, deadlineLabel, afterLabel, money } = usePresale()
-const first = computed(() => (['monthly', 'quarterly', 'semester', 'annual'] as PlanId[]).find(id => available.value[id]))
-const live = computed(() => status.value === 'ready' && first.value && isPresale(first.value))
-const period = { monthly: '1 mes', quarterly: '3 meses', semester: '6 meses', annual: '12 meses' }
+const { presale, status, reload, plans, checkout, track, prices, regular, sale: live, isPresale, deadlineLabel, afterLabel, money } = useOffers()
+const route = useRoute()
+const selection = ref<PlanId>()
+const selected = computed(() => plans.value.find(p => p.id === (selection.value ?? route.query.plan)) ?? plans.value[0])
+const benefits: Record<PlanId, string> = {
+  monthly: 'Rutina personalizada y acceso progresivo a la academia.',
+  quarterly: 'Rutina personalizada, ajustes mensuales y comunidad.',
+  semester: 'Todo el contenido y una reunión grupal cada mes.',
+  annual: 'Todo lo del semestral y una sesión individual cada dos meses.',
+}
 const { label, lockLabel } = useConversion(presale, status)
 const closing = ref<HTMLElement>()
 const showBar = ref(false)
@@ -37,10 +44,12 @@ onBeforeUnmount(() => {
   <div class="vip">
     <a class="skip" href="#oferta">Saltar a la oferta</a>
     <div class="cover">
+      <CoachPortrait />
       <header class="mast wrap">
-        <RouterLink class="brand" to="/inicio">Scarlett <em>Córdova</em></RouterLink>
+        <RouterLink class="brand" to="/">Scarlett <em>Academy</em></RouterLink>
         <nav aria-label="Asesorías online">
-          <a href="#precios">Planes y precios</a>
+          <a href="#precios">Planes</a>
+          <a href="#plan">Tu entrenamiento</a>
           <a href="#scarlett">Sobre mí</a>
           <a href="#preguntas">Preguntas</a>
         </nav>
@@ -48,36 +57,50 @@ onBeforeUnmount(() => {
       </header>
       <section id="oferta" class="hero wrap" aria-labelledby="vip-title">
         <div class="pitch">
-          <p class="eyeline"><span v-if="live">Preventa</span>Asesoría online</p>
-          <h1 id="vip-title">Tu rutina,<br /><em>a tu medida.</em></h1>
-          <p class="intro">Entrena conmigo <strong>en casa o en el gimnasio.</strong> Armo tu plan según tu nivel, tu objetivo y tus horarios.</p>
-          <div class="offer" aria-live="polite">
-            <template v-if="status === 'ready' && first">
-              <p class="price">Desde <strong>{{ money(prices[first]) }}</strong> USD por {{ period[first] }}
-                <span v-if="live">Ahorras {{ money(regular[first] - prices[first]) }}</span>
-              </p>
-              <p v-if="live" class="terms"><strong>Preventa hasta el {{ deadlineLabel }}.</strong><br />Precios normales desde el {{ afterLabel }}.</p>
-            </template>
-            <div v-else-if="status === 'loading'" class="skeleton" role="status" aria-label="Consultando precio"></div>
-            <p v-else-if="status === 'error'">No pudimos verificar el precio. <button @click="reload">Reintentar</button></p>
-            <p v-else>Por ahora no hay planes disponibles.</p>
-          </div>
-          <a v-if="status === 'ready' && first" class="action" href="#precios" @pointerenter="lockLabel" @pointerdown="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></a>
-          <div v-else-if="status === 'loading'" class="skeleton button" aria-hidden="true"></div>
-          <a v-else class="action" href="#plan">Ver un ejemplo del plan</a>
-          <p v-if="status === 'ready'" class="hint">Pago completo · Renovación automática cancelable</p>
+          <p class="eyeline"><span v-if="live && status === 'ready'">Preventa abierta</span><template v-else>Asesoría online</template></p>
+          <h1 id="vip-title">Entrena con<br /><em>Scarlett.</em></h1>
+          <p class="intro">Tu rutina de fuerza online, adaptada a tu nivel y tus horarios. Entrena en casa o en el gym.</p>
         </div>
-        <CoachPortrait :start="live ? COACHING_START : ''" />
+        <div class="purchase">
+          <template v-if="status === 'ready' && selected">
+            <div class="picker-heading">
+              <span id="choose-duration">Duración del plan</span>
+              <a class="compare" href="#precios" @pointerenter="lockLabel" @pointerdown="lockLabel" @focus="lockLabel" @click="lockLabel">
+                {{ label }} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+              </a>
+            </div>
+            <div class="durations" role="radiogroup" aria-labelledby="choose-duration" :class="{ four: plans.length === 4 }">
+              <label v-for="p in plans" :key="p.id" :class="{ chosen: selected.id === p.id }">
+                <input type="radio" name="duracion" :value="p.id" :checked="selected.id === p.id" @change="selection = p.id" />
+                <span>{{ p.duration }}{{ p.id === 'annual' ? ' VIP' : '' }}</span>
+                <strong>{{ money(prices[p.id]) }}<s v-if="isPresale(p.id)">{{ money(regular[p.id]) }}</s></strong>
+              </label>
+            </div>
+            <p class="included" aria-live="polite"><i class="fa-solid fa-check" aria-hidden="true"></i>{{ benefits[selected.id] }}</p>
+            <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
+              Comprar ahora · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </RouterLink>
+            <p class="hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> Pago hoy con PayPhone · <span>Renovación automática cancelable</span></p>
+          </template>
+          <div v-else-if="status === 'loading'" class="skeleton" role="status" aria-label="Consultando precios de los planes"></div>
+          <div v-else class="retry" role="alert">
+            <p>{{ status === 'error' ? 'No pudimos verificar los precios.' : 'Por ahora no hay planes disponibles.' }}</p>
+            <button class="action" @click="reload">Volver a consultar</button>
+          </div>
+        </div>
       </section>
+      <p v-if="live && status === 'ready'" class="start-date">
+        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+        <span>Tu plan empieza el <strong>{{ COACHING_START }} de 2027</strong></span>
+      </p>
     </div>
-
-    <div ref="offers"><PlanChoices /></div>
     <ul class="perks" aria-label="Cómo funciona la asesoría">
       <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Tu rutina personal<small>Para casa o gimnasio</small></span></li>
-      <li><i class="fa-regular fa-comments" aria-hidden="true"></i><span>7 preguntas<small>Para conocer tus objetivos</small></span></li>
+      <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Ajustes mensuales<small>Según tu progreso</small></span></li>
       <li><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Comunidad de alumnas<small>Entrenamos juntas</small></span></li>
     </ul>
 
+    <div ref="offers"><PlanChoices /></div>
     <PlanSample />
     <section id="scarlett" class="proof" aria-labelledby="coach">
       <div class="wrap split">
@@ -124,19 +147,24 @@ onBeforeUnmount(() => {
     <section ref="closing" class="closing" aria-labelledby="closing-title">
       <h2 id="closing-title">¿Entrenamos <em>juntas?</em></h2>
       <p v-if="live">Preventa hasta el {{ deadlineLabel }}. Desde el {{ afterLabel }} rigen los precios normales.</p>
-      <a v-if="status === 'ready' && first" class="action" href="#precios" @pointerenter="lockLabel" @pointerdown="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <template v-if="status === 'ready' && selected">
+        <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
+          Comprar {{ selected.duration }} · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </RouterLink>
+        <a class="textlink" href="#precios">Comparar los planes</a>
+      </template>
       <button v-else-if="status === 'error'" class="action" @click="reload">Volver a consultar precio</button>
     </section>
     <footer class="wrap">
-      <RouterLink class="brand" to="/inicio">Scarlett <em>Córdova</em></RouterLink>
+      <RouterLink class="brand" to="/inicio">Scarlett <em>Academy</em></RouterLink>
       <RouterLink to="/inicio">Todos los programas</RouterLink>
       <RouterLink to="/terminos">Términos</RouterLink>
       <RouterLink to="/politicas-privacidad">Privacidad</RouterLink>
       <RouterLink to="/aviso-legal">Aviso legal</RouterLink>
     </footer>
-    <div v-if="first && status === 'ready' && showBar" class="quick">
-      <strong>Desde {{ money(prices[first]) }}</strong>
-      <a class="action" href="#precios">Ver planes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    <div v-if="selected && status === 'ready' && showBar" class="quick">
+      <strong>{{ selected.duration }} · {{ money(prices[selected.id]) }}</strong>
+      <RouterLink class="action" :to="checkout(selected.id)" @click="track(selected.id)">Comprar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
     </div>
   </div>
 </template>
