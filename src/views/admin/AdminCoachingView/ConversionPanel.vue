@@ -60,6 +60,18 @@ onMounted(refresh)
         <p v-else>Sin visitas registradas en este período.</p>
       </div>
       <p class="scope">Solo incluye visitas medidas en la portada. La prueba cambia el texto del botón que lleva a los planes.</p>
+      <section v-if="report.reminders" class="row" aria-labelledby="reminders-title">
+        <h3 id="reminders-title">Avisos de preventa <small>Campaña completa</small></h3>
+        <dl>
+          <div><dt>Solicitudes únicas</dt><dd>{{ report.reminders.requested }}</dd></div>
+          <div><dt>Avisos aceptados</dt><dd>{{ report.reminders.sent }}</dd></div>
+          <div><dt>Con avisos pendientes</dt><dd>{{ report.reminders.active }}</dd></div>
+          <div><dt>Bajas</dt><dd>{{ report.reminders.unsubscribed }}</dd></div>
+          <div><dt>Detenidas por error</dt><dd>{{ report.reminders.failed }}</dd></div>
+          <div><dt>Compras posteriores</dt><dd>{{ report.reminders.purchased }}</dd></div>
+        </dl>
+        <p class="scope">Contamos una solicitud por dirección y cada aviso que el proveedor acepta enviar. Las compras posteriores usan el mismo correo de la solicitud. La coincidencia por sí sola no demuestra que los avisos generaron la venta.</p>
+      </section>
     </template>
   </section>
 </template>
