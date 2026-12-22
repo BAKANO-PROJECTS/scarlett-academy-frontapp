@@ -3,7 +3,15 @@ import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-defineProps<{ start: string }>()
+const photos = [
+  { src: '/media-kit/scarlett-15.webp', alt: 'Scarlett Córdova, entrenadora personal de Scarlett Academy' },
+  { src: '/media-kit/scarlett-13.webp', alt: 'Scarlett sentada en un banco de entrenamiento' },
+  { src: '/media-kit/scarlett-16.webp', alt: 'Retrato de perfil de Scarlett Córdova' },
+]
+const index = ref(0)
+function move(delta: number) {
+  index.value = (index.value + delta + photos.length) % photos.length
+}
 gsap.registerPlugin(ScrollTrigger)
 const figure = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
@@ -37,11 +45,10 @@ onMounted(() => {
     const size = new ResizeObserver(draw)
     size.observe(target)
     document.addEventListener('visibilitychange', draw)
-    gsap.from('.date', { y: 12, duration: .65, ease: 'power2.out' })
-    gsap.timeline({ scrollTrigger: { trigger: target, start: 'top 12%', end: 'bottom top', scrub: true } })
+    gsap.timeline({ scrollTrigger: { trigger: target, start: 'top top', end: 'bottom top', scrub: true } })
       .to(state, { progress: 1, ease: 'none', onUpdate: draw }, 0)
-      .to('img', { yPercent: 4, ease: 'none' }, 0)
-      .to('.date', { yPercent: -25, ease: 'none' }, 0)
+      .to('.photo', { yPercent: 6, ease: 'none' }, 0)
+      .to('.controls', { y: -20, ease: 'none' }, 0)
     return () => {
       disposed = true
       observer.disconnect()
@@ -55,42 +62,60 @@ onBeforeUnmount(() => motion?.revert())
 </script>
 
 <template>
-  <figure ref="figure" class="portrait">
-    <div class="disc"></div>
-    <canvas ref="canvas" aria-hidden="true"></canvas>
+  <figure ref="figure" class="portrait" aria-label="Fotos de Scarlett">
     <div class="photo">
-      <img src="/media-kit/scarlett.webp" alt="Scarlett Córdova, entrenadora personal" width="523" height="900" fetchpriority="high" />
+      <Transition name="crossfade">
+        <img :key="index" :src="photos[index]!.src" :alt="photos[index]!.alt" :class="'shot-' + index"
+          width="1280" height="1920" fetchpriority="high" />
+      </Transition>
     </div>
-    <figcaption class="date">
-      <i :class="start ? 'fa-regular fa-calendar' : 'fa-solid fa-award'" aria-hidden="true"></i>
-      <span>{{ start ? 'Inicio del grupo' : 'Entrenadora' }}<strong>{{ start || 'Certificada ISSA' }}</strong></span>
+    <canvas ref="canvas" aria-hidden="true"></canvas>
+    <figcaption class="controls">
+      <span aria-live="polite" aria-atomic="true">0{{ index + 1 }} <span class="rule"></span> 03</span>
+      <button aria-label="Foto anterior" @click="move(-1)"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <button aria-label="Siguiente foto" @click="move(1)"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
     </figcaption>
   </figure>
 </template>
 
 <style scoped lang="scss">
-.portrait { position: relative; align-self: center; width: min(90%, 340px); aspect-ratio: 1.2; margin-top: .9rem; }
-.disc, canvas, .photo, img, .date { position: absolute; }
-.disc {
-  inset: 12% -2% -27% 0; border-radius: 50%;
-  background: linear-gradient(135deg, $lpb-aqua 12%, $lpb-celeste 100%);
-  &::after { content: ''; position: absolute; inset: -4%; border-radius: 50%; border: 1px solid rgba($lpb-cafe,.24); }
+.portrait { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+.photo, img, canvas, .controls { position: absolute; }
+.photo {
+  width: min(85vw, 410px); height: 100%; right: -15%; top: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 49%);
 }
-canvas { inset: -9% -15% auto; width: 130%; height: 130%; pointer-events: none; }
-.photo { inset: 0 -4% 0 0; overflow: hidden; clip-path: ellipse(54% 76% at 45% 59%); }
-img { width: 90%; max-width: none; bottom: auto; right: 0; }
-.date {
-  left: -1%; bottom: 9%; background: rgba(white,.96); box-shadow: 0 10px 44px rgba($lpb-cafe,.1);
-  display: flex; align-items: center; border-radius: 18px; padding: .8rem 1rem; gap: .75rem;
-  font-weight: 550; font-size: .75rem; line-height: 1.35;
-  i { font-size: 1.25rem; color: var(--accent-deep); }
-  strong { display: block; font-size: 1.05rem; font-weight: 800; }
+img { width: 100%; height: auto; top: 8%; mask-image: linear-gradient(transparent, #000 6% 42%, transparent 73%); }
+.shot-1 { top: -1%; }
+.shot-2 { top: -2%; }
+canvas {
+  right: -34%; top: 0; width: 86%; height: 60%; opacity: .32;
+  mask-image: radial-gradient(ellipse 66% 74% at 54% 40%, transparent 55%, #000 90%), linear-gradient(90deg, transparent, #000 17%);
+  mask-composite: intersect;
 }
-@media (min-width: 880px) {
-  .portrait { margin: 0; align-self: flex-end; width: 45%; aspect-ratio: .99; }
-  .photo { right: -8%; clip-path: ellipse(55% 77% at 43% 57%); }
-  img { width: 95%; right: -4%; }
-  .disc { inset: 10% -8% -14% -2%; }
-  .date { left: -3%; bottom: 12%; font-size: .85rem; padding: 1.1rem 1.4rem; gap: 1rem; strong { font-size: 1.28rem; } i { font-size: 1.5rem; } }
+.controls {
+  z-index: 2; display: none; right: max(var(--gutter), (100% - 1200px)/2); bottom: 2.5rem; pointer-events: auto;
+  align-items: center; gap: .6rem;
+  > span { display: flex; align-items: center; gap: .85rem; margin-right: 1rem; font: 550 .84rem $font-mono; }
+  .rule { width: 48px; height: 1px; background: rgba(white,.6); }
+  button {
+    width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(white,.6);
+    transition: background .2s; background: rgba(black,.18);
+    &:hover { background: white; color: #131d20; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crossfade-enter-active, .crossfade-leave-active { transition: opacity .55s; }
+  .crossfade-enter-from, .crossfade-leave-to { opacity: 0; }
+}
+@media (min-width: 760px) {
+  .photo { width: min(64vw, 890px); right: max(-8%, (100% - 1540px)/2); mask-image: linear-gradient(90deg, transparent 2%, #000 42% 86%, transparent 100%); }
+  img { top: 74px; mask-image: linear-gradient(transparent, #000 7% 75%, rgba(black,.45)); height: calc(100% - 74px); object-fit: cover; object-position: center top; }
+  .shot-1, .shot-2 { top: 56px; object-position: center 12%; height: calc(100% - 56px); }
+  .controls { display: flex; }
+  canvas { width: min(70vw, 1020px); height: 120%; top: -8%; right: max(-12%, (100% - 1580px)/2); }
+}
+@media (min-width: 760px) and (max-width: 1070px) {
+  .controls > span { display: none; }
 }
 </style>
