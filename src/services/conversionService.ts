@@ -20,6 +20,14 @@ export type ConversionReport = {
   today: string
   decision: Decision
   stats: Record<Variant, Counts>
+  reminders?: {
+    requested: number
+    sent: number
+    active: number
+    unsubscribed: number
+    failed: number
+    purchased: number
+  }
 }
 
 class ConversionService extends APIBase {
