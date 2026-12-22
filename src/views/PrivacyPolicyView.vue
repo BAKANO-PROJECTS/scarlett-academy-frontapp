@@ -45,6 +45,9 @@ onMounted(() => {
           Datos de compra: tu nombre, correo, teléfono, país, el plan o producto que compraste, el monto y el código de autorización del pago. Los datos de tu tarjeta nunca pasan por nosotros: los procesa y guarda PayPhone.
         </p>
         <p>
+          Si pides avisos de preventa, guardamos tu correo, el plan si lo elegiste, dónde y cuándo los solicitaste y el registro de envíos y bajas.
+        </p>
+        <p>
           Datos de tu cuenta: tu correo y tu contraseña, guardada cifrada; nadie puede leerla, ni siquiera nosotros.
         </p>
         <p>
@@ -65,6 +68,9 @@ onMounted(() => {
         <h2>4. Para qué los usamos</h2>
         <p>
           Para darte acceso a tu asesoría y a tus productos, preparar y ajustar tu plan, hacer el seguimiento de tu progreso, cobrar las renovaciones que aceptaste, responderte y enviarte avisos sobre tus compras.
+        </p>
+        <p>
+          Si lo solicitas, Scarlett Academy te enviará hasta cinco correos sobre los planes antes del cierre de la preventa. Es opcional y puedes comprar sin pedirlos. Los avisos terminan si compras con ese correo o si te das de baja desde el enlace de cualquiera de ellos.
         </p>
         <p>
           Tus fotos de progreso, fotos de antes y después, videos y testimonios se usan para tu seguimiento y, con tu autorización expresa, en publicidad, anuncios, testimonios y redes sociales de Scarlett Córdova, a su criterio (punto 6 de los <RouterLink :to="{ name: 'terms' }">términos y condiciones</RouterLink>). La autorización cubre también lo que compartiste antes. Tu peso, tus medidas, tus respuestas de salud y tus datos de contacto nunca se publican.
