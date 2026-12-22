@@ -70,6 +70,12 @@ class CoachingService extends APIBase {
     return this.get<ApiResponse<PlansResponse>>('coaching/plans')
   }
 
+  requestReminders(email: string, plan?: Exclude<PlanId, 'monthly'>) {
+    return this.post<ApiResponse<{ accepted: boolean }>>('coaching/reminders', {
+      email, plan, source: plan ? 'checkout' : 'plans', consent: true,
+    })
+  }
+
   buyPlan(payload: PendingIntake & {
     plan: PlanId; expectedPrice: number; visitId?: string; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
   }) {
