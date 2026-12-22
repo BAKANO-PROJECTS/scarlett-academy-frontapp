@@ -1,12 +1,12 @@
-$ink: $lpb-cafe;
-$aqua: $lpb-aqua;
-$paper: $lpb-crema;
+$ink: #192527;
+$aqua: #a7e4dd;
+$paper: #faf7f1;
 html:has(.vip) {
   scroll-padding-top: 0;
   @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
 }
 .vip {
-  --gutter: clamp(20px, 6vw, 96px);
+  --gutter: clamp(18px, 5.7vw, 96px);
   --accent-deep: #285d5b;
   --line: #{rgba($ink,.18)};
   background: $paper;
@@ -15,51 +15,95 @@ html:has(.vip) {
   overflow-wrap: anywhere;
   :is(a, button, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   .skip { position: fixed; top: -120px; padding: 1rem; background: white; z-index: 3; &:focus { top: 1rem; left: 1rem; } }
-  .wrap { width: min(1080px, 100% - var(--gutter) * 2); margin-inline: auto; }
-  .cover { overflow: clip; background: radial-gradient(ellipse at 80% 96%, rgba($aqua,.55), transparent 48%), $paper; }
-  .mast, footer, nav, .access, .action, .quick, .eyeline, .price, .perks, .perks li, summary { display: flex; align-items: center; }
-  .mast { justify-content: space-between; height: 58px; border-bottom: 1px solid var(--line); }
+  .wrap { width: min(1200px, 100% - var(--gutter) * 2); margin-inline: auto; }
+  .mast, footer, nav, .access, .action, .quick, .eyeline, .perks, .perks li, summary, .picker-heading, .start-date, .durations, .included {
+    display: flex; align-items: center;
+  }
+  .cover { position: relative; isolation: isolate; overflow: clip; background: #171e22; color: $paper; }
+  .cover::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(#111517,.64), transparent 20%, transparent 34%, #171e22 61%);
+  }
+  .mast, .hero, .start-date { position: relative; z-index: 1; }
+  .mast { justify-content: space-between; min-height: 64px; border-bottom: 1px solid rgba(white,.2); }
   .mast a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
-  .brand { font: 650 clamp(1.27rem, 2.3vw, 1.8rem)/1 $font-display; letter-spacing: -.055em; gap: .18em; }
-  nav { display: none; gap: 2.25rem; font-size: .9rem; font-weight: 600; }
-  .access { gap: .5rem; font-weight: 650; font-size: .81rem; }
-  .hero { display: flex; flex-direction: column; padding-top: 1.25rem; }
-  .pitch { position: relative; z-index: 1; }
-  .eyeline { gap: .8rem; font: 700 .74rem/1.3 $font-mono; text-transform: uppercase; letter-spacing: .11em; }
-  .eyeline span, .price span { padding: .38rem .68rem; background: $aqua; border-radius: 2rem; }
-  h1, h2 { font: 550 clamp(3.1rem, 13.6vw, 5.4rem)/.99 $font-display; letter-spacing: -.045em; word-spacing: .045em; }
-  h1 { margin: .9rem 0; font-size: clamp(2.65rem, 12vw, 4.6rem); }
-  h2 { text-wrap: balance; }
-  h1 em, h2 em { font-weight: 430; color: var(--accent-deep); }
-  h2 { font-size: clamp(2.15rem, 4.1vw, 3.7rem); }
-  .intro { font-size: clamp(.98rem, 1.5vw, 1.18rem); max-width: 39ch; line-height: 1.55; }
-  .offer { margin: 1rem 0; font-size: .94rem; }
-  .offer button, .answers a, .textlink { text-decoration: underline; text-underline-offset: .22em; font-weight: 700; }
-  .offer button { min-height: 44px; }
-  .price { gap: .42rem; flex-wrap: wrap; font-size: .8rem; font-weight: 600; }
-  .price strong { font: 700 2.15rem/1 $font-mono; letter-spacing: -.06em; }
-  .price s { font-size: 1rem; color: $lpb-muted; margin-inline: .18em; }
-  .price span { font-size: .77rem; background: $lpb-aqua-soft; color: var(--accent-deep); font-weight: 800; }
-  .terms, .hint { font-size: .77rem; margin-top: .7rem; color: $lpb-muted; font-weight: 550; }
-  .hint { text-align: center; }
-  .offer .terms { color: $ink; font-size: .96rem; line-height: 1.5; }
-  .offer .terms strong { color: var(--accent-deep); }
+  .brand { font: 600 clamp(1.23rem, 2vw, 1.7rem)/1 $font-display; letter-spacing: -.05em; gap: .16em; }
+  .brand em { font-weight: 380; }
+  nav { display: none; gap: clamp(1.25rem, 2.8vw, 2.75rem); font-size: .9rem; font-weight: 580; }
+  .access { gap: .5rem; font-weight: 650; font-size: .79rem; }
+  .hero { padding-block: clamp(2.7rem, 13vw, 4.8rem) 1.5rem; pointer-events: none; }
+  .pitch, .purchase { width: min(100%, 540px); pointer-events: auto; }
+  .eyeline { gap: .7rem; font: 650 .74rem/1.3 $font-mono; text-transform: uppercase; letter-spacing: .12em; }
+  .hero .eyeline {
+    color: $aqua; font-size: clamp(.65rem, 1vw, .78rem);
+    &::before { content: ''; background: $aqua; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 4px rgba($aqua,.12); margin-left: 4px; }
+  }
+  h1, h2 { font: 510 2.7rem/.99 $font-display; letter-spacing: -.05em; }
+  h2 { font-size: clamp(2.15rem, 4.1vw, 3.7rem); text-wrap: balance; }
+  h2 em { font-weight: 430; color: var(--accent-deep); }
+  h1 {
+    font-weight: 440; margin: 1rem 0; font-size: clamp(2.25rem, 10.4vw, 4.25rem); line-height: .99; word-spacing: .06em;
+    em { font-weight: 410; color: $aqua; font-size: 1.14em; letter-spacing: -.065em; }
+  }
+  .intro { width: min(56%, 40ch); font-size: clamp(.89rem, 1.3vw, 1.09rem); line-height: 1.52; text-wrap: pretty; }
+  .purchase { margin-top: 1.4rem; }
+  .picker-heading { justify-content: space-between; gap: .4rem; font-weight: 700; font-size: .87rem; }
+  .compare {
+    display: flex; align-items: center; min-height: 44px; gap: .5rem; font-size: .79rem; font-weight: 550; color: $aqua;
+    &:hover { text-decoration: underline; text-underline-offset: .18rem; }
+  }
+  .durations {
+    align-items: stretch; gap: .5rem;
+    label {
+      position: relative; display: flex; flex-direction: column; gap: .3rem; justify-content: center;
+      flex: 1; min-width: 0; padding: .72rem .5rem; border: 1px solid rgba(white,.33); border-radius: .85rem;
+      cursor: pointer; background: rgba(white,.025); transition: background .2s, border-color .2s;
+      &:hover { background: rgba(white,.09); }
+      &:has(:focus-visible) { outline: 2px solid white; outline-offset: 3px; }
+      &.chosen { background: rgba($aqua,.13); border-color: $aqua; box-shadow: inset 0 0 0 1px $aqua; }
+    }
+    input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    span { font-weight: 630; font-size: clamp(.7rem, 3vw, .88rem); }
+    strong { display: flex; flex-wrap: wrap; white-space: nowrap; gap: .35rem; align-items: baseline; font: 600 clamp(1.15rem, 5vw, 1.55rem)/1.1 $font-mono; letter-spacing: -.04em; }
+    s { font-size: clamp(.64rem, 2.9vw, .8rem); color: #c3cacc; font-weight: 450; letter-spacing: 0; }
+    .chosen strong { color: $aqua; }
+    &.four { flex-wrap: wrap; label { flex: 1 1 40%; } }
+  }
+  .included {
+    font-size: .79rem; gap: .55rem; line-height: 1.45; min-height: 3.8rem; padding-block: .6rem;
+    i { color: $aqua; }
+  }
+  .hint { margin-top: .8rem; font-size: clamp(.68rem, 2.9vw, .8rem); text-align: center; color: #c5d0d3; line-height: 1.6; }
+  .hint span { display: inline-block; }
+  .hint i { margin-right: .2rem; }
+  .start-date {
+    gap: .75rem; width: fit-content; margin: 0 auto; padding-bottom: 1.4rem; color: $aqua;
+    i { font-size: 1.15rem; }
+    span { font-size: .78rem; }
+    strong { font-weight: 700; margin-left: .3rem; }
+  }
   .action {
-    width: 100%; min-height: 52px; padding: .9rem 1.5rem; justify-content: center; gap: 1.75rem;
+    width: 100%; min-height: 54px; padding: .95rem 1.1rem; justify-content: center; gap: 1.25rem;
     background: $ink; color: white; font-weight: 750; border-radius: 99px; transition: background .2s, scale .14s;
     i { transition: transform .25s; }
     &:focus-visible { outline-color: $ink; }
-    &:active { background: var(--accent-deep); }
-    @media (prefers-reduced-motion: no-preference) { &:active { scale: .975; } }
+    @media (prefers-reduced-motion: no-preference) { &:active { scale: .98; } }
   }
-  .skeleton { background: rgba($ink,.08); width: min(100%, 335px); height: 66px; border-radius: 8px; }
-  .skeleton.button { width: 100%; border-radius: 99px; height: 58px; }
+  .cover .action {
+    color: #102526; background: $aqua; font-size: clamp(.94rem,1.4vw,1.1rem);
+    &:focus-visible { outline-color: white; }
+    &:hover { background: #c4f9ee; }
+  }
+  .skeleton, .retry { min-height: 252px; border-radius: 12px; }
+  .skeleton { background: linear-gradient(transparent 15%, rgba(white,.08) 15% 46%, transparent 46% 65%, rgba(white,.08) 65% 86%, transparent 86%); }
+  .retry p { margin-block: 1rem; }
+  .answers a, .textlink { text-decoration: underline; text-underline-offset: .22em; font-weight: 700; }
   .perks {
-    list-style: none; background: $ink; color: $paper; flex-direction: column; align-items: stretch;
+    list-style: none; background: #e3f1ed; color: $ink; flex-direction: column; align-items: stretch;
     padding: 1rem max(var(--gutter), (100% - 1180px) / 2);
     li { gap: 1.15rem; padding-block: 1.2rem; font-weight: 700; font-size: 1.04rem; }
-    li + li { border-top: 1px solid rgba($paper,.2); }
-    i { font-size: 1.45rem; color: $aqua; width: 1.75rem; text-align: center; }
+    li + li { border-top: 1px solid rgba($ink,.2); }
+    i { font-size: 1.45rem; color: var(--accent-deep); width: 1.75rem; text-align: center; }
     small { display: block; font-size: .85rem; font-weight: 500; }
   }
   .split { display: flex; flex-direction: column; gap: 2.25rem; padding-block: clamp(2rem, 4.2vw, 4rem); }
@@ -84,6 +128,7 @@ html:has(.vip) {
   .closing {
     display: flex; flex-direction: column; align-items: center; gap: 1.6rem; text-align: center;
     padding: clamp(2rem, 4vw, 4rem) var(--gutter); background: $aqua;
+    .textlink { margin-top: -1.25rem; font-size: .85rem; }
     em { color: inherit; }
     p { font-weight: 600; }
   }
@@ -95,26 +140,62 @@ html:has(.vip) {
   }
   :is(summary, button, a) { scroll-margin-bottom: 88px; }
   @media (min-width: 540px) {
-    .action, .skeleton.button { width: fit-content; min-width: 310px; }
-    .hint { text-align: left; }
-    .price { gap: .75rem; strong { font-size: 2.5rem; } }
-    .terms, .hint { font-size: .84rem; }
+    .purchase { margin-top: 1.75rem; }
+    .durations { gap: .8rem; label { padding: 1rem; } s { font-size: .86rem; } }
+    .durations.four label { flex: 1; padding: .86rem .6rem; }
+    .closing .action { width: fit-content; min-width: 310px; }
+    .hint { font-size: .8rem; }
+  }
+  @media (min-width: 540px) and (max-width: 759px) {
+    .intro { max-width: 30ch; }
+    .hero { padding-top: 3.2rem; }
+    .purchase { width: 100%; }
+  }
+  @media (min-width: 760px) {
+    .mast { min-height: 80px; }
+    .access { border: 1px solid rgba(white,.5); border-radius: 99px; padding-inline: 1.25rem; font-size: .9rem; }
+    .cover::after { background: linear-gradient(to bottom, rgba(#0a0f10,.72), transparent 23%, transparent 68%, rgba(#0a0f10,.8)), linear-gradient(90deg, #151d20 10%, rgba(#151d20,.95) 28%, transparent 68%); }
+    .hero { padding-block: clamp(2rem, 3.6vw, 4.4rem) clamp(2.4rem, 4vw, 4.8rem); }
+    .pitch, .purchase { width: min(51%, 525px); }
+    h1 { font-size: min(7vw, 6rem); margin-block: 1.25rem; line-height: .94; }
+    .intro { width: 92%; max-width: 44ch; }
+    .purchase { margin-top: 1rem; }
+    .picker-heading { margin-bottom: .2rem; font-size: 1rem; }
+    .compare { font-size: .85rem; }
+    .included { font-size: .875rem; min-height: 3.2rem; }
+    .durations label { padding: .85rem clamp(.62rem,1.15vw,1rem); }
+    .durations strong { gap: .45rem; font-size: clamp(1.15rem, 2.15vw, 1.55rem); }
+    .durations span { font-size: clamp(.76rem,1.1vw,.91rem); }
+    .durations.four label { flex: 1 1 40%; }
+    .action { min-height: 58px; }
+    .start-date {
+      position: absolute; padding-bottom: 0; bottom: 2.65rem; left: 55%; color: $paper; margin: 0;
+      strong { display: block; margin: .12rem 0 0; font-size: .95rem; }
+      i { color: $aqua; font-size: 1.4rem; }
+    }
+  }
+  @media (min-width: 760px) and (max-width: 1040px) {
+    .durations { gap: .5rem; s { font-size: .72rem; } }
+    .hint { font-size: .725rem; }
+    .included { font-size: .8rem; }
+    .start-date { left: 56%; }
+  }
+  @media (min-width: 940px) {
+    nav { display: flex; }
+  }
+  @media (min-width: 1100px) {
+    .durations:not(.four) label::before {
+      content: ''; position: absolute; right: .8rem; top: 1rem; width: .84rem; height: .84rem;
+      border-radius: 50%; border: 1px solid rgba(white,.5);
+    }
+    .durations label.chosen::before { background: $aqua; box-shadow: inset 0 0 0 3px #2b383b; border-color: $aqua; }
+    .durations.four label { flex: 1; }
   }
   @media (min-width: 880px) {
-    .mast { height: 68px; }
-    nav { display: flex; }
-    .access { border: 1px solid rgba($ink,.4); border-radius: 99px; padding-inline: 1.25rem; }
-    .hero { flex-direction: row; align-items: center; padding-top: 0; }
-    .pitch { width: 52%; flex: none; padding-block: clamp(2rem, 3vw, 3.2rem); }
-    h1 { font-size: min(5.7vw, 4.8rem); margin-block: 1.15rem; }
-    .intro { width: 94%; }
-    .offer { margin-block: 1.2rem; }
-    .action { min-height: 54px; font-size: 1.05rem; }
-    .cover { background: radial-gradient(ellipse 55% 86% at 90% 87%, rgba($aqua,.62), transparent), $paper; }
     .perks {
       flex-direction: row; align-items: center; justify-content: space-between; padding-block: 1rem;
       li { font-size: clamp(.95rem, 1.35vw, 1.2rem); padding-block: 0; gap: min(1.3vw, 20px); }
-      li + li { border: 0; border-left: 1px solid rgba($paper,.25); padding-left: min(3vw, 50px); }
+      li + li { border: 0; border-left: 1px solid rgba($ink,.22); padding-left: min(3vw, 50px); }
       i { font-size: 1.75rem; }
     }
     .split { flex-direction: row; align-items: center; gap: 8%; > :first-child { width: 44%; } }
@@ -124,8 +205,9 @@ html:has(.vip) {
     footer .brand { width: auto; margin-right: auto; }
   }
   @media (hover:hover) {
+    .mast a:hover { color: $aqua; }
     .action:hover { background: var(--accent-deep); i { transform: translateX(4px); } }
-    :is(nav a, footer a, summary, .access, .textlink):hover { color: var(--accent-deep); text-decoration: underline; }
+    :is(footer a, summary, .textlink):hover { color: var(--accent-deep); text-decoration: underline; }
   }
   @media (prefers-reduced-motion: reduce) { .action, .action i { transition: none; } }
 }
