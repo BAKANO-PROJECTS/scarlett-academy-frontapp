@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { offerMeta } from './src/config/offerMeta'
+import { legalMeta, offerMeta } from './src/config/offerMeta'
 
 export default defineConfig({
   plugins: [vue({
@@ -14,16 +14,21 @@ export default defineConfig({
       const index = bundle['index.html']
       if (index?.type !== 'asset') this.error('No se generó index.html')
       const template = String(index.source)
-      for (const [route, { title, description }] of Object.entries(offerMeta)) {
+      for (const [route, { title, description }] of Object.entries({ ...offerMeta, ...legalMeta })) {
         const url = 'https://scarlettcordova.com/' + (route === 'preventa' ? '' : route)
-        const html = template
+        const page = Object.hasOwn(legalMeta, route)
+          ? template
+              .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
+              .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><main><h1></h1><p>Activa JavaScript para leer el texto completo.</p></main></noscript>')
+          : template
+        const html = page
           .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
           .replace(/(<meta (?:property|name)="(?:og:|twitter:)title" content=")[^"]*/g, '$1' + title)
           .replace(/(<meta (?:property|name)="(?:og:|twitter:)?description" content=")[^"]*/g, '$1' + description)
           .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g, '$1' + url)
           .replace(/<h1>.*?<\/h1>/, `<h1>${title}</h1><p>${description}</p>`)
           .replace('</head>', route === 'preventa'
-            ? '<link rel="preload" as="image" href="/media-kit/scarlett.webp"></head>'
+            ? '<link rel="preload" as="image" href="/media-kit/scarlett-15.webp" fetchpriority="high"></head>'
             : '</head>')
         if (route === 'preventa') index.source = html
         else this.emitFile({ type: 'asset', fileName: route + '.html', source: html })
