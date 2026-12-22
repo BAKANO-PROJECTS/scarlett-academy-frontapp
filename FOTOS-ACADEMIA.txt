@@ -1,0 +1,10 @@
+Scarlett Academy · retratos de Scarlett Córdova
+
+Material propio del cliente para su sitio. No se ofrece una licencia de redistribución a terceros. Originales de la sesión de Scarlett identificados en src/composables/useCloudinary.ts. Versiones WebP de 1280 px para la portada.
+
+scarlett-15.webp
+https://res.cloudinary.com/kyt3rjjz/image/upload/w_1280,c_scale,q_86,f_webp/metodosk/sk-15
+scarlett-13.webp
+https://res.cloudinary.com/kyt3rjjz/image/upload/w_1280,c_scale,q_86,f_webp/metodosk/sk-13
+scarlett-16.webp
+https://res.cloudinary.com/kyt3rjjz/image/upload/w_1280,c_scale,q_86,f_webp/metodosk/sk-16
