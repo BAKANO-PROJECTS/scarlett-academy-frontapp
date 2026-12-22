@@ -1,22 +1,19 @@
-# Scarlett Córdova — Asesorías online personalizadas
+# Scarlett Academy | Asesorías online con Scarlett Córdova
 
-> Asesorías de entrenamiento online con Scarlett Córdova. Cada plan se arma según las respuestas del formulario de ingreso de 7 preguntas.
-
-## Cómo funciona
-
-1. Para el Anual VIP, la clienta revisa el precio y las condiciones y paga con PayPhone. Recibe el acceso en el correo de la compra.
-2. Después de la confirmación, entra en Mi asesoría con ese correo y responde 7 preguntas para personalizar su entrenamiento.
-3. Scarlett revisa el formulario y arma la Fase 1 (4 semanas), en casa o en el gimnasio.
+> Elige un plan, revisa el valor total y paga con tarjeta mediante PayPhone. Después del pago, entra con el correo de la compra y responde siete preguntas para personalizar tu rutina de fuerza en casa o en el gimnasio.
 
 ## Planes
 
-- Anual VIP con una reunión individual cada dos meses y reunión grupal mensual.
-- Precio y disponibilidad en https://scarlettcordova.com/
-- Pago con tarjeta mediante PayPhone y renovación automática por período. Se puede cancelar antes de la próxima renovación.
+- [Trimestral](https://scarlettcordova.com/?plan=quarterly) incluye una rutina personalizada, ajustes mensuales y comunidad.
+- [Semestral](https://scarlettcordova.com/?plan=semester) incluye acceso al contenido desde el inicio y una reunión grupal al mes.
+- [Anual VIP](https://scarlettcordova.com/?plan=annual) incluye además una reunión individual con Scarlett cada dos meses.
+- [Precios y disponibilidad](https://scarlettcordova.com/#precios). Cada pago cubre el período completo. La renovación automática se puede cancelar en Mi cuenta, en la sección Pagos.
 
-## Enlaces
+## Más información
 
-- Asesorías: https://scarlettcordova.com/asesorias
-- Términos: https://scarlettcordova.com/terminos
-- Instagram: https://www.instagram.com/scarlettcordova9/
-- Contacto: team@scarlettcordova.com
+- [Ejemplos de entrenamiento](https://scarlettcordova.com/#plan)
+- [Preguntas frecuentes](https://scarlettcordova.com/#preguntas)
+- [Términos](https://scarlettcordova.com/terminos)
+- [Privacidad](https://scarlettcordova.com/politicas-privacidad)
+- [Instagram](https://www.instagram.com/scarlettcordova9/)
+- [Contacto](mailto:team@scarlettcordova.com)
