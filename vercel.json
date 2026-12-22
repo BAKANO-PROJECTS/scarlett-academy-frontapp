@@ -6,6 +6,9 @@
   "rewrites": [
     { "source": "/inicio", "destination": "/inicio.html" },
     { "source": "/asesorias", "destination": "/asesorias.html" },
+    { "source": "/terminos", "destination": "/terminos.html" },
+    { "source": "/politicas-privacidad", "destination": "/politicas-privacidad.html" },
+    { "source": "/aviso-legal", "destination": "/aviso-legal.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
