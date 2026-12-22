@@ -19,7 +19,7 @@ export default defineConfig({
         const page = Object.hasOwn(legalMeta, route)
           ? template
               .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
-              .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><main><h1></h1><p>Activa JavaScript para leer el texto completo.</p></main></noscript>')
+              .replace(/^[ \t]*<noscript>[\s\S]*?<\/noscript>/m, '<noscript><main><h1></h1><p>Activa JavaScript para leer el texto completo.</p></main></noscript>')
           : template
         const html = page
           .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
