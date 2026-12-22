@@ -4,6 +4,36 @@ const { chromium } = require('playwright-core')
 const base = 'http://127.0.0.1:4282'
 const courses = '/api/academy/admin/courses'
 
+async function checkReminders(page) {
+  const counts = { views: 0, selections: 0, checkouts: 0, purchases: 0 }
+  const report = {
+    offer: 'presale', today: '2026-12-22',
+    decision: { stage: 'baseline', active: 'control', since: '2026-12-21', reason: '' },
+    stats: { control: counts, clarity: counts, action: counts },
+  }
+  const data = {
+    '/api/admin/conversion': report,
+    '/api/admin/coaching/intakes': { intakes: [] },
+    '/api/coaching/plans': { plans: [], presale: { active: true, deadline: '2027-01-12T04:59:59Z', prices: {} } },
+  }
+  await page.route('**/api/**', route => {
+    const req = route.request()
+    const value = data[new URL(req.url()).pathname]
+    if (!value || req.method() !== 'GET') return route.abort()
+    return route.fulfill({ headers: { 'access-control-allow-origin': base }, json: { data: value } })
+  })
+  await page.goto(base + '/admin/asesorias', { waitUntil: 'domcontentloaded' })
+  const panel = page.locator('.conversion')
+  const summary = panel.getByRole('region', { name: /Avisos de preventa/ })
+  await panel.locator('.stage').waitFor()
+  assert.equal(await summary.count(), 0)
+  report.reminders = { requested: 19, sent: 24, active: 8, unsubscribed: 2, failed: 0, purchased: 5 }
+  await panel.getByRole('button', { name: 'Actualizar' }).click()
+  await summary.waitFor()
+  assert.deepEqual(await summary.locator('dd').allTextContents(), ['19', '24', '8', '2', '0', '5'])
+  assert(await summary.evaluate(node => node.getBoundingClientRect().right <= innerWidth + 1 && node.scrollWidth <= node.clientWidth))
+}
+
 async function check(browser, width) {
   const ctx = await browser.newContext({
     viewport: { width, height: 820 },
@@ -176,8 +206,9 @@ async function check(browser, width) {
     await click('Volver a cursos')
     await dialog.getByRole('button', { name: 'Descartar cambios' }).click()
     await visible(title)
+    await checkReminders(page)
     assert.deepEqual(errors, [])
-    console.log(width, 'Panel de cursos verificado')
+    console.log(width, 'Panel de cursos y avisos de preventa verificados')
   } finally {
     await ctx.unrouteAll({ behavior: 'ignoreErrors' })
     await ctx.close()
