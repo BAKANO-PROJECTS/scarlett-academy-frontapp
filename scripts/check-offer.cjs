@@ -24,6 +24,7 @@ async function check(browser, base, width, sale) {
     reducedMotion: width === 360 ? 'reduce' : 'no-preference', serviceWorkers: 'block',
   })
   const errors = []
+  const reminders = []
   try {
     const page = await ctx.newPage()
     page.setDefaultTimeout(18000)
@@ -32,6 +33,11 @@ async function check(browser, base, width, sale) {
     await page.route('**/*', route => {
       const req = route.request()
       const url = new URL(req.url())
+      if (!live && req.method() === 'POST' && url.pathname === '/api/coaching/reminders') {
+        reminders.push(req.postDataJSON())
+        if (reminders.length === 1) return route.fulfill({ status: 503, json: {} })
+        return route.fulfill({ status: 202, json: { data: { accepted: true } } })
+      }
       if (!['GET', 'OPTIONS', 'HEAD'].includes(req.method())) return route.abort()
       if (url.pathname === '/api/coaching/plans') {
         if (!live) return route.fulfill({ json: { data: offer(sale) } })
@@ -50,6 +56,7 @@ async function check(browser, base, width, sale) {
       assert.match(text, /11 de enero de 2027 a las 23:59/)
       assert.match(text, /12 de enero/)
     } else assert.doesNotMatch(text, /preventa/i)
+    assert.equal(await page.locator('#presale-email').count(), sale ? 1 : 0)
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
@@ -68,6 +75,7 @@ async function check(browser, base, width, sale) {
       assert.equal(params.get('comprar'), id)
       assert.equal(params.get('utm_source'), 'control')
       assert((await page.locator('.heading').innerText()).includes('$' + price + ' USD'))
+      assert.equal(await page.locator('.reminder button').count(), sale ? 1 : 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       await checkWidth()
@@ -85,6 +93,41 @@ async function check(browser, base, width, sale) {
     await page.locator('#vip-name').waitFor()
     await settled()
     assert.equal(new URL(page.url()).searchParams.get('comprar'), 'quarterly')
+    if (!live && sale) {
+      const button = page.locator('.reminder button')
+      const email = page.locator('#vip-email')
+      const ready = () => page.locator('.reminder button:disabled').filter({ hasText: 'Solicitud recibida' }).waitFor()
+      const address = 'alumna@example.invalid'
+      await email.fill('incompleto')
+      await button.click()
+      await page.locator('.reminder [role=alert]').waitFor()
+      await email.fill(address.toUpperCase())
+      await email.blur()
+      assert.deepEqual(reminders, [])
+      await button.click()
+      await page.locator('.reminder [role=alert]').filter({ hasText: 'Inténtalo' }).waitFor()
+      await button.evaluate(btn => { btn.click(); btn.click() })
+      await ready()
+      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true }
+      assert.deepEqual(reminders, [expected, expected])
+      assert.equal(await page.locator('#vip-terms').isChecked(), false)
+      assert.equal(await page.locator('#vip-renew').isChecked(), false)
+      assert.equal(await page.locator('#vip-checkout .submit').isEnabled(), true)
+      await checkWidth()
+      await page.locator('.checkout .back').click()
+      const field = page.locator('#presale-email')
+      await field.fill(address)
+      await ready()
+      await page.goto(base + '/#precios', { waitUntil: 'domcontentloaded' })
+      await field.fill('otra@example.invalid')
+      await field.blur()
+      assert.equal(reminders.length, 2)
+      await button.click()
+      await ready()
+      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true })
+      assert.equal(reminders.length, 3)
+      await checkWidth()
+    }
     assert.deepEqual(errors, [])
     console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))
   } finally {
