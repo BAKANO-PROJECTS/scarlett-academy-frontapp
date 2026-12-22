@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { PlanId } from '@/config/coaching'
 import { recordSelection } from '@/composables/useConversion'
+import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import { usePresale } from '@/composables/usePresale'
 
 const route = useRoute()
@@ -50,6 +51,7 @@ function track(id: PlanId) {
         </article>
       </div>
       <p class="fine">Pagas el período completo hoy con PayPhone. La renovación automática mantiene el importe que aceptas al pagar. Puedes cancelarla en Mi cuenta → Pagos.</p>
+      <PresaleReminder v-if="sale" />
     </template>
     <div v-else-if="status === 'loading'" class="options" role="status" aria-label="Consultando los planes">
       <div v-for="n in 3" :key="n" class="placeholder"></div>
