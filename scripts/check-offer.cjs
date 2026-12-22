@@ -155,12 +155,31 @@ async function check(browser, base, width, sale) {
     await ctx.close()
   }
 }
+async function checkLegalPages(browser, base) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+  try {
+    await page.route('**/*', route => {
+      const req = route.request()
+      return req.method() === 'GET' && new URL(req.url()).origin === base ? route.continue() : route.abort()
+    })
+    for (const path of ['/terminos', '/politicas-privacidad', '/aviso-legal']) {
+      await page.goto(base + path, { waitUntil: 'domcontentloaded' })
+      await page.locator('#app h1').waitFor({ state: 'visible', timeout: 10000 })
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://scarlettcordova.com' + path)
+    }
+    console.log('Términos, privacidad y aviso legal visibles')
+  } finally {
+    await page.close()
+  }
+}
+
 async function main() {
   let server, browser
   try {
     const base = live ? 'https://scarlettcordova.com' : 'http://127.0.0.1:4279'
     if (!live) server = await (await import('vite')).preview({ preview: { host: '127.0.0.1', port: 4279, strictPort: true } })
     browser = await chromium.launch({ channel: 'chrome', headless: true })
+    await checkLegalPages(browser, base)
     for (const sale of live ? [Date.now() < cutoff] : [true, false]) {
       const results = await Promise.allSettled([360, 390, 1366].map(width => check(browser, base, width, sale)))
       for (const result of results) if (result.status === 'rejected') throw result.reason
