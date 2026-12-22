@@ -1,4 +1,4 @@
-import { offerMeta } from '@/config/offerMeta'
+import { legalMeta, offerMeta } from '@/config/offerMeta'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
 import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from '../meta'
 
@@ -35,11 +35,8 @@ export const publicRoutes: RouteRecordRaw[] = [
     name: 'terms',
     component: () => import('@/views/TermsView.vue'),
     meta: {
-      title: 'Términos y condiciones | Scarlett Córdova',
-      description: 'Términos y condiciones de las asesorías online de Scarlett Córdova.',
+      ...legalMeta['terminos'],
       canonical: `${SITE}/terminos`,
-      ogTitle: 'Términos y condiciones | Scarlett Córdova',
-      ogDescription: 'Términos y condiciones de las asesorías online de Scarlett Córdova.',
       ogUrl: `${SITE}/terminos`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
@@ -49,12 +46,8 @@ export const publicRoutes: RouteRecordRaw[] = [
     name: 'privacy-policy',
     component: () => import('@/views/PrivacyPolicyView.vue'),
     meta: {
-      title: 'Políticas de Privacidad | Scarlett Cordova',
-      description:
-        'Cómo Scarlett Cordova trata los datos personales recogidos en el sitio.',
+      ...legalMeta['politicas-privacidad'],
       canonical: `${SITE}/politicas-privacidad`,
-      ogTitle: 'Políticas de Privacidad | Scarlett Cordova',
-      ogDescription: 'Tratamiento y protección de datos personales en scarlettcordova.com.',
       ogUrl: `${SITE}/politicas-privacidad`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
@@ -64,11 +57,8 @@ export const publicRoutes: RouteRecordRaw[] = [
     name: 'legal-notice',
     component: () => import('@/views/LegalNoticeView.vue'),
     meta: {
-      title: 'Aviso Legal | Scarlett Cordova',
-      description: 'Términos de uso del sitio scarlettcordova.com.',
+      ...legalMeta['aviso-legal'],
       canonical: `${SITE}/aviso-legal`,
-      ogTitle: 'Aviso Legal | Scarlett Cordova',
-      ogDescription: 'Términos de uso del sitio scarlettcordova.com.',
       ogUrl: `${SITE}/aviso-legal`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
