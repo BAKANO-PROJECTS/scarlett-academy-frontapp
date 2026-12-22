@@ -7,6 +7,7 @@ import { usePresale } from '@/composables/usePresale'
 import { COUNTRIES, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
 import { coachingService } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
+import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 
 const { prices, regular, status, reload, available, money, isPresale, deadlineLabel, afterLabel } = usePresale()
@@ -106,6 +107,7 @@ async function pay() {
           </div>
           <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
           <p id="email-info"><strong>El correo con el que pagas será el de tu cuenta.</strong> Te enviaremos el acceso ahí. El cuestionario viene después del pago.</p>
+          <PresaleReminder v-if="plan !== 'monthly' && isPresale(plan)" :plan="plan" :email="email" />
           <div class="pair location">
             <label>País<input id="vip-country" v-model.trim="countryName" required list="countries" autocomplete="country-name" /></label>
             <datalist id="countries"><option v-for="c in COUNTRIES" :key="c.code" :value="c.name" /></datalist>
