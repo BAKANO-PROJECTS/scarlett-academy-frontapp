@@ -1,3 +1,4 @@
+import type { PaidWelcome } from '@/config/coaching'
 import APIBase from './httpBase'
 import type { ApiResponse } from './authService'
 
@@ -33,6 +34,7 @@ export interface PaymentBoxConfig {
 }
 
 export interface ConfirmPaymentResponse {
+  welcome?: PaidWelcome | null
   status: string
   transactionId?: number
   isNewUser?: boolean

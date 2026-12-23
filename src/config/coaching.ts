@@ -179,6 +179,9 @@ export const STEP_INSIGHTS: string[] = [
 ]
 
 export type GuidedPlan = Extract<PlanId, 'semester' | 'annual'>
-export function hasWelcome(plan: PlanId | undefined): plan is GuidedPlan {
-  return plan === 'semester' || plan === 'annual'
+export interface PaidWelcome {
+  plan: GuidedPlan
+  expiresAt: number
+  home: string
+  gym: string
 }

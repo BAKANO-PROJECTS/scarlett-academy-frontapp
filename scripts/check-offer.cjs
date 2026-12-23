@@ -77,27 +77,6 @@ async function check(browser, base, width, sale) {
     assert.equal(new URL(page.url()).searchParams.get('comprar'), 'annual')
     assert.ok((await page.locator('.heading').innerText()).includes('$' + visible.at(-1).price + ' USD'))
     assert.equal(await page.locator('#vip-renew').isChecked(), false)
-    const welcome = page.locator('.welcome')
-    await welcome.getByRole('button', { name: 'En gimnasio', exact: true }).click()
-    assert.match(await welcome.locator('img').getAttribute('src'), /bienvenida\/gym-/)
-    assert.equal(await welcome.locator('video').count(), 0)
-    if (!live) {
-      // Fallo de red simulado. El texto y el formulario siguen disponibles.
-      await welcome.locator('.cover').click()
-      await welcome.locator('[role=alert]').waitFor()
-      await welcome.locator('details p').waitFor()
-    }
-    await welcome.locator('.welcome-top button').click()
-    // Dejar que termine el desplazamiento al formulario antes de volver atrás.
-    await page.waitForFunction(async () => {
-      const field = document.querySelector('#vip-name')
-      const { top, bottom } = field.getBoundingClientRect()
-      if (field !== document.activeElement || top < 0 || bottom > innerHeight) return false
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      return top === field.getBoundingClientRect().top
-    })
-    assert.equal(await page.locator('#vip-renew').isChecked(), false)
-    assert.equal(await page.locator('#vip-terms').isChecked(), false)
     await page.goBack({ waitUntil: 'domcontentloaded' })
     await link('semester').waitFor()
     await settled()
@@ -112,6 +91,7 @@ async function check(browser, base, width, sale) {
       await page.locator('#vip-name').waitFor()
       await settled()
       assert.equal(await page.evaluate(() => scrollY), 0)
+      assert.equal(await page.locator('.welcome, #vip-checkout video').count(), 0)
       const params = new URL(page.url()).searchParams
       assert.equal(params.get('comprar'), id)
       assert.equal(params.get('utm_source'), 'control')
@@ -119,12 +99,6 @@ async function check(browser, base, width, sale) {
       assert.equal(await page.locator('.reminder button').count(), sale ? 1 : 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
-      const guided = id === 'semester' || id === 'annual'
-      assert.equal(await welcome.count(), guided ? 1 : 0)
-      if (guided) {
-        assert.match(await welcome.innerText(), id === 'annual' ? /6 sesiones individuales/ : /reunión grupal al mes/)
-        assert.match(await welcome.locator('img').getAttribute('src'), /bienvenida\/casa-/)
-      }
       await checkWidth()
       await page.goBack({ waitUntil: 'domcontentloaded' })
       await link('semester').waitFor()
@@ -200,47 +174,65 @@ async function checkLegalPages(browser, base) {
   }
 }
 
-async function checkWelcome(browser, base) {
-  const page = await browser.newPage({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' })
+// Solo en local. Todas las confirmaciones son respuestas simuladas.
+async function checkWelcome(browser, base, width) {
+  const page = await browser.newPage({ viewport: { width, height: 800 }, serviceWorkers: 'block' })
+  const welcome = { plan: 'semester', home: '/demo-home.mp4', gym: '/demo-gym.mp4', expiresAt: Date.now() + 600000 }
+  let receipt
   let account
   try {
-    page.setDefaultTimeout(8000)
+    page.setDefaultTimeout(9000)
+    await page.route('**/*', route => {
+      const req = route.request()
+      const url = new URL(req.url())
+      if (url.pathname === '/api/payments/confirm') return route.fulfill({ json: { data: receipt } })
+      if (url.pathname === '/api/coaching/mine') return route.fulfill({ json: { data: account } })
+      if (url.pathname === '/api/training/plan') return route.fulfill({ json: { data: { plan: null } } })
+      if (url.pathname.endsWith('.mp4')) return route.abort()
+      return url.origin === base && req.method() === 'GET' ? route.continue() : route.abort()
+    })
+    const guide = page.locator('.welcome')
+    for (const plan of ['semester', 'annual', 'quarterly', 'trial', 'failed']) {
+      const eligible = ['semester', 'annual'].includes(plan)
+      receipt = {
+        status: plan === 'failed' ? 'failed' : 'approved', trial: plan === 'trial', needsIntake: true,
+        welcome: eligible ? { ...welcome, plan } : null,
+      }
+      await page.goto(base + '/pay-response?id=123&clientTransactionId=demo', { waitUntil: 'domcontentloaded' })
+      await page.locator('.result .card:not(.card--center)').waitFor()
+      assert.equal(await guide.count(), eligible ? 1 : 0)
+      if (!eligible) continue
+      assert.match(await guide.innerText(), plan === 'annual' ? /6 sesiones individuales/ : /reunión grupal al mes/)
+      const cover = guide.locator('.cover')
+      const box = await cover.boundingBox()
+      assert(box.y >= 0 && box.y + box.height <= 800)
+      assert.equal(await guide.locator('video').count(), 0)
+      await guide.getByRole('button', { name: 'En gimnasio', exact: true }).click()
+      assert.match(await cover.innerText(), /1:05/)
+      await cover.click()
+      await guide.locator('[role=alert]').waitFor()
+      await guide.locator('details p').waitFor()
+      await guide.locator('a').click()
+      assert(await page.locator('#acceso').evaluate(el => el === document.activeElement))
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+
     await page.addInitScript(() => {
       localStorage.setItem('access_token', 'test-only')
       localStorage.setItem('user_role', 'user')
     })
-    await page.route('**/*', route => {
-      const req = route.request()
-      const url = new URL(req.url())
-      if (req.method() !== 'GET') return route.abort()
-      if (url.pathname === '/api/coaching/mine') return route.fulfill({ json: { data: account } })
-      if (url.pathname === '/api/training/plan') return route.fulfill({ json: { data: { plan: null } } })
-      if (url.pathname === '/api/coaching/plans') return route.fulfill({ json: { data: offer(true) } })
-      return url.origin === base ? route.continue() : route.abort()
-    })
-    for (const [plan, place, clip, pending] of [
-      ['Semestral', 'home_equipment', 'casa'], ['Anual VIP', 'gym', 'gym'],
-      ['Trimestral', 'gym', null], ['Anual VIP', 'gym', null, true],
-    ]) {
+    for (const state of ['pending', 'gym', 'home_equipment', 'short', 'expired']) {
       account = {
-        name: 'Demo', accessUntil: '2099-01-01', pendingIntake: pending ? {} : null,
-        intake: { plan, status: 'paid', answers: { place, goal: '', days: '4' } },
+        name: 'Demo', accessUntil: state === 'expired' ? '2000-01-01' : '2099-01-01',
+        pendingIntake: state === 'pending' ? {} : null, welcome: state === 'short' ? null : welcome,
+        intake: state === 'pending' ? null : { plan: 'Semestral', status: 'paid', answers: { place: state, goal: '', days: '4' } },
       }
       await page.goto(base + '/app', { waitUntil: 'domcontentloaded' })
       await page.locator('.mine .hello').waitFor()
-      const cover = page.locator('.welcome img')
-      if (clip) assert((await cover.getAttribute('src')).includes('/bienvenida/' + clip + '-'))
-      else assert.equal(await cover.count(), 0)
+      if (state === 'expired' || state === 'short') assert.equal(await guide.count(), 0)
+      else assert.match(await guide.locator('.cover').innerText(), state === 'gym' ? /1:05/ : /0:58/)
     }
-    await page.evaluate(() => {
-      localStorage.setItem('coaching-intake-saved', JSON.stringify({ intakeId: 'demo', suggestedPlan: 'semester', name: 'Demo' }))
-    })
-    await page.goto(base + '/asesorias', { waitUntil: 'domcontentloaded' })
-    await page.locator('label[for=plan-annual]').click()
-    await page.locator('.welcome').waitFor()
-    await page.locator('label[for=plan-quarterly]').click()
-    await page.locator('.welcome').waitFor({ state: 'detached' })
-    console.log('Bienvenida verificada en Mi asesoría y en el formulario guardado')
+    console.log(width, 'Bienvenida privada verificada en la confirmación y Mi asesoría')
   } finally {
     await page.close()
   }
@@ -252,7 +244,7 @@ async function main() {
     const base = live ? 'https://scarlettcordova.com' : 'http://127.0.0.1:4279'
     if (!live) server = await (await import('vite')).preview({ preview: { host: '127.0.0.1', port: 4279, strictPort: true } })
     browser = await chromium.launch({ channel: 'chrome', headless: true })
-    if (!live) await checkWelcome(browser, base)
+    if (!live) await Promise.all([360, 390, 1366].map(width => checkWelcome(browser, base, width)))
     await checkLegalPages(browser, base)
     for (const sale of live ? [Date.now() < cutoff] : [true, false]) {
       const results = await Promise.allSettled([360, 390, 1366].map(width => check(browser, base, width, sale)))

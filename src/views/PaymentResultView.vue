@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { paymentService, type ConfirmPaymentResponse } from '@/services/paymentService'
 import { useCloudinary } from '@/composables/useCloudinary'
+import PlanWelcome from '@/components/coaching/PlanWelcome.vue'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 
 const route = useRoute()
@@ -22,6 +23,7 @@ const sending = ref(false)
 const resendState = ref<'idle' | 'ok' | 'error'>('idle')
 const copied = ref(false)
 
+const welcome = computed(() => result.value?.trial ? null : result.value?.welcome)
 const until = computed(() => result.value?.accessUntil
   ? new Date(result.value.accessUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' })
   : '')
@@ -52,6 +54,13 @@ onMounted(async () => {
     message.value = (err as { message?: string }).message || 'Ocurrió un error al confirmar el pago.'
   }
 })
+
+function showAccess() {
+  document.querySelector<HTMLVideoElement>('.result video')?.pause()
+  const target = document.getElementById('acceso')
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView({ block: 'start' })
+}
 
 async function resend() {
   if (sending.value) return
@@ -87,15 +96,19 @@ async function copyPassword() {
     </section>
 
     <section v-else-if="status === 'success'" class="card" aria-live="polite">
-      <span class="badge" aria-hidden="true">✓</span>
+      <span v-if="!welcome" class="badge" aria-hidden="true">✓</span>
       <h1 v-if="result?.trial" class="title">Tu prueba <span>empezó.</span></h1>
+      <h1 v-else-if="welcome" class="approved">✓ Pago confirmado</h1>
       <h1 v-else class="title">Pago <span>confirmado.</span></h1>
+      <PlanWelcome v-if="welcome" :welcome="welcome" receipt>
+        <a class="pill" href="#acceso" @click.prevent="showAccess">Ver mi acceso ↓</a>
+      </PlanWelcome>
       <p v-if="result?.trial" class="lead">
         Tienes 7 días gratis<template v-if="until">, hasta el <strong>{{ until }}</strong></template>. <template v-if="result.trialReversed">Se anuló la verificación de $1.</template>
         <template v-else>Si el cargo de verificación de $1 sigue pendiente, escríbenos a team@scarlettcordova.com.</template>
         <template v-if="result.renewalActive !== false">Puedes cancelar antes desde tu cuenta para evitar el primer cobro.</template>
       </p>
-      <p class="lead">
+      <p id="acceso" class="lead" tabindex="-1">
         <template v-if="!result?.trial">Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.</template>
         <template v-if="result?.email"> El correo de tu cuenta es <strong>{{ result.email }}</strong>.</template>
         <template v-if="result?.emailSent"> Revisa tu bandeja de entrada.</template>
@@ -172,6 +185,8 @@ $display: 'Montserrat', $font-sans;
   &--center { align-items: center; text-align: center; }
 }
 
+.approved { font: 700 1rem/1.2 $font-sans; color: #215f5c; }
+.card > .welcome { margin-inline: -.7rem; }
 .badge { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: $lime; color: $ink; font-family: $display; font-weight: 900; font-size: 1.6rem;
   &--error { background: $orange; color: $lpb-white; } }
 .title { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1; font-size: clamp(2rem, 9vw, 2.8rem); span { color: $lpb-amber; } }

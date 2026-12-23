@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PlanChoices from './Presale/PlanChoices.vue'
 import type { PlanId } from '@/config/coaching'
-import { COACHING_START, hasWelcome } from '@/config/coaching'
+import { COACHING_START } from '@/config/coaching'
 import { useConversion } from '@/composables/useConversion'
 import { useOffers } from './Presale/useOffers'
 import { useRoute } from 'vue-router'
@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
             </div>
             <p class="included" aria-live="polite"><i class="fa-solid fa-check" aria-hidden="true"></i>{{ benefits[selected.id] }}</p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
-              {{ hasWelcome(selected.id) ? 'Ver guía y comprar' : 'Comprar ahora' }} · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              Comprar ahora · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
             <p class="hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> Pago hoy con PayPhone · <span>Renovación automática cancelable</span></p>
           </template>

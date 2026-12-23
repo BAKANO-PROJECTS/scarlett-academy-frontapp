@@ -4,12 +4,12 @@
  * reales de su formulario. Celular primero.
  */
 import { computed, onMounted, ref } from 'vue'
+import PlanWelcome from '@/components/coaching/PlanWelcome.vue'
 import OpeningNotice from '../CoachingView/OpeningNotice.vue'
 import { RouterLink } from 'vue-router'
 import { coachingService, type MyCoaching } from '@/services/coachingService'
 import { trainingService, dayTitle, type TrainingData } from '@/services/trainingService'
-import PlanWelcome from '@/components/coaching/PlanWelcome.vue'
-import { hasWelcome, optionLabel, PLAN_COPY } from '@/config/coaching'
+import { optionLabel } from '@/config/coaching'
 import { useCloudinary } from '@/composables/useCloudinary'
 
 const { scarlett } = useCloudinary()
@@ -27,8 +27,6 @@ const error = ref('')
 
 const firstName = computed(() => data.value?.name?.split(/\s+/)[0] ?? '')
 const intake = computed(() => data.value?.intake ?? null)
-// /coaching/mine devuelve el nombre del plan contratado, no el identificador.
-const currentPlan = computed(() => PLAN_COPY.find(p => p.name === intake.value?.plan)?.id)
 const paid = computed(() => intake.value?.status === 'paid')
 const date = (v: string | null | undefined) => v
   ? new Date(v).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' })
@@ -70,14 +68,18 @@ onMounted(async () => {
     <p v-else-if="error" class="mine__error" role="alert">{{ error }}</p>
 
     <template v-else-if="data">
+      <PlanWelcome v-if="data.welcome && activeAccess && (data.pendingIntake || !training?.plan)"
+        :welcome="data.welcome" :place="data.pendingIntake ? undefined : intake?.answers.place">
+        <RouterLink v-if="data.pendingIntake" to="/app/cuestionario" class="pill">Empezar mi cuestionario →</RouterLink>
+      </PlanWelcome>
       <section class="hello">
         <p class="kicker">{{ paid ? `Asesoría ${intake?.plan}` : 'Tu cuenta' }}</p>
         <h1>Hola{{ firstName ? `, ${firstName}` : '' }}.</h1>
         <p v-if="activeAccess">Tu acceso está activo hasta el <strong>{{ date(data.accessUntil) }}</strong>.</p>
         <p v-else-if="intake && !paid">Tu formulario está guardado. Elige tu plan para que Scarlett empiece a armarlo.</p>
         <p v-else>Todavía no tienes una asesoría activa.</p>
-        <RouterLink v-if="data.pendingIntake" to="/app/cuestionario" class="pill">Completar mi cuestionario <span aria-hidden="true">→</span></RouterLink>
-        <RouterLink v-else-if="!paid" :to="{ name: 'coaching' }" class="pill">{{ intake ? 'Elegir mi plan' : 'Empezar mi asesoría' }} <span aria-hidden="true">↘</span></RouterLink>
+        <RouterLink v-if="data.pendingIntake && !data.welcome" to="/app/cuestionario" class="pill">Completar mi cuestionario <span aria-hidden="true">→</span></RouterLink>
+        <RouterLink v-else-if="!paid && !data.pendingIntake" :to="{ name: 'coaching' }" class="pill">{{ intake ? 'Elegir mi plan' : 'Empezar mi asesoría' }} <span aria-hidden="true">↘</span></RouterLink>
       </section>
 
       <OpeningNotice v-if="data.pendingIntake || (paid && activeAccess)" />
@@ -101,8 +103,8 @@ onMounted(async () => {
         </template>
       </section>
 
-      <PlanWelcome v-if="intake && !data.pendingIntake && paid && activeAccess && hasWelcome(currentPlan)"
-        :plan="currentPlan" :place="intake.answers.place" stage="member" />
+      <PlanWelcome v-if="data.welcome && activeAccess && training?.plan && !data.pendingIntake"
+        :welcome="data.welcome" :place="intake?.answers.place" />
 
       <section v-if="intake && !data.pendingIntake" class="block" aria-labelledby="etapa">
         <h2 id="etapa">En qué va tu plan</h2>

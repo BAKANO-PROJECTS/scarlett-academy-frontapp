@@ -171,14 +171,3 @@ export const SCARLETT_TRANSFORMATION = {
   beforeSrc: '',
   afterSrc: '',
 } as const
-
-/** Bienvenidas de Scarlett. Solo se pide el MP4 al pulsar reproducir. */
-function welcomeVideo(version: string, file: string, frame: string, duration: string) {
-  const base = 'https://res.cloudinary.com/kyt3rjjz/video/upload'
-  const path = `${version}/scarlett/quema-grasa-construye-musculo/bienvenida/${file}`
-  return { src: `${base}/${path}.mp4`, poster: `${base}/so_${frame},w_960,q_auto/${path}.jpg`, duration }
-}
-export const WELCOME_VIDEOS = {
-  home: welcomeVideo('v1797985419', 'casa-6504642d', '0.7', '0:58'),
-  gym: welcomeVideo('v1797985420', 'gym-1e597511', '0.3', '1:05'),
-}

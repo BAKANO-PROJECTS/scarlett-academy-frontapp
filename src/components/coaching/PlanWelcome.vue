@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
-import { MONTHS, type GuidedPlan } from '@/config/coaching'
-import { WELCOME_VIDEOS } from '@/config/site'
+import { MONTHS, type PaidWelcome } from '@/config/coaching'
+import { useCloudinary } from '@/composables/useCloudinary'
+import { coachingService } from '@/services/coachingService'
 
-const props = defineProps<{ plan: GuidedPlan; place?: string; stage: 'checkout' | 'intake' | 'member' }>()
-const emit = defineEmits<{ skip: [] }>()
+const props = defineProps<{ welcome: PaidWelcome; place?: string; receipt?: boolean }>()
+const { scarlett } = useCloudinary()
+const poster = scarlett('warm', { w: 960, h: 540, crop: 'fill', gravity: 'face' })
+const access = ref(props.welcome)
 const options = [
   { id: 'home', label: 'En casa', icon: 'fa-house' },
   { id: 'gym', label: 'En gimnasio', icon: 'fa-dumbbell' },
 ] as const
 const selected = ref(props.place === 'gym' ? options[1] : options[0])
-const clip = computed(() => WELCOME_VIDEOS[selected.value.id])
+const duration = computed(() => selected.value.id === 'gym' ? '1:05' : '0:58')
+const refreshing = ref(false)
 const player = ref<HTMLVideoElement>()
 const playing = ref(false)
 const failed = ref(false)
@@ -29,6 +33,20 @@ function selectPlace(option: typeof options[number]) {
 }
 
 async function play() {
+  if (refreshing.value) return
+  if (!props.receipt && (failed.value || Date.now() + 70_000 >= access.value.expiresAt)) {
+    refreshing.value = true
+    try {
+      const fresh = (await coachingService.mine()).data.data.welcome
+      if (!fresh) throw new Error()
+      access.value = fresh
+    } catch {
+      failed.value = true
+      return
+    } finally {
+      refreshing.value = false
+    }
+  }
   failed.value = false
   playing.value = true
   await nextTick()
@@ -46,38 +64,36 @@ async function play() {
 
 <template>
   <section class="welcome" aria-labelledby="welcome-title">
-    <div class="welcome-top">
-      <span>{{ MONTHS[plan] }} meses con Scarlett</span>
-      <button v-if="stage === 'checkout'" type="button" @click="player?.pause(); emit('skip')">Ir a mis datos ↓</button>
-    </div>
-    <h2 id="welcome-title">{{ stage === 'member' ? 'Tu primera sesión' : 'Así será tu primer día' }}</h2>
-    <p>{{ stage === 'member' ? 'Repasa los consejos de Scarlett antes de entrenar.' : 'Elige dónde entrenar para ver una muestra de tu bienvenida.' }}</p>
+    <div class="welcome-top">{{ MONTHS[welcome.plan] }} meses con Scarlett</div>
+    <h2 id="welcome-title">¡Bienvenida a tu plan!</h2>
+    <p>Elige dónde vas a entrenar para ver el mensaje de Scarlett.</p>
     <div class="places" role="group" aria-label="Lugar de entrenamiento para el video">
-      <button v-for="option in options" :key="option.id" type="button" :aria-pressed="option.id === selected.id"
+      <button v-for="option in options" :key="option.id" type="button" :disabled="refreshing" :aria-pressed="option.id === selected.id"
         @click="selectPlace(option)">
         <i :class="['fa-solid', option.icon]" aria-hidden="true"></i>{{ option.label }}
       </button>
     </div>
     <div :key="selected.id" class="screen">
-      <video v-if="playing && !failed" ref="player" controls playsinline tabindex="0" :src="clip.src"
-        :poster="clip.poster" :aria-label="'Bienvenida de Scarlett · ' + selected.label" @error="failed = true"></video>
-      <button v-else type="button" class="cover" :aria-label="(failed ? 'Reintentar' : 'Ver bienvenida') + ' · ' + clip.duration + ' · ' + selected.label" @click="play">
-        <img :src="clip.poster" @error="($event.target as HTMLImageElement).hidden = true" width="960" height="540" alt="" />
+      <video v-if="playing && !failed" ref="player" controls playsinline tabindex="0" :src="access[selected.id]"
+        :poster="poster" :aria-label="'Bienvenida de Scarlett · ' + selected.label" @error="failed = true"></video>
+      <button v-else type="button" class="cover" :disabled="refreshing" :aria-label="(failed ? 'Reintentar' : 'Ver bienvenida') + ' · ' + duration + ' · ' + selected.label" @click="play">
+        <img :src="poster" @error="($event.target as HTMLImageElement).hidden = true" width="960" height="540" alt="" />
         <span class="play"><i class="fa-solid fa-play" aria-hidden="true"></i>
-          {{ failed ? 'Reintentar' : 'Ver bienvenida' }} · {{ clip.duration }}
+          {{ failed ? 'Reintentar' : 'Ver bienvenida' }} · {{ duration }}
         </span>
       </button>
     </div>
-    <p v-if="failed" role="alert">No se pudo cargar el video. Puedes leer el resumen y continuar.</p>
+    <p v-if="failed" role="alert">No se pudo cargar el video. Puedes leer el resumen y volver a verlo en Mi asesoría.</p>
     <details :open="failed">
       <summary>Resumen del video · {{ selected.label }}</summary>
       <p v-if="selected.id === 'home'">Reserva una hora fija, prepara tu espacio y empieza con el calentamiento. Sigue los videos, las series y los descansos de tu rutina. Si un ejercicio se vuelve fácil, escríbele a Scarlett por el chat para ajustar la dificultad.</p>
       <p v-else>Revisa los ejercicios antes de ir al gimnasio. Mira la técnica en cada video, sigue las series y los descansos y registra el peso que usaste. Las últimas repeticiones deben costarte sin perder la técnica. Resuelve tus dudas con Scarlett por el chat.</p>
     </details>
+    <slot />
     <ol class="roadmap">
-      <li v-if="stage === 'checkout'"><strong>Responde 7 preguntas</strong>Después del pago recibirás el acceso por correo. En tu cuenta nos contarás tu objetivo, dónde entrenas y cuántos días tienes.</li>
+      <li v-if="!place"><strong>Responde 7 preguntas</strong>Cuéntanos tu objetivo, dónde entrenas y cuántos días tienes. Lo que elijas en el cuestionario será la base de tu rutina.</li>
       <li><strong>Tus primeras 4 semanas</strong>Scarlett usa tus respuestas para preparar tu rutina. Cuando esté lista, la encontrarás en «Mi asesoría».</li>
-      <li v-if="plan === 'annual'"><strong>6 sesiones individuales con Scarlett</strong>Una cada dos meses, además de la reunión grupal mensual. Tienes entrada gratuita a los eventos de Scarlett.</li>
+      <li v-if="welcome.plan === 'annual'"><strong>6 sesiones individuales con Scarlett</strong>Una cada dos meses, además de la reunión grupal mensual. Tienes entrada gratuita a los eventos de Scarlett.</li>
       <li v-else><strong>Una reunión grupal al mes</strong>Entrenas con todo el contenido disponible desde el primer día y tienes un 50 % de descuento en los eventos de Scarlett.</li>
     </ol>
   </section>
@@ -94,18 +110,7 @@ async function play() {
   line-height: 1.46;
   text-align: left;
 }
-.welcome-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  margin-top: -.45rem;
-  gap: 0 .4rem;
-  font-size: .78rem;
-  font-weight: 700;
-  span { color: #215f5c; }
-  button { min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
-}
+.welcome-top { color: #215f5c; font-size: .8rem; font-weight: 700; }
 h2 { font: 600 clamp(1.7rem, 4vw, 2.3rem)/1.09 $font-display; letter-spacing: -.045em; margin: .4rem 0; }
 button, summary { color: inherit; cursor: pointer; font: inherit; }
 .places {
@@ -143,7 +148,7 @@ button, summary { color: inherit; cursor: pointer; font: inherit; }
 }
 summary { padding: .8rem 0; font-weight: 650; font-size: .84rem; }
 details p { margin-bottom: 1rem; }
-.roadmap { list-style: none; padding: 1rem 0 0; border-top: 1px solid $lpb-aqua; display: grid; gap: 1rem; counter-reset: step; }
+.roadmap { list-style: none; padding: 1rem 0 0; margin-top: .75rem; border-top: 1px solid $lpb-aqua; display: grid; gap: 1rem; counter-reset: step; }
 li { position: relative; padding-left: 2.6rem; font-size: .88rem; }
 li::before { counter-increment: step; content: counter(step); position: absolute; inset: 0 auto auto 0; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; background: $lpb-aqua-soft; border-radius: 50%; font-weight: 700; }
 strong { display: block; font-size: .96rem; margin-bottom: .12rem; }

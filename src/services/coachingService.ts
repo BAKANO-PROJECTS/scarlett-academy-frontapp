@@ -1,12 +1,13 @@
 import APIBase from './httpBase'
 import type { ApiResponse } from './authService'
 import type { PaymentBoxConfig } from './paymentService'
-import type { PlanId } from '@/config/coaching'
+import type { PaidWelcome, PlanId } from '@/config/coaching'
 
 export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean; available?: boolean }
 export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>>; onlyPresale?: boolean }
 export type PendingIntake = Pick<IntakeBasics, 'name' | 'email' | 'city' | 'country'>
 export interface MyCoaching {
+  welcome?: PaidWelcome | null
   pendingIntake?: PendingIntake | null
   name: string
   accessUntil: string | null

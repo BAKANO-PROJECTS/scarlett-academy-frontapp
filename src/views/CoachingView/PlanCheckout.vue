@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { EVERY, MONTHS, hasWelcome, PLAN_COPY, type PlanId } from '@/config/coaching'
+import { EVERY, MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
 import { registeredVisit } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 import { COUNTRIES, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
 import { coachingService } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
-import PlanWelcome from '@/components/coaching/PlanWelcome.vue'
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 
@@ -20,13 +19,6 @@ const selection = computed(() => ({
 }))
 const { plan } = defineProps<{ plan: PlanId }>()
 const choice = computed(() => PLAN_COPY.find(p => p.id === plan)!)
-const firstInput = ref<HTMLInputElement>()
-function showDetails() {
-  firstInput.value?.focus({ preventScroll: true })
-  firstInput.value?.scrollIntoView({
-    block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-  })
-}
 const name = ref('')
 const email = ref('')
 const city = ref('')
@@ -88,7 +80,7 @@ async function pay() {
 
 <template>
   <section class="checkout">
-    <div class="inner" :class="{ guided: hasWelcome(plan) && !box }">
+    <div class="inner">
       <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Cambiar de plan</RouterLink>
       <div class="heading">
         <h1>{{ choice.name }}</h1>
@@ -108,11 +100,9 @@ async function pay() {
         <button @click="box = undefined; renew = false">Corregir mis datos</button>
       </div>
       <form v-else id="vip-checkout" @submit.prevent="pay">
-        <PlanWelcome v-if="hasWelcome(plan)" :plan="plan" stage="checkout" @skip="showDetails" />
         <fieldset :disabled="sending">
-          <legend v-if="hasWelcome(plan)">Tus datos de acceso</legend>
           <div class="pair">
-            <label>Nombre y apellido<input id="vip-name" ref="firstInput" v-model.trim="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
+            <label>Nombre y apellido<input id="vip-name" v-model.trim="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
             <label>Correo de tu cuenta<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
@@ -139,13 +129,6 @@ async function pay() {
 .checkout { min-height: 100svh; background: $lpb-crema; color: $lpb-cafe; padding: .5rem 18px 2rem; }
 .deadline { padding: .8rem 1rem; margin-bottom: 1rem; border-left: 4px solid $lpb-aqua; background: white; line-height: 1.45; }
 .inner { max-width: 610px; margin: auto; font-size: .9rem; overflow-wrap: anywhere; }
-.guided form { display: grid; gap: 1.5rem; align-items: start; }
-legend { font: 600 1.6rem/1.1 $font-display; letter-spacing: -.035em; margin-bottom: .85rem; }
-@media(min-width: 960px) {
-  .inner.guided { max-width: 1120px; }
-  .guided form { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 4rem); }
-  .guided fieldset { padding-top: .5rem; }
-}
 .back, .heading, .pair, .check, .submit { display: flex; align-items: center; gap: .7rem; }
 .back { min-height: 44px; font-weight: 650; width: fit-content; font-size: .82rem; }
 .heading { justify-content: space-between; margin: .5rem 0 1.2rem; flex-wrap: wrap; }
@@ -157,7 +140,7 @@ form > fieldset, .payment { display: flex; flex-direction: column; gap: .9rem; }
 label:not(.check) { font-size: .84rem; font-weight: 700; }
 .pair { align-items: stretch; }
 .pair label { flex: 1; min-width: 0; }
-.pair:first-of-type { flex-direction: column; }
+.pair:first-child { flex-direction: column; }
 input { font: inherit; accent-color: $lpb-cafe; }
 input:not([type=checkbox]) { margin-top: .3rem; border: 1px solid $lpb-muted; border-radius: 12px; padding: .65rem .75rem; background: white; min-height: 46px; width: 100%; font-size: 1rem; font-weight: 450; color: $lpb-cafe; }
 input[type=checkbox] { flex: none; width: 19px; height: 19px; }
@@ -182,13 +165,13 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
 @media(max-width: 589px) {
   .heading { margin-block: .25rem .75rem; }
   form > fieldset { gap: .55rem; }
-  .pair:first-of-type { gap: .5rem; }
+  .pair:first-child { gap: .5rem; }
   .check { padding-block: .2rem; }
   #email-info { padding: .625rem; }
 }
 @media(min-width: 590px) {
   .checkout { padding-inline: 2rem; }
-  .pair:first-of-type { flex-direction: row; }
+  .pair:first-child { flex-direction: row; }
   .inner { padding-top: 1rem; }
 }
 </style>

@@ -1,13 +1,12 @@
 <script setup lang="ts">
 /** Paso final: plan recomendado, cupón, las dos casillas de consentimiento y el pago. */
 import { computed, ref } from 'vue'
-import { EVERY, hasWelcome, PLAN_COPY, COACHING_START } from '@/config/coaching'
-import PlanWelcome from '@/components/coaching/PlanWelcome.vue'
+import { EVERY, PLAN_COPY, COACHING_START } from '@/config/coaching'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
 const {
-  basics, answers, suggestedPlan, status, reload, presaleOnly, deadlineLabel, afterLabel, prices, regular, money,
+  basics, suggestedPlan, status, reload, presaleOnly, deadlineLabel, afterLabel, prices, regular, money,
   coupon, couponUntil, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trialAvailable, trial,
   error, resumed, sending, selectedPlanCopy, setHeading, goTo, preparePayment,
 } = useCoachingIntake()
@@ -55,7 +54,6 @@ const trialEnd = computed(() => {
         </div>
       </fieldset>
 
-      <PlanWelcome v-if="!box && available[plan] && hasWelcome(plan)" :plan="plan" :place="answers.place" stage="intake" />
       <fieldset v-if="!box && trialAvailable" class="question trial">
         <legend class="trial__legend">¿Cómo quieres empezar?</legend>
         <div class="options">
