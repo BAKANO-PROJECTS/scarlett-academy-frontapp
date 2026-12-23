@@ -8,7 +8,8 @@ import OpeningNotice from '../CoachingView/OpeningNotice.vue'
 import { RouterLink } from 'vue-router'
 import { coachingService, type MyCoaching } from '@/services/coachingService'
 import { trainingService, dayTitle, type TrainingData } from '@/services/trainingService'
-import { optionLabel } from '@/config/coaching'
+import PlanWelcome from '@/components/coaching/PlanWelcome.vue'
+import { hasWelcome, optionLabel, PLAN_COPY } from '@/config/coaching'
 import { useCloudinary } from '@/composables/useCloudinary'
 
 const { scarlett } = useCloudinary()
@@ -26,6 +27,8 @@ const error = ref('')
 
 const firstName = computed(() => data.value?.name?.split(/\s+/)[0] ?? '')
 const intake = computed(() => data.value?.intake ?? null)
+// /coaching/mine devuelve el nombre del plan contratado, no el identificador.
+const currentPlan = computed(() => PLAN_COPY.find(p => p.name === intake.value?.plan)?.id)
 const paid = computed(() => intake.value?.status === 'paid')
 const date = (v: string | null | undefined) => v
   ? new Date(v).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' })
@@ -97,6 +100,9 @@ onMounted(async () => {
           <p>Scarlett ajusta tu Fase 2 con lo que registraste.</p>
         </template>
       </section>
+
+      <PlanWelcome v-if="intake && !data.pendingIntake && paid && activeAccess && hasWelcome(currentPlan)"
+        :plan="currentPlan" :place="intake.answers.place" stage="member" />
 
       <section v-if="intake && !data.pendingIntake" class="block" aria-labelledby="etapa">
         <h2 id="etapa">En qué va tu plan</h2>

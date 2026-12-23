@@ -177,3 +177,8 @@ export const STEP_INSIGHTS: string[] = [
   'Lo que saca del estancamiento es registrar tus cargas y progresar con un plan, no cambiar de ejercicios cada semana.',
   'Tu plan empieza con la Fase 1: cuatro semanas, de aprender la técnica a la semana más exigente. Después se ajusta con lo que reportes.',
 ]
+
+export type GuidedPlan = Extract<PlanId, 'semester' | 'annual'>
+export function hasWelcome(plan: PlanId | undefined): plan is GuidedPlan {
+  return plan === 'semester' || plan === 'annual'
+}
