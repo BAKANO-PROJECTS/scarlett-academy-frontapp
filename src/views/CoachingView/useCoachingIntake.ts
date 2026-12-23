@@ -1,3 +1,4 @@
+import { openCheckout } from '@/services/academyMeta'
 /**
  * Estado y lógica del formulario de asesorías (/asesorias): datos básicos, preguntas,
  * plan y pago. La vista lo crea con provideCoachingIntake() y los pasos lo leen con
@@ -249,7 +250,7 @@ function createIntake(paidFlow = false) {
       if (!acceptedRecurring.value || chosen !== plan.value || data.data.amount !== Math.round((trial.value ? 1 : acceptedPrice) * 100)) throw new Error('La oferta cambió. Revisa el importe antes de volver a pagar.')
       box.value = data.data
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
-      if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: trial.value ? pricing.finalPrice(plan.value) : data.data.displayAmount, currency: 'USD', content_ids: [chosen], content_name: `Asesoría ${selectedPlanCopy.value.name}` })
+      openCheckout(data.data.metaCheckoutId, chosen, data.data.displayAmount)
     } catch (err: unknown) {
       const e = err as { message?: string; status?: number }
       if (e.status === 409) { try { localStorage.removeItem(SAVED_KEY) } catch { /* ignorar */ } }

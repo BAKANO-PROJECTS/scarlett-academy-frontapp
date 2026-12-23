@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { openCheckout } from '@/services/academyMeta'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { EVERY, MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
@@ -61,10 +62,7 @@ async function pay() {
     await nextTick()
     paymentTitle.value?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: 'instant' })
-    if (typeof fbq !== 'undefined') {
-      if (data.data.isNewUser) fbq('track', 'Lead', { content_name: choice.value.name })
-      fbq('track', 'InitiateCheckout', { value: expectedPrice, currency: 'USD', content_name: 'Asesoría ' + choice.value.name, content_ids: [plan] })
-    }
+    openCheckout(data.data.metaCheckoutId, plan, expectedPrice)
   } catch (err: unknown) {
     const e = err as { message?: string, status?: number }
     error.value = e.message || 'No pudimos iniciar el pago. Intenta de nuevo.'

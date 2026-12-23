@@ -9,6 +9,7 @@ export interface PreparePaymentResponse {
 }
 
 export interface PaymentBoxConfig {
+  metaCheckoutId?: string
   token: string
   storeId: string
   /** Monto total en centavos, tal como lo espera el SDK de Payphone. */

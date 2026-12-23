@@ -26,7 +26,6 @@ const showBar = ref(false)
 let observer: IntersectionObserver | undefined
 
 onMounted(() => {
-  if (typeof fbq !== 'undefined') fbq('track', 'ViewContent', { content_name: 'Scarlett Córdova — Home', content_type: 'product_group' })
   // La barra de compra aparece al dejar atrás el hero y se esconde en el cierre, que ya tiene su botón.
   const heroEl = hero.value?.$el as Element | undefined
   const finalEl = finalCta.value?.$el as Element | undefined

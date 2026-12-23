@@ -1,3 +1,4 @@
+import { selectPlan } from '@/services/academyMeta'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { PlanId } from '@/config/coaching'
@@ -24,8 +25,7 @@ export function useOffers() {
   }
   function track(id: PlanId) {
     void recordSelection(id)
-    if (typeof fbq === 'undefined') return
-    fbq('trackCustom', 'PlanSelected_' + id, { content_ids: [id], value: prices.value[id], currency: 'USD' })
+    selectPlan(id, prices.value[id])
   }
   return { presale, status, reload, prices, regular, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year }
 }

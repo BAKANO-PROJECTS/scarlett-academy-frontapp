@@ -1,3 +1,4 @@
+import { checkoutMeasurement } from './academyMeta'
 import APIBase from './httpBase'
 import type { ApiResponse } from './authService'
 import type { PaymentBoxConfig } from './paymentService'
@@ -73,14 +74,14 @@ class CoachingService extends APIBase {
 
   requestReminders(email: string, plan?: Exclude<PlanId, 'monthly'>) {
     return this.post<ApiResponse<{ accepted: boolean }>>('coaching/reminders', {
-      email, plan, source: plan ? 'checkout' : 'plans', consent: true,
+      email, plan, source: plan ? 'checkout' : 'plans', consent: true, ...checkoutMeasurement(),
     })
   }
 
   buyPlan(payload: PendingIntake & {
     plan: PlanId; expectedPrice: number; visitId?: string; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
   }) {
-    return this.post<ApiResponse<PaymentBoxConfig & { isNewUser: boolean }>>('coaching/checkout', payload)
+    return this.post<ApiResponse<PaymentBoxConfig & { isNewUser: boolean }>>('coaching/checkout', { ...payload, ...checkoutMeasurement() })
   }
 
   finishIntake(payload: { basics: IntakeBasics; answers: IntakeAnswers }) {
@@ -92,7 +93,7 @@ class CoachingService extends APIBase {
   }
 
   checkout(intakeId: string, plan: PlanId, expectedPrice: number, acceptedTerms: boolean, acceptedRecurring: boolean, coupon?: string, trial = false) {
-    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, expectedPrice, acceptedTerms, acceptedRecurring, coupon, trial })
+    return this.post<ApiResponse<PaymentBoxConfig>>(`coaching/intakes/${intakeId}/checkout`, { plan, expectedPrice, acceptedTerms, acceptedRecurring, coupon, trial, ...checkoutMeasurement() })
   }
 
   /** "Mi asesoría" de la clienta con sesión. */

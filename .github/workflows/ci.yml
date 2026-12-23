@@ -33,6 +33,9 @@ jobs:
         run: |
           npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/qa" playwright-core@1.66.0
           NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/check-offer.cjs
+      - name: Verificar el píxel y los identificadores de Meta sin enviar datos
+        if: env.LIVE != 'true'
+        run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/check-meta.cjs
       - name: Verificar el panel con cursos simulados
         if: env.LIVE != 'true'
         run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/check-academy.cjs
