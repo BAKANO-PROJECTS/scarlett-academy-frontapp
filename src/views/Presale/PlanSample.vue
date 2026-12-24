@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import type { getAngle } from './angles'
 
 // Extracto de Fase 1, día A de cuerpo completo (coachingTemplates, mama_sin_tiempo).
 // Mantener el ejemplo público separado de los perfiles internos de administración.
@@ -15,42 +16,75 @@ const examples = [
     ['Jalón al pecho', '3 × 10–12'],
   ] },
 ]
-const props = defineProps<{ example?: string; gym?: boolean }>()
-const selected = ref(examples[props.gym ? 1 : 0]!)
+const glutes = [
+  { ...examples[0]!, rows: [
+    ['Hip thrust con mancuerna', '4 × 10–15'],
+    ['Búlgara con mancuernas', '3 × 8–12 por lado'],
+    ['Peso muerto rumano', '3 × 10–12'],
+  ] },
+  { ...examples[1]!, rows: [
+    ['Hip thrust con barra', '4 × 8–10'],
+    ['Sentadilla búlgara', '3 × 8–10 por lado'],
+    ['Peso muerto rumano', '3 × 8–10'],
+  ] },
+]
+const props = defineProps<{ angle?: ReturnType<typeof getAngle> }>()
+const options = props.angle?.glutes ? glutes : examples
+const selected = ref(options[props.angle?.gym ? 1 : 0]!)
+const gym = computed(() => selected.value.icon === 'dumbbell')
+const intro = computed(() => {
+  if (props.angle?.glutes) return gym.value ? props.angle.example :
+    '¿Tienes mancuernas y un sofá firme? Mira cómo adapto el día de glúteos para entrenar en casa.'
+  if (props.angle && Boolean(props.angle.gym) === gym.value) return props.angle.example
+  return gym.value ? 'Para este día de fuerza usamos la prensa, el banco y la polea del gimnasio.' :
+    'Para esta sesión en casa te muestro tres ejercicios con una silla y una banda.'
+})
 </script>
 
 <template>
   <section id="plan" class="wrap split" aria-labelledby="sample-title">
     <div>
       <p class="eyeline">Tu plan por dentro</p>
-      <h2 id="sample-title">En casa o <em>en el gym.</em></h2>
-      <p>{{ example ?? '¿Qué harías el primer día? Compara dos versiones de una misma sesión de cuerpo completo. Los ejercicios cambian según el equipo que tengas.' }}</p>
-      <p>Durante las primeras cuatro semanas trabajamos la técnica y ajustamos el peso o las repeticiones según tu progreso.</p>
+      <h2 id="sample-title">{{ angle?.glutes ? 'Día de glúteos' : 'Tu rutina' }} <em>{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
+      <p>{{ intro }}</p>
+      <p>Después de pagar, me cuentas dónde entrenas, cuántos días tienes y qué equipo usas. Con tus respuestas preparo tu rutina.</p>
+      <img class="coach" src="/media-kit/scarlett-13.webp" alt="Scarlett Córdova en el gimnasio" loading="lazy" width="1280" height="1920" />
     </div>
     <div class="sample">
       <div class="switch" role="group" aria-label="Comparar rutinas de ejemplo">
-        <button v-for="item in examples" :key="item.place" :aria-pressed="selected.place === item.place" @click="selected = item">
+        <button v-for="item in options" :key="item.place" :aria-pressed="selected.place === item.place" @click="selected = item">
           <i :class="'fa-solid fa-' + item.icon" aria-hidden="true"></i>{{ item.place }}
         </button>
       </div>
       <div aria-live="polite" aria-atomic="true">
         <table>
-          <caption>Fase 1 · Día A · {{ selected.place }}</caption>
+          <caption>{{ angle?.glutes ? 'Día 1 · Glúteos' : 'Día A · Cuerpo completo' }} · {{ selected.place }}</caption>
           <thead><tr><th>Ejercicio</th><th>Series × reps.</th></tr></thead>
           <tbody>
-            <tr v-for="[exercise, sets] in selected.rows" :key="exercise">
-              <td>{{ exercise }}</td><td>{{ sets }}</td>
+            <tr v-for="([exercise, sets], index) in selected.rows" :key="exercise">
+              <td><span class="step" aria-hidden="true">{{ index + 1 }}</span>{{ exercise }}</td><td>{{ sets }}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <small>Ejemplo parcial. Tu rutina se prepara después de la evaluación.</small>
+      <small>Estos son los primeros tres ejercicios de una sesión de ejemplo.</small>
+      <slot />
     </div>
   </section>
 </template>
 
 <style scoped lang="scss">
-.sample { flex: 1; border-radius: 1.6rem; padding: clamp(1rem, 3vw, 2.6rem); background: white; }
+.sample { flex: 1; min-width: 0; border-radius: 1.6rem; padding: clamp(1rem, 3vw, 2.6rem); background: white; }
+.coach { display: none; }
+.sample :deep(.action) { margin-top: 1.2rem; font-size: .92rem; }
+.step {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.8rem; height: 1.8rem; background: $lpb-aqua; border-radius: 50%; margin-right: .55rem;
+  font-weight: 750; font-size: .8rem;
+}
+@media (min-width: 760px) {
+  .coach { display: block; width: 100%; height: 12rem; object-fit: cover; object-position: 50% 22%; border-radius: 1.25rem; margin-top: 1.5rem; }
+}
 .switch { display: flex; background: $lpb-crema; border-radius: 99px; padding: .3rem; }
 button {
   flex: 1; padding: .5rem .25rem; min-height: 46px; border-radius: 99px; font-weight: 700; font-size: clamp(.83rem, 1.3vw, 1rem);
@@ -62,7 +96,7 @@ button {
 table { width: 100%; border-collapse: collapse; font-size: clamp(.85rem, 1.42vw, 1rem); text-align: left; }
 caption { font: 600 1.35rem $font-display; margin: 1.6rem 0 .7rem; text-align: left; }
 td, th { padding: .9rem 0; border-bottom: 1px solid var(--line); }
-td:last-child, th:last-child { text-align: right; white-space: nowrap; padding-left: .65rem; }
+td:last-child, th:last-child { text-align: right; padding-left: .65rem; width: 32%; }
 td:last-child { font-family: $font-mono; font-weight: 600; }
 th { font-size: .8rem; color: var(--accent-deep); }
 small { display: block; margin-top: 1rem; color: $lpb-muted; }
