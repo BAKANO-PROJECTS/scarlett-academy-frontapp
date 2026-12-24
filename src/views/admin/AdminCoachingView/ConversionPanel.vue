@@ -44,6 +44,24 @@ onMounted(refresh)
     <div v-if="loading && !report" class="placeholder" role="status" aria-label="Consultando resultados"></div>
     <template v-if="report">
       <p class="scope">{{ report.offer === 'presale' ? 'Preventa' : 'Precio regular' }} · {{ day(report.decision.since) }} al {{ day(report.today) }} · Ecuador</p>
+      <section v-if="report.links" aria-labelledby="link-results">
+        <h3 id="link-results">Resultados por enlace</h3>
+        <p class="scope">Últimos 30 días de la oferta actual. Se cuenta una visita por sesión y período. La compra se asigna al primer enlace registrado.</p>
+        <p v-if="!report.links.length">Aún no hay visitas medidas en las páginas de campaña.</p>
+        <div v-for="link in report.links" :key="link.focus + link.channel + link.creative" class="row">
+          <h3>{{ link.focus === 'gluteos' ? 'Glúteos' : link.focus }} · {{ link.creative }}
+            <small>{{ link.channel }}</small>
+          </h3>
+          <dl>
+            <div><dt>Visitas</dt><dd>{{ link.views }}</dd></div>
+            <div><dt>Selecciones</dt><dd>{{ link.selections }}</dd></div>
+            <div><dt>Inicios de pago</dt><dd>{{ link.checkouts }}</dd></div>
+            <div><dt>Compras</dt><dd>{{ link.purchases }}</dd></div>
+            <div><dt>Compra por visita</dt><dd>{{ percentage.format(link.purchases / link.views) }}</dd></div>
+          </dl>
+        </div>
+      </section>
+      <h3>Prueba de texto del botón</h3>
       <p class="stage"><strong>{{ stages[report.decision.stage] }}</strong> {{ report.decision.reason }}</p>
       <div v-for="id in variants" :key="id" class="row">
         <h3>{{ LABELS[id] }}

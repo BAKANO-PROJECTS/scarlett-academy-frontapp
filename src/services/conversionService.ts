@@ -20,6 +20,7 @@ export type ConversionReport = {
   today: string
   decision: Decision
   stats: Record<Variant, Counts>
+  links?: (Counts & { focus: string; channel: string; creative: string })[]
   reminders?: {
     requested: number
     sent: number

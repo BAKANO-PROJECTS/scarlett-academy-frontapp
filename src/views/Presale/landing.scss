@@ -47,6 +47,7 @@ html:has(.vip) {
   }
   .intro { width: min(56%, 40ch); font-size: clamp(.89rem, 1.3vw, 1.09rem); line-height: 1.52; text-wrap: pretty; }
   .purchase { margin-top: 1.4rem; }
+  .purchase .textlink { display: block; width: fit-content; margin: .3rem auto 0; font-size: .88rem; color: $aqua; }
   .picker-heading { justify-content: space-between; gap: .4rem; font-weight: 700; font-size: .87rem; }
   .compare {
     display: flex; align-items: center; min-height: 44px; gap: .5rem; font-size: .79rem; font-weight: 550; color: $aqua;
