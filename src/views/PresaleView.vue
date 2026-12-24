@@ -8,12 +8,17 @@ import { useOffers } from './Presale/useOffers'
 import { useRoute } from 'vue-router'
 import PlanSample from './Presale/PlanSample.vue'
 import CoachPortrait from './Presale/CoachPortrait.vue'
+import { getAngle } from './Presale/angles'
 import './Presale/landing.scss'
 
 const { presale, status, reload, plans, checkout, track, prices, regular, sale: live, isPresale, deadlineLabel, afterLabel, money } = useOffers()
 const route = useRoute()
 const selection = ref<PlanId>()
-const selected = computed(() => plans.value.find(p => p.id === (selection.value ?? route.query.plan)) ?? plans.value[0])
+const angle = computed(() => getAngle(route.query.enfoque))
+const selected = computed(() => {
+  const preferred = selection.value ?? route.query.plan ?? angle.value?.plan
+  return plans.value.find(p => p.id === preferred) ?? plans.value[0]
+})
 const benefits: Record<PlanId, string> = {
   monthly: 'Rutina personalizada y acceso progresivo a la academia.',
   quarterly: 'Rutina personalizada, ajustes mensuales y comunidad.',
@@ -58,8 +63,9 @@ onBeforeUnmount(() => {
       <section id="oferta" class="hero wrap" aria-labelledby="vip-title">
         <div class="pitch">
           <p class="eyeline"><span v-if="live && status === 'ready'">Preventa abierta</span><template v-else>Asesoría online</template></p>
-          <h1 id="vip-title">Entrena con<br /><em>Scarlett.</em></h1>
-          <p class="intro">Tu rutina de fuerza online, adaptada a tu nivel y tus horarios. Entrena en casa o en el gym.</p>
+          <h1 id="vip-title">{{ angle?.headline ?? 'Entrena con' }}<br /><em>{{ angle?.emphasis ?? 'Scarlett.' }}</em></h1>
+          <p class="intro">{{ angle?.intro ?? 'Tu rutina de fuerza online, adaptada a tu nivel y tus horarios. Entrena en casa o en el gym.' }}</p>
+          <a v-if="angle" class="textlink" href="#plan">Ver una rutina de ejemplo</a>
         </div>
         <div class="purchase">
           <template v-if="status === 'ready' && selected">
@@ -100,8 +106,9 @@ onBeforeUnmount(() => {
       <li><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Comunidad de alumnas<small>Entrenamos juntas</small></span></li>
     </ul>
 
+    <PlanSample v-if="angle" :key="route.fullPath" :example="angle.example" :gym="angle.gym" />
     <div ref="offers"><PlanChoices /></div>
-    <PlanSample />
+    <PlanSample v-if="!angle" />
     <section id="scarlett" class="proof" aria-labelledby="coach">
       <div class="wrap split">
         <div>

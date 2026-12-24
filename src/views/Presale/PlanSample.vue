@@ -15,7 +15,8 @@ const examples = [
     ['Jalón al pecho', '3 × 10–12'],
   ] },
 ]
-const selected = ref(examples[0]!)
+const props = defineProps<{ example?: string; gym?: boolean }>()
+const selected = ref(examples[props.gym ? 1 : 0]!)
 </script>
 
 <template>
@@ -23,7 +24,7 @@ const selected = ref(examples[0]!)
     <div>
       <p class="eyeline">Tu plan por dentro</p>
       <h2 id="sample-title">En casa o <em>en el gym.</em></h2>
-      <p>¿Qué harías el primer día? Compara dos versiones de una misma sesión de cuerpo completo. Los ejercicios cambian según el equipo que tengas.</p>
+      <p>{{ example ?? '¿Qué harías el primer día? Compara dos versiones de una misma sesión de cuerpo completo. Los ejercicios cambian según el equipo que tengas.' }}</p>
       <p>Durante las primeras cuatro semanas trabajamos la técnica y ajustamos el peso o las repeticiones según tu progreso.</p>
     </div>
     <div class="sample">
