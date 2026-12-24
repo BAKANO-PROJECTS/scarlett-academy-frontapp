@@ -84,9 +84,9 @@ async function pay() {
         <h1>{{ choice.name }}</h1>
         <strong v-if="status === 'ready' && available[plan]"><small v-if="isPresale(plan)">Preventa</small>{{ price }} USD {{ choice.period }}</strong>
       </div>
-      <p v-if="status === 'ready' && available[plan] && isPresale(plan)" class="deadline">
-        <strong>Preventa hasta el {{ deadlineLabel }} a las 23:59</strong> (Ecuador continental).
-        Desde el {{ afterLabel }}, las nuevas compras cuestan {{ money(regular[plan]) }}.
+      <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">
+        <strong>Preventa hasta el {{ deadlineLabel }} · 23:59 en Ecuador</strong>
+        <span>Precio normal desde el {{ afterLabel }} · {{ money(regular[plan]) }}</span>
       </p>
       <div v-if="status === 'loading'" role="status" aria-label="Verificando precio" class="placeholder"></div>
       <p v-else-if="status === 'error'" role="alert">No se pudo verificar el precio. <button @click="reload">Volver a intentar</button></p>
@@ -104,8 +104,7 @@ async function pay() {
             <label>Correo de tu cuenta<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
-          <p id="email-info"><strong>El correo con el que pagas será el de tu cuenta.</strong> Te enviaremos el acceso ahí. El cuestionario viene después del pago.</p>
-          <PresaleReminder v-if="plan !== 'monthly' && isPresale(plan)" :plan="plan" :email="email" />
+          <p id="email-info">Recibirás el acceso y el cuestionario en este correo después de pagar.</p>
           <div class="pair location">
             <label>País<input id="vip-country" v-model.trim="countryName" required list="countries" autocomplete="country-name" /></label>
             <datalist id="countries"><option v-for="c in COUNTRIES" :key="c.code" :value="c.name" /></datalist>
@@ -115,7 +114,8 @@ async function pay() {
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
           <label class="check"><input id="vip-renew" v-model="renew" type="checkbox" required /><span>Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar el plan por <strong>{{ price }} USD {{ EVERY[plan] }}</strong> al terminar cada periodo.<template v-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template> Puedo cancelar la renovación en Mi cuenta → Pagos.</span></label>
           <p v-if="error" role="alert">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
-          <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Continuar al pago de ' + price }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Pagar ' + price + ' con PayPhone' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <PresaleReminder v-if="plan !== 'monthly' && isPresale(plan)" :plan="plan" :email="email" />
         </fieldset>
       </form>
       <p class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
@@ -125,7 +125,7 @@ async function pay() {
 
 <style scoped lang="scss">
 .checkout { min-height: 100svh; background: $lpb-crema; color: $lpb-cafe; padding: .5rem 18px 2rem; }
-.deadline { padding: .8rem 1rem; margin-bottom: 1rem; border-left: 4px solid $lpb-aqua; background: white; line-height: 1.45; }
+.deadline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; font-size: .81rem; margin-bottom: 1rem; line-height: 1.45; }
 .inner { max-width: 610px; margin: auto; font-size: .9rem; overflow-wrap: anywhere; }
 .back, .heading, .pair, .check, .submit { display: flex; align-items: center; gap: .7rem; }
 .back { min-height: 44px; font-weight: 650; width: fit-content; font-size: .82rem; }
@@ -143,8 +143,9 @@ input { font: inherit; accent-color: $lpb-cafe; }
 input:not([type=checkbox]) { margin-top: .3rem; border: 1px solid $lpb-muted; border-radius: 12px; padding: .65rem .75rem; background: white; min-height: 46px; width: 100%; font-size: 1rem; font-weight: 450; color: $lpb-cafe; }
 input[type=checkbox] { flex: none; width: 19px; height: 19px; }
 .check { min-height: 44px; font-size: .86rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
+.check input { margin: .1rem 0 0; }
 .login { text-align: center; margin-top: 1rem; }
-#email-info { background: $lpb-aqua-soft; padding: .75rem; border-radius: 12px; font-size: .85rem; }
+#email-info { font-size: .82rem; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }
@@ -165,7 +166,6 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
   form > fieldset { gap: .55rem; }
   .pair:first-child { gap: .5rem; }
   .check { padding-block: .2rem; }
-  #email-info { padding: .625rem; }
 }
 @media(min-width: 590px) {
   .checkout { padding-inline: 2rem; }
