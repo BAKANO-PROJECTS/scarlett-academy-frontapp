@@ -2,6 +2,8 @@ import { onMounted, ref, watch, type Ref } from 'vue'
 import { API_BASE_URL } from '@/config/api'
 import type { PlanId } from '@/config/coaching'
 import { LABELS, type Variant } from '@/services/conversionService'
+import { useRoute } from 'vue-router'
+import { getAngle } from '@/views/Presale/angles'
 
 const key = 'sk-conversion-visit'
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -25,7 +27,9 @@ export function registeredVisit(): string | undefined {
   } catch { /* almacenamiento deshabilitado */ }
 }
 
-function send(body: { visitId: string; event: 'view' | 'select'; plan?: PlanId }, signal?: AbortSignal) {
+type Attribution = { focus: string; channel: string; creative: string }
+
+function send(body: { visitId: string; event: 'view' | 'select'; plan?: PlanId } & Partial<Attribution>, signal?: AbortSignal) {
   return fetch(endpoint, {
     method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -33,7 +37,7 @@ function send(body: { visitId: string; event: 'view' | 'select'; plan?: PlanId }
   })
 }
 
-async function assign(): Promise<Variant> {
+async function assign(attribution?: Attribution): Promise<Variant> {
   try {
     if (!eligible()) return 'control'
     const visitId = registeredVisit() ?? crypto.randomUUID()
@@ -41,7 +45,7 @@ async function assign(): Promise<Variant> {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 1200)
     try {
-      const response = await send({ visitId, event: 'view' }, controller.signal)
+      const response = await send({ visitId, event: 'view', ...attribution }, controller.signal)
       if (!response.ok) return 'control'
       const variant = (await response.json())?.data?.variant
       if (!eligible() || typeof variant !== 'string' || !Object.hasOwn(LABELS, variant)) return 'control'
@@ -63,11 +67,20 @@ export async function recordSelection(plan: PlanId) {
 }
 
 export function useConversion(presale: Ref<{ active: boolean }>, status: Ref<string>) {
+  const route = useRoute()
   const label = ref<string>(LABELS.control)
   let locked = false
   function lockLabel() { locked = true }
   function register() {
-    const request = pending ??= assign()
+    const { enfoque, utm_source, utm_content } = route.query
+    const source = typeof utm_source === 'string' ? utm_source.toLowerCase() : ''
+    const code = typeof utm_content === 'string' ? utm_content.toUpperCase() : ''
+    const attribution = typeof enfoque === 'string' && getAngle(enfoque) ? {
+      focus: enfoque,
+      channel: ['meta', 'instagram', 'tiktok', 'sk', 'whatsapp'].includes(source) ? source : 'directo',
+      creative: /^[A-Z]{1,2}[1-9]$/.test(code) ? code : 'general',
+    } : undefined
+    const request = pending ??= assign(attribution)
     void request.then(variant => {
       if (pending === request) pending = undefined
       if (!locked) label.value = LABELS[variant]
