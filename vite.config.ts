@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { legalMeta, offerMeta } from './src/config/offerMeta'
+import { scripts } from './src/config/scripts'
 
 export default defineConfig({
   plugins: [vue({
@@ -30,7 +31,16 @@ export default defineConfig({
           .replace('</head>', route === 'preventa'
             ? '<link rel="preload" as="image" href="/media-kit/scarlett-15.webp" fetchpriority="high"></head>'
             : '</head>')
-        if (route === 'preventa') index.source = html
+        if (route === 'guiones') {
+          const content = scripts.map(({ title, text }) => `<h2>${title}</h2><p>${text}</p>`).join('')
+          this.emitFile({ type: 'asset', fileName: 'guiones.html', source: html
+            .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
+            .replace(/^[ \t]*<noscript>[\s\S]*?<\/noscript>/m, `<noscript><main><h1>${title}</h1>${content}</main></noscript>`)
+            .replace(/(<meta name="robots" content=")[^"]*/g, '$1noindex, nofollow')
+            .replace(/<meta property="og:image:(?:width|height|type)"[^>]*>/g, '')
+            .replace(/https:\/\/res\.cloudinary\.com\/kyt3rjjz\/image\/upload\/[^"]+\/metodosk\/sk-14/g, 'https://scarlettcordova.com/media-kit/scarlett-15.webp'),
+          })
+        } else if (route === 'preventa') index.source = html
         else this.emitFile({ type: 'asset', fileName: route + '.html', source: html })
       }
     },
