@@ -8,7 +8,8 @@ const photos = [
   { src: '/media-kit/scarlett-13.webp', alt: 'Scarlett sentada en un banco de entrenamiento' },
   { src: '/media-kit/scarlett-16.webp', alt: 'Retrato de perfil de Scarlett Córdova' },
 ]
-const index = ref(0)
+const props = defineProps<{ photo?: number }>()
+const index = ref(props.photo ?? 0)
 function move(delta: number) {
   index.value = (index.value + delta + photos.length) % photos.length
 }
