@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
   <div class="vip">
     <a class="skip" href="#oferta">Saltar a la oferta</a>
     <div class="cover">
-      <CoachPortrait />
+      <CoachPortrait :key="angle?.photo" :photo="angle?.photo" />
       <header class="mast wrap">
         <RouterLink class="brand" to="/">Scarlett <em>Academy</em></RouterLink>
         <nav aria-label="Asesorías online">
@@ -65,7 +65,6 @@ onBeforeUnmount(() => {
           <p class="eyeline"><span v-if="live && status === 'ready'">Preventa abierta</span><template v-else>Asesoría online</template></p>
           <h1 id="vip-title">{{ angle?.headline ?? 'Entrena con' }}<br /><em>{{ angle?.emphasis ?? 'Scarlett.' }}</em></h1>
           <p class="intro">{{ angle?.intro ?? 'Tu rutina de fuerza online, adaptada a tu nivel y tus horarios. Entrena en casa o en el gym.' }}</p>
-          <a v-if="angle" class="textlink" href="#plan">Ver una rutina de ejemplo</a>
         </div>
         <div class="purchase">
           <template v-if="status === 'ready' && selected">
@@ -87,6 +86,7 @@ onBeforeUnmount(() => {
               Comprar ahora · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
             <p class="hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> Pago hoy con PayPhone · <span>Renovación automática cancelable</span></p>
+            <a v-if="angle" class="textlink" href="#plan">Ver mi ejemplo de rutina <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
           </template>
           <div v-else-if="status === 'loading'" class="skeleton" role="status" aria-label="Consultando precios de los planes"></div>
           <div v-else class="retry" role="alert">
@@ -106,7 +106,11 @@ onBeforeUnmount(() => {
       <li><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Comunidad de alumnas<small>Entrenamos juntas</small></span></li>
     </ul>
 
-    <PlanSample v-if="angle" :key="route.fullPath" :example="angle.example" :gym="angle.gym" />
+    <PlanSample v-if="angle" :key="route.fullPath" :angle="angle">
+      <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
+        Comprar {{ selected.duration }} · {{ money(prices[selected.id]) }} USD
+      </RouterLink>
+    </PlanSample>
     <div ref="offers"><PlanChoices /></div>
     <PlanSample v-if="!angle" />
     <section id="scarlett" class="proof" aria-labelledby="coach">
