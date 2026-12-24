@@ -1,5 +1,9 @@
 // Compartido entre Vue Router y el HTML que leen WhatsApp y los buscadores sin JS.
 export const offerMeta = {
+  guiones: {
+    title: 'Guiones de Scarlett Córdova | Scarlett Academy',
+    description: 'Diez guiones para grabar con Scarlett Córdova sobre entrenamiento de fuerza en casa y en el gimnasio.',
+  },
   inicio: {
     title: 'Scarlett Córdova | Asesorías online personalizadas',
     description: 'Entrena con Scarlett Córdova en casa o en el gimnasio. Compara planes de 3, 6 y 12 meses y personaliza tu rutina según tu nivel y tus objetivos.',
