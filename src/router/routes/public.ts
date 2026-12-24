@@ -5,6 +5,17 @@ import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from '../meta'
 // Páginas públicas: landing, legales, autenticación y pagos.
 export const publicRoutes: RouteRecordRaw[] = [
   {
+    path: '/guiones',
+    name: 'scripts',
+    component: () => import('@/views/ScriptsView.vue'),
+    meta: {
+      ...offerMeta.guiones,
+      canonical: `${SITE}/guiones`,
+      ogUrl: `${SITE}/guiones`,
+      ogImage: `${SITE}/media-kit/scarlett-15.webp`,
+    },
+  },
+  {
     path: '/inicio',
     name: 'home',
     component: () => import('@/views/HomeView/index.vue'),
