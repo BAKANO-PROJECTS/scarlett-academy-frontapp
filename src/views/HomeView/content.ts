@@ -10,7 +10,7 @@ export const PILLARS = [
 export const STEPS = [
   { title: 'Eliges tu plan', text: 'Pagas con tarjeta en PayPhone. El correo de tu compra será el de tu cuenta.' },
   { title: 'Respondes 7 preguntas', text: 'Entra en Mi asesoría y cuéntame tu objetivo, tu experiencia y dónde entrenas.' },
-  { title: 'Scarlett arma tu Fase 1', text: 'Revisa tu formulario y recibes tus primeras 4 semanas, en casa o en el gimnasio.' },
+  { title: 'Entrena paso a paso', text: 'Recibe tu plan de 4 semanas. Sigue los ejercicios y descansos, registra el peso y consulta la carga sugerida para tu próxima sesión.' },
 ]
 
 /** Certificaciones de Scarlett, tal como figuran en los originales (fotos en public/certificaciones, revisadas el 06/12/2026). */

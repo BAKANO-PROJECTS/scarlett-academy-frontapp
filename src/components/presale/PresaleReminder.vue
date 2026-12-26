@@ -9,8 +9,13 @@ const accepted = reactive(new Set<string>())
 import { computed, ref, watch } from 'vue'
 import type { PlanId } from '@/config/coaching'
 import { coachingService } from '@/services/coachingService'
+import { useRoute } from 'vue-router'
+import { getAngle } from '@/views/Presale/angles'
+import { usePresale } from '@/composables/usePresale'
 
 const props = defineProps<{ plan?: PlanId; email?: string }>()
+const route = useRoute()
+const { presale } = usePresale()
 const address = ref('')
 const email = computed(() => (props.email ?? address.value).trim().toLowerCase())
 const sending = computed(() => pending.has(email.value))
@@ -29,7 +34,9 @@ async function request() {
   error.value = ''
   pending.add(submitted)
   try {
-    const { data } = await coachingService.requestReminders(submitted, props.plan)
+    const focus = route.query.enfoque
+    const { data } = await coachingService.requestReminders(submitted, props.plan,
+      typeof focus === 'string' && getAngle(focus) ? focus : undefined)
     if (!data.data.accepted) throw new Error()
     accepted.add(submitted)
   } catch {
@@ -41,28 +48,29 @@ async function request() {
 </script>
 
 <template>
-  <div class="reminder" :class="{ compact: plan }">
-    <h3 v-if="!plan">¿Prefieres decidir después?</h3>
+  <div id="guia" class="reminder" :class="{ compact: plan }">
+    <h3 v-if="!plan">¿Quieres ver cómo entrenar?</h3>
     <p id="reminder-info">
-      Al pedir avisos aceptas hasta 5 correos de Scarlett Academy sobre {{ plan ? 'este plan' : 'los planes' }}
-      antes del cierre de la preventa. Sin obligación de compra. Puedes darte de baja cuando quieras.
+      Recibe la guía de pesas y los precios de Scarlett Academy. Confirma tu correo para recibir 3 mensajes la primera semana,
+      <template v-if="presale.active">un aviso de cierre de preventa </template>y luego un correo cada dos semanas. Puedes cancelar al responder o desde el enlace de baja.
       <RouterLink to="/politicas-privacidad" target="_blank">Privacidad</RouterLink>
     </p>
     <div class="controls">
       <input v-if="!plan" id="presale-email" v-model.trim="address" @keydown.enter.prevent="request" type="email" autocomplete="email"
-        aria-label="Correo para avisos de preventa" aria-describedby="reminder-info" placeholder="Tu correo electrónico" maxlength="150" />
+        aria-label="Correo para la guía de pesas" aria-describedby="reminder-info" placeholder="Tu correo electrónico" maxlength="150" />
       <button type="button" aria-describedby="reminder-info" :disabled="sending || saved" @click="request">
         <i :class="saved ? 'fa-solid fa-check' : 'fa-regular fa-envelope'" aria-hidden="true"></i>
-        {{ saved ? 'Solicitud recibida' : sending ? 'Guardando…' : 'Quiero avisos por correo' }}
+        {{ saved ? 'Solicitud recibida' : sending ? 'Guardando…' : 'Quiero la guía por correo' }}
       </button>
     </div>
-    <p role="status"><template v-if="saved">Gracias. Puedes cerrar esta página o continuar con tu compra.</template></p>
+    <p role="status"><template v-if="saved">Revisa tu bandeja de entrada y confirma la solicitud para recibir la guía.</template></p>
     <p v-if="error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <style scoped lang="scss">
 .reminder {
+  scroll-margin-top: 1.5rem;
   max-width: 38rem;
   margin: 1.5rem auto 0;
   padding-top: 1.5rem;

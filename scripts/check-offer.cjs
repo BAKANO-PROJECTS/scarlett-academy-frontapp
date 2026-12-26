@@ -56,7 +56,7 @@ async function check(browser, base, width, sale) {
       assert.match(text, /11 de enero de 2027 a las 23:59/)
       assert.match(text, /12 de enero/)
     } else assert.doesNotMatch(text, /preventa/i)
-    assert.equal(await page.locator('#presale-email').count(), sale ? 1 : 0)
+    assert.equal(await page.locator('#presale-email').count(), 1)
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
@@ -104,7 +104,7 @@ async function check(browser, base, width, sale) {
         assert.match(await page.locator('.deadline').innerText(), /7 días de regalo.*11 de enero/)
         assert.match(await page.locator('label:has(#vip-renew)').innerText(), /18 de febrero/)
       }
-      assert.equal(await page.locator('.reminder button').count(), sale ? 1 : 0)
+      assert.equal(await page.locator('.reminder button').count(), 1)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.match(await page.locator('.card-note').innerText(), /Visa o Mastercard/)
@@ -138,7 +138,7 @@ async function check(browser, base, width, sale) {
       await page.locator('.reminder [role=alert]').filter({ hasText: 'Inténtalo' }).waitFor()
       await button.evaluate(btn => { btn.click(); btn.click() })
       await ready()
-      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true }
+      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true, consentVersion: 'guia-pesas-v2' }
       assert.deepEqual(reminders, [expected, expected])
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
@@ -154,7 +154,7 @@ async function check(browser, base, width, sale) {
       assert.equal(reminders.length, 2)
       await button.click()
       await ready()
-      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true })
+      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true, consentVersion: 'guia-pesas-v2' })
       assert.equal(reminders.length, 3)
       await checkWidth()
     }

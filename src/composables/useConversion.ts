@@ -77,7 +77,7 @@ export function useConversion(presale: Ref<{ active: boolean }>, status: Ref<str
     const code = typeof utm_content === 'string' ? utm_content.toUpperCase() : ''
     const attribution = typeof enfoque === 'string' && getAngle(enfoque) ? {
       focus: enfoque,
-      channel: ['meta', 'instagram', 'tiktok', 'sk', 'whatsapp'].includes(source) ? source : 'directo',
+      channel: ['meta', 'instagram', 'tiktok', 'sk', 'whatsapp', 'email'].includes(source) ? source : 'directo',
       creative: /^[A-Z]{1,2}[1-9][0-9]?$/.test(code) ? code : 'general',
     } : undefined
     const request = pending ??= assign(attribution)

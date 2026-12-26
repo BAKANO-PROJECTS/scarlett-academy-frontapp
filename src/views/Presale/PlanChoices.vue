@@ -32,7 +32,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
         </article>
       </div>
       <p class="fine">Pagas el período completo hoy con PayPhone. La renovación automática mantiene el importe que aceptas al pagar. Puedes cancelarla en Mi cuenta → Pagos.</p>
-      <PresaleReminder v-if="sale" />
+      <PresaleReminder />
     </template>
     <div v-else-if="status === 'loading'" class="options" role="status" aria-label="Consultando los planes">
       <div v-for="n in 3" :key="n" class="placeholder"></div>

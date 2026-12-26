@@ -25,12 +25,7 @@ const selected = computed(() => {
   const preferred = selection.value ?? route.query.plan ?? angle.value?.plan
   return plans.value.find(p => p.id === preferred) ?? plans.value[0]
 })
-const benefits: Record<PlanId, string> = {
-  monthly: 'Rutina personalizada y acceso progresivo a la academia.',
-  quarterly: 'Rutina personalizada, ajustes mensuales y comunidad.',
-  semester: 'Todo el contenido y una reunión grupal cada mes.',
-  annual: 'Todo lo del semestral y una sesión individual cada dos meses.',
-}
+const offerLine = '1 mes + 1 semana de regalo'
 const { label, lockLabel } = useConversion(presale, status)
 const closing = ref<HTMLElement>()
 const showBar = ref(false)
@@ -70,7 +65,7 @@ onBeforeUnmount(() => {
         <div class="pitch">
           <p class="eyeline"><span v-if="live && status === 'ready'">Preventa abierta</span><template v-else>Asesoría online</template></p>
           <h1 id="vip-title">{{ pitch?.headline ?? 'Entrena con' }}<br /><em>{{ pitch?.emphasis ?? 'Scarlett.' }}</em></h1>
-          <p class="intro">{{ pitch?.intro ?? 'Te preparo una rutina con pesas para ganar masa muscular. Entrena en casa con mancuernas o en el gimnasio.' }}</p>
+          <p class="intro">{{ pitch?.intro ?? 'Entrena para ganar masa muscular con una rutina guiada. Usa mancuernas en casa o pesas y máquinas en el gimnasio.' }}</p>
         </div>
         <div class="purchase">
           <template v-if="status === 'ready' && selected">
@@ -89,15 +84,16 @@ onBeforeUnmount(() => {
             </div>
             <p class="included" aria-live="polite">
               <i class="fa-solid fa-check" aria-hidden="true"></i>
-              <span v-if="bonusDays[selected.id]"><strong>1 mes + 1 semana de regalo.</strong> Pagas hoy y tu tiempo cuenta desde el 11 de enero.</span>
-              <span v-else>{{ benefits[selected.id] }}</span>
+              <span v-if="bonusDays[selected.id]"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas el {{ COACHING_START }}.</span>
+              <span v-else>{{ selected.detail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
               {{ campaign ? 'Reservar mi mes' : 'Comprar ahora' }} · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
-            <p class="hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> Pago hoy con PayPhone · <span>Renovación automática cancelable</span></p>
-            <div :class="{ 'campaign-links': campaign }">
-              <a v-if="angle" class="textlink" href="#plan">Ver mi ejemplo de rutina <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+            <p class="hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> PayPhone · <span>Renovación automática cancelable</span></p>
+            <div class="campaign-links">
+              <a class="textlink" href="#plan">Ver cómo entrenas <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+              <a class="guide-link" href="#guia">Recibir la guía por correo</a>
               <a v-if="campaign" class="compare" href="#precios" @pointerenter="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }}</a>
             </div>
           </template>
@@ -113,20 +109,21 @@ onBeforeUnmount(() => {
         <span>Tu plan empieza el <strong>{{ COACHING_START }} de 2027</strong><template v-if="bonusDays.monthly"> · El mensual incluye 7 días extra</template></span>
       </p>
     </div>
-    <ul class="perks" aria-label="Cómo funciona la asesoría">
-      <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Tu rutina con pesas<small>Mancuernas en casa o gimnasio</small></span></li>
-      <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Ajustes mensuales<small>Según tu progreso</small></span></li>
-      <li><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Comunidad de alumnas<small>Entrenamos juntas</small></span></li>
-    </ul>
+    <ol class="perks" aria-label="Cómo funciona la asesoría">
+      <li><i class="fa-regular fa-clipboard" aria-hidden="true"></i><span>Responde 7 preguntas<small>Tu objetivo, experiencia y equipo</small></span></li>
+      <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Entrena paso a paso<small>Ejercicios, series y descansos</small></span></li>
+      <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Registra tu progreso<small>La academia te sugiere la próxima carga</small></span></li>
+    </ol>
 
-    <PlanSample v-if="angle" :key="route.fullPath" :angle="angle">
-      <template v-if="route.query.utm_source === 'meta' && selected && status === 'ready'" #intro>
+    <PlanSample :key="route.fullPath" :angle="angle">
+      <template v-if="['meta', 'email'].includes(String(route.query.utm_source)) && selected && status === 'ready'" #intro>
         <div class="sample-offer">
-          <p v-if="bonusDays[selected.id]">1 mes + 1 semana de regalo · Empiezas el 11 de enero</p>
+          <p v-if="bonusDays[selected.id]">{{ offerLine }} · Empiezas el {{ COACHING_START }}</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
             Reservar {{ selected.duration }} · {{ money(prices[selected.id]) }} USD
           </RouterLink>
           <small>Pago hoy con PayPhone · Renovación automática cancelable</small>
+          <a class="textlink" href="#guia">Recibir la guía por correo</a>
         </div>
       </template>
       <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
@@ -134,13 +131,13 @@ onBeforeUnmount(() => {
       </RouterLink>
     </PlanSample>
     <div ref="offers"><PlanChoices /></div>
-    <PlanSample v-if="!angle" />
     <section id="scarlett" class="proof" aria-labelledby="coach">
       <div class="wrap split">
         <div>
           <p class="eyeline">Tu entrenadora</p>
           <h2 id="coach">Soy Scarlett <em>Córdova.</em></h2>
-          <p>Quiero que sepas qué hacer cuando llega la hora de entrenar. Por eso empiezo por escucharte. Después del pago, respondes 7 preguntas en tu cuenta. Con eso preparo tus primeras cuatro semanas.</p>
+          <p>Después de pagar, entra en Mi asesoría con el correo de tu compra. Responde 7 preguntas sobre tu objetivo, tu experiencia y dónde entrenas. Con tus respuestas se arma tu plan de 4 semanas.</p>
+          <p>En cada sesión te guío desde el calentamiento. Ves el ejercicio que sigue, cuántas series hacer y cuánto descansar. Anota los kilos y las repeticiones para saber cómo progresar la próxima vez.</p>
           <p>Con el Anual VIP, en nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
           <a class="textlink" href="/certificaciones/issa.webp" target="_blank" rel="noopener">Ver mi certificado ISSA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
         </div>
@@ -159,7 +156,15 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary>¿Qué necesito para entrenar en casa?</summary>
-          <p>Necesitas mancuernas. Si son ajustables, podrás subir el peso a medida que progreses. También puedes entrenar en un gimnasio con pesas y máquinas.</p>
+          <p>Prepara un par de mancuernas. Si son ajustables, podrás aumentar el peso poco a poco. Según tu rutina, también puedes necesitar bandas y un banco o un sofá firme.</p>
+        </details>
+        <details>
+          <summary>¿Cómo sé qué peso usar?</summary>
+          <p>La primera semana, empieza con una carga que te permita terminar cada serie sintiendo que podrías hacer tres repeticiones más con buena técnica. Guarda el peso y las repeticiones. La academia usa ese registro para sugerirte la siguiente carga.</p>
+        </details>
+        <details>
+          <summary>¿Qué incluye mi primer mes?</summary>
+          <p>Tu plan de cuatro semanas, la guía de cada sesión, el registro de tus pesos y repeticiones, la comunidad y acceso gradual al contenido. Las reuniones grupales empiezan con el semestral y las individuales con el Anual VIP.</p>
         </details>
         <details>
           <summary>¿Qué más incluye el Anual VIP?</summary>

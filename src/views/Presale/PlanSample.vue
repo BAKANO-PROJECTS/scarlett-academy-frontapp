@@ -36,19 +36,27 @@ const intro = computed(() => {
   if (props.angle?.glutes) return gym.value ? props.angle.example :
     '¿Tienes mancuernas y un sofá firme? Mira cómo adapto el día de glúteos para entrenar en casa.'
   if (props.angle && Boolean(props.angle.gym) === gym.value) return props.angle.example
-  return gym.value ? 'Para este día de fuerza usamos la prensa, el banco y la polea del gimnasio.' :
+  return gym.value ? 'Para este día de fuerza usamos la prensa, la máquina de hip thrust y la polea del gimnasio.' :
     'Para esta sesión en casa te muestro tres ejercicios con mancuernas.'
 })
+const equipment = computed(() => gym.value
+  ? props.angle?.glutes ? 'Barra, banco y mancuernas' : 'Prensa, máquina de hip thrust y polea'
+  : props.angle?.glutes ? 'Mancuernas y un banco o sofá firme' : 'Un par de mancuernas')
 </script>
 
 <template>
   <section id="plan" class="wrap split" aria-labelledby="sample-title">
-    <div>
-      <p class="eyeline">Tu plan por dentro</p>
-      <h2 id="sample-title">{{ angle?.glutes ? 'Día de glúteos' : 'Pesas' }} <em>{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
+    <div class="sample-intro">
+      <div class="sample-heading">
+        <div>
+          <p class="eyeline">Tu plan por dentro</p>
+          <h2 id="sample-title">{{ angle?.glutes ? 'Glúteos' : 'Pesas' }} <em>{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
+        </div>
+        <img src="/media-kit/scarlett-15.webp" width="100" height="120" alt="Scarlett Córdova, tu entrenadora" />
+      </div>
+      <p class="equipment"><strong>Equipo para este ejemplo</strong> {{ equipment }}</p>
       <slot name="intro" />
       <p>{{ intro }}</p>
-      <p>Después de pagar, respondes 7 preguntas. Con eso preparo tus primeras 4 semanas de entrenamiento para ganar masa muscular.</p>
     </div>
     <div class="sample">
       <div class="switch" role="group" aria-label="Comparar rutinas de ejemplo">
@@ -68,6 +76,12 @@ const intro = computed(() => {
         </table>
       </div>
       <small>Estos son los primeros tres ejercicios de una sesión de ejemplo.</small>
+      <details class="guidance">
+        <summary>¿Cómo me guía la academia?</summary>
+        <p>Después del pago, responde 7 preguntas para recibir tu plan de 4 semanas según tu nivel y tus horarios.</p>
+        <p>Primero ves el calentamiento. Después, sigue el ejercicio de la pantalla y registra los kilos y las repeticiones de cada serie.</p>
+        <p>Un temporizador marca tu descanso. En la siguiente sesión, la academia te muestra tu último peso y te sugiere si mantenerlo o aumentarlo.</p>
+      </details>
       <slot />
     </div>
     <img
@@ -80,7 +94,15 @@ const intro = computed(() => {
 </template>
 
 <style scoped lang="scss">
+.sample-heading { display: flex; align-items: center; gap: .85rem; justify-content: space-between; }
+.sample-heading img { width: clamp(76px, 23vw, 106px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 8%; border-radius: 1rem; }
+.sample-heading h2 { font-size: clamp(2rem, 8.8vw, 3.3rem); }
+.sample-heading em { display: block; }
+.sample-intro .equipment { font-size: .94rem; line-height: 1.45; margin-top: 1rem; }
+.equipment strong { display: block; font-weight: 700; color: var(--accent-deep); }
 .sample { flex: 1; min-width: 0; border-radius: 1.6rem; padding: clamp(1rem, 3vw, 2.6rem); background: white; }
+.guidance { margin-top: 1rem; font-size: .9rem; }
+.guidance summary { color: var(--accent-deep); min-height: 48px; }
 .coach { display: block; width: min(100%, 21rem); height: auto; margin-inline: auto; border-radius: 1.25rem; }
 .sample :deep(.action) { margin-top: 1.2rem; font-size: .92rem; }
 .step {
@@ -89,6 +111,7 @@ const intro = computed(() => {
   font-weight: 750; font-size: .8rem;
 }
 @media (min-width: 720px) {
+  .sample-heading img { display: none; }
   #plan.split {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: 2rem; align-items: center;
@@ -98,7 +121,7 @@ const intro = computed(() => {
   .coach { grid-column: 1; }
 }
 @media (min-width: 1080px) {
-  #plan.split { grid-template-columns: .72fr 1fr 1.32fr; }
+  #plan.split { grid-template-columns: .9fr 1fr 1.32fr; }
   .coach { grid-row: 1; }
   .sample { grid-column: 3; grid-row: 1; }
 }

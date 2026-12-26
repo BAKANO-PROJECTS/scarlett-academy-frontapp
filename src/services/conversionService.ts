@@ -32,6 +32,8 @@ export type ConversionReport = {
   links?: (Counts & { focus: string; channel: string; creative: string })[]
   reminders?: {
     requested: number
+    confirmed?: number
+    replies?: number
     sent: number
     active: number
     unsubscribed: number

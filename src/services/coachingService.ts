@@ -72,9 +72,10 @@ class CoachingService extends APIBase {
     return this.get<ApiResponse<PlansResponse>>('coaching/plans')
   }
 
-  requestReminders(email: string, plan?: PlanId) {
+  requestReminders(email: string, plan?: PlanId, focus?: string) {
     return this.post<ApiResponse<{ accepted: boolean }>>('coaching/reminders', {
-      email, plan, source: plan ? 'checkout' : 'plans', consent: true, ...checkoutMeasurement(),
+      email, plan, source: plan ? 'checkout' : 'plans', consent: true, consentVersion: 'guia-pesas-v2',
+      focus, ...checkoutMeasurement(),
     })
   }
 

@@ -15,7 +15,7 @@ const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money } = use
       <p class="kicker">Scarlett Córdova</p>
       <p class="kicker kicker--lime">Así entrena Scarlett</p>
       <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>A tu ritmo.</span></h1>
-      <p class="hero__lead">Asesorías online <strong>personalizadas</strong>. Después del pago, responde 7 preguntas para que pueda armar tu plan.</p>
+      <p class="hero__lead">Tu rutina con pesas, <strong>paso a paso</strong>. Entrena con mancuernas en casa o con pesas y máquinas en el gimnasio.</p>
       <div class="hero__actions">
         <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
         <a href="#planes" class="pill pill--ghost">Ver planes</a>

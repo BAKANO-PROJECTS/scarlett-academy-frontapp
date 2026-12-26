@@ -103,7 +103,7 @@ export const coursesData: Course[] = [
   {
     id: 'course-3',
     title: 'Entrena en Casa',
-    subtitle: 'Rutinas efectivas que puedes hacer sin equipo y en poco tiempo.',
+    subtitle: 'Rutinas guiadas para entrenar en casa con mancuernas.',
     thumbnail: cloudinaryPhoto('sk-13'),
     progress: 0,
     totalLessons: 10,

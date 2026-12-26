@@ -24,10 +24,10 @@ async function checkReminders(page) {
   })
   await page.goto(base + '/admin/asesorias', { waitUntil: 'domcontentloaded' })
   const panel = page.locator('.conversion')
-  const summary = panel.getByRole('region', { name: /Avisos de preventa/ })
+  const summary = panel.getByRole('region', { name: /Seguimiento por correo/ })
   await panel.locator('.stage').waitFor()
   assert.equal(await summary.count(), 0)
-  report.reminders = { requested: 19, sent: 24, active: 8, unsubscribed: 2, failed: 0, purchased: 5 }
+  report.reminders = { requested: 19, sent: 24, active: 8, unsubscribed: 2, failed: 0, purchased: 5, confirmed: 8, replies: 3 }
   report.checkouts = [{ createdAt: '2026-12-26T21:02:34Z', plan: 'monthly', amount: 37, status: 'pending', channel: 'meta', creative: 'SC20' }]
   await panel.getByRole('button', { name: 'Actualizar' }).click()
   await summary.waitFor()
@@ -36,7 +36,7 @@ async function checkReminders(page) {
   assert.match(await attempts.innerText(), /meta · SC20/)
   assert.match(await attempts.innerText(), /Pendiente de confirmación/)
   assert(await attempts.evaluate(node => node.scrollWidth <= node.clientWidth))
-  assert.deepEqual(await summary.locator('dd').allTextContents(), ['19', '24', '8', '2', '0', '5'])
+  assert.deepEqual(await summary.locator('dd').allTextContents(), ['19', '8', '3', '24', '8', '2', '0', '5'])
   assert(await summary.evaluate(node => node.getBoundingClientRect().right <= innerWidth + 1 && node.scrollWidth <= node.clientWidth))
 }
 
