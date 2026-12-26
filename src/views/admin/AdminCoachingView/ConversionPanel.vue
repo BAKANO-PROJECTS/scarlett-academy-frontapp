@@ -104,7 +104,7 @@ onMounted(refresh)
           <h3 id="reminders-title">Seguimiento por correo <small>Solicitudes de guía y preventa</small></h3>
         <dl>
           <div><dt>Solicitudes únicas</dt><dd>{{ report.reminders.requested }}</dd></div>
-            <div v-if="report.reminders.confirmed !== undefined"><dt>Guías confirmadas</dt><dd>{{ report.reminders.confirmed }}</dd></div>
+            <div v-if="report.reminders.confirmed !== undefined"><dt>Guías autorizadas</dt><dd>{{ report.reminders.confirmed }}</dd></div>
             <div v-if="report.reminders.replies !== undefined"><dt>Respuestas</dt><dd>{{ report.reminders.replies }}</dd></div>
           <div><dt>Avisos aceptados</dt><dd>{{ report.reminders.sent }}</dd></div>
             <div><dt>Con envíos pendientes</dt><dd>{{ report.reminders.active }}</dd></div>

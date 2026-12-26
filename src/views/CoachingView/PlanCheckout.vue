@@ -110,6 +110,7 @@ async function pay() {
           </div>
           <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
           <p id="email-info">Después de pagar, revisa tu correo y responde 7 preguntas. Tu plan te guiará con pesas y máquinas en el gimnasio o mancuernas en casa.</p>
+          <PresaleReminder :plan="plan" :email="email" />
           <div class="pair location">
             <label>País<input id="vip-country" v-model.trim="countryName" required list="countries" autocomplete="country-name" /></label>
             <datalist id="countries"><option v-for="c in COUNTRIES" :key="c.code" :value="c.name" /></datalist>
@@ -121,7 +122,6 @@ async function pay() {
           <label class="check"><input id="vip-renew" v-model="renew" type="checkbox" required /><span>Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar el plan por <strong>{{ price }} USD {{ EVERY[plan] }}</strong> al terminar cada periodo.<template v-if="bonusDays[plan]"> Mi primer mes incluye 7 días extra. Si compro antes del 11 de enero, mi primera renovación será el 18 de febrero de 2027.</template><template v-else-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template> Puedo cancelar la renovación en Mi cuenta → Pagos.</span></label>
           <p v-if="error" role="alert">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Pagar ' + price + ' con PayPhone' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-          <PresaleReminder :plan="plan" :email="email" />
         </fieldset>
       </form>
       <p class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>

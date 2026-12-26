@@ -36,7 +36,11 @@ async function check(browser, base, width, sale) {
       if (!live && req.method() === 'POST' && url.pathname === '/api/coaching/reminders') {
         reminders.push(req.postDataJSON())
         if (reminders.length === 1) return route.fulfill({ status: 503, json: {} })
-        return route.fulfill({ status: 202, json: { data: { accepted: true } } })
+        return route.fulfill({ status: 202, json: { data: { accepted: true, withdrawalToken: 'test-only' } } })
+      }
+      if (!live && req.method() === 'POST' && url.pathname === '/api/coaching/reminders/baja') {
+        assert.equal(req.postDataJSON().token, 'test-only')
+        return route.fulfill({ status: 200, body: 'Baja registrada' })
       }
       if (!['GET', 'OPTIONS', 'HEAD'].includes(req.method())) return route.abort()
       if (url.pathname === '/api/coaching/plans') {
@@ -104,7 +108,7 @@ async function check(browser, base, width, sale) {
         assert.match(await page.locator('.deadline').innerText(), /7 días de regalo.*11 de enero/)
         assert.match(await page.locator('label:has(#vip-renew)').innerText(), /18 de febrero/)
       }
-      assert.equal(await page.locator('.reminder button').count(), 1)
+      assert.equal(await page.locator('.reminder input[type=checkbox]').isChecked(), false)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.match(await page.locator('.card-note').innerText(), /Visa o Mastercard/)
@@ -124,9 +128,9 @@ async function check(browser, base, width, sale) {
     await settled()
     assert.equal(new URL(page.url()).searchParams.get('comprar'), 'quarterly')
     if (!live && sale) {
-      const button = page.locator('.reminder button')
+      const button = page.locator('.reminder input[type=checkbox]')
       const email = page.locator('#vip-email')
-      const ready = () => page.locator('.reminder button:disabled').filter({ hasText: 'Solicitud recibida' }).waitFor()
+      const ready = () => page.locator('.reminder [role=status]').filter({ hasText: 'Solicitud recibida' }).waitFor()
       const address = 'alumna@example.invalid'
       await email.fill('incompleto')
       await button.click()
@@ -136,9 +140,9 @@ async function check(browser, base, width, sale) {
       assert.deepEqual(reminders, [])
       await button.click()
       await page.locator('.reminder [role=alert]').filter({ hasText: 'Inténtalo' }).waitFor()
-      await button.evaluate(btn => { btn.click(); btn.click() })
+      await button.check()
       await ready()
-      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true, consentVersion: 'guia-pesas-v2' }
+      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true, consentVersion: 'guia-pesas-v3' }
       assert.deepEqual(reminders, [expected, expected])
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
@@ -154,8 +158,10 @@ async function check(browser, base, width, sale) {
       assert.equal(reminders.length, 2)
       await button.click()
       await ready()
-      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true, consentVersion: 'guia-pesas-v2' })
+      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true, consentVersion: 'guia-pesas-v3' })
       assert.equal(reminders.length, 3)
+      await page.getByRole('button', { name: 'Cancelar avisos' }).click()
+      await page.locator('.reminder [role=status]').filter({ hasText: 'Se cancelaron los avisos' }).waitFor()
       await checkWidth()
     }
     assert.deepEqual(errors, [])

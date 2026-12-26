@@ -73,10 +73,14 @@ class CoachingService extends APIBase {
   }
 
   requestReminders(email: string, plan?: PlanId, focus?: string) {
-    return this.post<ApiResponse<{ accepted: boolean }>>('coaching/reminders', {
-      email, plan, source: plan ? 'checkout' : 'plans', consent: true, consentVersion: 'guia-pesas-v2',
+    return this.post<ApiResponse<{ accepted: boolean; withdrawalToken?: string }>>('coaching/reminders', {
+      email, plan, source: plan ? 'checkout' : 'plans', consent: true, consentVersion: 'guia-pesas-v3',
       focus, ...checkoutMeasurement(),
     })
+  }
+
+  stopReminders(token: string) {
+    return this.post('coaching/reminders/baja', { token })
   }
 
   buyPlan(payload: PendingIntake & {

@@ -70,7 +70,7 @@ onMounted(() => {
           Para darte acceso a tu asesoría y a tus productos, preparar y ajustar tu plan, hacer el seguimiento de tu progreso, cobrar las renovaciones que aceptaste, responderte y enviarte avisos sobre tus compras.
         </p>
         <p>
-          La guía de pesas por correo es opcional. Después de confirmar tu solicitud, recibirás tres mensajes la primera semana, un aviso de cierre si hay preventa y después un mensaje cada dos semanas sobre entrenamiento, planes y precios. Los avisos se detienen si compras con ese correo, respondes o usas el enlace de baja. Las solicitudes anteriores de avisos de preventa conservan su límite de cinco mensajes hasta el cierre.
+          La guía de pesas por correo es opcional. Al marcar la casilla, autorizas que te enviemos tres mensajes la primera semana, un aviso de cierre si hay preventa y después un mensaje cada dos semanas sobre entrenamiento, planes y precios. Los avisos se detienen si compras con ese correo, respondes o usas el enlace de baja. Las solicitudes anteriores de avisos de preventa conservan su límite de cinco mensajes hasta el cierre.
         </p>
         <p>
           Tus fotos de progreso, fotos de antes y después, videos y testimonios se usan para tu seguimiento y, con tu autorización expresa, en publicidad, anuncios, testimonios y redes sociales de Scarlett Córdova, a su criterio (punto 6 de los <RouterLink :to="{ name: 'terms' }">términos y condiciones</RouterLink>). La autorización cubre también lo que compartiste antes. Tu peso, tus medidas, tus respuestas de salud y tus datos de contacto nunca se publican.

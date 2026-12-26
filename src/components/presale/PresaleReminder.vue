@@ -2,7 +2,8 @@
 // Solo en memoria, para evitar repetir la solicitud al cambiar de pantalla.
 import { reactive } from 'vue'
 const pending = reactive(new Set<string>())
-const accepted = reactive(new Set<string>())
+const accepted = reactive(new Map<string, string | undefined>())
+const stopped = reactive(new Set<string>())
 </script>
 
 <script setup lang="ts">
@@ -20,13 +21,19 @@ const address = ref('')
 const email = computed(() => (props.email ?? address.value).trim().toLowerCase())
 const sending = computed(() => pending.has(email.value))
 const saved = computed(() => accepted.has(email.value))
+const canceled = computed(() => stopped.has(email.value))
 const error = ref('')
-watch(email, () => { error.value = '' })
+watch(email, () => {
+  error.value = ''
+})
 
-async function request() {
-  if (sending.value || saved.value) return
+async function request(event: Event) {
+  if (sending.value || saved.value || canceled.value) return
+  const checkbox = event.target as HTMLInputElement
+  if (!checkbox.checked) return
   const submitted = email.value
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submitted) || submitted.length > 150) {
+    checkbox.checked = false
     error.value = 'Escribe un correo válido para recibir los avisos.'
     document.getElementById(props.plan ? 'vip-email' : 'presale-email')?.focus()
     return
@@ -38,9 +45,28 @@ async function request() {
     const { data } = await coachingService.requestReminders(submitted, props.plan,
       typeof focus === 'string' && getAngle(focus) ? focus : undefined)
     if (!data.data.accepted) throw new Error()
-    accepted.add(submitted)
+    accepted.set(submitted, data.data.withdrawalToken)
   } catch {
-    if (submitted === email.value) error.value = 'No pudimos guardar tu solicitud. Inténtalo otra vez.'
+    if (submitted === email.value) {
+      checkbox.checked = false
+      error.value = 'No pudimos guardar tu solicitud. Inténtalo otra vez.'
+    }
+  } finally {
+    pending.delete(submitted)
+  }
+}
+
+async function cancel() {
+  const submitted = email.value
+  const token = accepted.get(submitted)
+  if (!token || sending.value) return
+  pending.add(submitted)
+  try {
+    await coachingService.stopReminders(token)
+    accepted.delete(submitted)
+    stopped.add(submitted)
+  } catch {
+    if (email.value === submitted) error.value = 'No pudimos cancelar los avisos. Prueba de nuevo o usa el enlace de baja de tu correo.'
   } finally {
     pending.delete(submitted)
   }
@@ -49,21 +75,24 @@ async function request() {
 
 <template>
   <div id="guia" class="reminder" :class="{ compact: plan }">
-    <h3 v-if="!plan">¿Quieres ver cómo entrenar?</h3>
-    <p id="reminder-info">
-      Recibe la guía de pesas y los precios de Scarlett Academy. Confirma tu correo para recibir 3 mensajes la primera semana,
-      <template v-if="presale.active">un aviso de cierre de preventa </template>y luego un correo cada dos semanas. Puedes cancelar al responder o desde el enlace de baja.
+    <h3 v-if="!plan">Recibe tu guía de pesas</h3>
+    <input v-if="!plan" id="presale-email" v-model.trim="address" type="email" autocomplete="email"
+      aria-label="Correo para la guía de pesas" placeholder="Tu correo electrónico" maxlength="150" />
+    <label v-if="!saved && !canceled" class="consent">
+      <input :key="email" type="checkbox" :disabled="sending" aria-describedby="reminder-info" @change="request" />
+      <span>Quiero recibir por correo la guía de pesas, los precios y las ofertas de Scarlett Academy.</span>
+    </label>
+    <p v-if="!saved && !canceled" id="reminder-info">
+      3 correos la primera semana, <template v-if="presale.active">un aviso de cierre de preventa </template>y luego uno cada dos semanas.
+      Puedes cancelar al responder o desde el enlace de baja.
       <RouterLink to="/politicas-privacidad" target="_blank">Privacidad</RouterLink>
     </p>
-    <div class="controls">
-      <input v-if="!plan" id="presale-email" v-model.trim="address" @keydown.enter.prevent="request" type="email" autocomplete="email"
-        aria-label="Correo para la guía de pesas" aria-describedby="reminder-info" placeholder="Tu correo electrónico" maxlength="150" />
-      <button type="button" aria-describedby="reminder-info" :disabled="sending || saved" @click="request">
-        <i :class="saved ? 'fa-solid fa-check' : 'fa-regular fa-envelope'" aria-hidden="true"></i>
-        {{ saved ? 'Solicitud recibida' : sending ? 'Guardando…' : 'Quiero la guía por correo' }}
-      </button>
-    </div>
-    <p role="status"><template v-if="saved">Revisa tu bandeja de entrada y confirma la solicitud para recibir la guía.</template></p>
+    <p role="status">
+      <template v-if="sending">Guardando…</template>
+      <template v-else-if="saved">Solicitud recibida. Revisa tu correo.</template>
+      <template v-else-if="canceled">Se cancelaron los avisos.</template>
+    </p>
+    <button v-if="saved && accepted.get(email)" type="button" :disabled="sending" @click="cancel">Cancelar avisos</button>
     <p v-if="error" role="alert">{{ error }}</p>
   </div>
 </template>
@@ -80,14 +109,18 @@ async function request() {
   text-wrap: pretty;
 }
 h3 { margin-bottom: .5rem; font: 550 1.55rem/1.15 $font-display; letter-spacing: -.03em; }
-.controls { display: flex; flex-wrap: wrap; gap: .65rem; margin: .85rem auto 0; max-width: 33rem; }
-input, button { min-height: 46px; border: 1px solid $lpb-muted; border-radius: 2rem; padding: .5rem 1rem; }
-input { width: 100%; min-width: 0; flex: 1 1 15rem; font: inherit; font-size: 1rem; color: $lpb-cafe; background: white; }
+#presale-email {
+  min-height: 46px; border: 1px solid $lpb-muted; border-radius: 2rem; padding: .5rem 1rem;
+  width: 100%; max-width: 32rem; font: inherit; font-size: 1rem; color: $lpb-cafe; background: white;
+}
+.consent { display: flex; align-items: flex-start; gap: .65rem; max-width: 32rem; margin: .8rem auto .3rem;
+  text-align: left; font-weight: 650; min-height: 44px; cursor: pointer; }
+.consent input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: #215653; }
+#reminder-info { max-width: 32rem; text-align: left; margin: 0 auto; font-size: .8rem; }
 a { text-decoration: underline; text-underline-offset: .16em; }
 input::placeholder { color: $lpb-muted; }
 button {
-  display: flex; align-items: center; justify-content: center; gap: .6rem;
-  flex: 1 0 auto; max-width: 100%; font-weight: 700; color: #215653; border-color: currentColor;
+  min-height: 44px; text-decoration: underline; font-weight: 700; color: #215653;
   &:disabled { background: $lpb-aqua-soft; cursor: default; }
   @media (hover: hover) { &:enabled:hover { background: $lpb-aqua-soft; } }
   @media (prefers-reduced-motion: no-preference) { transition: background-color .18s ease-out; }
@@ -95,7 +128,7 @@ button {
 :focus-visible { outline: 3px solid #215653; outline-offset: 3px; }
 .compact {
   margin: 0; padding: 0; border: 0; font-size: .82rem;
-  .controls { margin: 0; }
+  .consent { margin-top: 0; }
   button { flex: none; border: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: .2em; background: transparent; }
 }
 [role=alert] { color: #8d2828; }

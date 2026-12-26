@@ -65,6 +65,9 @@ onMounted(() => {
           Te escribimos al correo registrado antes de cada renovación (3 días antes en los planes Mensual y Trimestral y 7 días antes en el Semestral y el Anual VIP) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro. Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
         </p>
         <p>
+          Puedes pedir la guía de pesas y las ofertas de Scarlett Academy mediante la casilla opcional del formulario. Recibirás tres correos durante la primera semana, un aviso de cierre si hay preventa y luego un mensaje cada dos semanas. Puedes darte de baja al responder al correo o usando el enlace de baja. Tu compra y los mensajes sobre tu cuenta y tus pagos siguen vigentes.
+        </p>
+        <p>
           <strong>Puedes cancelar cuando quieras</strong>, desde tu cuenta en la sección Pagos o escribiendo a <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>. Al cancelar borramos tu tarjeta guardada, no se hacen más cobros y conservas el acceso hasta el final del periodo que ya pagaste. Para que no se cobre una renovación, cancela antes de su fecha.
         </p>
         <p>
