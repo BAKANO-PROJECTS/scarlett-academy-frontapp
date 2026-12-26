@@ -3,23 +3,23 @@
 import { PLAN_COPY } from '@/config/coaching'
 import { useCoachingIntake } from '../useCoachingIntake'
 
-const { available, isPresale, deadlineLabel, afterLabel, prices, regular, money, perMonth, startWith } = useCoachingIntake()
+const { available, bonusDays, isPresale, deadlineLabel, afterLabel, prices, regular, money, perMonth, startWith } = useCoachingIntake()
 </script>
 
 <template>
   <section class="plans section" aria-labelledby="plans-title">
     <h2 id="plans-title" class="display display--md">Elige<br /><span>tu plan.</span></h2>
-    <p class="plans__lead">Empieza con tres meses, avanza con seis o elige el año con seguimiento individual.</p>
+    <p class="plans__lead">Empieza con un mes, elige tres o seis meses o entrena todo el año con seguimiento individual.</p>
     <div class="plans__list">
       <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual', 'plan--off': !available[p.id] }">
         <p class="plan__tag">{{ p.tagline }}</p>
         <h3>{{ p.name }}</h3>
         <p v-if="isPresale(p.id)" class="plan__badge">Precio de preventa · hasta el {{ deadlineLabel }}</p>
-        <p class="plan__price"><s v-if="isPresale(p.id)">{{ money(regular[p.id]) }}</s> {{ money(prices[p.id]) }} <small>{{ p.period }}</small></p>
+        <p class="plan__price"><s v-if="isPresale(p.id) && !bonusDays[p.id]">{{ money(regular[p.id]) }}</s> {{ money(prices[p.id]) }} <small>{{ p.period }}</small></p>
         <p class="plan__month">
-          {{ p.id === 'monthly' ? 'Pagas mes a mes' : `Sale a ${perMonth(p.id)} al mes` }}<template v-if="isPresale(p.id)"> · ahorras {{ money(regular[p.id] - prices[p.id]) }}</template>
+          {{ p.id === 'monthly' ? 'Pagas mes a mes' : `Sale a ${perMonth(p.id)} al mes` }}<template v-if="bonusDays[p.id]"> · 7 días extra en tu primer mes</template><template v-else-if="isPresale(p.id)"> · ahorras {{ money(regular[p.id] - prices[p.id]) }}</template>
         </p>
-        <p v-if="isPresale(p.id)" class="plan__after">Desde el {{ afterLabel }}: {{ money(regular[p.id]) }} {{ p.period }}</p>
+        <p v-if="isPresale(p.id) && !bonusDays[p.id]" class="plan__after">Desde el {{ afterLabel }}: {{ money(regular[p.id]) }} {{ p.period }}</p>
         <p class="plan__for">{{ p.forWho }}</p>
         <ul><li v-for="item in p.includes" :key="item">{{ item }}</li></ul>
         <p v-if="!available[p.id]" class="plan__locked">Precio normal · se abre después de la preventa</p>

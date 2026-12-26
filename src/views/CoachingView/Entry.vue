@@ -2,15 +2,18 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { isPlanId } from '@/config/coaching'
+import { usePresale } from '@/composables/usePresale'
 import PlanChoices from '@/views/Presale/PlanChoices.vue'
 import PlanCheckout from './PlanCheckout.vue'
 
 const OriginalFlow = defineAsyncComponent(() => import('./index.vue'))
 const route = useRoute()
+const { presale, status } = usePresale()
 const plan = computed(() => isPlanId(route.query.comprar) ? route.query.comprar : null)
 // Los enlaces personales y los formularios ya enviados conservan su flujo de pago.
 const returning = computed(() => {
-  if ((route.query.f && route.query.t) || route.query.empezar) return true
+  if (route.query.f && route.query.t) return true
+  if (route.query.empezar) return status.value === 'ready' && !presale.value.active
   if (route.query.comprar || route.query.planes) return false
   try { return Boolean(JSON.parse(localStorage.getItem('coaching-intake-saved') || 'null')?.intakeId) }
   catch { return false }

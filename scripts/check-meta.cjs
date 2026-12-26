@@ -6,8 +6,12 @@ const { resolve, sep } = require('node:path')
 const site = 'https://scarlettcordova.com'
 const dist = resolve('dist')
 const plans = [['monthly', 37, 1], ['quarterly', 97, 3], ['semester', 177, 6], ['annual', 297, 12]]
-  .map(([id, price, months]) => ({ id, months, price, regularPrice: price + 10, available: id !== 'monthly' }))
-async function check(browser, optOut) {
+  .map(([id, price, months]) => ({
+    id, months, price, regularPrice: id === 'monthly' ? price : price + 10, available: true,
+    bonusDays: id === 'monthly' ? 7 : 0,
+  }))
+async function check(browser, optOut, plan = 'semester') {
+  const selected = plans.find(p => p.id === plan)
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
   page.setDefaultTimeout(10000)
   const api = []
@@ -30,12 +34,13 @@ async function check(browser, optOut) {
     }
     if (pathname === '/api/coaching/checkout') {
       return route.fulfill({ headers, json: { data: {
-        environment: 'prod', amount: 17700, displayAmount: 177, accessMonths: 6, metaCheckoutId: 'InitiateCheckout_example',
+        environment: 'prod', amount: selected.price * 100, displayAmount: selected.price, accessMonths: selected.months,
+        bonusDays: selected.bonusDays, metaCheckoutId: 'InitiateCheckout_example',
       } } })
     }
     return route.abort()
   })
-  await page.goto(site + '/?plan=semester', { waitUntil: 'domcontentloaded' })
+  await page.goto(site + '/?plan=' + plan, { waitUntil: 'domcontentloaded' })
   await page.locator('.hero .buy').click()
   await page.locator('#vip-name').fill('QA Scarlett')
   await page.locator('#vip-email').fill('qa@example.invalid')
@@ -58,7 +63,8 @@ async function check(browser, optOut) {
       'PageView_' + idFor('visit'), 'ViewContent_' + idFor('visit'), 'AddToCart_' + idFor('select'),
       'PageView_' + idFor('checkoutPage'), 'InitiateCheckout_example',
     ])
-    assert.equal(events.at(-1)[2].value, 177)
+    assert.equal(events.at(-1)[2].value, selected.price)
+    assert.deepEqual(events.at(-1)[2].content_ids, [plan])
     assert.ok(!JSON.stringify({ api, queue }).includes('qa@example.invalid'))
   }
   await page.close()
@@ -68,6 +74,8 @@ async function main() {
   try {
     await check(browser, false)
     await check(browser, true)
+    await check(browser, false, 'monthly')
+    await check(browser, true, 'monthly')
     console.log('Píxel, identificadores compartidos, importes y exclusión GPC verificados sin red.')
   } finally { await browser.close() }
 }

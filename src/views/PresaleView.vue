@@ -11,7 +11,7 @@ import CoachPortrait from './Presale/CoachPortrait.vue'
 import { getAngle } from './Presale/angles'
 import './Presale/landing.scss'
 
-const { presale, status, reload, plans, checkout, track, prices, regular, sale: live, isPresale, deadlineLabel, afterLabel, money } = useOffers()
+const { presale, status, reload, plans, checkout, track, prices, regular, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money } = useOffers()
 const route = useRoute()
 const selection = ref<PlanId>()
 const angle = computed(() => getAngle(route.query.enfoque))
@@ -78,10 +78,14 @@ onBeforeUnmount(() => {
               <label v-for="p in plans" :key="p.id" :class="{ chosen: selected.id === p.id }">
                 <input type="radio" name="duracion" :value="p.id" :checked="selected.id === p.id" @change="selection = p.id" />
                 <span>{{ p.duration }}{{ p.id === 'annual' ? ' VIP' : '' }}</span>
-                <strong>{{ money(prices[p.id]) }}<s v-if="isPresale(p.id)">{{ money(regular[p.id]) }}</s></strong>
+                <strong>{{ money(prices[p.id]) }}<s v-if="isPresale(p.id) && !bonusDays[p.id]">{{ money(regular[p.id]) }}</s></strong>
               </label>
             </div>
-            <p class="included" aria-live="polite"><i class="fa-solid fa-check" aria-hidden="true"></i>{{ benefits[selected.id] }}</p>
+            <p class="included" aria-live="polite">
+              <i class="fa-solid fa-check" aria-hidden="true"></i>
+              <span v-if="bonusDays[selected.id]"><strong>1 mes + 1 semana de regalo.</strong> Pagas hoy y tu tiempo cuenta desde el 11 de enero.</span>
+              <span v-else>{{ benefits[selected.id] }}</span>
+            </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
               Comprar ahora · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
@@ -97,7 +101,7 @@ onBeforeUnmount(() => {
       </section>
       <p v-if="live && status === 'ready'" class="start-date">
         <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-        <span>Tu plan empieza el <strong>{{ COACHING_START }} de 2027</strong></span>
+        <span>Tu plan empieza el <strong>{{ COACHING_START }} de 2027</strong><template v-if="bonusDays.monthly"> · El mensual incluye 7 días extra</template></span>
       </p>
     </div>
     <ul class="perks" aria-label="Cómo funciona la asesoría">
@@ -146,7 +150,8 @@ onBeforeUnmount(() => {
         <details>
           <summary>¿Cuándo pago y cuándo empieza mi plan?</summary>
           <p v-if="live">Pagas hoy el plan completo por PayPhone. Si compras antes del {{ COACHING_START }}, tus meses cuentan desde ese día. La preventa cierra el {{ deadlineLabel }} a las 23:59, hora de Ecuador continental.</p>
-          <p v-else>El período empieza al confirmar el pago de tu plan por PayPhone.</p>
+          <p v-if="bonusDays.monthly">El mensual incluye una semana extra en tu primer período. Si compras antes del 11 de enero, tu primera renovación será el 18 de febrero por {{ money(prices.monthly) }}. Luego se renueva cada mes.</p>
+          <p v-if="!live">El período empieza al confirmar el pago de tu plan por PayPhone.</p>
           <p>Una vez confirmado el pago, entra con el correo de tu compra y responde las 7 preguntas para personalizar tu rutina.</p>
         </details>
         <details>

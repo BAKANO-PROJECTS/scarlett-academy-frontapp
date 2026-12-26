@@ -1,5 +1,6 @@
 import type { PaidWelcome } from '@/config/coaching'
 import APIBase from './httpBase'
+import { confirmationMeasurement } from './academyMeta'
 import type { ApiResponse } from './authService'
 
 export interface PreparePaymentResponse {
@@ -31,11 +32,13 @@ export interface PaymentBoxConfig {
   /** true si se aplicó el precio de preventa. */
   isPresale: boolean
   accessMonths: number
+  bonusDays?: number
   environment: 'test' | 'prod'
 }
 
 export interface ConfirmPaymentResponse {
   welcome?: PaidWelcome | null
+  bonusDays?: number
   status: string
   transactionId?: number
   isNewUser?: boolean
@@ -65,6 +68,7 @@ class PaymentService extends APIBase {
   async confirmPayment(id: string, clientTransactionId: string, ctoken?: string) {
     return this.post<ApiResponse<ConfirmPaymentResponse>>('payments/confirm', {
       id, clientTransactionId, ...(ctoken ? { ctoken } : {}),
+      ...(/^(prod|test)-vip-/.test(clientTransactionId) ? confirmationMeasurement() : {}),
     })
   }
 

@@ -7,7 +7,7 @@ import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
 const {
   basics, suggestedPlan, status, reload, presaleOnly, deadlineLabel, afterLabel, prices, regular, money,
-  coupon, couponUntil, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trialAvailable, trial,
+  coupon, couponUntil, bonusDays, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trialAvailable, trial,
   error, resumed, sending, selectedPlanCopy, setHeading, goTo, preparePayment,
 } = useCoachingIntake()
 
@@ -47,8 +47,8 @@ const trialEnd = computed(() => {
           <template v-for="p in PLAN_COPY" :key="p.id">
             <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" :disabled="!available[p.id]" />
             <label :for="`plan-${p.id}`" class="option option--plan">
-              <span>{{ p.name }}<em v-if="(p.id === suggestedPlan || (suggestedPlan && !available[suggestedPlan] && p.id === 'semester')) && available[p.id]"> · recomendado</em><small v-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
-              <strong><s v-if="hasCoupon(p.id) || isPresale(p.id)" class="option__was">{{ money(isPresale(p.id) ? regular[p.id] : prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
+              <span>{{ p.name }}<em v-if="(p.id === suggestedPlan || (suggestedPlan && !available[suggestedPlan] && p.id === 'semester')) && available[p.id]"> · recomendado</em><small v-if="bonusDays[p.id]" class="option__presale">1 semana extra de regalo</small><small v-else-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
+              <strong><s v-if="hasCoupon(p.id) || (isPresale(p.id) && !bonusDays[p.id])" class="option__was">{{ money(isPresale(p.id) ? regular[p.id] : prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
             </label>
           </template>
         </div>
@@ -83,6 +83,7 @@ const trialEnd = computed(() => {
         <label for="f-recurring">
           Autorizo que mi tarjeta quede guardada de forma segura en PayPhone y que se cobren automáticamente
           <strong>{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong><template v-if="trial">, empezando el {{ trialEnd }} al terminar mi prueba gratis,</template> para renovar mi asesoría hasta que la cancele.
+          <template v-if="bonusDays[plan]"> Mi primer mes incluye siete días extra. Si compro antes del 11 de enero, la primera renovación será el 18 de febrero.</template>
           Te avisamos por correo antes de cada cobro y puedes cancelar cuando quieras desde tu cuenta (Pagos) o escribiendo a team@scarlettcordova.com.
         </label>
       </div>

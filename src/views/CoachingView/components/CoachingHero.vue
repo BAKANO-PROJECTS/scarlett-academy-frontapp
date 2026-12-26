@@ -5,7 +5,7 @@ import { COACHING_START } from '@/config/coaching'
 import { useCoachingIntake } from '../useCoachingIntake'
 
 const { scarlett } = useCloudinary()
-const { presalePlans, deadlineLabel, afterLabel, prices, regular, money, startWith } = useCoachingIntake()
+const { presalePlans, bonusDays, deadlineLabel, afterLabel, prices, regular, money, startWith } = useCoachingIntake()
 </script>
 
 <template>
@@ -17,7 +17,8 @@ const { presalePlans, deadlineLabel, afterLabel, prices, regular, money, startWi
       <a href="#formulario" class="pill" @click.prevent="startWith()">Empezar ahora <span aria-hidden="true">↘</span></a>
       <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
         <strong>Preventa hasta el {{ deadlineLabel }}</strong>
-        {{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} se aplica el precio normal.
+        <template v-if="bonusDays[p.id]">{{ p.name }} por {{ money(prices[p.id]) }} con una semana extra en tu primer mes.</template>
+        <template v-else>{{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} se aplica el precio normal.</template>
       </p>
     </div>
     <figure class="hero__photo">

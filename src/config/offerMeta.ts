@@ -2,11 +2,11 @@
 export const offerMeta = {
   inicio: {
     title: 'Scarlett Córdova | Asesorías online personalizadas',
-    description: 'Entrena con Scarlett Córdova en casa o en el gimnasio. Compara planes de 3, 6 y 12 meses y personaliza tu rutina según tu nivel y tus objetivos.',
+    description: 'Entrena con Scarlett Córdova en casa o en el gimnasio. Compara planes de 1, 3, 6 y 12 meses y personaliza tu rutina según tu nivel y tus objetivos.',
   },
   preventa: {
     title: 'Entrena con Scarlett Córdova | Scarlett Academy',
-    description: 'Elige 3, 6 o 12 meses de entrenamiento personalizado con Scarlett Córdova. Compara precios y compra tu plan de fuerza para casa o gimnasio con PayPhone.',
+    description: 'Elige 1, 3, 6 o 12 meses de entrenamiento personalizado con Scarlett Córdova. Compara precios y compra tu plan de fuerza para casa o gimnasio con PayPhone.',
   },
   asesorias: {
     title: 'Asesorías de entrenamiento online | Scarlett Córdova',

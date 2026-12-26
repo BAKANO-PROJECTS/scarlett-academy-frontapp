@@ -19,7 +19,7 @@ onMounted(() => {
           Volver al sitio
         </RouterLink>
         <h1>Términos y condiciones</h1>
-        <p class="legal__updated">Última actualización: 21 de diciembre de 2026</p>
+        <p class="legal__updated">Última actualización: 26 de diciembre de 2026</p>
       </header>
 
       <p>
@@ -49,7 +49,7 @@ onMounted(() => {
       <section>
         <h2>3. Precios y preventa</h2>
         <p>
-          Los precios se muestran en dólares de Estados Unidos e incluyen todo lo que pagas. La preventa de lanzamiento termina el 11 de enero de 2027 a las 23:59, hora de Ecuador continental. Pagas hoy el periodo completo. Si compras antes del 11 de enero, tus meses cuentan desde ese día. Si compras a partir del 11, cuentan desde la aprobación del pago. Desde el 12 de enero de 2027 las nuevas compras se realizan a precio normal. Las renovaciones mantienen el importe que aceptaste al comprar.
+          Los precios se muestran en dólares de Estados Unidos e incluyen todo lo que pagas. La preventa de lanzamiento termina el 11 de enero de 2027 a las 23:59, hora de Ecuador continental. Pagas hoy el periodo completo. Si compras antes del 11 de enero, tus meses cuentan desde ese día. Si compras a partir del 11, cuentan desde la aprobación del pago. Desde el 12 de enero de 2027 las nuevas compras se realizan a precio normal. Las renovaciones mantienen el importe que aceptaste al comprar. El plan mensual de esta preventa incluye siete días extra sin costo al final del primer mes. Si compras antes del 11 de enero, tu primera renovación será el 18 de febrero de 2027. Si compras el 11, el mes y los siete días se cuentan desde la aprobación del pago. Las siguientes renovaciones son mensuales.
         </p>
       </section>
 

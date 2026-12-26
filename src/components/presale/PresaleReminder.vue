@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue'
 import type { PlanId } from '@/config/coaching'
 import { coachingService } from '@/services/coachingService'
 
-const props = defineProps<{ plan?: Exclude<PlanId, 'monthly'>; email?: string }>()
+const props = defineProps<{ plan?: PlanId; email?: string }>()
 const address = ref('')
 const email = computed(() => (props.email ?? address.value).trim().toLowerCase())
 const sending = computed(() => pending.has(email.value))

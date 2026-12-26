@@ -8,6 +8,7 @@ import { MONTHS, type PlanId } from '@/config/coaching'
 
 const prices = ref<Record<PlanId, number>>({ monthly: 37, quarterly: 97, semester: 177, annual: 297 })
 const regular = ref<Record<PlanId, number>>({ monthly: 37, quarterly: 111, semester: 246, annual: 397 })
+const bonusDays = ref<Record<PlanId, number>>({ monthly: 0, quarterly: 0, semester: 0, annual: 0 })
 const available = ref<Record<PlanId, boolean>>({ monthly: false, quarterly: false, semester: false, annual: false })
 const presale = ref({ active: false, onlyPresale: false, deadline: '2027-01-11T23:59:59.999-05:00' })
 const status = ref<'loading' | 'ready' | 'error'>('loading')
@@ -51,6 +52,7 @@ function loadPrices(background = false) {
     }
     presale.value = { active: p.active, onlyPresale: Boolean(p.onlyPresale), deadline: p.deadline }
     for (const plan of plans) {
+      bonusDays.value[plan.id] = plan.bonusDays ?? 0
       prices.value[plan.id] = plan.price
       regular.value[plan.id] = plan.regularPrice
       available.value[plan.id] = plan.available === true
@@ -77,7 +79,7 @@ export function usePresale() {
   })
   if (status.value !== 'ready' || crossedDeadline() || Date.now() - checkedAt > 60_000) reload()
 
-  const isPresale = (id: PlanId) => presale.value.active && prices.value[id] < regular.value[id]
+  const isPresale = (id: PlanId) => presale.value.active && (prices.value[id] < regular.value[id] || bonusDays.value[id] > 0)
   const perMonth = (id: PlanId) => money(Math.round((prices.value[id] / MONTHS[id]) * 100) / 100)
   const deadline = computed(() => new Date(presale.value.deadline))
   const deadlineLabel = computed(() => dateLabel(deadline.value))
@@ -87,5 +89,5 @@ export function usePresale() {
   const saveVsMonthly = computed(() => regular.value.monthly * 12 - prices.value.annual)
   const presaleOnly = computed(() => presale.value.active && presale.value.onlyPresale)
 
-  return { status, reload, recheck, prices, regular, available, presale, isPresale, perMonth, deadline, deadlineLabel, afterLabel, saveVsAnnual, saveVsMonthly, presaleOnly, money }
+  return { status, reload, recheck, prices, regular, available, bonusDays, presale, isPresale, perMonth, deadline, deadlineLabel, afterLabel, saveVsAnnual, saveVsMonthly, presaleOnly, money }
 }

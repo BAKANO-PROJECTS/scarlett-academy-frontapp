@@ -6,7 +6,7 @@ import { useHomeImage } from '../useHomeImage'
 import { useHomePricing } from '../usePricing'
 
 const img = useHomeImage()
-const { prices, deadlineLabel, afterLabel, first, sale, money } = useHomePricing()
+const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money } = useHomePricing()
 </script>
 
 <template>
@@ -21,7 +21,7 @@ const { prices, deadlineLabel, afterLabel, first, sale, money } = useHomePricing
         <a href="#planes" class="pill pill--ghost">Ver planes</a>
       </div>
       <p v-if="sale && first" class="hero__note">
-        Arrancamos el <strong>{{ COACHING_START }}</strong>. Preventa desde <strong>{{ money(prices[first]) }}</strong> hasta el {{ deadlineLabel }}. Precios normales desde el {{ afterLabel }}.
+        Arrancamos el <strong>{{ COACHING_START }}</strong>. Preventa desde <strong>{{ money(prices[first]) }}</strong> hasta el {{ deadlineLabel }}. <template v-if="bonusDays.monthly">El primer mes incluye una semana extra.</template><template v-else>Precios normales desde el {{ afterLabel }}.</template>
       </p>
     </div>
     <figure class="hero__photo">

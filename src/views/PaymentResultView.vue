@@ -109,7 +109,8 @@ async function copyPassword() {
         <template v-if="result.renewalActive !== false">Puedes cancelar antes desde tu cuenta para evitar el primer cobro.</template>
       </p>
       <p id="acceso" class="lead" tabindex="-1">
-        <template v-if="!result?.trial">Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.</template>
+        <template v-if="result?.bonusDays">Tu primer mes cuenta desde el 11 de enero e incluye una semana extra. Tienes acceso hasta el <strong>{{ until }}</strong>.<template v-if="result.renewalActive"> Ese día se renueva tu plan.</template></template>
+        <template v-else-if="!result?.trial">Tu asesoría está activa<template v-if="until"> hasta el <strong>{{ until }}</strong></template>.</template>
         <template v-if="result?.email"> El correo de tu cuenta es <strong>{{ result.email }}</strong>.</template>
         <template v-if="result?.emailSent"> Revisa tu bandeja de entrada.</template>
       </p>

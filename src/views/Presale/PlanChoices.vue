@@ -2,7 +2,7 @@
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import { useOffers } from './useOffers'
 
-const { status, reload, prices, regular, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year } = useOffers()
+const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year } = useOffers()
 </script>
 
 <template>
@@ -19,9 +19,11 @@ const { status, reload, prices, regular, plans, sale, checkout, track, isPresale
           <p class="category">{{ plan.benefit }}</p>
           <h3>{{ plan.duration }}</h3>
           <p class="total">{{ money(prices[plan.id]) }} <small>USD</small></p>
-          <p v-if="isPresale(plan.id)" class="next">Desde el {{ afterLabel }} <strong>{{ money(regular[plan.id]) }}</strong></p>
+          <p v-if="bonusDays[plan.id]" class="next"><strong>1 semana extra de regalo</strong></p>
+          <p v-else-if="isPresale(plan.id)" class="next">Desde el {{ afterLabel }} <strong>{{ money(regular[plan.id]) }}</strong></p>
           <p v-else class="next">Precio regular</p>
-          <p class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
+          <p v-if="bonusDays[plan.id]" class="monthly">Tu tiempo cuenta desde el 11 de enero.</p>
+          <p v-else class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
           <p class="benefit">{{ plan.detail }}</p>
           <RouterLink :to="checkout(plan.id)"
             class="choose" :data-plan="plan.id" @click="track(plan.id)">

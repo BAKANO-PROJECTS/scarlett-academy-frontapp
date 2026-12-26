@@ -14,7 +14,7 @@ function offer(sale) {
     presale: { active: sale, onlyPresale: sale, deadline: new Date(cutoff - 1).toISOString() },
     plans: rows.map(([id, months, promo, regularPrice]) => ({
       id, months, price: sale ? promo : regularPrice, regularPrice,
-      available: !sale || id !== 'monthly', isPresale: sale && id !== 'monthly',
+      available: true, isPresale: sale, bonusDays: sale && id === 'monthly' ? 7 : 0,
     })),
   }
 }
@@ -85,6 +85,10 @@ async function check(browser, base, width, sale) {
     for (const { id, price, regularPrice } of visible) {
       const card = await link(id).locator('..').innerText()
       assert(card.includes('$' + price) && card.includes('$' + regularPrice))
+      if (id === 'monthly') {
+        assert.equal(card.includes('semana extra'), sale)
+        assert.doesNotMatch(card, /ahorras \$0/i)
+      }
       await link(id).scrollIntoViewIfNeeded()
       const before = await page.evaluate(() => scrollY)
       await link(id).click()
@@ -96,6 +100,10 @@ async function check(browser, base, width, sale) {
       assert.equal(params.get('comprar'), id)
       assert.equal(params.get('utm_source'), 'control')
       assert((await page.locator('.heading').innerText()).includes('$' + price + ' USD'))
+      if (id === 'monthly' && sale) {
+        assert.match(await page.locator('.deadline').innerText(), /7 días de regalo.*11 de enero/)
+        assert.match(await page.locator('label:has(#vip-renew)').innerText(), /18 de febrero/)
+      }
       assert.equal(await page.locator('.reminder button').count(), sale ? 1 : 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)

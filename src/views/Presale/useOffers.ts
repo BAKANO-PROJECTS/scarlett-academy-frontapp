@@ -14,7 +14,7 @@ const choices: { id: PlanId; duration: string; benefit: string; detail: string }
 
 export function useOffers() {
   const route = useRoute()
-  const { presale, status, reload, prices, regular, available, isPresale, money, perMonth, deadlineLabel, afterLabel, deadline } = usePresale()
+  const { presale, status, reload, prices, regular, available, bonusDays, isPresale, money, perMonth, deadlineLabel, afterLabel, deadline } = usePresale()
   const plans = computed(() => choices.filter(p => available.value[p.id]))
   const sale = computed(() => plans.value.some(p => isPresale(p.id)))
   const year = computed(() => deadline.value.toLocaleDateString('es-EC', { year: 'numeric', timeZone: 'America/Guayaquil' }))
@@ -27,5 +27,5 @@ export function useOffers() {
     void recordSelection(id)
     selectPlan(id, prices.value[id])
   }
-  return { presale, status, reload, prices, regular, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year }
+  return { presale, status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year }
 }

@@ -14,7 +14,7 @@ const testVisit = blocked.test(location.search)
 
 function enabled(path: string, query: string) {
   return production && Object.hasOwn(names, path) && !testVisit && !blocked.test(query) &&
-    navigator.doNotTrack !== '1' && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
+    !/^(1|yes)$/i.test(navigator.doNotTrack || '') && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
 }
 
 function cookies() {
@@ -33,6 +33,13 @@ function cookies() {
 export function checkoutMeasurement() {
   if (!production) return {}
   return enabled(location.pathname, location.search) ? cookies() : { measurement: false }
+}
+
+// El retorno de PayPhone es privado. No cargar el píxel ni reenviar la URL.
+export function confirmationMeasurement() {
+  if (!production || testVisit || /^(1|yes)$/i.test(navigator.doNotTrack || '') ||
+      (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return { measurement: false }
+  return cookies()
 }
 
 function pixel(name: string, id: string, data: Record<string, unknown>) {

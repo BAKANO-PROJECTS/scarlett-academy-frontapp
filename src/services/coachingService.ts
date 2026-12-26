@@ -4,7 +4,7 @@ import type { ApiResponse } from './authService'
 import type { PaymentBoxConfig } from './paymentService'
 import type { PaidWelcome, PlanId } from '@/config/coaching'
 
-export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean; available?: boolean }
+export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean; bonusDays?: number; available?: boolean }
 export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>>; onlyPresale?: boolean }
 export type PendingIntake = Pick<IntakeBasics, 'name' | 'email' | 'city' | 'country'>
 export interface MyCoaching {
@@ -72,14 +72,14 @@ class CoachingService extends APIBase {
     return this.get<ApiResponse<PlansResponse>>('coaching/plans')
   }
 
-  requestReminders(email: string, plan?: Exclude<PlanId, 'monthly'>) {
+  requestReminders(email: string, plan?: PlanId) {
     return this.post<ApiResponse<{ accepted: boolean }>>('coaching/reminders', {
       email, plan, source: plan ? 'checkout' : 'plans', consent: true, ...checkoutMeasurement(),
     })
   }
 
   buyPlan(payload: PendingIntake & {
-    plan: PlanId; expectedPrice: number; visitId?: string; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
+    plan: PlanId; expectedPrice: number; expectedBonusDays?: number; visitId?: string; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
   }) {
     return this.post<ApiResponse<PaymentBoxConfig & { isNewUser: boolean }>>('coaching/checkout', { ...payload, ...checkoutMeasurement() })
   }
