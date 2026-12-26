@@ -48,7 +48,6 @@ const intro = computed(() => {
       <h2 id="sample-title">{{ angle?.glutes ? 'Día de glúteos' : 'Tu rutina' }} <em>{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
       <p>{{ intro }}</p>
       <p>Después de pagar, me cuentas dónde entrenas, cuántos días tienes y qué equipo usas. Con tus respuestas preparo tu rutina.</p>
-      <img class="coach" src="/media-kit/scarlett-13.webp" alt="Scarlett Córdova en el gimnasio" loading="lazy" width="1280" height="1920" />
     </div>
     <div class="sample">
       <div class="switch" role="group" aria-label="Comparar rutinas de ejemplo">
@@ -70,20 +69,37 @@ const intro = computed(() => {
       <small>Estos son los primeros tres ejercicios de una sesión de ejemplo.</small>
       <slot />
     </div>
+    <img
+      class="coach"
+      :src="angle?.glutes ? '/media-kit/scarlett-08.webp' : '/media-kit/scarlett-09.webp'"
+      :alt="angle?.glutes ? 'Scarlett Córdova haciendo una sentadilla con una mancuerna' : 'Scarlett Córdova haciendo remo con dos mancuernas'"
+      loading="lazy" width="1600" height="2400"
+    />
   </section>
 </template>
 
 <style scoped lang="scss">
 .sample { flex: 1; min-width: 0; border-radius: 1.6rem; padding: clamp(1rem, 3vw, 2.6rem); background: white; }
-.coach { display: none; }
+.coach { display: block; width: min(100%, 21rem); height: auto; margin-inline: auto; border-radius: 1.25rem; }
 .sample :deep(.action) { margin-top: 1.2rem; font-size: .92rem; }
 .step {
   display: inline-flex; align-items: center; justify-content: center;
   width: 1.8rem; height: 1.8rem; background: $lpb-aqua; border-radius: 50%; margin-right: .55rem;
   font-weight: 750; font-size: .8rem;
 }
-@media (min-width: 760px) {
-  .coach { display: block; width: 100%; height: 12rem; object-fit: cover; object-position: 50% 22%; border-radius: 1.25rem; margin-top: 1.5rem; }
+@media (min-width: 720px) {
+  #plan.split {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 2rem; align-items: center;
+    > :first-child { width: auto; }
+  }
+  .sample { grid-column: 2; grid-row: 1 / 3; }
+  .coach { grid-column: 1; }
+}
+@media (min-width: 1080px) {
+  #plan.split { grid-template-columns: .72fr 1fr 1.32fr; }
+  .coach { grid-row: 1; }
+  .sample { grid-column: 3; grid-row: 1; }
 }
 .switch { display: flex; background: $lpb-crema; border-radius: 99px; padding: .3rem; }
 button {

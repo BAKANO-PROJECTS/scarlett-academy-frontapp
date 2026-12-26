@@ -15,6 +15,7 @@ import { STEPS } from '../content'
         </li>
       </ol>
       <RouterLink :to="{ name: 'coaching' }" class="pill">Ver precio y pagar <span aria-hidden="true">↘</span></RouterLink>
+      <img class="training" src="/media-kit/scarlett-09.webp" alt="Scarlett Córdova haciendo remo con dos mancuernas" loading="lazy" width="1600" height="2400" />
     </div>
   </section>
 </template>
@@ -34,7 +35,9 @@ import { STEPS } from '../content'
   p { color: rgba($paper, .75); }
 }
 
-@media (min-width: 1000px) {
-  .steps { flex-direction: row; > * { flex: 1 1 0; } }
+.training { display: block; margin: 2.5rem auto 0; width: min(100%, 22rem); height: auto; border-radius: 1.25rem; }
+@media (min-width: 820px) {
+  .wrap { display: grid; grid-template-columns: 1fr .7fr; column-gap: 8%; align-items: center; justify-items: start; }
+  .training { grid-column: 2; grid-row: 1 / 4; margin: 0; justify-self: center; }
 }
 </style>
