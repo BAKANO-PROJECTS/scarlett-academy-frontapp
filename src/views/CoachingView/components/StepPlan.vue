@@ -98,7 +98,7 @@ const trialEnd = computed(() => {
         <p v-if="trial">Verificación de tarjeta · <strong>$1 USD con solicitud de anulación hoy</strong> · prueba gratis hasta el {{ trialEnd }} · luego {{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</p>
         <p v-else>Asesoría {{ selectedPlanCopy.name }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }} · se renueva {{ EVERY[plan] }}</p>
         <PayphoneBox :key="box.clientTransactionId" :config="box" @error="error = $event" />
-        <small>Pago seguro con PayPhone. Visa · Mastercard · Diners · Discover</small>
+        <small>Para renovar automáticamente, paga con Visa o Mastercard en PayPhone.</small>
       </div>
     </template>
   </div>

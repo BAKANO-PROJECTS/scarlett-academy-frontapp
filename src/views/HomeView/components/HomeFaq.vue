@@ -17,7 +17,7 @@ const FAQS = computed(() => [
     { q: '¿Hasta cuándo es la preventa?', a: `Hasta el ${deadlineLabel.value} a las 23:59, hora de Ecuador continental. Desde el ${afterLabel.value} las nuevas compras tienen precio normal.` },
   ] : []),
   { q: '¿Cómo se renueva el plan?', a: 'Se cobra el importe que aceptas hoy al terminar cada periodo. Puedes cancelar la renovación en Mi cuenta → Pagos.' },
-  { q: '¿Cómo pago?', a: 'Con tarjeta a través de PayPhone: Visa, Mastercard, Diners y Discover.' },
+  { q: '¿Cómo pago?', a: 'Paga con Visa o Mastercard en PayPhone para activar la renovación automática de tu asesoría.' },
 ])
 </script>
 

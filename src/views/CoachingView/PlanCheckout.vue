@@ -98,6 +98,7 @@ async function pay() {
         <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
         <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
         <p v-if="box.bonusDays">Tu primer mes cuenta desde el 11 de enero e incluye 7 días extra.</p>
+        <p>Para activar la renovación automática, usa Visa o Mastercard.</p>
         <PayphoneBox :config="box" />
         <button @click="box = undefined; renew = false">Corregir mis datos</button>
       </div>
@@ -115,6 +116,7 @@ async function pay() {
             <label>Ciudad<input id="vip-city" v-model.trim="city" required maxlength="80" autocomplete="address-level2" list="cities" /></label>
             <datalist id="cities"><option v-for="c in country?.cities" :key="c" :value="c" /></datalist>
           </div>
+          <p class="card-note">Usa Visa o Mastercard para activar la renovación automática.</p>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
           <label class="check"><input id="vip-renew" v-model="renew" type="checkbox" required /><span>Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar el plan por <strong>{{ price }} USD {{ EVERY[plan] }}</strong> al terminar cada periodo.<template v-if="bonusDays[plan]"> Mi primer mes incluye 7 días extra. Si compro antes del 11 de enero, mi primera renovación será el 18 de febrero de 2027.</template><template v-else-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template> Puedo cancelar la renovación en Mi cuenta → Pagos.</span></label>
           <p v-if="error" role="alert">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
@@ -149,7 +151,7 @@ input[type=checkbox] { flex: none; width: 19px; height: 19px; }
 .check { min-height: 44px; font-size: .86rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
 .check input { margin: .1rem 0 0; }
 .login { text-align: center; margin-top: 1rem; }
-#email-info { font-size: .82rem; }
+#email-info, .card-note { font-size: .82rem; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }

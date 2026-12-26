@@ -107,6 +107,7 @@ async function check(browser, base, width, sale) {
       assert.equal(await page.locator('.reminder button').count(), sale ? 1 : 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
+      assert.match(await page.locator('.card-note').innerText(), /Visa o Mastercard/)
       await checkWidth()
       await page.goBack({ waitUntil: 'domcontentloaded' })
       await link('semester').waitFor()
