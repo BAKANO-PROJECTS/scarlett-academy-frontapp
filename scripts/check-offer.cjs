@@ -159,6 +159,31 @@ async function check(browser, base, width, sale) {
       await checkWidth()
     }
     assert.deepEqual(errors, [])
+    if (sale) {
+      const campaigns = [
+        ['SC1', 'progreso', 'oferta'], ['SC2', 'casa', 'plan'], ['SC13', 'gluteos', 'plan'],
+        ['SC16', 'gym', 'plan'], ['SC20', 'gym', 'oferta'], ['SC22', 'casa', 'oferta'],
+      ]
+      for (const [code, focus, anchor] of campaigns) {
+        await page.goto(base + '/preventa?plan=monthly&enfoque=' + focus + '&utm_source=meta&utm_content=' + code + '#' + anchor)
+        const button = page.locator(anchor === 'plan' ? '.sample-offer .action' : '.hero .buy')
+        await button.waitFor()
+        await page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
+        await page.evaluate(() => document.fonts.ready)
+        assert.match(await button.innerText(), /\$37 USD/)
+        const url = new URL(await button.evaluate(node => node.href))
+        assert.equal(url.searchParams.get('utm_content'), code)
+        assert.equal(url.searchParams.get('comprar'), 'monthly')
+        await checkWidth()
+        if (width < 500) {
+          await page.waitForFunction(selector => {
+            const rect = document.querySelector(selector).getBoundingClientRect()
+            return rect.top >= 0 && rect.bottom <= innerHeight
+          }, anchor === 'plan' ? '.sample-offer .action' : '.hero .buy')
+        }
+        assert.doesNotMatch(await page.locator('.vip').innerText(), /sin equipo|sin implementos|una silla/i)
+      }
+    }
     console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))
   } finally {
     await ctx.unrouteAll({ behavior: 'ignoreErrors' })

@@ -39,10 +39,9 @@ export const QUESTIONS: Question[][] = [
     { id: 'over_2y', label: 'Más de 2 años y soy constante' },
   ] }],
   [
-    { key: 'place', title: '¿Dónde puedes entrenar?', hint: 'Una opción', options: [
+    { key: 'place', title: '¿Dónde entrenas con pesas?', hint: 'Una opción', options: [
       { id: 'gym', label: 'Gimnasio completo' },
-      { id: 'home_equipment', label: 'Casa con mancuernas o bandas' },
-      { id: 'home_none', label: 'Casa sin equipo' },
+      { id: 'home_equipment', label: 'Casa con mancuernas' },
     ] },
     { key: 'days', title: '¿Cuántos días por semana?', hint: 'Una opción', options: [
       { id: '2-3', label: '2–3' },
@@ -80,7 +79,8 @@ export const QUESTIONS: Question[][] = [
 export const INJURY_IDS = ['knee', 'back', 'shoulder', 'other']
 
 export const optionLabel = (key: Question['key'], id: string): string =>
-  QUESTIONS.flat().find((q) => q.key === key)?.options.find((o) => o.id === id)?.label ?? id
+  key === 'place' && id === 'home_none' ? 'Casa sin equipo' :
+    QUESTIONS.flat().find((q) => q.key === key)?.options.find((o) => o.id === id)?.label ?? id
 
 export interface PlanCopy {
   id: PlanId

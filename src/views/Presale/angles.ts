@@ -23,12 +23,12 @@ const angles: Record<string, Angle> = {
     photo: 2,
   },
   casa: {
-    headline: 'Tu primera',
-    emphasis: 'sentadilla.',
-    intro: '¿Tienes una silla en casa? Vamos a empezar por ahí. Soy Scarlett Córdova y te preparo tu rutina con lo que tienes.',
+    headline: 'Pesas',
+    emphasis: 'en casa.',
+    intro: 'Con tus mancuernas puedes entrenar para ganar masa muscular. Te preparo una rutina según tu nivel y los pesos que tienes.',
     photo: 0,
     plan: 'quarterly',
-    example: '¿Solo tienes una silla? Cuéntamelo en el cuestionario. Si tienes una banda, podemos sumar ejercicios como estos.',
+    example: 'Con un par de mancuernas puedes trabajar piernas, espalda y hombros. Anota el peso y las repeticiones de cada serie para seguir tu progreso.',
   },
   gym: {
     headline: 'Del cardio',
@@ -60,4 +60,32 @@ const angles: Record<string, Angle> = {
 
 export function getAngle(value: unknown) {
   if (typeof value === 'string' && Object.hasOwn(angles, value)) return angles[value]
+}
+
+// Los enlaces de Meta comparten la oferta, pero cada pieza promete algo distinto.
+const campaignMessages: Record<string, Pick<Angle, 'headline' | 'emphasis' | 'intro' | 'photo'>> = {
+  SC1: {
+    headline: 'Tu rutina',
+    emphasis: 'según tu nivel.',
+    intro: 'Después de pagar, responde 7 preguntas. Te preparo una rutina con pesas para ganar músculo según tu nivel y tus horarios.',
+    photo: 0,
+  },
+  SC20: {
+    headline: 'Una semana',
+    emphasis: 'de regalo.',
+    intro: 'Entrena con pesas para ganar masa muscular. Te preparo una rutina para el gym o para casa con mancuernas.',
+    photo: 0,
+  },
+  SC21: {
+    headline: 'Empezamos',
+    emphasis: 'el 11 de enero.',
+    intro: 'Soy Scarlett Córdova. Te preparo una rutina con pesas para ganar masa muscular, en casa o en el gym.',
+    photo: 0,
+  },
+}
+export function campaignMessage(source: unknown, content: unknown) {
+  if (source !== 'meta' || typeof content !== 'string') return
+  const code = content.toUpperCase()
+  if (code === 'SC22') return campaignMessages.SC21
+  if (Object.hasOwn(campaignMessages, code)) return campaignMessages[code]
 }

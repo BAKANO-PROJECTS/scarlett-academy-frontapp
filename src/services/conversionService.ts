@@ -1,5 +1,6 @@
 import APIBase from './httpBase'
 import type { ApiResponse } from './authService'
+import type { PlanId } from '@/config/coaching'
 
 export const LABELS = {
   control: 'Elegir mi plan',
@@ -20,6 +21,14 @@ export type ConversionReport = {
   today: string
   decision: Decision
   stats: Record<Variant, Counts>
+  checkouts?: {
+    createdAt: string
+    plan: PlanId
+    amount: number
+    status: 'pending' | 'approved' | 'failed' | 'canceled'
+    channel?: string
+    creative?: string
+  }[] | null
   links?: (Counts & { focus: string; channel: string; creative: string })[]
   reminders?: {
     requested: number

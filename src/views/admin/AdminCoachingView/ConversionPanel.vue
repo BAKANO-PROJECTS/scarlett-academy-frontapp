@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { conversionService, LABELS, type ConversionReport, type Variant } from '@/services/conversionService'
+import { PLAN_COPY } from '@/config/coaching'
 
 const stages = { baseline: 'Medición inicial', testing: 'Prueba en curso', winner: 'Ganador elegido', hold: 'En espera' }
 const report = ref<ConversionReport>()
@@ -15,6 +16,11 @@ const variants = computed(() => {
 const dates = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Guayaquil' })
 const day = (value: string) => dates.format(new Date(value + 'T12:00:00-05:00'))
 const percentage = new Intl.NumberFormat('es-EC', { style: 'percent', maximumFractionDigits: 2 })
+const money = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
+const time = new Intl.DateTimeFormat('es-EC', {
+  dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23', timeZone: 'America/Guayaquil',
+})
+const states = { pending: 'Pendiente de confirmación', approved: 'Aprobado', failed: 'Fallido', canceled: 'Cancelado' }
 
 async function refresh() {
   if (loading.value) return
@@ -34,7 +40,7 @@ onMounted(refresh)
 <template>
   <section class="conversion" aria-labelledby="conversion-title" :aria-busy="loading">
     <div class="heading">
-      <h2 id="conversion-title">Conversión de la portada</h2>
+      <h2 id="conversion-title">Conversión y pagos</h2>
       <button type="button" :disabled="loading" @click="refresh">
         <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
         {{ failed ? 'Reintentar' : 'Actualizar' }}
@@ -43,10 +49,26 @@ onMounted(refresh)
     <p v-if="failed" role="alert">No se pudo consultar la medición. {{ report ? 'Se mantienen las últimas cifras disponibles.' : '' }}</p>
     <div v-if="loading && !report" class="placeholder" role="status" aria-label="Consultando resultados"></div>
     <template v-if="report">
+      <section v-if="report.checkouts !== undefined" aria-labelledby="attempts-title">
+        <h3 id="attempts-title">Intentos de pago</h3>
+        <p class="scope">Últimos 50 intentos de los últimos 30 días · Hora de Ecuador. Un intento pendiente requiere confirmación de PayPhone.</p>
+        <p v-if="report.checkouts === null" role="alert">No se pudieron consultar los intentos. Vuelve a actualizar.</p>
+        <p v-else-if="!report.checkouts.length">Todavía no hay intentos registrados en este período.</p>
+        <div v-for="(payment, index) in report.checkouts" :key="index" class="row">
+          <h3>{{ time.format(new Date(payment.createdAt)) }}
+            <small>{{ payment.channel && payment.creative ? payment.channel + ' · ' + payment.creative : 'Sin atribución' }}</small>
+          </h3>
+          <dl>
+            <div><dt>Plan</dt><dd>{{ PLAN_COPY.find(p => p.id === payment.plan)?.name ?? payment.plan }}</dd></div>
+            <div><dt>Importe</dt><dd>{{ money.format(payment.amount) }}</dd></div>
+            <div><dt>Estado</dt><dd>{{ states[payment.status] }}</dd></div>
+          </dl>
+        </div>
+      </section>
       <p class="scope">{{ report.offer === 'presale' ? 'Preventa' : 'Precio regular' }} · {{ day(report.decision.since) }} al {{ day(report.today) }} · Ecuador</p>
       <section v-if="report.links" aria-labelledby="link-results">
         <h3 id="link-results">Resultados por enlace</h3>
-        <p class="scope">Últimos 30 días de la oferta actual. Se cuenta una visita por sesión y período. La compra se asigna al primer enlace registrado.</p>
+        <p class="scope">Últimos 30 días de la oferta actual. Se cuenta una visita por sesión y período. Los clics de compra y las ventas se asignan al primer enlace registrado.</p>
         <p v-if="!report.links.length">Aún no hay visitas medidas en las páginas de campaña.</p>
         <div v-for="link in report.links" :key="link.focus + link.channel + link.creative" class="row">
           <h3>{{ link.focus === 'gluteos' ? 'Glúteos' : link.focus }} · {{ link.creative }}
@@ -54,7 +76,7 @@ onMounted(refresh)
           </h3>
           <dl>
             <div><dt>Visitas</dt><dd>{{ link.views }}</dd></div>
-            <div><dt>Selecciones</dt><dd>{{ link.selections }}</dd></div>
+            <div><dt>Clics para comprar</dt><dd>{{ link.selections }}</dd></div>
             <div><dt>Inicios de pago</dt><dd>{{ link.checkouts }}</dd></div>
             <div><dt>Compras</dt><dd>{{ link.purchases }}</dd></div>
             <div><dt>Compra por visita</dt><dd>{{ percentage.format(link.purchases / link.views) }}</dd></div>
@@ -70,7 +92,7 @@ onMounted(refresh)
         </h3>
         <dl v-if="report.stats[id].views">
           <div><dt>Visitas</dt><dd>{{ report.stats[id].views }}</dd></div>
-          <div><dt>Selecciones</dt><dd>{{ report.stats[id].selections }}</dd></div>
+          <div><dt>Clics para comprar</dt><dd>{{ report.stats[id].selections }}</dd></div>
           <div><dt>Inicios de pago</dt><dd>{{ report.stats[id].checkouts }}</dd></div>
           <div><dt>Compras</dt><dd>{{ report.stats[id].purchases }}</dd></div>
           <div><dt>Compra por visita</dt><dd>{{ percentage.format(report.stats[id].purchases / report.stats[id].views) }}</dd></div>

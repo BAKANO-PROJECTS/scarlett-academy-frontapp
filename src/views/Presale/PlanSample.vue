@@ -2,13 +2,13 @@
 import { computed, ref } from 'vue'
 import type { getAngle } from './angles'
 
-// Extracto de Fase 1, día A de cuerpo completo (coachingTemplates, mama_sin_tiempo).
+// Ejemplo de fuerza con mancuernas o máquinas. Las cargas se adaptan a cada alumna.
 // Mantener el ejemplo público separado de los perfiles internos de administración.
 const examples = [
   { place: 'En casa', icon: 'house', rows: [
-    ['Sentadilla a silla', '3 × 10–15'],
-    ['Puente de glúteo con banda en rodillas', '3 × 12–20'],
-    ['Remo con banda', '3 × 12–15'],
+    ['Sentadilla con mancuerna', '3 × 10–12'],
+    ['Remo con mancuernas', '3 × 10–12'],
+    ['Press de hombros con mancuernas', '3 × 8–12'],
   ] },
   { place: 'En el gym', icon: 'dumbbell', rows: [
     ['Prensa de piernas', '3 × 10–12'],
@@ -20,12 +20,12 @@ const glutes = [
   { ...examples[0]!, rows: [
     ['Hip thrust con mancuerna', '4 × 10–15'],
     ['Búlgara con mancuernas', '3 × 8–12 por lado'],
-    ['Peso muerto rumano', '3 × 10–12'],
+    ['Peso muerto rumano con mancuernas', '3 × 10–12'],
   ] },
   { ...examples[1]!, rows: [
     ['Hip thrust con barra', '4 × 8–10'],
-    ['Sentadilla búlgara', '3 × 8–10 por lado'],
-    ['Peso muerto rumano', '3 × 8–10'],
+    ['Sentadilla búlgara con mancuernas', '3 × 8–10 por lado'],
+    ['Peso muerto rumano con barra', '3 × 8–10'],
   ] },
 ]
 const props = defineProps<{ angle?: ReturnType<typeof getAngle> }>()
@@ -37,7 +37,7 @@ const intro = computed(() => {
     '¿Tienes mancuernas y un sofá firme? Mira cómo adapto el día de glúteos para entrenar en casa.'
   if (props.angle && Boolean(props.angle.gym) === gym.value) return props.angle.example
   return gym.value ? 'Para este día de fuerza usamos la prensa, el banco y la polea del gimnasio.' :
-    'Para esta sesión en casa te muestro tres ejercicios con una silla y una banda.'
+    'Para esta sesión en casa te muestro tres ejercicios con mancuernas.'
 })
 </script>
 
@@ -45,9 +45,10 @@ const intro = computed(() => {
   <section id="plan" class="wrap split" aria-labelledby="sample-title">
     <div>
       <p class="eyeline">Tu plan por dentro</p>
-      <h2 id="sample-title">{{ angle?.glutes ? 'Día de glúteos' : 'Tu rutina' }} <em>{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
+      <h2 id="sample-title">{{ angle?.glutes ? 'Día de glúteos' : 'Pesas' }} <em>{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
+      <slot name="intro" />
       <p>{{ intro }}</p>
-      <p>Después de pagar, me cuentas dónde entrenas, cuántos días tienes y qué equipo usas. Con tus respuestas preparo tu rutina.</p>
+      <p>Después de pagar, respondes 7 preguntas. Con eso preparo tus primeras 4 semanas de entrenamiento para ganar masa muscular.</p>
     </div>
     <div class="sample">
       <div class="switch" role="group" aria-label="Comparar rutinas de ejemplo">

@@ -47,7 +47,15 @@ html:has(.vip) {
   }
   .intro { width: min(56%, 40ch); font-size: clamp(.89rem, 1.3vw, 1.09rem); line-height: 1.52; text-wrap: pretty; }
   .purchase { margin-top: 1.4rem; }
+  .campaign-links { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  .sample-offer {
+    margin-top: 1rem;
+    p { font-size: .95rem; font-weight: 700; color: var(--accent-deep); }
+    .action { margin-block: .65rem; }
+    small { display: block; font-size: .8rem; line-height: 1.45; }
+  }
   .purchase .textlink { display: block; width: fit-content; margin: .3rem auto 0; font-size: .88rem; color: $aqua; }
+  .campaign-links .textlink { margin: 0; font-size: .8rem; }
   .picker-heading { justify-content: space-between; gap: .4rem; font-weight: 700; font-size: .87rem; }
   .compare {
     display: flex; align-items: center; min-height: 44px; gap: .5rem; font-size: .79rem; font-weight: 550; color: $aqua;
@@ -78,7 +86,7 @@ html:has(.vip) {
   .hint span { display: inline-block; }
   .hint i { margin-right: .2rem; }
   .start-date {
-    gap: .75rem; width: fit-content; margin: 0 auto; padding-bottom: 1.4rem; color: $aqua;
+    gap: .75rem; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 auto; padding-bottom: 1.4rem; color: $aqua;
     i { font-size: 1.15rem; }
     span { font-size: .78rem; }
     strong { font-weight: 700; margin-left: .3rem; }
