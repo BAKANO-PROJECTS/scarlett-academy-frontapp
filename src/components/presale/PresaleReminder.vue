@@ -75,16 +75,16 @@ async function cancel() {
 
 <template>
   <div id="guia" class="reminder" :class="{ compact: plan }">
-    <h3 v-if="!plan">Recibe tu guía de pesas</h3>
+    <h3 v-if="!plan">Recibe tu guía de pesas y los precios</h3>
     <input v-if="!plan" id="presale-email" v-model.trim="address" type="email" autocomplete="email"
       aria-label="Correo para la guía de pesas" placeholder="Tu correo electrónico" maxlength="150" />
     <label v-if="!saved && !canceled" class="consent">
       <input :key="email" type="checkbox" :disabled="sending" aria-describedby="reminder-info" @change="request" />
-      <span>Quiero recibir por correo la guía de pesas, los precios y las ofertas de Scarlett Academy.</span>
+      <span>Quiero recibir por correo la guía de pesas, los precios, las ofertas y el seguimiento de mi registro en Scarlett Academy.</span>
     </label>
     <p v-if="!saved && !canceled" id="reminder-info">
-      3 correos la primera semana, <template v-if="presale.active">un aviso de cierre de preventa </template>y luego uno cada dos semanas.
-      Puedes cancelar al responder o desde el enlace de baja.
+      4 correos la primera semana y luego uno semanal.<template v-if="presale.active"> También recibirás un aviso de cierre de preventa.</template>
+      Se detienen al pagar con este correo, responder o darte de baja.
       <RouterLink to="/politicas-privacidad" target="_blank">Privacidad</RouterLink>
     </p>
     <p role="status">

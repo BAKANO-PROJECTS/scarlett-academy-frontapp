@@ -88,12 +88,12 @@ onBeforeUnmount(() => {
               <span v-else>{{ selected.detail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
-              {{ campaign ? 'Reservar mi mes' : 'Comprar ahora' }} · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              Registrarme · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
             <p class="hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> PayPhone · <span>Renovación automática cancelable</span></p>
             <div class="campaign-links">
+              <a class="guide-link" href="#guia">Quiero información <i class="fa-regular fa-envelope" aria-hidden="true"></i></a>
               <a class="textlink" href="#plan">Ver cómo entrenas <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
-              <a class="guide-link" href="#guia">Recibir la guía por correo</a>
               <a v-if="campaign" class="compare" href="#precios" @pointerenter="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }}</a>
             </div>
           </template>
@@ -120,14 +120,14 @@ onBeforeUnmount(() => {
         <div class="sample-offer">
           <p v-if="bonusDays[selected.id]">{{ offerLine }} · Empiezas el {{ COACHING_START }}</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
-            Reservar {{ selected.duration }} · {{ money(prices[selected.id]) }} USD
+            Registrarme · {{ money(prices[selected.id]) }} USD
           </RouterLink>
           <small>Pago hoy con PayPhone · Renovación automática cancelable</small>
-          <a class="textlink" href="#guia">Recibir la guía por correo</a>
+          <a class="textlink" href="#guia">Quiero información</a>
         </div>
       </template>
       <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
-        Comprar {{ selected.duration }} · {{ money(prices[selected.id]) }} USD
+        Registrarme · {{ money(prices[selected.id]) }} USD
       </RouterLink>
     </PlanSample>
     <div ref="offers"><PlanChoices /></div>
@@ -192,8 +192,9 @@ onBeforeUnmount(() => {
       <p v-if="live">Preventa hasta el {{ deadlineLabel }}. Desde el {{ afterLabel }} rigen los precios normales.</p>
       <template v-if="status === 'ready' && selected">
         <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
-          Comprar {{ selected.duration }} · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          Registrarme · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </RouterLink>
+        <a class="textlink" href="#guia">Quiero información</a>
         <a class="textlink" href="#precios">Comparar los planes</a>
       </template>
       <button v-else-if="status === 'error'" class="action" @click="reload">Volver a consultar precio</button>
@@ -207,7 +208,7 @@ onBeforeUnmount(() => {
     </footer>
     <div v-if="selected && status === 'ready' && showBar" class="quick">
       <strong>{{ selected.duration }} · {{ money(prices[selected.id]) }}</strong>
-      <RouterLink class="action" :to="checkout(selected.id)" @click="track(selected.id)">Comprar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
+      <RouterLink class="action" :to="checkout(selected.id)" @click="track(selected.id)">Registrarme <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
     </div>
   </div>
 </template>

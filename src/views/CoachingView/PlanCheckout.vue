@@ -83,7 +83,7 @@ async function pay() {
     <div class="inner">
       <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Cambiar de plan</RouterLink>
       <div class="heading">
-        <h1>{{ choice.name }}</h1>
+        <h1>Registro · {{ choice.name }}</h1>
         <strong v-if="status === 'ready' && available[plan]"><small v-if="isPresale(plan)">Preventa</small>{{ price }} USD {{ choice.period }}</strong>
       </div>
       <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">

@@ -57,6 +57,11 @@ const equipment = computed(() => gym.value
       <p class="equipment"><strong>Equipo para este ejemplo</strong> {{ equipment }}</p>
       <slot name="intro" />
       <p>{{ intro }}</p>
+      <ol class="weeks" aria-label="Tus primeras cuatro semanas">
+        <li><strong>Semana 1</strong> Practica la técnica y elige tu peso inicial.</li>
+        <li><strong>Semanas 2 y 3</strong> Ajusta el peso o las repeticiones según tu registro.</li>
+        <li><strong>Semana 4</strong> Compara tus cargas con las de tu primera sesión.</li>
+      </ol>
     </div>
     <div class="sample">
       <div class="switch" role="group" aria-label="Comparar rutinas de ejemplo">
@@ -100,6 +105,11 @@ const equipment = computed(() => gym.value
 .sample-heading em { display: block; }
 .sample-intro .equipment { font-size: .94rem; line-height: 1.45; margin-top: 1rem; }
 .equipment strong { display: block; font-weight: 700; color: var(--accent-deep); }
+.weeks {
+  list-style: none; padding: 0; margin: 1.1rem 0 0; font-size: .92rem; line-height: 1.45;
+  li { padding: .65rem 0; border-top: 1px solid var(--line); }
+  strong { display: block; color: var(--accent-deep); }
+}
 .sample { flex: 1; min-width: 0; border-radius: 1.6rem; padding: clamp(1rem, 3vw, 2.6rem); background: white; }
 .guidance { margin-top: 1rem; font-size: .9rem; }
 .guidance summary { color: var(--accent-deep); min-height: 48px; }

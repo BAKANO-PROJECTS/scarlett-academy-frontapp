@@ -27,7 +27,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           <p class="benefit">{{ plan.detail }}</p>
           <RouterLink :to="checkout(plan.id)"
             class="choose" :data-plan="plan.id" @click="track(plan.id)">
-            Comprar {{ plan.duration }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i>
+            Registrarme <i aria-hidden="true" class="fa-solid fa-arrow-right"></i>
           </RouterLink>
         </article>
       </div>
