@@ -2,7 +2,7 @@ import { onMounted, ref, watch, type Ref } from 'vue'
 import { API_BASE_URL } from '@/config/api'
 import type { PlanId } from '@/config/coaching'
 import { LABELS, type Variant } from '@/services/conversionService'
-import { useRoute } from 'vue-router'
+import { useRoute, type LocationQuery } from 'vue-router'
 import { getAngle } from '@/views/Presale/angles'
 
 const key = 'sk-conversion-visit'
@@ -28,6 +28,16 @@ export function registeredVisit(): string | undefined {
 }
 
 type Attribution = { focus: string; channel: string; creative: string }
+
+export function campaignOrigin(query: LocationQuery) {
+  if (!eligible()) return
+  const source = typeof query.utm_source === 'string' ? query.utm_source.toLowerCase() : ''
+  if (!['meta', 'instagram', 'tiktok', 'sk', 'whatsapp', 'email'].includes(source)) return
+  const code = typeof query.utm_content === 'string' ? query.utm_content.toUpperCase() : ''
+  const creative = source === 'email' && code === 'REGISTRO_PENDIENTE' ? 'registro_pendiente'
+    : /^[A-Z]{1,2}[1-9][0-9]?$/.test(code) ? code : 'general'
+  return { channel: source, creative }
+}
 
 function send(body: { visitId: string; event: 'view' | 'select'; plan?: PlanId } & Partial<Attribution>, signal?: AbortSignal) {
   return fetch(endpoint, {
@@ -72,13 +82,9 @@ export function useConversion(presale: Ref<{ active: boolean }>, status: Ref<str
   let locked = false
   function lockLabel() { locked = true }
   function register() {
-    const { enfoque, utm_source, utm_content } = route.query
-    const source = typeof utm_source === 'string' ? utm_source.toLowerCase() : ''
-    const code = typeof utm_content === 'string' ? utm_content.toUpperCase() : ''
+    const { enfoque } = route.query
     const attribution = typeof enfoque === 'string' && getAngle(enfoque) ? {
-      focus: enfoque,
-      channel: ['meta', 'instagram', 'tiktok', 'sk', 'whatsapp', 'email'].includes(source) ? source : 'directo',
-      creative: /^[A-Z]{1,2}[1-9][0-9]?$/.test(code) ? code : 'general',
+      focus: enfoque, ...campaignOrigin(route.query) ?? { channel: 'directo', creative: 'general' },
     } : undefined
     const request = pending ??= assign(attribution)
     void request.then(variant => {

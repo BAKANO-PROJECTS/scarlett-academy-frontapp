@@ -15,6 +15,7 @@ async function check(browser, optOut, plan = 'semester') {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
   page.setDefaultTimeout(10000)
   const api = []
+  let checkout
   const headers = { 'access-control-allow-origin': site, 'access-control-allow-headers': 'content-type' }
   if (optOut) await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }))
   await page.route('**/*', async route => {
@@ -33,6 +34,7 @@ async function check(browser, optOut, plan = 'semester') {
       return route.fulfill({ headers, status: 202 })
     }
     if (pathname === '/api/coaching/checkout') {
+      checkout = req.postDataJSON()
       return route.fulfill({ headers, json: { data: {
         environment: 'prod', amount: selected.price * 100, displayAmount: selected.price, accessMonths: selected.months,
         bonusDays: selected.bonusDays, metaCheckoutId: 'InitiateCheckout_example',
@@ -40,7 +42,7 @@ async function check(browser, optOut, plan = 'semester') {
     }
     return route.abort()
   })
-  await page.goto(site + '/?plan=' + plan, { waitUntil: 'domcontentloaded' })
+  await page.goto(site + '/?plan=' + plan + '&enfoque=gluteos&utm_source=meta&utm_content=SC13', { waitUntil: 'domcontentloaded' })
   await page.locator('.hero .buy').click()
   await page.locator('#vip-name').fill('QA Scarlett')
   await page.locator('#vip-email').fill('qa@example.invalid')
@@ -51,6 +53,8 @@ async function check(browser, optOut, plan = 'semester') {
   await page.locator('.payment h2').waitFor()
   const queue = await page.evaluate(() => Array.from(window.fbq?.queue || [], row => Array.from(row)))
   if (optOut) {
+    assert.equal(checkout.origin, undefined)
+    assert.equal(checkout.measurement, false)
     assert.deepEqual(api, [])
     assert.deepEqual(queue, [])
   } else {

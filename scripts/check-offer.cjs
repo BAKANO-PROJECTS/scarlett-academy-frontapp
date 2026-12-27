@@ -191,6 +191,19 @@ async function check(browser, base, width, sale) {
           }, anchor === 'plan' ? '.sample-offer .action' : '.hero .buy')
         }
         assert.doesNotMatch(await page.locator('.vip').innerText(), /sin equipo|sin implementos|una silla/i)
+        if (code === 'SC13') {
+          await button.click()
+          await page.locator('.checkout .back').click()
+          await link('annual').click()
+          await page.locator('#vip-name').waitFor()
+          const changed = new URL(page.url()).searchParams
+          assert.equal(changed.get('comprar'), 'annual')
+          assert.equal(changed.get('utm_content'), code)
+          assert.equal(changed.get('enfoque'), focus)
+          const paymentBeforeGuide = await page.locator('#vip-checkout').evaluate(form =>
+            !!(form.querySelector('.submit').compareDocumentPosition(form.querySelector('.reminder')) & Node.DOCUMENT_POSITION_FOLLOWING))
+          assert.ok(paymentBeforeGuide)
+        }
       }
     }
     console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))

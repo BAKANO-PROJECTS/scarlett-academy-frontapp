@@ -83,7 +83,7 @@ async function cancel() {
       <span>Quiero recibir por correo la guía de pesas, los precios, las ofertas y el seguimiento de mi registro en Scarlett Academy.</span>
     </label>
     <p v-if="!saved && !canceled" id="reminder-info">
-      4 correos la primera semana y luego uno semanal.<template v-if="presale.active"> También recibirás un aviso de cierre de preventa.</template>
+      4 correos la primera semana y luego uno semanal. Si dejas un pago pendiente, podemos adelantar el siguiente correo.<template v-if="presale.active"> También recibirás un aviso de cierre de preventa.</template>
       Se detienen al pagar con este correo, responder o darte de baja.
       <RouterLink to="/politicas-privacidad" target="_blank">Privacidad</RouterLink>
     </p>

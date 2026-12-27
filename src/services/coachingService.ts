@@ -84,6 +84,7 @@ class CoachingService extends APIBase {
   }
 
   buyPlan(payload: PendingIntake & {
+    origin?: { channel: string; creative: string }
     plan: PlanId; expectedPrice: number; expectedBonusDays?: number; visitId?: string; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
   }) {
     return this.post<ApiResponse<PaymentBoxConfig & { isNewUser: boolean }>>('coaching/checkout', { ...payload, ...checkoutMeasurement() })
