@@ -6,9 +6,11 @@
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { useStudentPreview } from '@/components/dashboard/studentPreview'
 import { trainingService, dayTitle, type LoggedSet, type TrainingData } from '@/services/trainingService'
 
 const route = useRoute()
+const preview = useStudentPreview()
 const data = ref<TrainingData | null>(null)
 const loading = ref(true)
 const error = ref('')
@@ -42,12 +44,11 @@ function initSets() {
 async function load() {
   loading.value = true
   try {
-    const res = await trainingService.plan()
-    data.value = res.data.data
+    data.value = preview?.training ?? (await trainingService.plan()).data.data
     const qw = Number(route.query.semana), qs = Number(route.query.sesion)
     if (qw >= 1 && qw <= 4 && Number.isInteger(qs) && plan.value?.schedule[qw - 1]?.[qs]) { week.value = qw; session.value = qs }
     else if (data.value.next) { week.value = data.value.next.week; session.value = data.value.next.session }
-    try {
+    if (!preview) try {
       const saved = JSON.parse(localStorage.getItem(draftKey.value) || 'null')
       if (saved?.sets) Object.assign(sets, saved.sets)
       if (typeof saved?.idx === 'number') idx.value = saved.idx
@@ -62,7 +63,7 @@ async function load() {
 onMounted(load)
 
 watch([sets, idx], () => {
-  if (!plan.value || finished.value) return
+  if (preview || !plan.value || finished.value) return
   try { localStorage.setItem(draftKey.value, JSON.stringify({ sets, idx: idx.value })) } catch { /* ignorar */ }
 }, { deep: true })
 
@@ -94,14 +95,11 @@ async function finish() {
   saving.value = true
   error.value = ''
   try {
-    const res = await trainingService.saveSession({
-      week: week.value,
-      session: session.value,
-      entries: exercises.value.map((e) => ({ exerciseId: e.id, sets: (sets[e.id] ?? []).filter((s) => s.done).map(({ weight, reps, rir }) => ({ weight, reps, rir })) })),
-    })
-    data.value = res.data.data
+    const entries = exercises.value.map((e) => ({ exerciseId: e.id, sets: (sets[e.id] ?? []).filter((s) => s.done).map(({ weight, reps, rir }) => ({ weight, reps, rir })) }))
+    data.value = preview ? preview.save(week.value, session.value, entries)
+      : (await trainingService.saveSession({ week: week.value, session: session.value, entries })).data.data
     finished.value = true
-    try { localStorage.removeItem(draftKey.value) } catch { /* ignorar */ }
+    if (!preview) try { localStorage.removeItem(draftKey.value) } catch { /* ignorar */ }
     idx.value = exercises.value.length
   } catch (err: unknown) {
     error.value = (err as { message?: string }).message || 'No pudimos guardar tu sesión. Inténtalo otra vez.'

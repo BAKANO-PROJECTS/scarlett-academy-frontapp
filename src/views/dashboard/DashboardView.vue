@@ -11,11 +11,13 @@ import { coachingService, type MyCoaching } from '@/services/coachingService'
 import { trainingService, dayTitle, type TrainingData } from '@/services/trainingService'
 import { optionLabel } from '@/config/coaching'
 import { useCloudinary } from '@/composables/useCloudinary'
+import { useStudentPreview } from '@/components/dashboard/studentPreview'
 
 const { scarlett } = useCloudinary()
 const photo = scarlett('portrait', { w: 200, h: 200, crop: 'fill', gravity: 'face' })
 
 const data = ref<MyCoaching | null>(null)
+const preview = useStudentPreview()
 const training = ref<TrainingData | null>(null)
 const nextDay = computed(() => {
   const t = training.value
@@ -48,6 +50,12 @@ const steps = computed(() => {
 })
 
 onMounted(async () => {
+  if (preview) {
+    data.value = preview.account
+    training.value = preview.training
+    loading.value = false
+    return
+  }
   try {
     const res = await coachingService.mine()
     data.value = res.data.data
@@ -82,7 +90,7 @@ onMounted(async () => {
         <RouterLink v-else-if="!paid && !data.pendingIntake" :to="{ name: 'coaching' }" class="pill">{{ intake ? 'Elegir mi plan' : 'Empezar mi asesoría' }} <span aria-hidden="true">↘</span></RouterLink>
       </section>
 
-      <OpeningNotice v-if="data.pendingIntake || (paid && activeAccess)" />
+      <OpeningNotice v-if="!preview && (data.pendingIntake || (paid && activeAccess))" />
       <section v-if="training?.plan" class="next" aria-labelledby="next-title">
         <template v-if="training.plan.status === 'review'">
           <p class="kicker">Tu plan</p>

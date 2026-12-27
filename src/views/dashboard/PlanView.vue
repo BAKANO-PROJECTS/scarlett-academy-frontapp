@@ -2,18 +2,19 @@
 /** Mi plan: la Fase 1 completa, semana por semana, con lo hecho marcado. */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useStudentPreview } from '@/components/dashboard/studentPreview'
 import { trainingService, dayTitle, type TrainingData } from '@/services/trainingService'
 
 const data = ref<TrainingData | null>(null)
+const preview = useStudentPreview()
 const loading = ref(true)
 const error = ref('')
 const week = ref(1)
 
 onMounted(async () => {
   try {
-    const res = await trainingService.plan()
-    data.value = res.data.data
-    if (res.data.data.next) week.value = res.data.data.next.week
+    data.value = preview?.training ?? (await trainingService.plan()).data.data
+    if (data.value.next) week.value = data.value.next.week
   } catch (err: unknown) {
     error.value = (err as { message?: string }).message || 'No pudimos cargar tu plan.'
   } finally {

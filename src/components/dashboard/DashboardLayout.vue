@@ -1,166 +1,147 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+import { adminLinks, studentLinks, accountLink, creditLink } from '@/config/admin'
 import DashboardSidebar from './DashboardSidebar.vue'
 import DashboardPageHeader from './DashboardPageHeader.vue'
 import DashboardSkeleton from './DashboardSkeleton.vue'
+import { createStudentPreview, previewKey } from './studentPreview'
 
+const props = defineProps<{ admin?: boolean }>()
+const user = useUserStore()
 const router = useRouter()
-const isLoading = ref(false)
-const mobileMenuOpen = ref(false)
+const route = useRoute()
+const previewData = !props.admin && user.role === 'admin' ? createStudentPreview() : null
+const preview = computed(() => !!previewData && route.name !== 'settings')
+if (previewData) provide(previewKey, previewData)
 
-let unsubscribe: (() => void) | null = null
-
-onMounted(() => {
-  const removeBefore = router.beforeEach(() => {
-    isLoading.value = true
-  })
-  const removeAfter = router.afterEach(() => {
-    isLoading.value = false
-    mobileMenuOpen.value = false
-  })
-
-  unsubscribe = () => {
-    removeBefore()
-    removeAfter()
-  }
-})
-
-onUnmounted(() => {
-  unsubscribe?.()
-})
-
-function toggleMobileMenu() {
-  mobileMenuOpen.value = !mobileMenuOpen.value
+const narrow = window.matchMedia('(max-width: 960px)')
+const mobile = ref(narrow.matches)
+const open = ref(false)
+const menuButton = ref<HTMLButtonElement>()
+const loading = ref(false)
+const title = computed(() => [...adminLinks, ...studentLinks, accountLink, creditLink]
+  .find(item => item.name === route.name)?.label ?? 'Mi asesoría')
+const collapsed = ref(false)
+try { collapsed.value = localStorage.getItem('academy-sidebar') === 'collapsed' } catch { /* almacenamiento desactivado */ }
+function toggleWidth() {
+  collapsed.value = !collapsed.value
+  try { localStorage.setItem('academy-sidebar', collapsed.value ? 'collapsed' : 'expanded') } catch { /* opcional */ }
 }
+
+const modal = computed(() => open.value && mobile.value)
+function close() {
+  if (!open.value) return
+  open.value = false
+  void nextTick(() => menuButton.value?.focus({ preventScroll: true }))
+}
+function resize() {
+  mobile.value = narrow.matches
+  open.value = false
+}
+watch(modal, (active, _, cleanup) => {
+  if (!active) return
+  const style = document.documentElement.style
+  const previous = style.overflow
+  style.overflow = 'hidden'
+  cleanup(() => { style.overflow = previous })
+})
+
+const before = router.beforeEach(() => { loading.value = true })
+const after = router.afterEach(() => { loading.value = false; close() })
+const failed = router.onError(() => { loading.value = false; close() })
+onMounted(() => narrow.addEventListener('change', resize))
+onBeforeUnmount(() => {
+  narrow.removeEventListener('change', resize)
+  before()
+  after()
+  failed()
+})
 </script>
 
 <template>
-  <div class="dashboard">
-    <DashboardSidebar :open="mobileMenuOpen" @close="mobileMenuOpen = false" />
-    <div class="dashboard__main">
-      <button
-        class="dashboard__menu"
-        type="button"
-        :aria-label="mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'"
-        @click="toggleMobileMenu"
-      >
-        <span class="dashboard__menu-text">{{ mobileMenuOpen ? 'Cerrar' : 'Menú' }}</span>
-        <span class="dashboard__menu-burger" :class="{ 'dashboard__menu-burger--open': mobileMenuOpen }">
-          <span />
-          <span />
-        </span>
-      </button>
-
-      <div class="dashboard__content">
-        <DashboardPageHeader :loading="isLoading" />
+  <div class="workspace" :class="{ 'is-collapsed': collapsed && !mobile }">
+    <DashboardSidebar :admin="admin" :preview="preview" :mobile="mobile" :open="modal"
+      :collapsed="collapsed && !mobile" @close="close" @collapse="toggleWidth" />
+    <div class="workspace__main" :inert="modal">
+      <header class="toolbar">
+        <button ref="menuButton" type="button" aria-label="Abrir menú" aria-controls="academy-sidebar"
+          :aria-expanded="modal" class="menu-toggle" @click="open = true">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+        <span class="toolbar__title">{{ title }}</span>
+        <RouterLink v-if="admin" class="switch" :to="{ name: 'dashboard' }">
+          <i class="fa-solid fa-eye" aria-hidden="true"></i>Ver como alumna
+        </RouterLink>
+        <RouterLink v-else-if="user.role === 'admin'" class="switch" :to="{ name: 'admin-coaching' }">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Administración
+        </RouterLink>
+      </header>
+      <div class="workspace__content">
+        <p v-if="preview" class="preview-note">
+          <i class="fa-solid fa-eye" aria-hidden="true"></i>
+          <span><strong>Vista de alumna</strong> · Datos de ejemplo. Los cambios se descartan al salir.</span>
+        </p>
+        <DashboardPageHeader v-if="!admin && route.name !== 'dashboard'" :loading="loading" :preview="preview" />
         <RouterView v-slot="{ Component }">
-          <Transition name="fade" mode="out-in">
-            <DashboardSkeleton v-if="isLoading" />
-            <component :is="Component" v-else />
-          </Transition>
+          <DashboardSkeleton v-if="loading" />
+          <section v-else-if="previewData && route.name === 'payments'" class="preview-payment">
+            <h2>Plan Mensual</h2>
+            <p>Acceso de ejemplo hasta el {{ new Date(previewData.account.accessUntil!).toLocaleDateString('es-EC', { dateStyle: 'long' }) }}</p>
+            <p>En esta vista puedes consultar el plan y probar las sesiones de entrenamiento.</p>
+            <RouterLink :to="{ name: 'training-plan' }">Ver mi plan</RouterLink>
+          </section>
+          <component :is="Component" v-else />
         </RouterView>
       </div>
     </div>
   </div>
 </template>
 
-<style lang="scss" scoped>
-.dashboard {
-  display: flex;
-  min-height: 100vh;
+<style scoped lang="scss">
+.workspace {
+  --rail-width: 264px;
+  --bar-height: 64px;
+  min-height: 100dvh;
   background: $lpb-cream;
+  color: $lpb-cafe;
+  &.is-collapsed { --rail-width: 80px; }
 }
-
-.dashboard__main {
-  flex: 1 1 auto;
-  margin-left: 260px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 100vh;
+.workspace__main { min-width: 0; }
+.toolbar {
+  position: sticky; top: 0; z-index: 110; min-height: var(--bar-height);
+  display: flex; align-items: center; gap: .55rem; padding: .45rem 1rem;
+  background: $lpb-crema; border-bottom: 1px solid var(--border);
+  .menu-toggle { width: 44px; height: 44px; flex: none; font-size: 1.15rem; }
+  &__title { font-weight: 750; font-size: .96rem; line-height: 1.15; overflow-wrap: anywhere; }
 }
-
-.dashboard__menu {
-  display: none;
-  align-items: center;
-  gap: 0.7rem;
-  position: fixed;
-  top: 1rem;
-  left: 1rem;
-  z-index: 800;
-  padding: 0.55rem 0.9rem 0.55rem 0.75rem;
-  border-radius: 999px;
-  background: rgba($lpb-paper, 0.92);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  color: $lpb-black;
-  cursor: pointer;
-  box-shadow: 0 4px 20px rgba($lpb-black, 0.08);
-
-  &-text {
-    font-family: $font-mono;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
-  &-burger {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 20px;
-    height: 12px;
-    position: relative;
-
-    span {
-      display: block;
-      width: 100%;
-      height: 2px;
-      background: currentColor;
-      border-radius: 1px;
-      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0, 1), opacity 0.25s ease;
-      transform-origin: center;
-    }
-
-    &--open span:nth-child(1) {
-      transform: translateY(5px) rotate(45deg);
-    }
-
-    &--open span:nth-child(2) {
-      transform: translateY(-5px) rotate(-45deg);
-    }
-  }
+.switch {
+  margin-left: auto; display: flex; gap: .45rem; align-items: center; justify-content: center;
+  min-height: 44px; font-size: .8rem; font-weight: 700; text-align: center; line-height: 1.22;
+  border-radius: 1.5rem; padding-inline: .75rem; background: $lpb-cafe; color: $lpb-crema;
+  &:hover { background: $lpb-vino-light; }
 }
-
-.dashboard__content {
-  flex: 1 1 auto;
-  padding: 0 2rem 3rem;
-  overflow-x: clip;
+.workspace__content { padding: 1rem 1rem 2rem; overflow-x: clip; }
+.preview-payment {
+  padding: 1.5rem; border-radius: 1.25rem; background: $lpb-crema;
+  p { margin-top: .7rem; }
+  a { display: inline-block; margin-top: 1rem; text-decoration: underline; font-weight: 700; }
 }
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.25s ease;
+.preview-note {
+  display: flex; align-items: baseline; gap: .65rem; font-size: .86rem; line-height: 1.5;
+  margin-bottom: 1rem; padding: .75rem 1rem; border-radius: .8rem; background: $lpb-celeste;
 }
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+:focus-visible { outline: 3px solid $lpb-cafe-medio; outline-offset: 3px; }
+@media (min-width: 961px) {
+  .workspace__main { margin-left: var(--rail-width); }
+  .toolbar { padding-inline: 2rem; }
+  .toolbar__title { font-size: 1.15rem; }
+  .toolbar .menu-toggle { display: none; }
+  .switch { font-size: .9rem; padding-inline: 1.2rem; }
+  .workspace__content { padding: 1.75rem 2rem 3rem; }
 }
-
-@media (max-width: 960px) {
-  .dashboard__main {
-    margin-left: 0;
-  }
-
-  .dashboard__menu {
-    display: inline-flex;
-  }
-
-  .dashboard__content {
-    padding: 4.5rem 1rem 2rem;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .workspace__main { transition: margin-left .22s ease; }
 }
 </style>

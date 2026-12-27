@@ -70,7 +70,8 @@ async function check(browser, width) {
     }
     await page.goto(base + '/app/recargas', { waitUntil: 'domcontentloaded' })
     await visible('Las recargas de créditos aún no están disponibles.')
-    assert.equal(await button('Recargas').count(), 0)
+    const topUpLink = page.locator('#academy-sidebar a[href="/app/recargas"]')
+    assert.equal(await topUpLink.count(), 0)
     account.enabled = true
     unavailable = true
     await page.reload()
@@ -81,7 +82,7 @@ async function check(browser, width) {
     account.packs.push(pack)
     await page.reload()
     await visible('7 créditos')
-    await button('Recargas').waitFor({ state: 'attached' })
+    await topUpLink.waitFor({ state: 'attached' })
     await layout('packs')
     await click('Elegir 11 créditos')
     const link = page.getByRole('link', { name: /Pagar con PayPhone/ })

@@ -2,13 +2,15 @@
 /** Mi progreso: la mejor serie de cada sesión, por ejercicio. */
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useStudentPreview } from '@/components/dashboard/studentPreview'
 import { trainingService, type ProgressData } from '@/services/trainingService'
 
 const data = ref<ProgressData | null>(null)
+const preview = useStudentPreview()
 const loading = ref(true)
 const error = ref('')
 onMounted(async () => {
-  try { data.value = (await trainingService.progress()).data.data } catch (err: unknown) {
+  try { data.value = preview?.progress ?? (await trainingService.progress()).data.data } catch (err: unknown) {
     error.value = (err as { message?: string }).message || 'No pudimos cargar tu progreso.'
   } finally { loading.value = false }
 })

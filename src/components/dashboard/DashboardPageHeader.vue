@@ -5,6 +5,7 @@ import { useUserStore } from '@/stores/user'
 
 interface Props {
   loading?: boolean
+  preview?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -14,7 +15,7 @@ const props = withDefaults(defineProps<Props>(), {
 const route = useRoute()
 const userStore = useUserStore()
 
-const isHydrating = computed(() => !userStore.name)
+const isHydrating = computed(() => !props.preview && !userStore.name)
 
 const showSkeleton = computed(() => props.loading || isHydrating.value)
 
@@ -61,7 +62,7 @@ const todayLabel = computed(() => {
       <span class="skeleton skeleton--title" />
     </div>
     <div v-else class="page-header__main">
-      <span class="page-header__greeting">{{ greeting }}, {{ userStore.name }}</span>
+      <span class="page-header__greeting">{{ greeting }}, {{ preview ? 'Valentina' : userStore.name }}</span>
       <h1 class="page-header__title">{{ pageTitle }}</h1>
     </div>
     <span v-if="showSkeleton" class="skeleton skeleton--date" />
@@ -71,15 +72,13 @@ const todayLabel = computed(() => {
 
 <style lang="scss" scoped>
 .page-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  margin: 0 -2rem 1.5rem;
-  padding: 1.5rem 2rem;
+  margin: 0 0 1.5rem;
+  padding: .5rem 0 1rem;
   background: rgba($lpb-cream, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -149,8 +148,8 @@ const todayLabel = computed(() => {
 
 @media (max-width: 960px) {
   .page-header {
-    margin: 0 -1rem 1.5rem;
-    padding: 1.25rem 1rem;
+    margin: 0 0 1rem;
+    padding: .25rem 0 1rem;
   }
 }
 
