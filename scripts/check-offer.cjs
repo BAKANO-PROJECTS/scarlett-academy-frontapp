@@ -171,6 +171,7 @@ async function check(browser, base, width, sale) {
       const campaigns = [
         ['SC1', 'progreso', 'oferta'], ['SC2', 'casa', 'plan'], ['SC13', 'gluteos', 'plan'],
         ['SC16', 'gym', 'plan'], ['SC20', 'gym', 'oferta'], ['SC22', 'casa', 'oferta'],
+        ['RT1', 'gym', 'oferta'],
       ]
       for (const [code, focus, anchor] of campaigns) {
         await page.goto(base + '/preventa?plan=monthly&enfoque=' + focus + '&utm_source=meta&utm_content=' + code + '#' + anchor)
@@ -181,6 +182,12 @@ async function check(browser, base, width, sale) {
         assert.match(await button.innerText(), /Registrarme · \$37 USD/)
         const notice = page.locator(anchor === 'plan' ? '.sample-offer small' : '.hero .hint')
         assert.match(await notice.innerText(), /Puedes cancelar la renovación cuando quieras/)
+        if (code === 'RT1') {
+          assert.match(await page.locator('.hero h1').innerText(), /7 días gratis/)
+          assert.match(await page.locator('.hero .included').innerText(), /Pagas \$37 hoy/)
+          assert.match(await notice.innerText(), /\$37 al mes con renovación automática/)
+          assert.match(await notice.innerText(), /Mi cuenta → Pagos/)
+        }
         const form = page.locator(anchor === 'plan' ? '#guia-plan' : '#guia')
         assert.match(await form.locator('.info').innerText(), /Puedes darte de baja cuando quieras/)
         assert.equal(await form.locator('input[type=checkbox]').count(), 0)

@@ -22,6 +22,7 @@ const campaign = computed(() => {
   return campaignMessage(route.query.utm_source, route.query.utm_content)
 })
 const pitch = computed(() => campaign.value ?? angle.value)
+const returning = computed(() => campaign.value && route.query.utm_content === 'RT1')
 const selected = computed(() => {
   const preferred = selection.value ?? route.query.plan ?? angle.value?.plan
   return plans.value.find(p => p.id === preferred) ?? plans.value[0]
@@ -85,7 +86,8 @@ onBeforeUnmount(() => {
             </div>
             <p class="included" aria-live="polite">
               <i class="fa-solid fa-check" aria-hidden="true"></i>
-              <span v-if="bonusDays[selected.id]"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas el {{ COACHING_START }}.</span>
+              <span v-if="returning"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos el {{ COACHING_START }}.</span>
+              <span v-else-if="bonusDays[selected.id]"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas el {{ COACHING_START }}.</span>
               <span v-else>{{ selected.detail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
@@ -93,7 +95,8 @@ onBeforeUnmount(() => {
             </RouterLink>
             <p class="hint">
               <strong>Puedes cancelar la renovación cuando quieras.</strong>
-              <span>Pago con PayPhone · Renovación automática</span>
+              <span v-if="returning">Luego {{ money(prices.monthly) }} al mes con renovación automática. Cancela en Mi cuenta → Pagos y conserva tu acceso hasta el final del período pagado.</span>
+              <span v-else>Pago con PayPhone · Renovación automática</span>
             </p>
             <PresaleReminder placement="hero" />
             <div class="campaign-links">

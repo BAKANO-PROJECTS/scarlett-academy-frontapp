@@ -76,6 +76,12 @@ const campaignMessages: Record<string, Pick<Angle, 'headline' | 'emphasis' | 'in
     intro: 'Te guío en cada serie para ganar masa muscular. Entrena con mancuernas en casa o con pesas y máquinas en el gym.',
     photo: 0,
   },
+  RT1: {
+    headline: 'Tu primer mes',
+    emphasis: '+ 7 días gratis.',
+    intro: 'Cuéntame qué equipo tienes y cuántos días puedes entrenar. Te preparo una rutina con pesas y te guío en cada serie.',
+    photo: 0,
+  },
   SC21: {
     headline: 'Empezamos',
     emphasis: 'el 11 de enero.',
