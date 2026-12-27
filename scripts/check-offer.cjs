@@ -140,7 +140,8 @@ async function check(browser, base, width, sale) {
       assert.deepEqual(reminders, [])
       await button.click()
       await page.locator('.reminder [role=alert]').filter({ hasText: 'Inténtalo' }).waitFor()
-      await button.check()
+      // La casilla desaparece al confirmar. Esperar la respuesta y no el estado de un nodo desmontado.
+      await button.click()
       await ready()
       const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true, consentVersion: 'guia-pesas-v4' }
       assert.deepEqual(reminders, [expected, expected])
