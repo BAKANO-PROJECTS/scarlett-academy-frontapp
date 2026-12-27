@@ -65,6 +65,7 @@ async function check(browser, base, width, sale) {
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
     const direct = page.locator('.hero .buy')
+    assert.match(await page.locator('.hero .hint').innerText(), /Puedes cancelar la renovación cuando quieras/)
     const duration = page.locator('.durations label')
     assert.equal(await duration.count(), visible.length)
     for (const [index, plan] of visible.entries()) {
@@ -110,6 +111,7 @@ async function check(browser, base, width, sale) {
       }
       assert.equal(await page.locator('.reminder input[type=checkbox]').isChecked(), false)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
+      assert.match(await page.locator('#cancel-info').innerText(), /cancelar la renovación cuando quieras.*Mi cuenta → Pagos.*período pagado/s)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.match(await page.locator('.card-note').innerText(), /Visa o Mastercard/)
       await checkWidth()
@@ -178,6 +180,8 @@ async function check(browser, base, width, sale) {
         await page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
         await page.evaluate(() => document.fonts.ready)
         assert.match(await button.innerText(), /Registrarme · \$37 USD/)
+        const notice = page.locator(anchor === 'plan' ? '.sample-offer small' : '.hero .hint')
+        assert.match(await notice.innerText(), /Puedes cancelar la renovación cuando quieras/)
         assert.equal(await page.locator('.hero a[href="#guia"]').innerText(), 'Quiero información')
         assert.match(await page.locator('#guia #reminder-info').innerText(), /4 correos.*uno semanal/)
         assert.equal(await page.locator('#guia input[type=checkbox]').isChecked(), false)

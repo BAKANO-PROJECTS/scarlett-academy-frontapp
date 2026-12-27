@@ -31,7 +31,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           </RouterLink>
         </article>
       </div>
-      <p class="fine">Pagas el período completo hoy con PayPhone. La renovación automática mantiene el importe que aceptas al pagar. Puedes cancelarla en Mi cuenta → Pagos.</p>
+      <p class="fine"><strong>Puedes cancelar la renovación cuando quieras.</strong> Conservas el acceso hasta el final del período pagado. Pagas hoy el período completo con PayPhone y el plan se renueva automáticamente por el mismo importe.</p>
       <PresaleReminder />
     </template>
     <div v-else-if="status === 'loading'" class="options" role="status" aria-label="Consultando los planes">

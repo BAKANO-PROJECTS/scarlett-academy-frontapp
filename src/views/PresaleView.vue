@@ -90,7 +90,10 @@ onBeforeUnmount(() => {
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
               Registrarme · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
-            <p class="hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> PayPhone · <span>Renovación automática cancelable</span></p>
+            <p class="hint">
+              <strong>Puedes cancelar la renovación cuando quieras.</strong>
+              <span>Pago con PayPhone · Renovación automática</span>
+            </p>
             <div class="campaign-links">
               <a class="guide-link" href="#guia">Quiero información <i class="fa-regular fa-envelope" aria-hidden="true"></i></a>
               <a class="textlink" href="#plan">Ver cómo entrenas <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
@@ -122,7 +125,7 @@ onBeforeUnmount(() => {
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
             Registrarme · {{ money(prices[selected.id]) }} USD
           </RouterLink>
-          <small>Pago hoy con PayPhone · Renovación automática cancelable</small>
+          <small><strong>Puedes cancelar la renovación cuando quieras.</strong> Pago hoy con PayPhone · Renovación automática</small>
           <a class="textlink" href="#guia">Quiero información</a>
         </div>
       </template>
@@ -182,8 +185,9 @@ onBeforeUnmount(() => {
           <p>Una vez confirmado el pago, entra con el correo de tu compra y responde las 7 preguntas para personalizar tu rutina.</p>
         </details>
         <details>
-          <summary>¿Cómo cancelo la renovación?</summary>
-          <p>El plan se renueva automáticamente al terminar cada período por el importe que aceptas al pagar. Antes del siguiente cobro puedes cancelar en Mi cuenta → Pagos o escribir a <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>. Conservas el acceso del período pagado.</p>
+          <summary>¿Puedo cancelar cuando quiera?</summary>
+          <p>Sí. Puedes cancelar la renovación cuando quieras y seguir entrenando hasta el final del período que pagaste.</p>
+          <p>Entra en Mi cuenta → Pagos y elige «Cancelar suscripción» antes del próximo cobro. También puedes escribir a <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>. El plan se renueva automáticamente por el mismo importe mientras siga activo.</p>
         </details>
       </div>
     </section>
@@ -194,6 +198,7 @@ onBeforeUnmount(() => {
         <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
           Registrarme · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </RouterLink>
+        <p>Puedes cancelar la renovación cuando quieras y conservar tu acceso hasta el final del período pagado.</p>
         <a class="textlink" href="#guia">Quiero información</a>
         <a class="textlink" href="#precios">Comparar los planes</a>
       </template>

@@ -99,7 +99,7 @@ async function pay() {
         <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
         <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
         <p v-if="box.bonusDays">Tu primer mes cuenta desde el 11 de enero e incluye 7 días extra.</p>
-        <p>Para activar la renovación automática, usa Visa o Mastercard.</p>
+        <p>Usa Visa o Mastercard. Puedes cancelar la renovación cuando quieras en Mi cuenta → Pagos y conservar el acceso hasta el final del período pagado.</p>
         <PayphoneBox :config="box" />
         <button @click="box = undefined; renew = false">Corregir mis datos</button>
       </div>
@@ -110,7 +110,7 @@ async function pay() {
             <label>Correo de tu cuenta<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
-          <p id="email-info">Después de pagar, revisa tu correo y responde 7 preguntas. Tu plan te guiará con pesas y máquinas en el gimnasio o mancuernas en casa.</p>
+          <p id="email-info">Tras el pago, responde 7 preguntas para recibir tu rutina guiada con pesas.</p>
           <div class="pair location">
             <label>País<input id="vip-country" v-model.trim="countryName" required list="countries" autocomplete="country-name" /></label>
             <datalist id="countries"><option v-for="c in COUNTRIES" :key="c.code" :value="c.name" /></datalist>
@@ -119,7 +119,15 @@ async function pay() {
           </div>
           <p class="card-note">Usa Visa o Mastercard para activar la renovación automática.</p>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
-          <label class="check"><input id="vip-renew" v-model="renew" type="checkbox" required /><span>Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar el plan por <strong>{{ price }} USD {{ EVERY[plan] }}</strong> al terminar cada periodo.<template v-if="bonusDays[plan]"> Mi primer mes incluye 7 días extra. Si compro antes del 11 de enero, mi primera renovación será el 18 de febrero de 2027.</template><template v-else-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template> Puedo cancelar la renovación en Mi cuenta → Pagos.</span></label>
+          <label class="check">
+            <input id="vip-renew" v-model="renew" type="checkbox" required aria-describedby="cancel-info" />
+            <span>
+              Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar automáticamente mi plan por <strong>{{ price }} USD {{ EVERY[plan] }}</strong>.
+              <template v-if="bonusDays[plan]"> Si compro antes del 11 de enero, mi primera renovación será el 18 de febrero de 2027.</template>
+              <template v-else-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template>
+            </span>
+          </label>
+          <p id="cancel-info"><strong>Puedes cancelar la renovación cuando quieras.</strong> Hazlo en Mi cuenta → Pagos antes del siguiente cobro. Conservas el acceso hasta el final del período pagado.</p>
           <p v-if="error" role="alert">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Pagar ' + price + ' con PayPhone' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
           <PresaleReminder :plan="plan" :email="email" />
@@ -153,6 +161,8 @@ input[type=checkbox] { flex: none; width: 19px; height: 19px; }
 .check input { margin: .1rem 0 0; }
 .login { text-align: center; margin-top: 1rem; }
 #email-info, .card-note { font-size: .82rem; }
+#cancel-info { font-size: .85rem; line-height: 1.45; text-wrap: pretty; }
+#cancel-info strong { color: #215f5c; display: block; font-size: .92rem; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }
