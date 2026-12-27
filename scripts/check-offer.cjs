@@ -109,7 +109,7 @@ async function check(browser, base, width, sale) {
         assert.match(await page.locator('.deadline').innerText(), /7 días de regalo.*11 de enero/)
         assert.match(await page.locator('label:has(#vip-renew)').innerText(), /18 de febrero/)
       }
-      assert.equal(await page.locator('.reminder input[type=checkbox]').isChecked(), false)
+      assert.equal(await page.locator('.reminder input[type=checkbox]').count(), 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       assert.match(await page.locator('#cancel-info').innerText(), /cancelar la renovación cuando quieras.*Mi cuenta → Pagos.*período pagado/s)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
@@ -130,7 +130,7 @@ async function check(browser, base, width, sale) {
     await settled()
     assert.equal(new URL(page.url()).searchParams.get('comprar'), 'quarterly')
     if (!live && sale) {
-      const button = page.locator('.reminder input[type=checkbox]')
+      const button = page.locator('.reminder .send')
       const email = page.locator('#vip-email')
       const ready = () => page.locator('.reminder [role=status]').filter({ hasText: 'Solicitud recibida' }).waitFor()
       const address = 'alumna@example.invalid'
@@ -142,10 +142,9 @@ async function check(browser, base, width, sale) {
       assert.deepEqual(reminders, [])
       await button.click()
       await page.locator('.reminder [role=alert]').filter({ hasText: 'Inténtalo' }).waitFor()
-      // La casilla desaparece al confirmar. Esperar la respuesta y no el estado de un nodo desmontado.
       await button.click()
       await ready()
-      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true, consentVersion: 'guia-pesas-v4' }
+      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true, consentVersion: 'guia-pesas-v5' }
       assert.deepEqual(reminders, [expected, expected])
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
@@ -159,9 +158,9 @@ async function check(browser, base, width, sale) {
       await field.fill('otra@example.invalid')
       await field.blur()
       assert.equal(reminders.length, 2)
-      await button.click()
+      await field.press('Enter')
       await ready()
-      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true, consentVersion: 'guia-pesas-v4' })
+      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true, consentVersion: 'guia-pesas-v5' })
       assert.equal(reminders.length, 3)
       await page.getByRole('button', { name: 'Cancelar avisos' }).click()
       await page.locator('.reminder [role=status]').filter({ hasText: 'Se cancelaron los avisos' }).waitFor()
@@ -182,9 +181,11 @@ async function check(browser, base, width, sale) {
         assert.match(await button.innerText(), /Registrarme · \$37 USD/)
         const notice = page.locator(anchor === 'plan' ? '.sample-offer small' : '.hero .hint')
         assert.match(await notice.innerText(), /Puedes cancelar la renovación cuando quieras/)
-        assert.equal(await page.locator('.hero a[href="#guia"]').innerText(), 'Quiero información')
-        assert.match(await page.locator('#guia #reminder-info').innerText(), /4 correos.*uno semanal/)
-        assert.equal(await page.locator('#guia input[type=checkbox]').isChecked(), false)
+        const form = page.locator(anchor === 'plan' ? '#guia-plan' : '#guia')
+        assert.match(await form.locator('.info').innerText(), /Puedes darte de baja cuando quieras/)
+        assert.equal(await form.locator('input[type=checkbox]').count(), 0)
+        assert.equal(await form.locator('.send').innerText(), 'Recibir correos de Scarlett')
+        assert.ok(await form.locator('[type=email]').isVisible())
         const url = new URL(await button.evaluate(node => node.href))
         assert.equal(url.searchParams.get('utm_content'), code)
         assert.equal(url.searchParams.get('comprar'), 'monthly')

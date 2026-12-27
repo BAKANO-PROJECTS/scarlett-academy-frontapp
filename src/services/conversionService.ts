@@ -29,7 +29,7 @@ export type ConversionReport = {
     channel?: string
     creative?: string
   }[] | null
-  links?: (Counts & { focus: string; channel: string; creative: string })[]
+  links?: (Counts & { focus: string; channel: string; creative: string; guideOpened?: number; guideStarted?: number; guideSubmitted?: number })[]
   reminders?: {
     requested: number
     confirmed?: number

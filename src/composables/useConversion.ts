@@ -39,11 +39,13 @@ export function campaignOrigin(query: LocationQuery) {
   return { channel: source, creative }
 }
 
-function send(body: { visitId: string; event: 'view' | 'select'; plan?: PlanId } & Partial<Attribution>, signal?: AbortSignal) {
+type GuideEvent = 'guideOpened' | 'guideStarted' | 'guideSubmitted'
+
+function send(body: { visitId: string; event: 'view' | 'select' | GuideEvent; plan?: PlanId } & Partial<Attribution>, signal?: AbortSignal) {
   return fetch(endpoint, {
     method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    keepalive: body.event === 'select', signal,
+    keepalive: body.event !== 'view', signal,
   })
 }
 
@@ -68,6 +70,14 @@ async function assign(attribution?: Attribution): Promise<Variant> {
 }
 
 let pending: Promise<Variant> | undefined
+export async function recordGuide(event: GuideEvent) {
+  try {
+    if (pending) await pending
+    const visitId = registeredVisit()
+    if (visitId) await send({ visitId, event })
+  } catch { /* El envío de la guía es independiente de la medición. */ }
+}
+
 export async function recordSelection(plan: PlanId) {
   try {
     if (pending) await pending

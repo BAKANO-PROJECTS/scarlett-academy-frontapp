@@ -76,6 +76,9 @@ onMounted(refresh)
           </h3>
           <dl>
             <div><dt>Visitas</dt><dd>{{ link.views }}</dd></div>
+            <div v-if="link.guideOpened !== undefined"><dt>Guía abierta</dt><dd>{{ link.guideOpened }}</dd></div>
+            <div v-if="link.guideStarted !== undefined"><dt>Correo iniciado</dt><dd>{{ link.guideStarted }}</dd></div>
+            <div v-if="link.guideSubmitted !== undefined"><dt>Guía solicitada</dt><dd>{{ link.guideSubmitted }}</dd></div>
             <div><dt>Clics para comprar</dt><dd>{{ link.selections }}</dd></div>
             <div><dt>Inicios de pago</dt><dd>{{ link.checkouts }}</dd></div>
             <div><dt>Compras</dt><dd>{{ link.purchases }}</dd></div>

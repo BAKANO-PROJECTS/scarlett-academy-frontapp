@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PlanChoices from './Presale/PlanChoices.vue'
+import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import type { PlanId } from '@/config/coaching'
 import { COACHING_START } from '@/config/coaching'
 import { useConversion } from '@/composables/useConversion'
@@ -94,8 +95,8 @@ onBeforeUnmount(() => {
               <strong>Puedes cancelar la renovación cuando quieras.</strong>
               <span>Pago con PayPhone · Renovación automática</span>
             </p>
+            <PresaleReminder placement="hero" />
             <div class="campaign-links">
-              <a class="guide-link" href="#guia">Quiero información <i class="fa-regular fa-envelope" aria-hidden="true"></i></a>
               <a class="textlink" href="#plan">Ver cómo entrenas <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
               <a v-if="campaign" class="compare" href="#precios" @pointerenter="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }}</a>
             </div>
@@ -126,14 +127,14 @@ onBeforeUnmount(() => {
             Registrarme · {{ money(prices[selected.id]) }} USD
           </RouterLink>
           <small><strong>Puedes cancelar la renovación cuando quieras.</strong> Pago hoy con PayPhone · Renovación automática</small>
-          <a class="textlink" href="#guia">Quiero información</a>
+          <PresaleReminder placement="sample" />
         </div>
       </template>
       <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
         Registrarme · {{ money(prices[selected.id]) }} USD
       </RouterLink>
     </PlanSample>
-    <div ref="offers"><PlanChoices /></div>
+    <div ref="offers"><PlanChoices hide-guide /></div>
     <section id="scarlett" class="proof" aria-labelledby="coach">
       <div class="wrap split">
         <div>

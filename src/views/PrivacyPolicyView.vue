@@ -70,7 +70,7 @@ onMounted(() => {
           Para darte acceso a tu asesoría y a tus productos, preparar y ajustar tu plan, hacer el seguimiento de tu progreso, cobrar las renovaciones que aceptaste, responderte y enviarte avisos sobre tus compras.
         </p>
         <p>
-          La guía de pesas por correo es opcional. Al marcar la casilla, autorizas cuatro mensajes la primera semana, luego uno semanal y un aviso de cierre si hay preventa. Usamos el estado de pago asociado a tu correo para adaptar un mensaje si dejaste tu registro pendiente. Los avisos se detienen al pagar con ese correo, responder o usar el enlace de baja. Las solicitudes anteriores conservan la frecuencia que aceptaste.
+          Al elegir «Recibir correos de Scarlett», autorizas el envío de la guía de pesas, precios y ofertas. Recibirás cuatro mensajes la primera semana, luego uno semanal y un aviso de cierre si hay preventa. Usamos el estado de pago asociado a tu correo para adaptar un mensaje si dejaste tu registro pendiente. Los avisos se detienen al pagar con ese correo, responder o usar el enlace de baja. Las solicitudes anteriores conservan la frecuencia que aceptaste.
         </p>
         <p>
           Tus fotos de progreso, fotos de antes y después, videos y testimonios se usan para tu seguimiento y, con tu autorización expresa, en publicidad, anuncios, testimonios y redes sociales de Scarlett Córdova, a su criterio (punto 6 de los <RouterLink :to="{ name: 'terms' }">términos y condiciones</RouterLink>). La autorización cubre también lo que compartiste antes. Tu peso, tus medidas, tus respuestas de salud y tus datos de contacto nunca se publican.
@@ -138,7 +138,7 @@ onMounted(() => {
       <section>
         <h2>9. Cookies y tecnologías similares</h2>
         <p>
-          Para comparar los textos del botón que lleva a los planes, guardamos un identificador aleatorio en el almacenamiento de sesión de tu pestaña. Así podemos contar visitas, selecciones de plan, inicios de pago y compras por versión del botón. En el informe de esta prueba no incluimos tu nombre, correo, datos de tarjeta ni respuestas del cuestionario.
+          Para comparar los textos del botón que lleva a los planes, guardamos un identificador aleatorio en el almacenamiento de sesión de tu pestaña. Así podemos contar visitas, selecciones de plan, inicios de pago y compras por versión del botón. También contamos cuándo activas el campo de correo, empiezas a escribir y envías el formulario de la guía. Estas métricas solo registran el paso, sin el texto escrito. En el informe de esta prueba no incluimos tu nombre, correo, datos de tarjeta ni respuestas del cuestionario.
         </p>
         <p>
           Esta medición propia funciona de forma independiente de Meta. Si tu navegador envía la señal Do Not Track (DNT) o Global Privacy Control (GPC), omitimos esta prueba. Puedes elegir y pagar tu plan igualmente.

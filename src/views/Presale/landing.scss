@@ -58,12 +58,8 @@ html:has(.vip) {
   }
   .purchase .textlink { display: block; width: fit-content; margin: .3rem auto 0; font-size: .88rem; color: $aqua; }
   .campaign-links .textlink { margin: 0; font-size: .8rem; }
-  .campaign-links .guide-link {
-    width: 100%; justify-content: center; font-size: .95rem; font-weight: 700;
-    text-decoration: underline; text-underline-offset: .2rem;
-  }
   .picker-heading { justify-content: space-between; gap: .4rem; font-weight: 700; font-size: .87rem; }
-  .compare, .guide-link {
+  .compare {
     display: flex; align-items: center; min-height: 44px; gap: .5rem; font-size: .79rem; font-weight: 550; color: $aqua;
     &:hover { text-decoration: underline; text-underline-offset: .18rem; }
   }
@@ -178,7 +174,7 @@ html:has(.vip) {
     .intro { width: 92%; max-width: 44ch; }
     .purchase { margin-top: 1rem; }
     .picker-heading { margin-bottom: .2rem; font-size: 1rem; }
-    .compare, .guide-link { font-size: .85rem; }
+    .compare { font-size: .85rem; }
     .included { font-size: .875rem; min-height: 3.2rem; }
     .durations label { padding: .85rem clamp(.62rem,1.15vw,1rem); }
     .durations strong { gap: .45rem; font-size: clamp(1.15rem, 2.15vw, 1.55rem); }

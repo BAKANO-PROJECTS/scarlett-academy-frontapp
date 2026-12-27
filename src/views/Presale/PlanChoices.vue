@@ -2,6 +2,7 @@
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import { useOffers } from './useOffers'
 
+defineProps<{ hideGuide?: boolean }>()
 const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year } = useOffers()
 </script>
 
@@ -32,7 +33,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
         </article>
       </div>
       <p class="fine"><strong>Puedes cancelar la renovación cuando quieras.</strong> Conservas el acceso hasta el final del período pagado. Pagas hoy el período completo con PayPhone y el plan se renueva automáticamente por el mismo importe.</p>
-      <PresaleReminder />
+      <PresaleReminder v-if="!hideGuide" />
     </template>
     <div v-else-if="status === 'loading'" class="options" role="status" aria-label="Consultando los planes">
       <div v-for="n in 3" :key="n" class="placeholder"></div>
