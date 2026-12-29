@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { authService } from '@/services/authService'
+import { afterLogin } from '@/router/guards'
 import AuthLayout from '@/components/auth/AuthLayout.vue'
 import AuthInput from '@/components/auth/AuthInput.vue'
 import AuthSubmit from '@/components/auth/AuthSubmit.vue'
@@ -17,6 +18,14 @@ const email = ref('')
 const password = ref('')
 const loading = ref(false)
 const error = ref('')
+const expired = computed(() => route.query.sesion === 'vencida')
+const subtitle = computed(() => {
+  if (route.query.siguiente === 'cuestionario') return 'Usa el correo de tu compra para continuar con el cuestionario.'
+  if (expired.value) return route.query.siguiente?.toString().startsWith('admin-')
+    ? 'Vuelve a iniciar sesión para continuar en el panel.'
+    : 'Entra de nuevo con el correo de tu compra.'
+  return 'Ingresa para continuar con tu proceso.'
+})
 
 const onSubmit = async () => {
   error.value = ''
@@ -40,11 +49,13 @@ const onSubmit = async () => {
       foundingMember: data.data.user.foundingMember,
     })
 
-    const destination = route.query.siguiente === 'cuestionario' ? 'paid-intake' : 'dashboard'
-    router.push({ name: data.data.user.role === 'admin' ? 'admin-coaching' : destination })
+    const name = afterLogin(route.query.siguiente, data.data.user.role === 'admin')
+    await router.replace({ name })
   } catch (err: unknown) {
-    const e = err as { message?: string }
-    error.value = e.message || 'Error al iniciar sesión. Verifica tus datos.'
+    const e = err as { status?: number }
+    error.value = e.status === 401
+      ? 'Revisa tu correo y contraseña. Si no recuerdas tu contraseña, puedes recuperarla abajo.'
+      : 'No pudimos iniciar sesión. Inténtalo de nuevo en un momento.'
   } finally {
     loading.value = false
   }
@@ -52,7 +63,7 @@ const onSubmit = async () => {
 </script>
 
 <template>
-  <AuthLayout title="Bienvenida de nuevo" :subtitle="route.query.siguiente === 'cuestionario' ? 'Usa el correo con el que pagaste para responder tu cuestionario.' : 'Ingresa para continuar con tu proceso.'">
+  <AuthLayout :title="expired ? 'Tu sesión venció' : 'Bienvenida de nuevo'" :subtitle="subtitle" :compact="expired">
     <form class="auth-form" @submit.prevent="onSubmit">
       <AuthError :message="error" />
       <AuthInput
@@ -76,7 +87,7 @@ const onSubmit = async () => {
         ¿Olvidaste tu contraseña?
       </RouterLink>
     </form>
-    <AuthToggle to="/registro" prompt="¿No tienes cuenta?" action="Regístrate" />
+    <AuthToggle v-if="!expired" to="/registro" prompt="¿No tienes cuenta?" action="Regístrate" />
   </AuthLayout>
 </template>
 
@@ -88,11 +99,16 @@ const onSubmit = async () => {
 }
 
 .auth-form__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   font-family: $font-sans;
   font-size: 0.85rem;
   color: $lpb-muted;
   text-align: center;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 
   &:hover {
     color: $lpb-green-deep;
