@@ -6,6 +6,13 @@ export type PlanId = 'monthly' | 'quarterly' | 'semester' | 'annual'
 
 /** Día en que arrancan las asesorías (texto fijo; cámbialo aquí si se mueve). */
 export const COACHING_START = '11 de enero'
+export const COACHING_LAUNCH = '2027-01-11T00:00:00-05:00'
+
+export function accessDate(value: string) {
+  return new Date(value).toLocaleDateString('es-EC', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil',
+  })
+}
 
 export interface Option { id: string; label: string }
 export interface Question {
