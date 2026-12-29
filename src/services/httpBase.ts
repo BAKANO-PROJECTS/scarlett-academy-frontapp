@@ -24,7 +24,13 @@ class APIBase {
     this.axiosInstance.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) {
+        // Un 401 también puede indicar una contraseña incorrecta. Solo caduca
+        // la sesión que envió la petición, incluso si la respuesta llegó tarde.
+        const message = error.response?.data?.message
+        const authorization = error.config?.headers?.get('Authorization')
+        const token = localStorage.getItem('access_token')
+        if (error.response?.status === 401 && token && authorization === `Bearer ${token}` &&
+          (message === 'Invalid or expired token' || message === 'No token provided' || message === 'Inicia sesión de nuevo.')) {
           window.dispatchEvent(new CustomEvent('auth:token-expired'))
         }
         return Promise.reject(error)
