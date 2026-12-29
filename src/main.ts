@@ -16,11 +16,16 @@ app.use(pinia)
 const userStore = useUserStore()
 userStore.hydrate()
 
-window.addEventListener('auth:token-expired', () => {
+function expireSession() {
   if (!userStore.isAuthenticated) return
   userStore.clear()
   const route = router.currentRoute.value
   if (route.meta.requiresAuth) void router.replace(loginFor(route, true))
+}
+
+window.addEventListener('auth:token-expired', expireSession)
+window.addEventListener('storage', event => {
+  if (event.key === 'access_token' && !event.newValue && !localStorage.getItem('access_token')) expireSession()
 })
 
 app.use(router)
