@@ -67,8 +67,8 @@ defineEmits<{
 
   &:focus {
     outline: none;
-    border-color: $lpb-green;
-    box-shadow: 0 0 0 4px rgba($lpb-green, 0.18);
+    border-color: $lpb-cafe;
+    box-shadow: 0 0 0 2px $lpb-cafe;
   }
 }
 </style>
