@@ -8,6 +8,7 @@ export const LABELS = {
   action: 'Comparar planes',
 } as const
 export type Variant = keyof typeof LABELS
+export type OfferLayout = 'sample' | 'offer'
 type Counts = { views: number; selections: number; checkouts: number; purchases: number }
 type Decision = {
   stage: 'baseline' | 'testing' | 'winner' | 'hold'
@@ -21,6 +22,7 @@ export type ConversionReport = {
   today: string
   decision: Decision
   stats: Record<Variant, Counts>
+  layouts?: Record<OfferLayout, Counts>
   checkouts?: {
     createdAt: string
     plan: PlanId

@@ -28,9 +28,13 @@ async function checkReminders(page) {
   await panel.locator('.stage').waitFor()
   assert.equal(await summary.count(), 0)
   report.reminders = { requested: 19, sent: 24, active: 8, unsubscribed: 2, failed: 0, purchased: 5, confirmed: 8, replies: 3 }
+  report.layouts = { sample: { views: 20, selections: 4, checkouts: 1, purchases: 0 }, offer: counts }
   report.checkouts = [{ createdAt: '2026-12-26T21:02:34Z', plan: 'monthly', amount: 37, status: 'pending', channel: 'meta', creative: 'SC20' }]
   await panel.getByRole('button', { name: 'Actualizar' }).click()
   await summary.waitFor()
+  const layouts = panel.getByRole('region', { name: 'Prueba de la oferta mensual' })
+  assert.match(await layouts.innerText(), /Rutina primero[\s\S]*20\s*%[\s\S]*5\s*%[\s\S]*Precio y beneficios primero/)
+  assert.doesNotMatch(await layouts.innerText(), /NaN|Infinity/)
   const attempts = panel.getByRole('region', { name: 'Intentos de pago' })
   assert.match(await attempts.innerText(), /16:02:34/)
   assert.match(await attempts.innerText(), /meta · SC20/)

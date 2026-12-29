@@ -1,7 +1,7 @@
 import { onMounted, ref, watch, type Ref } from 'vue'
 import { API_BASE_URL } from '@/config/api'
 import type { PlanId } from '@/config/coaching'
-import { LABELS, type Variant } from '@/services/conversionService'
+import { LABELS, type Variant, type OfferLayout } from '@/services/conversionService'
 import { useRoute, type LocationQuery } from 'vue-router'
 import { getAngle } from '@/views/Presale/angles'
 
@@ -27,7 +27,10 @@ export function registeredVisit(): string | undefined {
   } catch { /* almacenamiento deshabilitado */ }
 }
 
-type Attribution = { focus: string; channel: string; creative: string }
+type Attribution = { focus: string; channel: string; creative: string; experiment?: 'monthly-offer' }
+type Assignment = { variant: Variant; layout?: OfferLayout }
+const fallback: Assignment = { variant: 'control' }
+const monthlyAds = ['SC13', 'SC16', 'SC20', 'SC22V', 'SC23', 'SC24']
 
 export function campaignOrigin(query: LocationQuery) {
   if (!eligible()) return
@@ -49,27 +52,27 @@ function send(body: { visitId: string; event: 'view' | 'select' | GuideEvent; pl
   })
 }
 
-async function assign(attribution?: Attribution): Promise<Variant> {
+async function assign(attribution?: Attribution): Promise<Assignment> {
   try {
-    if (!eligible()) return 'control'
+    if (!eligible()) return fallback
     const visitId = registeredVisit() ?? crypto.randomUUID()
     sessionStorage.removeItem(key)
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 1200)
     try {
       const response = await send({ visitId, event: 'view', ...attribution }, controller.signal)
-      if (!response.ok) return 'control'
-      const variant = (await response.json())?.data?.variant
-      if (!eligible() || typeof variant !== 'string' || !Object.hasOwn(LABELS, variant)) return 'control'
+      if (!response.ok) return fallback
+      const { variant, layout } = (await response.json())?.data ?? {}
+      if (!eligible() || typeof variant !== 'string' || !Object.hasOwn(LABELS, variant)) return fallback
       sessionStorage.setItem(key, visitId)
-      return variant as Variant
+      return { variant: variant as Variant, layout: layout === 'sample' || layout === 'offer' ? layout : undefined }
     } finally {
       clearTimeout(timer)
     }
-  } catch { return 'control' }
+  } catch { return fallback }
 }
 
-let pending: Promise<Variant> | undefined
+let pending: Promise<Assignment> | undefined
 export async function recordGuide(event: GuideEvent) {
   try {
     if (pending) await pending
@@ -86,29 +89,35 @@ export async function recordSelection(plan: PlanId) {
   } catch { /* una caída de medición no debe afectar la navegación */ }
 }
 
-export function useConversion(presale: Ref<{ active: boolean }>, status: Ref<string>) {
+export function useConversion(presale: Ref<{ active: boolean }>, status: Ref<string>, monthlyOffer: Ref<boolean>) {
   const route = useRoute()
   const label = ref<string>(LABELS.control)
+  const layout = ref<OfferLayout>()
   let locked = false
   function lockLabel() { locked = true }
   function register() {
     const { enfoque } = route.query
-    const attribution = typeof enfoque === 'string' && getAngle(enfoque) ? {
+    const attribution: Attribution | undefined = typeof enfoque === 'string' && getAngle(enfoque) ? {
       focus: enfoque, ...campaignOrigin(route.query) ?? { channel: 'directo', creative: 'general' },
     } : undefined
+    if (attribution?.channel === 'meta' && monthlyAds.includes(attribution.creative) &&
+        route.query.plan === 'monthly' && presale.value.active && monthlyOffer.value &&
+        ['#plan', '#oferta'].includes(route.hash)) attribution.experiment = 'monthly-offer'
     const request = pending ??= assign(attribution)
-    void request.then(variant => {
+    void request.then(({ variant, layout: assigned }) => {
       if (pending === request) pending = undefined
       if (!locked) label.value = LABELS[variant]
+      layout.value = attribution?.experiment && monthlyOffer.value ? assigned : undefined
     })
   }
-  onMounted(register)
+  const waitForPrice = route.query.utm_source === 'meta' && status.value !== 'ready'
+  onMounted(() => { if (!waitForPrice) register() })
   // Al cambiar de oferta se abre un periodo independiente con el mismo UUID.
   let previous = status.value === 'ready' ? presale.value.active : undefined
   watch([status, () => presale.value.active], ([state, active]) => {
     if (state !== 'ready') return
-    if (previous !== undefined && active !== previous) register()
+    if (previous === undefined ? waitForPrice : active !== previous) register()
     previous = active
   })
-  return { label, lockLabel }
+  return { label, lockLabel, layout }
 }

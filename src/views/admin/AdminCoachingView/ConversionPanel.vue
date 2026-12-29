@@ -21,6 +21,7 @@ const time = new Intl.DateTimeFormat('es-EC', {
   dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23', timeZone: 'America/Guayaquil',
 })
 const states = { pending: 'Pendiente de confirmación', approved: 'Aprobado', failed: 'Fallido', canceled: 'Cancelado' }
+const layouts = { sample: 'Rutina primero', offer: 'Precio y beneficios primero' }
 
 async function refresh() {
   if (loading.value) return
@@ -66,6 +67,21 @@ onMounted(refresh)
         </div>
       </section>
       <p class="scope">{{ report.offer === 'presale' ? 'Preventa' : 'Precio regular' }} · {{ day(report.decision.since) }} al {{ day(report.today) }} · Ecuador</p>
+      <section v-if="report.layouts" aria-labelledby="offer-test">
+        <h3 id="offer-test">Prueba de la oferta mensual</h3>
+        <p class="scope">Solo incluye las visitas asignadas a la prueba de los seis anuncios de Meta. Cada sesión cuenta una vez por versión.</p>
+        <div v-for="(counts, id) in report.layouts" :key="id" class="row">
+          <h3>{{ layouts[id] }}</h3>
+          <dl>
+            <div><dt>Visitas</dt><dd>{{ counts.views }}</dd></div>
+            <div><dt>Selecciones de plan</dt><dd>{{ counts.selections }}</dd></div>
+            <div><dt>Selección por visita</dt><dd>{{ counts.views ? percentage.format(counts.selections / counts.views) : '—' }}</dd></div>
+            <div><dt>Inicios de pago</dt><dd>{{ counts.checkouts }}</dd></div>
+            <div><dt>Inicio por visita</dt><dd>{{ counts.views ? percentage.format(counts.checkouts / counts.views) : '—' }}</dd></div>
+            <div><dt>Compras</dt><dd>{{ counts.purchases }}</dd></div>
+          </dl>
+        </div>
+      </section>
       <section v-if="report.links" aria-labelledby="link-results">
         <h3 id="link-results">Resultados por enlace</h3>
         <p class="scope">Últimos 30 días de la oferta actual. Se cuenta una visita por sesión y período. Los clics de compra y las ventas se asignan al primer enlace registrado.</p>
