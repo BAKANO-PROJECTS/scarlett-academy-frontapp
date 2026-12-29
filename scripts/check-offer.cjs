@@ -106,12 +106,12 @@ async function check(browser, base, width, sale) {
       assert.equal(params.get('utm_source'), 'control')
       assert((await page.locator('.heading').innerText()).includes('$' + price + ' USD'))
       if (id === 'monthly' && sale) {
-        assert.match(await page.locator('.deadline').innerText(), /7 días de regalo.*11 de enero/)
+        assert.match(await page.locator('.deadline').innerText(), /7 días extra.*11 de enero/)
         assert.match(await page.locator('label:has(#vip-renew)').innerText(), /18 de febrero/)
       }
       assert.equal(await page.locator('.reminder input[type=checkbox]').count(), 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
-      assert.match(await page.locator('#cancel-info').innerText(), /cancelar la renovación cuando quieras.*Mi cuenta → Pagos.*período pagado/s)
+      assert.match(await page.locator('#cancel-info').innerText(), /Cancela antes del próximo cobro.*Mi cuenta → Pagos.*acceso pagado/s)
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.match(await page.locator('.card-note').innerText(), /Visa o Mastercard/)
       await checkWidth()
@@ -171,6 +171,7 @@ async function check(browser, base, width, sale) {
       const campaigns = [
         ['SC1', 'progreso', 'oferta'], ['SC2', 'casa', 'plan'], ['SC13', 'gluteos', 'plan'],
         ['SC16', 'gym', 'plan'], ['SC20', 'gym', 'oferta'], ['SC22', 'casa', 'oferta'],
+        ['SC22V', 'gluteos', 'plan'], ['SC23', 'gym', 'plan'], ['SC24', 'progreso', 'plan'],
         ['RT1', 'gym', 'oferta'],
       ]
       for (const [code, focus, anchor] of campaigns) {
@@ -179,9 +180,10 @@ async function check(browser, base, width, sale) {
         await button.waitFor()
         await page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
         await page.evaluate(() => document.fonts.ready)
-        assert.match(await button.innerText(), /Registrarme · \$37 USD/)
+        assert.match(await button.innerText(), /Reservar por \$37 USD hoy/)
         const notice = page.locator(anchor === 'plan' ? '.sample-offer small' : '.hero .hint')
         assert.match(await notice.innerText(), /Puedes cancelar la renovación cuando quieras/)
+        if (code !== 'RT1') assert.match(await notice.innerText(), /18 de febrero/)
         if (code === 'RT1') {
           assert.match(await page.locator('.hero h1').innerText(), /7 días gratis/)
           assert.match(await page.locator('.hero .included').innerText(), /Pagas \$37 hoy/)
@@ -204,6 +206,19 @@ async function check(browser, base, width, sale) {
           }, anchor === 'plan' ? '.sample-offer .action' : '.hero .buy')
         }
         assert.doesNotMatch(await page.locator('.vip').innerText(), /sin equipo|sin implementos|una silla/i)
+        if (code === 'SC22V') {
+          await button.click()
+          await page.locator('#vip-name').waitFor()
+          await settled()
+          assert.equal(await page.locator('#vip-renew').isChecked(), false)
+          assert.equal(await page.locator('#vip-terms').isChecked(), false)
+          assert.equal(new URL(page.url()).searchParams.get('utm_content'), code)
+          await checkWidth()
+          if (width < 500) {
+            const pay = await page.locator('#vip-checkout .submit').boundingBox()
+            assert.ok(pay.y + pay.height <= 820, 'El botón de pago debe verse completo')
+          }
+        }
         if (code === 'SC13') {
           await button.click()
           await page.locator('.checkout .back').click()

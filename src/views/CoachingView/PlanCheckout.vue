@@ -89,7 +89,7 @@ async function pay() {
       </div>
       <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">
         <strong>Preventa hasta el {{ deadlineLabel }} · 23:59 en Ecuador</strong>
-        <span v-if="bonusDays[plan]">1 mes + 7 días de regalo. Tu tiempo cuenta desde el 11 de enero de 2027.</span>
+        <span v-if="bonusDays[plan]">1 mes + 7 días extra. Empezamos el 11 de enero.</span>
         <span v-else>Precio normal desde el {{ afterLabel }} · {{ money(regular[plan]) }}</span>
       </p>
       <div v-if="status === 'loading'" role="status" aria-label="Verificando precio" class="placeholder"></div>
@@ -107,29 +107,29 @@ async function pay() {
         <fieldset :disabled="sending">
           <div class="pair">
             <label>Nombre y apellido<input id="vip-name" v-model.trim="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
-            <label>Correo de tu cuenta<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
+            <label>Correo para recibir tu acceso<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
-          <p id="email-info">Tras el pago, responde 7 preguntas para recibir tu rutina guiada con pesas.</p>
+          <p id="email-info">Después de pagar, responde 7 preguntas y recibe tu rutina de 4 semanas.</p>
           <div class="pair location">
             <label>País<input id="vip-country" v-model.trim="countryName" required list="countries" autocomplete="country-name" /></label>
             <datalist id="countries"><option v-for="c in COUNTRIES" :key="c.code" :value="c.name" /></datalist>
             <label>Ciudad<input id="vip-city" v-model.trim="city" required maxlength="80" autocomplete="address-level2" list="cities" /></label>
             <datalist id="cities"><option v-for="c in country?.cities" :key="c" :value="c" /></datalist>
           </div>
-          <p class="card-note">Usa Visa o Mastercard para activar la renovación automática.</p>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
           <label class="check">
             <input id="vip-renew" v-model="renew" type="checkbox" required aria-describedby="cancel-info" />
             <span>
-              Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar automáticamente mi plan por <strong>{{ price }} USD {{ EVERY[plan] }}</strong>.
-              <template v-if="bonusDays[plan]"> Si compro antes del 11 de enero, mi primera renovación será el 18 de febrero de 2027.</template>
+              Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar automáticamente por <strong>{{ price }} USD {{ EVERY[plan] }}</strong>.
+              <template v-if="bonusDays[plan]"> Si compro antes del 11 de enero, el próximo cobro será el 18 de febrero de 2027.</template>
               <template v-else-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template>
             </span>
           </label>
-          <p id="cancel-info"><strong>Puedes cancelar la renovación cuando quieras.</strong> Hazlo en Mi cuenta → Pagos antes del siguiente cobro. Conservas el acceso hasta el final del período pagado.</p>
+          <p id="cancel-info">Cancela antes del próximo cobro en <strong>Mi cuenta → Pagos</strong>. Conservas el acceso pagado.</p>
           <p v-if="error" role="alert">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Pagar ' + price + ' con PayPhone' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <p class="card-note">Usa Visa o Mastercard en PayPhone.</p>
           <PresaleReminder :plan="plan" :email="email" />
         </fieldset>
       </form>
@@ -162,7 +162,7 @@ input[type=checkbox] { flex: none; width: 19px; height: 19px; }
 .login { text-align: center; margin-top: 1rem; }
 #email-info, .card-note { font-size: .82rem; }
 #cancel-info { font-size: .85rem; line-height: 1.45; text-wrap: pretty; }
-#cancel-info strong { color: #215f5c; display: block; font-size: .92rem; }
+#cancel-info strong { color: #215f5c; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }
@@ -179,6 +179,14 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
   from { opacity: .72; translate: 0 10px; }
 }
 @media(max-width: 589px) {
+  .deadline { margin-bottom: .55rem; }
+  .heading h1 { font-size: clamp(1.42rem, 6.3vw, 2rem); }
+  .heading { gap: .35rem; }
+  .heading small { display: inline; margin-right: .25rem; }
+  .back { min-height: 44px; }
+  .location label:first-child { flex: 0 1 40%; }
+  .check, #cancel-info { line-height: 1.4; }
+  .card-note { text-align: center; }
   .heading { margin-block: .25rem .75rem; }
   form > fieldset { gap: .55rem; }
   .pair:first-child { gap: .5rem; }

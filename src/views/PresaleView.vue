@@ -28,6 +28,13 @@ const selected = computed(() => {
   return plans.value.find(p => p.id === preferred) ?? plans.value[0]
 })
 const offerLine = '1 mes + 1 semana de regalo'
+const monthlyOffer = computed(() => selected.value?.id === 'monthly' && bonusDays.value.monthly === 7)
+const purchaseLabel = computed(() => {
+  if (!selected.value) return ''
+  const price = money(prices.value[selected.value.id])
+  return monthlyOffer.value ? `Reservar por ${price} USD hoy` : `Registrarme · ${price} USD`
+})
+const monthlyRenewal = computed(() => `Renovación automática de ${money(prices.value.monthly)} al mes. Si reservas antes del 11 de enero, vuelves a pagar el 18 de febrero.`)
 const { label, lockLabel } = useConversion(presale, status)
 const closing = ref<HTMLElement>()
 const showBar = ref(false)
@@ -91,11 +98,12 @@ onBeforeUnmount(() => {
               <span v-else>{{ selected.detail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
-              Registrarme · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              {{ purchaseLabel }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
             <p class="hint">
               <strong>Puedes cancelar la renovación cuando quieras.</strong>
               <span v-if="returning">Luego {{ money(prices.monthly) }} al mes con renovación automática. Cancela en Mi cuenta → Pagos y conserva tu acceso hasta el final del período pagado.</span>
+              <span v-else-if="monthlyOffer">{{ monthlyRenewal }}</span>
               <span v-else>Pago con PayPhone · Renovación automática</span>
             </p>
             <PresaleReminder placement="hero" />
@@ -125,11 +133,14 @@ onBeforeUnmount(() => {
     <PlanSample :key="route.fullPath" :angle="angle">
       <template v-if="['meta', 'email'].includes(String(route.query.utm_source)) && selected && status === 'ready'" #intro>
         <div class="sample-offer">
-          <p v-if="bonusDays[selected.id]">{{ offerLine }} · Empiezas el {{ COACHING_START }}</p>
+          <p v-if="bonusDays[selected.id]">Tu rutina de 4 semanas · {{ offerLine }}. Empiezas el {{ COACHING_START }}.</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
-            Registrarme · {{ money(prices[selected.id]) }} USD
+            {{ purchaseLabel }}
           </RouterLink>
-          <small><strong>Puedes cancelar la renovación cuando quieras.</strong> Pago hoy con PayPhone · Renovación automática</small>
+          <small><strong>Puedes cancelar la renovación cuando quieras.</strong>
+            <template v-if="monthlyOffer">{{ monthlyRenewal }}</template>
+            <template v-else>Pago hoy con PayPhone · Renovación automática</template>
+          </small>
           <PresaleReminder placement="sample" />
         </div>
       </template>
