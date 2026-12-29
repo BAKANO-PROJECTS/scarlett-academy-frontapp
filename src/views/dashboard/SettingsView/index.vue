@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { userService } from '@/services/userService'
+import { accessDate } from '@/config/coaching'
 import ProfilePictureSection from './components/ProfilePictureSection.vue'
 import SubscriptionInfo from './components/SubscriptionInfo.vue'
 import ProfileForm from './components/ProfileForm.vue'
@@ -22,7 +23,7 @@ const pictureDeleting = ref(false)
 
 const accessUntilLabel = computed(() => {
   if (!userStore.accessUntil) return '—'
-  return new Date(userStore.accessUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })
+  return accessDate(userStore.accessUntil)
 })
 
 function onPictureSelect(file: File) {
