@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { userService } from '@/services/userService'
 import { accessDate } from '@/config/coaching'
@@ -9,11 +10,12 @@ import ProfileForm from './components/ProfileForm.vue'
 import PasswordForm from './components/PasswordForm.vue'
 
 const userStore = useUserStore()
+const router = useRouter()
 
 const profileError = ref('')
 const profileMessage = ref('')
 const passwordError = ref('')
-const passwordMessage = ref('')
+const changingPassword = ref(false)
 const pictureError = ref('')
 const pictureMessage = ref('')
 const pictureFile = ref<File | null>(null)
@@ -101,7 +103,8 @@ async function saveProfile(data: { name: string; lastName: string; email: string
 }
 
 async function changePassword(data: { current: string; new: string }) {
-  passwordMessage.value = ''
+  if (changingPassword.value) return
+  changingPassword.value = true
   passwordError.value = ''
 
   try {
@@ -109,10 +112,15 @@ async function changePassword(data: { current: string; new: string }) {
       currentPassword: data.current,
       newPassword: data.new,
     })
-    passwordMessage.value = 'Contraseña actualizada correctamente.'
+    userStore.logout()
+    await router.replace({ name: 'login', query: { sesion: 'actualizada' } })
   } catch (err: unknown) {
-    const e = err as { message?: string }
-    passwordError.value = e.message || 'Error al cambiar la contraseña.'
+    const e = err as { status?: number }
+    passwordError.value = e.status === 401
+      ? 'La contraseña actual es incorrecta. Revísala e inténtalo de nuevo.'
+      : 'No pudimos cambiar la contraseña. Inténtalo de nuevo.'
+  } finally {
+    changingPassword.value = false
   }
 }
 </script>
@@ -151,7 +159,7 @@ async function changePassword(data: { current: string; new: string }) {
 
     <PasswordForm
       :error="passwordError"
-      :message="passwordMessage"
+      :loading="changingPassword"
       @change="changePassword"
     />
   </div>
