@@ -5,6 +5,24 @@ import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from './meta'
 // Secciones con contenido de ejemplo: no se muestran hasta tener contenido real.
 const PLACEHOLDER_ROUTES = new Set(['courses', 'course-detail', 'lesson', 'live-classes', 'schedule', 'recipes', 'achievements'])
 
+// Solo destinos conocidos. No reenviamos parámetros privados ni URLs externas.
+const returnRoutes = ['training-plan', 'training-progress', 'payments', 'settings', 'admin-coaching',
+  'admin-courses', 'admin-payments', 'admin-users', 'admin-vips']
+
+export function afterLogin(next: unknown, admin: boolean) {
+  if (next === 'cuestionario' && !admin) return 'paid-intake'
+  if (typeof next === 'string' && returnRoutes.includes(next) && next.startsWith('admin-') === admin) return next
+  return admin ? 'admin-coaching' : 'dashboard'
+}
+
+export function loginFor(to: RouteLocationNormalized, expired = false) {
+  const query: Record<string, string> = {}
+  if (expired) query.sesion = 'vencida'
+  if (to.name === 'paid-intake') query.siguiente = 'cuestionario'
+  if (expired && typeof to.name === 'string' && returnRoutes.includes(to.name)) query.siguiente = to.name
+  return { name: 'login', query, replace: true }
+}
+
 export function accessGuard(to: RouteLocationNormalized) {
   // Los enlaces anteriores a secciones de la portada siguen llegando a su contenido.
   if (to.name === 'presale' && ['#certificaciones', '#programas', '#planes', '#como-funciona', '#reto'].includes(to.hash)) {
@@ -12,8 +30,10 @@ export function accessGuard(to: RouteLocationNormalized) {
   }
   if (PLACEHOLDER_ROUTES.has(String(to.name))) return { name: 'dashboard' }
   const userStore = useUserStore()
+  const expired = userStore.sessionExpired()
+  if (expired) userStore.clear()
   if (to.meta.requiresAuth && !userStore.isAuthenticated) {
-    return { name: 'login', query: to.name === 'paid-intake' ? { siguiente: 'cuestionario' } : {} }
+    return loginFor(to, expired)
   }
   if (to.meta.requiresAdmin && userStore.role !== 'admin') {
     return { name: 'no-permission' }
@@ -67,7 +87,7 @@ export function seoAfterEach(to: RouteLocationNormalized) {
     value.replaceAll('metodosk.ec', new URL(SITE).hostname)
   const indexable = !meta.requiresAuth && !meta.requiresAdmin &&
     ['home', 'presale', 'terms', 'privacy-policy', 'legal-notice', 'coaching', 'login', 'register', 'media-kit'].includes(String(to.name)) &&
-    !Object.keys(to.query).some(key => /^(comprar|token|ctoken|email|code|t|f)$/i.test(key)) &&
+    !Object.keys(to.query).some(key => /^(comprar|token|ctoken|email|code|t|f|sesion|siguiente)$/i.test(key)) &&
     !location.hostname.endsWith('.vercel.app')
   setMeta('robots', indexable ? 'index, follow, max-snippet:-1, max-image-preview:large' : 'noindex, nofollow')
   document.title = rebrand(meta.title ?? BRAND_TITLE)
