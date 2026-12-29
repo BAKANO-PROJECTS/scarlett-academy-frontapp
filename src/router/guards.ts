@@ -42,7 +42,8 @@ export function accessGuard(to: RouteLocationNormalized) {
   // Sin acceso activo se queda en "Mi asesoría", que le explica cómo empezar.
   // (Antes iba a Pagos, que muestra el reto viejo de $87.)
 
-  const publicAuthRoutes = ['login', 'register', 'forgot-password', 'reset-password']
+  // Un enlace de recuperación también puede abrirse en un navegador con sesión.
+  const publicAuthRoutes = ['login', 'register', 'forgot-password']
   if (publicAuthRoutes.includes(String(to.name)) && userStore.isAuthenticated) {
     return userStore.role === 'admin' ? { name: 'admin-coaching' } : { name: 'dashboard' }
   }
