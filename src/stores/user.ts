@@ -80,6 +80,20 @@ export const useUserStore = defineStore('user', {
   },
 
   actions: {
+    sessionExpired() {
+      const token = getItem(STORAGE_KEYS.token)
+      if (!token) return this.isAuthenticated
+      // Anticipa el vencimiento al volver a abrir la app. La API valida la firma.
+      try {
+        const claims = token.split('.')[1]
+        if (!claims) return false
+        const { exp } = JSON.parse(atob(claims.replaceAll('-', '+').replaceAll('_', '/')))
+        return typeof exp === 'number' && exp * 1000 <= Date.now()
+      } catch {
+        return false
+      }
+    },
+
     hydrate() {
       const token = getItem(STORAGE_KEYS.token)
       if (!token) {
@@ -181,6 +195,7 @@ export const useUserStore = defineStore('user', {
       this.name = null
       this.lastName = null
       this.email = null
+      this.profilePicture = null
       this.role = null
       this.isVerified = false
       this.subscriptionStatus = 'none'
