@@ -18,8 +18,15 @@ const email = ref('')
 const password = ref('')
 const loading = ref(false)
 const error = ref('')
+const changed = computed(() => route.query.sesion === 'actualizada')
 const expired = computed(() => route.query.sesion === 'vencida')
+const compact = computed(() => expired.value || changed.value)
+const title = computed(() => {
+  if (changed.value) return 'Contraseña actualizada'
+  return expired.value ? 'Tu sesión venció' : 'Bienvenida de nuevo'
+})
 const subtitle = computed(() => {
+  if (changed.value) return 'Cerramos las sesiones anteriores. Entra con tu nueva contraseña.'
   if (route.query.siguiente === 'cuestionario') return 'Usa el correo de tu compra para continuar con el cuestionario.'
   if (expired.value) return route.query.siguiente?.toString().startsWith('admin-')
     ? 'Vuelve a iniciar sesión para continuar en el panel.'
@@ -63,7 +70,7 @@ const onSubmit = async () => {
 </script>
 
 <template>
-  <AuthLayout :title="expired ? 'Tu sesión venció' : 'Bienvenida de nuevo'" :subtitle="subtitle" :compact="expired">
+  <AuthLayout :title="title" :subtitle="subtitle" :compact="compact">
     <form class="auth-form" @submit.prevent="onSubmit">
       <AuthError :message="error" />
       <AuthInput
@@ -87,7 +94,7 @@ const onSubmit = async () => {
         ¿Olvidaste tu contraseña?
       </RouterLink>
     </form>
-    <AuthToggle v-if="!expired" to="/registro" prompt="¿No tienes cuenta?" action="Regístrate" />
+    <AuthToggle v-if="!compact" to="/registro" prompt="¿No tienes cuenta?" action="Regístrate" />
   </AuthLayout>
 </template>
 
