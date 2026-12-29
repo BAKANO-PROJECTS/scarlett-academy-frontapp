@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
+import { accessDate } from '@/config/coaching'
 import { paymentService, type Renewal } from '@/services/paymentService'
 import { usePricing } from '@/composables/usePricing'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -74,12 +75,7 @@ const whatsappLink = computed(
 )
 
 const accessUntilLabel = computed(() => {
-  if (!accessUntilDate.value) return 'Sin acceso activo'
-  return accessUntilDate.value.toLocaleDateString('es-EC', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+  return userStore.accessUntil ? accessDate(userStore.accessUntil) : 'Sin acceso activo'
 })
 
 async function loadHistory() {
