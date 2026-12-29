@@ -8,6 +8,7 @@ import { useConversion } from '@/composables/useConversion'
 import { useOffers } from './Presale/useOffers'
 import { useRoute } from 'vue-router'
 import PlanSample from './Presale/PlanSample.vue'
+import SessionPreview from './Presale/SessionPreview.vue'
 import CoachPortrait from './Presale/CoachPortrait.vue'
 import { campaignMessage, getAngle } from './Presale/angles'
 import './Presale/landing.scss'
@@ -35,7 +36,10 @@ const purchaseLabel = computed(() => {
   return monthlyOffer.value ? `Reservar por ${price} USD hoy` : `Registrarme · ${price} USD`
 })
 const monthlyRenewal = computed(() => `Renovación automática de ${money(prices.value.monthly)} al mes. Si reservas antes del 11 de enero, vuelves a pagar el 18 de febrero.`)
-const { label, lockLabel } = useConversion(presale, status)
+const { label, lockLabel, layout } = useConversion(presale, status, monthlyOffer)
+const entry = route.hash
+const heroLayout = computed(() => entry === '#oferta' && monthlyOffer.value ? layout.value : undefined)
+const sampleLayout = computed(() => entry === '#plan' && monthlyOffer.value ? layout.value : undefined)
 const closing = ref<HTMLElement>()
 const showBar = ref(false)
 let observer: IntersectionObserver | undefined
@@ -91,6 +95,7 @@ onBeforeUnmount(() => {
                 <strong>{{ money(prices[p.id]) }}<s v-if="isPresale(p.id) && !bonusDays[p.id]">{{ money(regular[p.id]) }}</s></strong>
               </label>
             </div>
+            <SessionPreview v-if="heroLayout === 'sample'" :angle="angle" />
             <p class="included" aria-live="polite">
               <i class="fa-solid fa-check" aria-hidden="true"></i>
               <span v-if="returning"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos el {{ COACHING_START }}.</span>
@@ -106,6 +111,7 @@ onBeforeUnmount(() => {
               <span v-else-if="monthlyOffer">{{ monthlyRenewal }}</span>
               <span v-else>Pago con PayPhone · Renovación automática</span>
             </p>
+            <SessionPreview v-if="heroLayout === 'offer'" :angle="angle" />
             <PresaleReminder placement="hero" />
             <div class="campaign-links">
               <a class="textlink" href="#plan">Ver cómo entrenas <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
@@ -133,6 +139,7 @@ onBeforeUnmount(() => {
     <PlanSample :key="route.fullPath" :angle="angle">
       <template v-if="['meta', 'email'].includes(String(route.query.utm_source)) && selected && status === 'ready'" #intro>
         <div class="sample-offer">
+          <SessionPreview v-if="sampleLayout === 'sample'" :angle="angle" />
           <p v-if="bonusDays[selected.id]">Tu rutina de 4 semanas · {{ offerLine }}. Empiezas el {{ COACHING_START }}.</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
             {{ purchaseLabel }}
@@ -141,6 +148,7 @@ onBeforeUnmount(() => {
             <template v-if="monthlyOffer">{{ monthlyRenewal }}</template>
             <template v-else>Pago hoy con PayPhone · Renovación automática</template>
           </small>
+          <SessionPreview v-if="sampleLayout === 'offer'" :angle="angle" />
           <PresaleReminder placement="sample" />
         </div>
       </template>

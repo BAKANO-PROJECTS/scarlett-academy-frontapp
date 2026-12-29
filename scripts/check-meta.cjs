@@ -10,12 +10,13 @@ const plans = [['monthly', 37, 1], ['quarterly', 97, 3], ['semester', 177, 6], [
     id, months, price, regularPrice: id === 'monthly' ? price : price + 10, available: true,
     bonusDays: id === 'monthly' ? 7 : 0,
   }))
-async function check(browser, optOut, plan = 'semester') {
+async function check(browser, optOut, plan = 'semester', layout, width = 390, creative = plan === 'monthly' ? 'SC22V' : 'SC13') {
   const selected = plans.find(p => p.id === plan)
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce',
+  const page = await browser.newPage({ viewport: { width, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce',
     userAgent: 'Mozilla/5.0 (QA local) Chrome/130.0' })
   page.setDefaultTimeout(10000)
   const api = []
+  const visits = []
   let checkout
   const headers = { 'access-control-allow-origin': site, 'access-control-allow-headers': 'content-type' }
   // Solo en la página local interceptada, simular una visita real para comprobar la atribución.
@@ -36,6 +37,10 @@ async function check(browser, optOut, plan = 'semester') {
       api.push(req.postDataJSON())
       return route.fulfill({ headers, status: 202 })
     }
+    if (pathname === '/api/coaching/conversion') {
+      visits.push(req.postDataJSON())
+      return route.fulfill({ headers, json: { data: { variant: 'control', layout } } })
+    }
     if (pathname === '/api/coaching/checkout') {
       checkout = req.postDataJSON()
       return route.fulfill({ headers, json: { data: {
@@ -45,9 +50,21 @@ async function check(browser, optOut, plan = 'semester') {
     }
     return route.abort()
   })
-  const creative = plan === 'monthly' ? 'SC22V' : 'SC13'
-  await page.goto(site + '/?plan=' + plan + '&enfoque=gluteos&utm_source=meta&utm_content=' + creative, { waitUntil: 'domcontentloaded' })
-  await page.locator('.hero .buy').click()
+  const focus = creative === 'SC20' ? 'gym' : 'gluteos'
+  const anchor = !layout ? '' : creative === 'SC20' ? '#oferta' : '#plan'
+  await page.goto(site + '/?plan=' + plan + '&enfoque=' + focus + '&utm_source=meta&utm_content=' + creative + anchor, { waitUntil: 'domcontentloaded' })
+  const button = page.locator(anchor === '#plan' ? '.sample-offer .action' : '.hero .buy')
+  if (layout) {
+    const preview = page.locator('.session-preview')
+    await preview.waitFor()
+    assert.equal(await preview.locator('li').count(), 3)
+    assert.equal(await preview.evaluate(node => node.getBoundingClientRect().top <
+      node.parentElement.querySelector('.action').getBoundingClientRect().top), layout === 'sample')
+    assert.match(await button.innerText(), /Reservar por \$37 USD hoy/)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    assert.equal(visits[0].experiment, 'monthly-offer')
+  }
+  await button.click()
   await page.locator('#vip-name').fill('QA Scarlett')
   await page.locator('#vip-email').fill('qa@example.invalid')
   await page.locator('#vip-city').fill('Guayaquil')
@@ -60,9 +77,13 @@ async function check(browser, optOut, plan = 'semester') {
     assert.equal(checkout.origin, undefined)
     assert.equal(checkout.measurement, false)
     assert.deepEqual(api, [])
+    assert.deepEqual(visits, [])
     assert.deepEqual(queue, [])
   } else {
     assert.deepEqual(checkout.origin, { channel: 'meta', creative })
+    assert.equal(checkout.visitId, visits[0].visitId)
+    assert.equal(visits[1].event, 'select')
+    assert.equal(visits[1].visitId, visits[0].visitId)
     assert.equal(queue[0][1], '3364564637072250')
     const events = queue.filter(e => e[0] === 'track')
     assert.deepEqual(events.map(e => e[1]), ['PageView', 'ViewContent', 'AddToCart', 'PageView', 'InitiateCheckout'])
@@ -85,6 +106,10 @@ async function main() {
     await check(browser, true)
     await check(browser, false, 'monthly')
     await check(browser, true, 'monthly')
+    for (const layout of ['sample', 'offer']) {
+      await check(browser, false, 'monthly', layout, 360)
+      await check(browser, false, 'monthly', layout, 1366, 'SC20')
+    }
     console.log('Píxel, identificadores compartidos, importes y exclusión GPC verificados sin red.')
   } finally { await browser.close() }
 }
