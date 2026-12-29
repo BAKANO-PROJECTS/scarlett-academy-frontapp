@@ -3,7 +3,7 @@ import { reactive } from 'vue'
 
 defineProps<{
   error: string
-  message: string
+  loading: boolean
 }>()
 
 const emit = defineEmits<{
@@ -17,35 +17,31 @@ const form = reactive({
 })
 
 function submit() {
-  if (!form.current || !form.new || !form.confirm) return
-  if (form.new.length < 6) return
   if (form.new !== form.confirm) return
   emit('change', { current: form.current, new: form.new })
-  form.current = ''
-  form.new = ''
-  form.confirm = ''
 }
 </script>
 
 <template>
   <section class="card">
     <h2 class="card__title">Cambiar contraseña</h2>
+    <p class="form__hint">Al cambiarla, cerrarás la sesión en todos tus dispositivos. Vuelve a entrar con tu nueva contraseña.</p>
     <form class="form" @submit.prevent="submit">
       <div class="form__field">
         <label for="pw-current" class="form__label">Contraseña actual</label>
-        <input id="pw-current" v-model="form.current" type="password" class="form__input" autocomplete="current-password" />
+        <input id="pw-current" v-model="form.current" type="password" class="form__input" autocomplete="current-password" required />
       </div>
       <div class="form__field">
         <label for="pw-new" class="form__label">Nueva contraseña</label>
-        <input id="pw-new" v-model="form.new" type="password" class="form__input" autocomplete="new-password" />
+        <input id="pw-new" v-model="form.new" type="password" class="form__input" autocomplete="new-password" required minlength="6" />
       </div>
       <div class="form__field">
         <label for="pw-confirm" class="form__label">Confirmar nueva contraseña</label>
-        <input id="pw-confirm" v-model="form.confirm" type="password" class="form__input" autocomplete="new-password" />
+        <input id="pw-confirm" v-model="form.confirm" type="password" class="form__input" autocomplete="new-password" required />
       </div>
-      <p v-if="error" class="form__error">{{ error }}</p>
-      <p v-if="message" class="form__success">{{ message }}</p>
-      <button type="submit" class="form__submit">Actualizar contraseña</button>
+      <p v-if="form.confirm && form.new !== form.confirm" class="form__error" role="alert">Las contraseñas no coinciden.</p>
+      <p v-else-if="error" class="form__error" role="alert">{{ error }}</p>
+      <button type="submit" :disabled="loading" class="form__submit">{{ loading ? 'Actualizando…' : 'Actualizar contraseña' }}</button>
     </form>
   </section>
 </template>
@@ -109,18 +105,21 @@ function submit() {
   &__error {
     font-family: $font-sans;
     font-size: 0.85rem;
-    color: $alert-error;
+    color: $lpb-cafe-medio;
     margin: 0;
   }
 
-  &__success {
+  &__hint {
     font-family: $font-sans;
-    font-size: 0.85rem;
-    color: $lpb-green-deep;
+    font-size: .92rem;
+    line-height: 1.5;
+    color: $lpb-muted;
     margin: 0;
   }
 
   &__submit {
+    min-height: 48px;
+    max-width: 100%;
     align-self: flex-start;
     background: $lpb-black;
     color: $lpb-white;
@@ -134,6 +133,8 @@ function submit() {
     transition: background 0.2s ease;
 
     &:hover { background: $lpb-green-dark; }
+    &:disabled { opacity: .7; }
+    &:focus-visible { outline: 3px solid $lpb-cafe; outline-offset: 3px; }
   }
 }
 </style>
