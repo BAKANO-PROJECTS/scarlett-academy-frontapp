@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authService } from '@/services/authService'
+import { useUserStore } from '@/stores/user'
 import AuthLayout from '@/components/auth/AuthLayout.vue'
 import AuthInput from '@/components/auth/AuthInput.vue'
 import AuthSubmit from '@/components/auth/AuthSubmit.vue'
@@ -9,13 +10,13 @@ import AuthError from '@/components/auth/AuthError.vue'
 
 const route = useRoute()
 const router = useRouter()
+const userStore = useUserStore()
 
 const token = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
 const loading = ref(false)
 const error = ref('')
-const success = ref(false)
 
 onMounted(() => {
   const t = route.query.token
@@ -38,13 +39,13 @@ const onSubmit = async () => {
   loading.value = true
   try {
     await authService.resetPassword(token.value, newPassword.value)
-    success.value = true
-    setTimeout(() => {
-      router.push({ name: 'login' })
-    }, 2500)
+    userStore.logout()
+    await router.replace({ name: 'login', query: { sesion: 'actualizada' } })
   } catch (err: unknown) {
-    const e = err as { message?: string }
-    error.value = e.message || 'Error al restablecer la contraseña. El enlace puede haber expirado.'
+    const e = err as { status?: number }
+    error.value = e.status === 400
+      ? 'Este enlace venció o ya se usó. Solicita uno nuevo.'
+      : 'No pudimos actualizar tu contraseña. Inténtalo de nuevo.'
   } finally {
     loading.value = false
   }
@@ -54,12 +55,10 @@ const onSubmit = async () => {
 <template>
   <AuthLayout
     title="Nueva contraseña"
-    subtitle="Crea una contraseña segura para tu cuenta."
+    subtitle="Al guardar, cerrarás las sesiones de todos tus dispositivos."
+    compact
   >
-    <div v-if="success" class="auth-success">
-      <p>Contraseña actualizada. Serás redirigida al inicio de sesión...</p>
-    </div>
-    <form v-else class="auth-form" @submit.prevent="onSubmit">
+    <form class="auth-form" @submit.prevent="onSubmit">
       <AuthError :message="error" />
       <AuthInput
         id="new-password"
@@ -78,6 +77,7 @@ const onSubmit = async () => {
         autocomplete="new-password"
       />
       <AuthSubmit :loading="loading">Guardar contraseña</AuthSubmit>
+      <RouterLink v-if="error" to="/recuperar-contrasena">Solicitar otro enlace</RouterLink>
     </form>
   </AuthLayout>
 </template>
@@ -89,19 +89,5 @@ const onSubmit = async () => {
   gap: 1rem;
 }
 
-.auth-success {
-  font-family: $font-sans;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: $lpb-graphite;
-  background: $alert-success-bg;
-  border: 1px solid rgba($alert-success, 0.15);
-  border-radius: 0.75rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
-
-  p {
-    margin: 0;
-  }
-}
+.auth-form a { color: $lpb-cafe; text-decoration: underline; min-height: 44px; }
 </style>
