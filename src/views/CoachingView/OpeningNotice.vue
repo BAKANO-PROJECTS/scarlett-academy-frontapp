@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue'
-import { COACHING_START } from '@/config/coaching'
+import { COACHING_START, COACHING_LAUNCH } from '@/config/coaching'
 
 // Apertura del grupo de preventa, en hora continental de Ecuador.
-const opens = Date.parse('2027-01-11T00:00:00-05:00')
+const opens = Date.parse(COACHING_LAUNCH)
 const day = 86400000
 const now = ref(Date.now())
 let timer: number | undefined
