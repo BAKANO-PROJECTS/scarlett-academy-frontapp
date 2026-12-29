@@ -35,7 +35,7 @@ export function campaignOrigin(query: LocationQuery) {
   if (!['meta', 'instagram', 'tiktok', 'sk', 'whatsapp', 'email'].includes(source)) return
   const code = typeof query.utm_content === 'string' ? query.utm_content.toUpperCase() : ''
   const creative = source === 'email' && code === 'REGISTRO_PENDIENTE' ? 'registro_pendiente'
-    : /^[A-Z]{1,2}[1-9][0-9]?$/.test(code) ? code : 'general'
+    : /^(?:[A-Z]{1,2}[1-9][0-9]?|SC22V)$/.test(code) ? code : 'general'
   return { channel: source, creative }
 }
 

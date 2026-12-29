@@ -12,11 +12,14 @@ const plans = [['monthly', 37, 1], ['quarterly', 97, 3], ['semester', 177, 6], [
   }))
 async function check(browser, optOut, plan = 'semester') {
   const selected = plans.find(p => p.id === plan)
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce',
+    userAgent: 'Mozilla/5.0 (QA local) Chrome/130.0' })
   page.setDefaultTimeout(10000)
   const api = []
   let checkout
   const headers = { 'access-control-allow-origin': site, 'access-control-allow-headers': 'content-type' }
+  // Solo en la página local interceptada, simular una visita real para comprobar la atribución.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { value: false }))
   if (optOut) await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }))
   await page.route('**/*', async route => {
     const req = route.request()
@@ -42,7 +45,8 @@ async function check(browser, optOut, plan = 'semester') {
     }
     return route.abort()
   })
-  await page.goto(site + '/?plan=' + plan + '&enfoque=gluteos&utm_source=meta&utm_content=SC13', { waitUntil: 'domcontentloaded' })
+  const creative = plan === 'monthly' ? 'SC22V' : 'SC13'
+  await page.goto(site + '/?plan=' + plan + '&enfoque=gluteos&utm_source=meta&utm_content=' + creative, { waitUntil: 'domcontentloaded' })
   await page.locator('.hero .buy').click()
   await page.locator('#vip-name').fill('QA Scarlett')
   await page.locator('#vip-email').fill('qa@example.invalid')
@@ -58,6 +62,7 @@ async function check(browser, optOut, plan = 'semester') {
     assert.deepEqual(api, [])
     assert.deepEqual(queue, [])
   } else {
+    assert.deepEqual(checkout.origin, { channel: 'meta', creative })
     assert.equal(queue[0][1], '3364564637072250')
     const events = queue.filter(e => e[0] === 'track')
     assert.deepEqual(events.map(e => e[1]), ['PageView', 'ViewContent', 'AddToCart', 'PageView', 'InitiateCheckout'])
