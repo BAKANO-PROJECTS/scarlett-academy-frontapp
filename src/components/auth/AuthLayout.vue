@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import { useCloudinary } from '@/composables/useCloudinary'
 
-defineProps<{
+const props = defineProps<{
   title: string
   subtitle?: string
+  compact?: boolean
 }>()
+const heading = ref<HTMLElement>()
+onMounted(() => {
+  if (props.compact) heading.value?.focus()
+})
 
 const { scarlett } = useCloudinary()
 const aside = scarlett('editorial', { w: 1100, h: 1500, crop: 'fill', gravity: 'face' })
@@ -14,7 +20,7 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
 </script>
 
 <template>
-  <section class="auth">
+  <section class="auth" :class="{ 'auth--compact': compact }">
     <!-- Columna editorial: da contexto de marca a quien llega desde un correo -->
     <aside class="auth__aside" aria-hidden="true">
       <img
@@ -40,7 +46,7 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
           <BrandWordmark size="sm" />
         </RouterLink>
 
-        <h1 class="auth__title">{{ title }}</h1>
+        <h1 ref="heading" class="auth__title" tabindex="-1">{{ title }}</h1>
         <p v-if="subtitle" class="auth__subtitle">{{ subtitle }}</p>
 
         <slot />
@@ -85,12 +91,29 @@ $display: 'Montserrat', $font-sans;
   font-size: clamp(1.8rem, 7vw, 2.4rem); margin: 0 0 .6rem; color: $ink; text-wrap: balance;
 }
 .auth__subtitle { margin: 0 0 1.75rem; max-width: 42ch; color: rgba($ink, .72); line-height: 1.6; }
+.auth--compact .auth__title {
+  font-family: $font-display;
+  text-transform: none;
+  font-weight: 600;
+  outline: none;
+  line-height: 1.1;
+}
 .auth__back {
   min-height: 44px; display: inline-flex; align-items: center;
   font-family: $display; font-weight: 800; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
   color: rgba($lpb-paper, .75); text-decoration: none; &:hover { color: $lpb-gold; }
 }
 
+@media (max-width: 999px) {
+  .auth--compact {
+    .auth__aside { height: 19svh; min-height: 110px; max-height: 180px; }
+    .auth__quote { display: none; }
+    .auth__card { padding-block: 1.25rem; }
+    .auth__brand { margin-bottom: 1rem; }
+    .auth__subtitle { margin-bottom: 1rem; }
+    .auth__main { gap: .5rem; }
+  }
+}
 @media (min-width: 1000px) {
   .auth { flex-direction: row; }
   .auth__aside { flex: 0 0 46%; height: auto; min-height: 100svh; }
