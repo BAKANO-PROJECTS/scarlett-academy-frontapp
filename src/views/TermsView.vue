@@ -19,7 +19,7 @@ onMounted(() => {
           Volver al sitio
         </RouterLink>
         <h1>Términos y condiciones</h1>
-        <p class="legal__updated">Última actualización: 26 de diciembre de 2026</p>
+        <p class="legal__updated">Última actualización: 1 de enero de 2027</p>
       </header>
 
       <p>
@@ -59,7 +59,7 @@ onMounted(() => {
           Los pagos se procesan a través de PayPhone. Cada pago cubre el periodo del plan elegido: un mes (Mensual), tres meses (Trimestral), seis meses (Semestral) o doce meses (Anual VIP).
         </p>
         <p>
-          <strong>Los planes se renuevan automáticamente.</strong> Antes de pagar ves el monto y la frecuencia del plan y los aceptas marcando una casilla aparte, que no viene marcada. Si la aceptas, PayPhone guarda tu tarjeta de forma segura (nosotros nunca vemos ni guardamos su número) y al terminar cada periodo cobramos el mismo monto que pagaste, con la misma frecuencia: cada mes, cada 3 meses, cada 6 meses o cada año, hasta que canceles. Solo se cobra la renovación de tu plan, nunca otros montos ni conceptos.
+          <strong>Los planes se renuevan automáticamente.</strong> Antes de pagar ves el monto y la frecuencia de tu plan. Al pulsar «Quiero mejorar mi vida» o «Empezar mis 7 días gratis» autorizas los cobros con ese monto y frecuencia. Al confirmar el pago, PayPhone guarda tu tarjeta de forma segura (nosotros nunca vemos ni guardamos su número). El plan se renueva cada mes, cada 3 meses, cada 6 meses o cada año, según tu elección, hasta que canceles. Solo se cobra la renovación de tu plan, nunca otros montos ni conceptos.
         </p>
         <p>
           Te escribimos al correo registrado antes de cada renovación (3 días antes en los planes Mensual y Trimestral y 7 días antes en el Semestral y el Anual VIP) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro. Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
