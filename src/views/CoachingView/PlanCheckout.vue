@@ -5,7 +5,8 @@ import { useRoute } from 'vue-router'
 import { EVERY, MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
 import { campaignOrigin, registeredVisit } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
-import { COUNTRIES, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import { countryOptions, cityOptions, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
 import { coachingService } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
@@ -24,8 +25,10 @@ const choice = computed(() => PLAN_COPY.find(p => p.id === plan)!)
 const name = ref('')
 const email = ref('')
 const city = ref('')
-const countryName = ref(countryByCode(guessCountry()).name)
-const country = computed(() => COUNTRIES.find(c => c.name.toLowerCase() === countryName.value.toLowerCase()))
+const countryCode = ref(guessCountry())
+const country = computed(() => countryByCode(countryCode.value))
+const cities = computed(() => cityOptions(country.value))
+watch(countryCode, () => { city.value = '' })
 const correction = computed(() => emailSuggestion(email.value))
 const terms = ref(false)
 const renew = ref(false)
@@ -43,8 +46,9 @@ watch([price, () => bonusDays.value[plan], () => available.value[plan], () => is
 async function pay() {
   if (sending.value || box.value || status.value !== 'ready' || !available.value[plan]) return
   if (!terms.value || !renew.value) return
-  if (!country.value) {
-    error.value = 'Elige un país de la lista.'
+  if (!city.value.trim()) {
+    error.value = 'Escribe tu ciudad.'
+    document.getElementById('vip-city')?.focus()
     return
   }
   sending.value = true
@@ -53,7 +57,7 @@ async function pay() {
   const expectedBonusDays = bonusDays.value[plan]
   try {
     const { data } = await coachingService.buyPlan({
-      name: name.value, email: email.value.toLowerCase(), country: country.value.name, city: city.value,
+      name: name.value, email: email.value.toLowerCase(), country: country.value.name, city: city.value.trim(),
       origin: campaignOrigin(route.query),
       plan, expectedPrice, expectedBonusDays, visitId: registeredVisit(), acceptedTerms: terms.value, acceptedRecurring: renew.value, trial: false,
     })
@@ -113,13 +117,19 @@ async function pay() {
             <label>Nombre y apellido<input id="vip-name" v-model.trim="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
             <label>Correo para recibir tu acceso<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
-          <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
+          <button v-if="correction" class="letts-change" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
           <p id="email-info">Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.</p>
           <div class="pair location">
-            <label>País<input id="vip-country" v-model.trim="countryName" required list="countries" autocomplete="country-name" /></label>
-            <datalist id="countries"><option v-for="c in COUNTRIES" :key="c.code" :value="c.name" /></datalist>
-            <label>Ciudad<input id="vip-city" v-model.trim="city" required maxlength="80" autocomplete="address-level2" list="cities" /></label>
-            <datalist id="cities"><option v-for="c in country?.cities" :key="c" :value="c" /></datalist>
+            <div>
+              <label for="vip-country">País</label>
+              <AppSelect id="vip-country" :model-value="countryCode" :options="countryOptions" :disabled="sending"
+                @update:model-value="countryCode = String($event)" />
+            </div>
+            <div>
+              <label for="vip-city">Ciudad</label>
+              <AppSelect id="vip-city" :model-value="city" :options="cities" editable required :disabled="sending"
+                :maxlength="80" autocomplete="address-level2" placeholder="Escribe tu ciudad" @update:model-value="city = String($event)" />
+            </div>
           </div>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
           <label class="check">
@@ -131,7 +141,7 @@ async function pay() {
             </span>
           </label>
           <p id="cancel-info">Cancela antes del próximo cobro en <strong>Mi cuenta → Pagos</strong>. Conservas el acceso pagado.</p>
-          <p v-if="error" role="alert">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
+          <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Pagar ' + price + ' con PayPhone' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
           <p class="card-note">Usa Visa o Mastercard en PayPhone.</p>
           <PresaleReminder :plan="plan" :email="email" />
@@ -159,9 +169,12 @@ label:not(.check) { font-size: .84rem; font-weight: 700; }
 .pair { align-items: stretch; }
 .pair label { flex: 1; min-width: 0; }
 .pair:first-child { flex-direction: column; }
+.location > div { flex: 1; min-width: 0; }
+.location .app-select { margin-top: .3rem; }
+.location :deep(.app-select__trigger) { min-height: 48px; padding: .6rem .75rem; border-radius: 12px; }
 input { font: inherit; accent-color: $lpb-cafe; }
 input:not([type=checkbox]) { margin-top: .3rem; border: 1px solid $lpb-muted; border-radius: 12px; padding: .65rem .75rem; background: white; min-height: 46px; width: 100%; font-size: 1rem; font-weight: 450; color: $lpb-cafe; }
-input[type=checkbox] { flex: none; width: 19px; height: 19px; }
+input[type=checkbox] { flex: none; width: 21px; height: 21px; }
 .check { min-height: 44px; font-size: .86rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
 .check input { margin: .1rem 0 0; }
 .login { text-align: center; margin-top: 1rem; }
@@ -175,7 +188,7 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
 :focus-visible { outline: 3px solid $lpb-cafe; outline-offset: 3px; }
 .placeholder { height: 240px; background: $lpb-aqua-soft; border-radius: 18px; }
 @media (prefers-reduced-motion: no-preference) {
-  .back i, .submit { transition: translate .18s, scale .14s; }
+  .back i, .submit { transition: translate .18s, scale .14s, background-color .2s; }
   .back:is(:hover, :focus-visible) i { translate: -4px; }
   .submit:active { scale: .975; }
   .payment, form { animation: step-in .24s ease-out; }
@@ -189,7 +202,7 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
   .heading { gap: .35rem; align-items: baseline; }
   .heading small { display: inline; margin-right: .25rem; }
   .back { min-height: 44px; }
-  .location label:first-child { flex: 0 1 40%; }
+  .location { flex-direction: column; gap: .55rem; }
   .check, #cancel-info { line-height: 1.4; }
   .card-note { text-align: center; }
   .heading { margin-block: .25rem .75rem; }
@@ -200,6 +213,7 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
 @media(min-width: 590px) {
   .checkout { padding-inline: 2rem; }
   .pair:first-child { flex-direction: row; }
+  .location > div:first-child { flex: 1.18; }
   .inner { padding-top: 1rem; }
 }
 </style>
