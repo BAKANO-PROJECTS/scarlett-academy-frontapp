@@ -3,7 +3,7 @@ import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import { useOffers } from './useOffers'
 
 defineProps<{ hideGuide?: boolean }>()
-const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year } = useOffers()
+const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched } = useOffers()
 </script>
 
 <template>
@@ -23,7 +23,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           <p v-if="bonusDays[plan.id]" class="next"><strong>1 semana extra de regalo</strong></p>
           <p v-else-if="isPresale(plan.id)" class="next">Ahorras <strong>{{ money(regular[plan.id] - prices[plan.id]) }}</strong> · Regular {{ money(regular[plan.id]) }}</p>
           <p v-else class="next">Precio regular</p>
-          <p v-if="bonusDays[plan.id]" class="monthly">Tu tiempo cuenta desde el 11 de enero.</p>
+          <p v-if="bonusDays[plan.id]" class="monthly">{{ launched ? 'Tu plan empieza al confirmar el pago.' : 'Tu tiempo cuenta desde el 11 de enero.' }}</p>
           <p v-else class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
           <p class="benefit">{{ plan.detail }}</p>
           <RouterLink :to="checkout(plan.id)"
