@@ -190,7 +190,7 @@ async function check(browser, base, width, sale) {
           assert.match(await page.locator('#plan table').innerText(), /Sentadilla con mancuerna/)
         }
         if (code === 'RT1') {
-          assert.match(await page.locator('.hero .pitch h2').innerText(), /7 días gratis/)
+          assert.match(await page.locator('.hero .pitch .campaign-title').innerText(), /7 días gratis/)
           assert.match(await page.locator('.hero .included').innerText(), /Pagas \$37 hoy/)
           assert.match(await notice.innerText(), /\$37 al mes con renovación automática/)
           assert.match(await notice.innerText(), /Mi cuenta → Pagos/)
