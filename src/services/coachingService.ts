@@ -11,11 +11,13 @@ export interface RoutineAnswers {
   goal: 'glutes' | 'full' | 'strength'
   experience: 'beginner' | 'returning' | 'regular'
 }
+export type RoutineMailState = 'queued' | 'sent' | 'delivered' | 'failed' | 'unavailable'
 export interface RoutineSession extends RoutineAnswers {
   rows: { exercise: string; sets: string; guidance: string; clip: string | null }[]
   completedFirst: boolean
   reference: string
   marketing?: boolean
+  mailState?: RoutineMailState
 }
 export interface RoutineCheckout {
   name: string
@@ -98,6 +100,11 @@ class CoachingService extends APIBase {
       { 'Content-Type': 'application/json' })
   }
 
+  routineMail(reference: string) {
+    return this.post<ApiResponse<{ state: RoutineMailState }>>('coaching/routine/mail', { reference },
+      { 'Content-Type': 'application/json' }, { timeout: 5000 })
+  }
+
   routineVideo(reference: string) {
     return this.post<ApiResponse<{ url: string; duration: number }>>('coaching/routine/video', { reference },
       { 'Content-Type': 'application/json' }, { timeout: 6000 })
@@ -112,7 +119,7 @@ class CoachingService extends APIBase {
   }
 
   buyPlan(payload: PendingIntake & {
-    routineReference?: string; completedFirst?: boolean
+    routineReference?: string; completedFirst?: boolean; checkoutFollowUp?: boolean
     origin?: { channel: string; creative: string }
     plan: PlanId; expectedPrice: number; expectedBonusDays?: number; visitId?: string; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
   }) {

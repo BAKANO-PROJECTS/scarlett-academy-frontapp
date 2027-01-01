@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import { TRAINING_PLACES, type PlanId } from '@/config/coaching'
@@ -8,6 +8,7 @@ import { coachingService, type RoutineAnswers, type RoutineSession } from '@/ser
 import CoachPortrait from './Presale/CoachPortrait.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
 import RoutineLesson from './RoutineLesson.vue'
+import RoutinePreparing from './RoutinePreparing.vue'
 import PlanCheckout from './CoachingView/PlanCheckout.vue'
 
 const goals = [
@@ -38,7 +39,34 @@ const chosen = ref<PlanId>()
 const busy = ref(false)
 const restoring = ref(false)
 const error = ref('')
-const notice = ref('')
+const preparing = ref(false)
+let mailTimer: number | undefined
+const mailNotice = computed(() => {
+  switch (session.value?.mailState) {
+    case 'delivered': return 'Tu rutina llegó a tu correo.'
+    case 'sent': return 'Te enviamos la rutina por correo. Revisa tu bandeja.'
+    case 'queued': return 'Tu rutina está lista aquí. El correo está en camino.'
+    case 'failed': return 'El correo no llegó. Revisa tu dirección o continúa aquí.'
+    case 'unavailable': return 'Tu rutina está disponible aquí. No pudimos confirmar el envío por correo.'
+    default: return ''
+  }
+})
+function checkMail(reference: string, attempt = 0) {
+  const delays = [600, 1600, 3500, 7500, 15000]
+  if (attempt >= delays.length || session.value?.reference !== reference ||
+    !['queued', 'sent'].includes(session.value.mailState ?? '')) return
+  mailTimer = window.setTimeout(async () => {
+    try {
+      const { data } = await coachingService.routineMail(reference)
+      if (session.value?.reference === reference) session.value.mailState = data.data.state
+    } catch { /* La rutina está disponible incluso si el proveedor demora. */ }
+    checkMail(reference, attempt + 1)
+  }, delays[attempt])
+}
+onBeforeUnmount(() => {
+  window.clearTimeout(mailTimer)
+  session.value = undefined
+})
 const goalLabel = computed(() => goals.find(item => item.id === goal.value)?.label)
 
 function remember(reference: string) {
@@ -91,6 +119,8 @@ async function create() {
   if (busy.value || !place.value || !goal.value || !experience.value) return
   busy.value = true
   error.value = ''
+  preparing.value = true
+  const started = performance.now()
   try {
     const { data } = await coachingService.createRoutine({
       name: name.value, email: email.value.toLowerCase(), place: place.value,
@@ -98,7 +128,9 @@ async function create() {
     })
     session.value = data.data
     remember(data.data.reference)
-    notice.value = data.data.marketing ? '' : 'No pudimos activar los correos. Puedes seguir entrenando aquí.'
+    checkMail(data.data.reference)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!reduced) await new Promise(resolve => window.setTimeout(resolve, Math.max(650, 2950 - (performance.now() - started))))
     await show('session')
   } catch (err) {
     const failure = err as { status?: number; message?: string }
@@ -106,13 +138,14 @@ async function create() {
       ? failure.message : 'No pudimos armar tu rutina. Intenta de nuevo.'
   } finally {
     busy.value = false
+    preparing.value = false
   }
 }
 
 function edit(next: 'place' | 'details') {
   remember('')
   session.value = undefined
-  notice.value = ''
+  window.clearTimeout(mailTimer)
   show(next)
 }
 
@@ -181,6 +214,8 @@ function choose(plan: PlanId) {
             </button>
             <button class="back" @click="show('goal')">Volver</button>
           </template>
+          <RoutinePreparing v-else-if="preparing" :goal="goalLabel" :place="place" :level="levels.find(item => item.id === experience)?.label"
+            :session="session" :mail-notice="mailNotice" />
           <form v-else-if="page === 'details'" @submit.prevent="create">
             <h1>Vamos a armar <em>tu rutina.</em></h1>
             <p>{{ goalLabel }} · {{ place === 'gym' ? 'En el gym' : 'En casa' }}</p>
@@ -197,8 +232,8 @@ function choose(plan: PlanId) {
             <button type="button" class="back" :disabled="busy" @click="show('experience')">Volver</button>
           </form>
           <template v-else-if="page === 'session' && session">
-            <p v-if="notice" role="status">{{ notice }}</p>
-            <RoutineLesson :session="session" :goal="goalLabel" :busy="busy"
+            <RoutineLesson :session="session" :goal="goalLabel" :busy="busy" :mail-notice="mailNotice"
+              :level="levels.find(item => item.id === experience)?.label"
               @plans="show('plans')" @choose="choose" @complete="complete" />
             <button class="back" :disabled="busy" @click="edit('place')">Cambiar mis respuestas</button>
           </template>

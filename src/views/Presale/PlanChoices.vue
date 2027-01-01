@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import type { PlanId } from '@/config/coaching'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useOffers } from './useOffers'
 
-defineProps<{ forRoutine?: boolean }>()
+const props = defineProps<{ forRoutine?: boolean }>()
 defineEmits<{ choose: [plan: PlanId] }>()
 const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched } = useOffers()
+const route = useRoute()
+const featured = computed(() => props.forRoutine && route.query.plan === 'monthly' ? 'monthly' : 'quarterly')
+const ordered = computed(() => featured.value === 'monthly'
+  ? [...plans.value.filter(p => p.id === 'monthly'), ...plans.value.filter(p => p.id !== 'monthly')]
+  : plans.value)
 </script>
 
 <template>
@@ -18,7 +25,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
       </p>
       <p v-else class="cutoff">Precios regulares. Elige cuánto tiempo quieres entrenar conmigo.</p>
       <div class="options letts-change">
-        <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'quarterly' }">
+        <article v-for="plan in ordered" :key="plan.id" :class="{ best: plan.id === featured }">
           <p class="category">{{ plan.duration }}</p>
           <h3>{{ plan.benefit }}</h3>
           <p class="total">{{ money(prices[plan.id]) }} <small>USD</small></p>
