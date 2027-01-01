@@ -1,16 +1,23 @@
 import { selectPlan } from '@/services/academyMeta'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import type { PlanId } from '@/config/coaching'
+import { MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
 import { recordSelection } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 
-const choices: { id: PlanId; duration: string; benefit: string; detail: string }[] = [
-  { id: 'monthly', duration: '1 mes', benefit: 'Mes a mes', detail: 'Tu rutina guiada, comunidad de alumnas y acceso gradual al contenido de la academia.' },
-  { id: 'quarterly', duration: '3 meses', benefit: 'Para empezar', detail: 'Tu rutina guiada, ajustes mensuales y comunidad de alumnas.' },
-  { id: 'semester', duration: '6 meses', benefit: 'Recomendado', detail: 'Tu rutina, acceso a todo el contenido desde el primer día y una reunión grupal conmigo cada mes.' },
-  { id: 'annual', duration: '12 meses', benefit: 'Anual VIP', detail: 'Todo lo del semestral, una sesión individual conmigo cada dos meses y un canal directo de contacto.' },
-]
+const details: Record<PlanId, string> = {
+  quarterly: 'Tu rutina personalizada, ajustes cada mes y comunidad de alumnas.',
+  annual: 'Seis sesiones individuales con Scarlett, contacto directo y todo el contenido desde el primer día.',
+  semester: 'Acceso a todo el contenido y una reunión grupal con Scarlett cada mes.',
+  monthly: 'Tu rutina guiada, comunidad de alumnas y acceso gradual al contenido.',
+}
+
+const choices = PLAN_COPY.map(({ id, name }) => ({
+  id,
+  duration: id === 'monthly' ? '1 mes' : `${MONTHS[id]} meses`,
+  benefit: name,
+  detail: details[id],
+}))
 
 export function useOffers() {
   const route = useRoute()
