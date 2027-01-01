@@ -1,9 +1,18 @@
 <script setup lang="ts">
 /** Pasos 1..7 del formulario: las preguntas del grupo del paso actual. */
 import { QUESTIONS, type Question } from '@/config/coaching'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import { smoothToggle } from '@/composables/useSmoothDetails'
 import { useCoachingIntake } from '../useCoachingIntake'
 
 const { paidFlow, total, step, questionGroup, answers, needsInjury, isPostpartum, error, sending, setHeading, goTo, onStepSubmit } = useCoachingIntake()
+
+const days = [
+  { id: '2', label: '2' }, { id: '3', label: '3' }, { id: '4', label: '4' }, { id: '5+', label: '5' },
+]
+function availableDays(place: string) {
+  return days.slice(0, place === 'gym' ? 4 : place === 'home_none' ? 2 : 3)
+}
 
 function choices(q: Question) {
   if (!paidFlow) return q.options
@@ -11,10 +20,7 @@ function choices(q: Question) {
     { id: 'gym', label: 'Gimnasio' }, { id: 'home_equipment', label: 'Casa con mancuernas y bandas' },
     { id: 'home_none', label: 'Casa sin equipo' },
   ]
-  if (q.key === 'days') return [
-    { id: '2', label: '2' }, { id: '3', label: '3' }, { id: '4', label: '4' },
-    { id: '5+', label: '5' },
-  ].slice(0, answers.place === 'gym' ? 4 : answers.place === 'home_none' ? 2 : 3)
+  if (q.key === 'days') return availableDays(answers.place)
   if (q.key === 'goal') return [
     { id: 'fat_loss', label: 'Bajar grasa' }, { id: 'muscle', label: 'Ganar músculo' },
     { id: 'both', label: 'Bajar grasa y ganar músculo' }, { id: 'strength', label: 'Ganar fuerza' },
@@ -54,7 +60,7 @@ function toggleCondition(id: string, checked: boolean) {
             v-else
             :id="`${q.key}-${o.id}`" v-model="(answers as Record<string, unknown>)[q.key]" type="radio" class="visually-hidden"
             :name="q.key" :value="o.id" required
-            @change="q.key === 'place' && paidFlow ? answers.days = '' : undefined"
+            @change="q.key === 'place' && paidFlow && !availableDays(o.id).some(d => d.id === answers.days) ? answers.days = '' : undefined"
           />
           <label :for="`${q.key}-${o.id}`" class="option">{{ o.label }}</label>
         </template>
@@ -62,17 +68,17 @@ function toggleCondition(id: string, checked: boolean) {
     </fieldset>
 
     <template v-if="questionGroup.some(q => q.key === 'conditions')">
-      <p v-if="paidFlow && (needsInjury || isPostpartum)">Scarlett revisará tu rutina antes de que empieces.</p>
-      <div v-if="answers.conditions.includes('other')" class="field">
+      <p v-if="paidFlow && (needsInjury || isPostpartum)" class="letts-change">Scarlett revisará tu rutina antes de que empieces.</p>
+      <div v-if="answers.conditions.includes('other')" class="field letts-change">
         <label for="f-other">¿Cuál?</label>
         <input id="f-other" v-model.trim="answers.otherCondition" name="otherCondition" required maxlength="300" />
       </div>
-      <div v-if="needsInjury" class="field">
+      <div v-if="needsInjury" class="field letts-change">
         <label for="f-injury">Describe tu lesión en pocas palabras</label>
         <textarea id="f-injury" v-model.trim="answers.injuryDescription" name="injuryDescription" rows="3" required maxlength="500" aria-describedby="f-injury-hint" />
         <small id="f-injury-hint">Scarlett la revisa antes de enviarte tu plan.</small>
       </div>
-      <div v-if="isPostpartum" class="notice" role="note">
+      <div v-if="isPostpartum" class="notice letts-change" role="note">
         <p>Para embarazo o postparto necesitamos la autorización de tu médico. Scarlett te la pedirá antes de enviarte tu plan.</p>
         <input id="f-medical" v-model="answers.hasMedicalAuthorization" type="checkbox" name="hasMedicalAuthorization" />
         <label for="f-medical">Ya tengo la autorización médica</label>
@@ -80,15 +86,15 @@ function toggleCondition(id: string, checked: boolean) {
     </template>
 
     <details v-if="paidFlow && step === total">
-      <summary>Cuéntame un poco más (opcional)</summary>
+      <summary @click="smoothToggle">Cuéntame un poco más (opcional)</summary>
       <div v-for="q in [QUESTIONS[1]![0]!, QUESTIONS[5]![0]!]" :key="q.key" class="field">
         <label :for="q.key">{{ q.title }}</label>
-        <select :id="q.key" v-model="(answers as Record<string, unknown>)[q.key]">
-          <option v-for="o in q.options" :key="o.id" :value="o.id">{{ o.label }}</option>
-        </select>
+        <AppSelect :id="q.key" :model-value="String(answers[q.key])"
+          :options="q.options.map(o => ({ value: o.id, label: o.label }))"
+          @update:model-value="(answers as Record<string, unknown>)[q.key] = $event" />
       </div>
     </details>
-    <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
+    <p v-if="error" class="intake__error letts-change" role="alert">{{ error }}</p>
     <div class="intake__actions">
       <button type="button" class="ghost-link" :disabled="sending" @click="goTo(step - 1)">← Atrás</button>
       <button type="submit" class="solid-link" :disabled="sending">
