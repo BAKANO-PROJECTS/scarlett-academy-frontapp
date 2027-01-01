@@ -87,7 +87,7 @@ async function copyPassword() {
 
 <template>
   <main class="result">
-    <RouterLink :to="{ name: 'home' }" class="result__brand" aria-label="Scarlett Cordova, inicio"><BrandWordmark size="sm" /></RouterLink>
+    <RouterLink :to="{ name: 'home' }" class="result__brand" aria-label="Lett’s by Scarlett Córdova, inicio"><BrandWordmark size="sm" /></RouterLink>
 
     <section v-if="status === 'loading'" class="card card--center" aria-live="polite">
       <span class="spinner" aria-hidden="true" />
@@ -126,7 +126,7 @@ async function copyPassword() {
       <p v-if="result?.renewalActive === false" class="lead">No se activó la renovación automática. Si tienes dudas, escribe a team@scarlettcordova.com.</p>
       <template v-if="result?.needsIntake">
         <h2 class="subtitle">Solo falta tu cuestionario</h2>
-        <p class="lead">Si eres nueva, crea tu contraseña desde el enlace que recibirás en el correo del pago. Si ya tenías cuenta, usa tu contraseña habitual. Encontrarás las 7 preguntas en Mi asesoría.</p>
+        <p class="lead">Si eres nueva, crea tu contraseña desde el enlace que recibirás en el correo del pago. Si ya tenías cuenta, usa tu contraseña habitual. Encontrarás el cuestionario en Mi asesoría.</p>
         <RouterLink to="/app/cuestionario" class="pill">Completar mi cuestionario <span aria-hidden="true">→</span></RouterLink>
         <RouterLink to="/recuperar-contrasena" class="link">Recuperar contraseña</RouterLink>
       </template>
@@ -186,7 +186,7 @@ $display: 'Montserrat', $font-sans;
   &--center { align-items: center; text-align: center; }
 }
 
-.approved { font: 700 1rem/1.2 $font-sans; color: #215f5c; }
+.approved { font: 700 1rem/1.2 $font-sans; color: $letts-canela; }
 .card > .welcome { margin-inline: -.7rem; }
 .badge { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: $lime; color: $ink; font-family: $display; font-weight: 900; font-size: 1.6rem;
   &--error { background: $orange; color: $lpb-white; } }
