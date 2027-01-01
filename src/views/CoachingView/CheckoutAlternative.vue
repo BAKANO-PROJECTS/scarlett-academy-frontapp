@@ -44,7 +44,7 @@ onBeforeUnmount(() => dialog.value?.close())
       <button type="button" class="close" aria-label="Cerrar oferta" autofocus @click="dialog?.close()">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
-      <p class="name">{{ offer.benefit }}</p>
+      <p class="name">{{ offer.benefit }} · {{ offer.name }}</p>
       <h2 id="alternative-title">{{ offer.id === 'monthly' ? 'Empieza con un mes' : 'Paga menos al mes' }}</h2>
       <p class="price"><strong>{{ money(prices[offer.id]) }} USD</strong> por {{ offer.duration }}</p>
       <p v-if="offer.id === 'quarterly'">{{ perMonth(offer.id) }} al mes</p>
