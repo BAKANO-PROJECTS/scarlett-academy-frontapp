@@ -121,7 +121,7 @@ onMounted(load)
               <dd><time :datetime="data.accessUntil">{{ accessDate(data.accessUntil) }}</time></dd>
             </div>
           </dl>
-          <p v-if="data.pendingIntake">Completa tus 7 preguntas para que Scarlett prepare tu rutina.</p>
+          <p v-if="data.pendingIntake">Completa tu cuestionario para que Scarlett prepare tu rutina.</p>
           <p v-else-if="beforeLaunch && !training?.plan && !planFailed">Te avisaremos cuando tu plan esté listo.</p>
         </template>
         <p v-else-if="paid && data.accessUntil">Tu acceso terminó el {{ accessDate(data.accessUntil) }}.</p>
@@ -140,7 +140,7 @@ onMounted(load)
         <template v-if="training.plan.status === 'review'">
           <p class="kicker">Tu plan</p>
           <h2 id="next-title">Scarlett lo está revisando</h2>
-          <p>Por lo que marcaste en tu formulario, lo revisa antes de que empieces. Te avisamos cuando esté listo.</p>
+          <p>Scarlett revisará tus respuestas antes de que empieces. Aquí podrás consultar el estado de tu rutina.</p>
         </template>
         <template v-else-if="nextDay && training.next">
           <p class="kicker">Tu próxima sesión · Semana {{ training.next.week }}</p>
@@ -174,7 +174,7 @@ onMounted(load)
         <dl class="facts">
           <div><dt>Objetivo</dt><dd>{{ optionLabel('goal', intake.answers.goal) }}</dd></div>
           <div><dt>Dónde entrenas</dt><dd>{{ optionLabel('place', intake.answers.place) }}</dd></div>
-          <div><dt>Días por semana</dt><dd>{{ optionLabel('days', intake.answers.days) }}</dd></div>
+          <div><dt>Días por semana</dt><dd>{{ intake.answers.daysPerWeek ?? optionLabel('days', intake.answers.days) }}</dd></div>
         </dl>
       </section>
 
