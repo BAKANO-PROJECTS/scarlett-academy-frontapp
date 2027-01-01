@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
       <section id="oferta" class="hero wrap" aria-labelledby="vip-title">
         <div class="purchase">
           <p v-if="live && status === 'ready'" class="eyeline">Preventa hasta el {{ deadlineLabel }}</p>
-          <h1 id="vip-title">Elige tu plan<span>.</span></h1>
+          <h1 id="vip-title">Elige tu plan, <em>reina.</em></h1>
           <template v-if="status === 'ready' && selected">
             <div class="durations" role="radiogroup" aria-label="Elige tu plan de entrenamiento">
               <label v-for="p in featured" :key="p.id" :class="{ chosen: selected.id === p.id, extra: p.id === 'semester' && featured.length === 4 }">
@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
           <h2 id="coach">Soy Scarlett <em>Córdova.</em></h2>
           <p>Después de pagar, entra en Mi asesoría con el correo de tu compra. Cuéntanos tu objetivo, tu experiencia y dónde entrenas. Con tus respuestas se arma tu plan de 4 semanas.</p>
           <p>En cada sesión te guío desde el calentamiento. Ves el ejercicio que sigue, cuántas series hacer y cuánto descansar. Anota los kilos y las repeticiones para saber cómo progresar la próxima vez.</p>
-          <p>Con VIP, en nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
+          <p>Con Reina VIP, en nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
           <a class="textlink" href="/certificaciones/issa.webp" target="_blank" rel="noopener">Ver mi certificado ISSA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
         </div>
         <figure>
@@ -182,10 +182,10 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué incluye mi primer mes?</summary>
-          <p>Tu plan de cuatro semanas, la guía de cada sesión, el registro de tus pesos y repeticiones, la comunidad y acceso gradual al contenido. Evolución incluye reuniones grupales y VIP añade sesiones individuales.</p>
+          <p>Tu plan de cuatro semanas, la guía de cada sesión, el registro de tus pesos y repeticiones, la comunidad y acceso gradual al contenido. Regia incluye reuniones grupales y Reina VIP añade sesiones individuales.</p>
         </details>
         <details>
-          <summary @click="smoothToggle">¿Qué más incluye VIP?</summary>
+          <summary @click="smoothToggle">¿Qué más incluye Reina VIP?</summary>
           <p>Desde el primer día tienes acceso a todo el contenido, incluidos videos de entrenamiento. También tienes descuentos en marcas aliadas y entrada gratuita a los eventos que organizo.</p>
         </details>
         <details>
@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
     <section ref="closing" class="closing" aria-labelledby="closing-title">
-      <h2 id="closing-title">¿Entrenamos <em>juntas?</em></h2>
+      <h2 id="closing-title">Mis reinas, <em>¿entrenamos juntas?</em></h2>
       <p v-if="live">Preventa hasta el {{ deadlineLabel }}. Desde el {{ afterLabel }} rigen los precios normales.</p>
       <template v-if="status === 'ready' && selected">
         <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
