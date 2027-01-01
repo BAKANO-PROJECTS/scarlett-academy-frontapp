@@ -81,9 +81,9 @@ const campaignMessages: Record<string, Pick<Angle, 'headline' | 'emphasis' | 'in
     photo: 0,
   },
 }
-export function campaignMessage(source: unknown, content: unknown) {
+export function campaignMessage(source: unknown, content: unknown, startLabel: string) {
   if (source !== 'meta' || typeof content !== 'string') return
   const code = content.toUpperCase()
-  if (code === 'SC22') return campaignMessages.SC21
+  if (code === 'SC21' || code === 'SC22') return { ...campaignMessages.SC21!, emphasis: startLabel + '.' }
   if (Object.hasOwn(campaignMessages, code)) return campaignMessages[code]
 }
