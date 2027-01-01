@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { smoothToggle } from '@/composables/useSmoothDetails'
+import { vSoftResize } from '@/composables/softResize'
 import type { getAngle } from './angles'
 import { examples, glutes } from './examples'
 const props = defineProps<{ angle?: ReturnType<typeof getAngle> }>()
@@ -24,13 +26,13 @@ const equipment = computed(() => gym.value
       <div class="sample-heading">
         <div>
           <p class="eyeline">Tu plan por dentro</p>
-          <h2 id="sample-title">{{ angle?.glutes ? 'Glúteos' : 'Pesas' }} <em>{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
+          <h2 id="sample-title">{{ angle?.glutes ? 'Glúteos' : 'Pesas' }} <em :key="selected.place" class="letts-change">{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
         </div>
         <img src="/media-kit/scarlett-15.webp" width="100" height="120" alt="Scarlett Córdova, tu entrenadora" />
       </div>
-      <p class="equipment"><strong>Equipo para este ejemplo</strong> {{ equipment }}</p>
+      <p v-soft-resize="gym" class="equipment"><strong>Equipo para este ejemplo</strong> <span :key="selected.place" class="letts-change">{{ equipment }}</span></p>
       <slot name="intro" />
-      <p>{{ intro }}</p>
+      <p v-soft-resize="gym"><span :key="selected.place" class="letts-change">{{ intro }}</span></p>
       <ol class="weeks" aria-label="Tus primeras cuatro semanas">
         <li><strong>Semana 1</strong> Practica la técnica y elige tu peso inicial.</li>
         <li><strong>Semanas 2 y 3</strong> Ajusta el peso o las repeticiones según tu registro.</li>
@@ -43,8 +45,8 @@ const equipment = computed(() => gym.value
           <i :class="'fa-solid fa-' + item.icon" aria-hidden="true"></i>{{ item.place }}
         </button>
       </div>
-      <div aria-live="polite" aria-atomic="true">
-        <table>
+      <div v-soft-resize="gym" aria-live="polite" aria-atomic="true">
+        <table :key="selected.place" class="letts-change">
           <caption>{{ angle?.glutes ? 'Día 1 · Glúteos' : 'Día A · Cuerpo completo' }} · {{ selected.place }}</caption>
           <thead><tr><th>Ejercicio</th><th>Series × reps.</th></tr></thead>
           <tbody>
@@ -56,7 +58,7 @@ const equipment = computed(() => gym.value
       </div>
       <small>Estos son los primeros tres ejercicios de una sesión de ejemplo.</small>
       <details class="guidance">
-        <summary>¿Cómo me guía la academia?</summary>
+        <summary @click="smoothToggle">¿Cómo me guía la academia?</summary>
         <p>Después del pago, completa 5 pasos para recibir tu plan de 4 semanas según tu nivel y tus horarios.</p>
         <p>Primero ves el calentamiento. Después, sigue el ejercicio de la pantalla y registra los kilos y las repeticiones de cada serie.</p>
         <p>Un temporizador marca tu descanso. En la siguiente sesión, la academia te muestra tu último peso y te sugiere si mantenerlo o aumentarlo.</p>
@@ -77,6 +79,7 @@ const equipment = computed(() => gym.value
 .sample-heading img { width: clamp(76px, 23vw, 106px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 8%; border-radius: 1rem; }
 .sample-heading h2 { font-size: clamp(2rem, 8.8vw, 3.3rem); }
 .sample-heading em { display: block; }
+.sample-intro p span { display: block; }
 .sample-intro .equipment { font-size: .94rem; line-height: 1.45; margin-top: 1rem; }
 .equipment strong { display: block; font-weight: 700; color: var(--accent-deep); }
 .weeks {
@@ -108,11 +111,18 @@ const equipment = computed(() => gym.value
   .coach { display: block; flex: 0 1 27%; min-width: 0; order: 1; }
   .sample { flex: 1 1 34%; order: 2; }
 }
-.switch { display: flex; background: $lpb-crema; border-radius: 99px; padding: .3rem; }
+.switch { position: relative; display: flex; background: $lpb-crema; border-radius: 99px; padding: .3rem; }
+.switch::before {
+  content: ''; position: absolute; inset: .3rem auto .3rem .3rem; width: calc(50% - .3rem);
+  background: $letts-cacao; border-radius: 99px;
+  transition: transform .32s var(--letts-ease);
+}
+.switch:has(button:last-child[aria-pressed="true"])::before { transform: translateX(100%); }
 button {
+  position: relative;
   flex: 1; padding: .5rem .25rem; min-height: 46px; border-radius: 99px; font-weight: 700; font-size: clamp(.83rem, 1.3vw, 1rem);
   i { margin-right: .45rem; }
-  &[aria-pressed="true"] { background: $lpb-cafe; color: white; }
+  &[aria-pressed="true"] { color: white; }
   &:focus-visible { outline-color: $lpb-cafe !important; }
   &:hover { text-decoration: underline; }
 }
