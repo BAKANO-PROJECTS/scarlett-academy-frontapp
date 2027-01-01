@@ -12,6 +12,8 @@
 }
 
 :root {
+  --letts-ease: cubic-bezier(.22, 1, .36, 1);
+  --letts-press: 180ms;
   --header-h: 96px; // franja de anuncio (32px) + menú (64px), ver TheNav
   --bg:          #{$lpb-aqua};
   --bg-dark:     #{$lpb-black};
@@ -77,6 +79,64 @@ button {
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+@media (forced-colors: none) {
+  input[type='checkbox']:not(.visually-hidden) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.35rem;
+    height: 1.35rem;
+    min-height: 0;
+    padding: 0;
+    background: white;
+    border: 1.5px solid $letts-canela;
+    border-radius: .4rem;
+    cursor: pointer;
+    &:checked { background: $letts-cacao; border-color: $letts-cacao; }
+    &::before {
+      content: '';
+      width: .65rem;
+      height: .36rem;
+      border: solid white;
+      border-width: 0 0 2px 2px;
+      transform: translateY(-1px) rotate(-45deg) scale(0);
+      transition: transform .2s var(--letts-ease);
+    }
+    &:checked::before { transform: translateY(-1px) rotate(-45deg) scale(1); }
+    &:focus-visible { outline: 2px solid $letts-canela; outline-offset: 3px; }
+  }
+}
+
+// Los cambios de estado mantienen el foco y permiten volver a tocar de inmediato.
+@keyframes letts-enter {
+  from { opacity: .55; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, label, input, textarea, summary, [role=option], [role=tab]) {
+    transition: background-color var(--letts-press), color var(--letts-press),
+      border-color var(--letts-press), box-shadow var(--letts-press), opacity var(--letts-press);
+  }
+  .letts-change { animation: letts-enter .28s var(--letts-ease); }
+  .letts-fade-enter-active, .letts-fade-leave-active {
+    transition: opacity .2s ease, translate .28s var(--letts-ease);
+  }
+  .letts-fade-enter-from, .letts-fade-leave-to { opacity: 0; translate: 0 6px; }
+  .letts-fade-leave-active { pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
 }
 
 // Container utility — mobile-first paddings
