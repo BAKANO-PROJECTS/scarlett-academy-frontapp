@@ -63,7 +63,7 @@ async function pay() {
       ...(routine ? { routineReference: routine.reference, completedFirst: routine.completedFirst } : {}),
       name: name.value, email: email.value.toLowerCase(), country: country.value.name, city: city.value.trim(),
       origin: campaignOrigin(route.query),
-      plan, expectedPrice, expectedBonusDays, visitId: registeredVisit(), acceptedTerms: terms.value, acceptedRecurring: authorized.value, trial: false,
+      plan, expectedPrice, expectedBonusDays, visitId: registeredVisit(), acceptedTerms: terms.value, checkoutFollowUp: terms.value, acceptedRecurring: authorized.value, trial: false,
     })
     if (data.data.amount !== Math.round(expectedPrice * 100) || data.data.accessMonths !== MONTHS[plan] ||
         (data.data.bonusDays ?? 0) !== expectedBonusDays || expectedBonusDays !== bonusDays.value[plan] ||
@@ -117,13 +117,16 @@ async function pay() {
       </div>
       <form v-else id="vip-checkout" @submit.prevent="pay">
         <fieldset :disabled="sending">
-          <div class="pair">
+          <div v-if="routine?.email && routine.name" class="contact-summary">
+            <div><strong>{{ name }}</strong><span>{{ email }}</span></div>
+            <button type="button" class="change-email" @click="emit('changeEmail')">Editar</button>
+          </div>
+          <div v-else class="pair">
             <label>Nombre y apellido<input id="vip-name" v-model.trim="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
             <label>Correo para recibir tu acceso<input id="vip-email" v-model.trim="email" :readonly="Boolean(routine?.email)" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" class="letts-change" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
-          <button v-if="routine?.email" type="button" class="change-email" @click="emit('changeEmail')">Cambiar correo</button>
-          <p id="email-info">{{ routine ? 'Después de pagar, entra a Lett’s con este correo y completa tu cuestionario para ver la clase completa y tu rutina de 4 semanas.' : 'Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.' }}</p>
+          <p id="email-info">{{ routine ? 'Recibirás el acceso por correo. Completa tu cuestionario en Lett’s para ver la clase completa y tu plan de 4 semanas.' : 'Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.' }}</p>
           <div class="pair location">
             <div>
               <label for="vip-country">País</label>
@@ -137,6 +140,7 @@ async function pay() {
             </div>
           </div>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
+          <p class="followup-note">Si queda pendiente, Scarlett podrá enviarte hasta 3 recordatorios diarios por correo durante 72 horas. Puedes darte de baja en cada mensaje.</p>
           <p id="charge-info">Al continuar, autorizas el cobro de <strong>{{ price }} {{ EVERY[plan] }}</strong>.</p>
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : routine ? 'Pagar ' + price + ' con PayPhone' : 'Quiero mejorar mi vida' }}</button>
@@ -155,6 +159,17 @@ async function pay() {
 
 <style scoped lang="scss">
 .checkout { min-height: 100svh; background: $letts-piel; color: $lpb-cafe; padding: .5rem 18px 2rem; }
+.contact-summary {
+  display: flex;
+  gap: .8rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: .8rem 1rem;
+  border-radius: 1rem;
+  background: #fff9f6;
+  span { display: block; }
+}
+.followup-note { font-size: .82rem; line-height: 1.4; color: $letts-canela; }
 .change-email { min-height: 44px; text-decoration: underline; font-weight: 700; }
 .checkout-nav { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-block: .25rem; }
 .deadline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; font-size: .81rem; margin-bottom: 1rem; line-height: 1.45; }

@@ -2,12 +2,23 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { coachingService, type RoutineSession } from '@/services/coachingService'
 import { useOffers } from './Presale/useOffers'
+import { useRoute } from 'vue-router'
+import type { PlanId } from '@/config/coaching'
 
-const props = defineProps<{ session: RoutineSession; goal?: string; busy: boolean }>()
-const emit = defineEmits<{ plans: []; choose: [plan: 'quarterly']; complete: [] }>()
+const props = defineProps<{ session: RoutineSession; goal?: string; level?: string; mailNotice: string; busy: boolean }>()
+const emit = defineEmits<{ plans: []; choose: [plan: PlanId]; complete: [] }>()
 const first = computed(() => props.session.rows[0]!)
-const { status, plans, prices, money, track, launched, startLabel } = useOffers()
-const quarterly = computed(() => status.value === 'ready' && plans.value.some(plan => plan.id === 'quarterly'))
+const route = useRoute()
+const { status, plans, prices, money, track, bonusDays } = useOffers()
+const offer = computed(() => status.value === 'ready' && plans.value.find(plan =>
+  plan.id === (route.query.plan === 'monthly' ? 'monthly' : 'quarterly')))
+const home = computed(() => props.session.place === 'home_equipment')
+const explanation = computed(() => {
+  const equipment = home.value ? 'mancuernas u objetos con peso' : 'las pesas del gym'
+  const level = props.session.experience === 'beginner' ? 'Empieza con una serie para aprender la técnica.'
+    : props.session.experience === 'returning' ? 'Retoma con dos series por ejercicio.' : 'Trabaja con más series y ajusta tu carga.'
+  return 'Elegimos tres ejercicios para ' + props.goal?.toLowerCase() + ' con ' + equipment + '. ' + level
+})
 const frame = ref<HTMLIFrameElement>()
 const video = ref<HTMLVideoElement>()
 const replay = ref<HTMLButtonElement>()
@@ -77,8 +88,9 @@ function receive(event: MessageEvent) {
 }
 
 function buy() {
-  track('quarterly')
-  emit('choose', 'quarterly')
+  if (!offer.value) return
+  track(offer.value.id)
+  emit('choose', offer.value.id)
 }
 
 onMounted(() => {
@@ -96,8 +108,11 @@ onBeforeUnmount(() => {
   <div class="lesson">
     <div class="training">
       <div class="heading">
-        <p>{{ goal }} · {{ session.place === 'gym' ? 'En el gym' : 'En casa' }}</p>
-        <h1>{{ first.exercise }}</h1>
+        <h1>Tu rutina está lista.</h1>
+        <p>{{ goal }} · {{ home ? 'En casa' : 'En el gym' }} · {{ level }}</p>
+        <p class="explanation">{{ explanation }}</p>
+        <p v-if="mailNotice" role="status" class="mail"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{ mailNotice }}</p>
+        <h2>{{ first.exercise }}</h2>
       </div>
       <div class="player">
         <img :src="'/rutina/' + first.clip + '.jpg'" alt="" width="1280" height="720" />
@@ -136,30 +151,34 @@ onBeforeUnmount(() => {
         <p v-else role="status">✓ Primera serie completada</p>
       </div>
     </div>
-    <aside class="offer">
-      <h2>Desbloquea tu rutina en <em>Lett’s.</em></h2>
-      <p>Únete a más de 300 mujeres que han cambiado su vida con Scarlett.</p>
-      <div v-if="quarterly" class="price">
-        <strong>{{ money(prices.quarterly) }}</strong> USD cada 3 meses
-      </div>
-      <button v-if="quarterly" class="action" @click="buy">
-        Comprar plan trimestral <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-      </button>
-      <button :class="quarterly ? 'more' : 'action'" @click="emit('plans')">
-        {{ quarterly ? 'Ver otros planes' : 'Ver planes y precios' }}
-      </button>
-      <p class="details">Paga con PayPhone y entra con tu correo. Completa tu cuestionario para ver la clase completa y tu plan de 4 semanas.</p>
-      <p class="details">{{ launched ? 'Comienza al confirmar el pago.' : 'Tu plan empieza ' + startLabel + '.' }} Cancela cuando quieras.</p>
-    </aside>
+
     <section class="locked">
       <h2>Sigue con estos ejercicios</h2>
       <button v-for="row in session.rows.slice(1)" :key="row.exercise" @click="emit('plans')"
         :aria-label="'Desbloquear ' + row.exercise + ' y ver planes'">
         <span class="lock"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
-        <span>{{ row.exercise }}</span>
+        <span>{{ row.exercise }}<small>{{ row.sets }} · series × repeticiones</small></span>
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
       </button>
     </section>
+    <aside class="offer">
+      <h2>Continúa en <em>Lett’s.</em></h2>
+      <p>Desbloquea la clase completa, sigue tu plan de 4 semanas y registra tus cargas con Scarlett.</p>
+      <p class="details">Únete a más de 300 mujeres que han cambiado su vida con Scarlett.</p>
+      <template v-if="ended && offer">
+        <div class="price">
+          <strong>{{ money(prices[offer.id]) }}</strong> USD {{ offer.id === 'monthly' ? 'al mes' : 'cada 3 meses' }}
+        </div>
+        <p v-if="bonusDays[offer.id]">Tu primer mes incluye 7 días extra.</p>
+        <button class="action" @click="buy">
+          Comprar plan {{ offer.id === 'monthly' ? 'mensual' : 'trimestral' }}
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </button>
+      </template>
+      <button :class="ended && offer ? 'more' : 'action'" @click="emit('plans')">
+        {{ ended && offer ? 'Ver otros planes' : 'Ver planes y precios' }}
+      </button>
+    </aside>
   </div>
 </template>
 
@@ -169,7 +188,11 @@ onBeforeUnmount(() => {
 .heading { margin-bottom: -.4rem; }
 .heading p { font-size: .87rem; color: $letts-canela; font-weight: 700; }
 h1, h2 { font-weight: 800; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
-h1 { margin-top: .35rem; font-size: clamp(1.6rem, 3.3vw, 2.9rem); }
+h1 { margin-bottom: .55rem; font-size: clamp(2rem, 3.5vw, 3.3rem); }
+.heading h2 { margin: 1.35rem 0 .35rem; font-size: clamp(1.4rem, 2vw, 2rem); }
+.heading .explanation { margin-top: .6rem; font-size: .98rem; font-weight: 500; color: $letts-cacao; }
+.heading .mail { margin-top: .55rem; font-weight: 550; font-size: .84rem; }
+.mail i { margin-right: .25rem; }
 h2 { font-size: clamp(1.55rem, 2.6vw, 2.2rem); }
 .player {
   position: relative;
@@ -211,7 +234,6 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   span { background: $letts-cacao; }
 }
 .offer {
-  grid-row: 5;
   border-radius: 1.4rem;
   padding: clamp(1.15rem, 3vw, 2rem);
   color: white;
@@ -252,6 +274,7 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
     gap: .7rem;
     font-size: .95rem;
   }
+  small { display: block; font-weight: 500; font-size: .82rem; color: $letts-canela; margin-top: .25rem; }
   .lock { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; background: white; border-radius: 50%; }
   button > i { margin-left: auto; font-size: .85rem; }
 }
@@ -259,8 +282,8 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   .lesson { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.6rem 2.5rem; }
   .training { grid-area: 1 / 1 / 3 / 2; display: grid; align-content: start; gap: 1rem; }
   .track { margin-top: -.6rem; }
-  .offer { grid-area: 1 / 2; }
-  .locked { grid-area: 2 / 2; align-self: start; }
+  .locked { grid-area: 1 / 2; align-self: end; }
+  .offer { grid-area: 2 / 2; align-self: start; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .reveal-enter-active { transition: opacity .28s ease; }
