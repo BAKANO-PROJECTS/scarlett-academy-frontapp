@@ -39,6 +39,11 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
       <p>Tu Fase 1 aparece aquí cuando se confirma el pago de tu asesoría.</p>
     </section>
 
+    <section v-else-if="plan.status === 'review'" class="card">
+      <h1 class="title">Scarlett está revisando tu rutina</h1>
+      <p>Vuelve a Mi asesoría para consultar el estado de tu plan.</p>
+      <RouterLink to="/app" class="pill">Ir a Mi asesoría</RouterLink>
+    </section>
     <template v-else>
       <section class="hero">
         <p class="kicker">Fase 1 · 4 semanas · {{ plan.place === 'gym' ? 'Gimnasio' : 'Casa' }}</p>
@@ -49,8 +54,7 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
         </div>
         <p class="small">{{ doneCount }} de {{ totalCount }} sesiones hechas</p>
         <p v-if="plan.coachNote" class="coach"><strong>Scarlett:</strong> {{ plan.coachNote }}</p>
-        <p v-if="plan.status === 'review'" class="review">Scarlett está revisando tu plan antes de que empieces. Te avisamos cuando esté listo.</p>
-        <RouterLink v-else-if="data?.next" :to="{ name: 'training-session' }" class="pill">Entrenar ahora <span aria-hidden="true">→</span></RouterLink>
+        <RouterLink v-if="data?.next" :to="{ name: 'training-session' }" class="pill">Entrenar ahora <span aria-hidden="true">→</span></RouterLink>
       </section>
 
       <div class="tabs" role="tablist" aria-label="Semanas">
