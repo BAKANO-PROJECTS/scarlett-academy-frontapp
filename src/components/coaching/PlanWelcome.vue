@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { MONTHS, type PaidWelcome } from '@/config/coaching'
 import { useCloudinary } from '@/composables/useCloudinary'
 import { coachingService } from '@/services/coachingService'
@@ -15,16 +15,14 @@ const options = [
 const selected = ref(props.place === 'gym' ? options[1] : options[0])
 const duration = computed(() => selected.value.id === 'gym' ? '1:05' : '0:58')
 const refreshing = ref(false)
-const player = ref<HTMLVideoElement>()
+const player = ref<HTMLIFrameElement>()
 const playing = ref(false)
 const failed = ref(false)
 
 function reset() {
-  player.value?.pause()
   playing.value = false
   failed.value = false
 }
-onBeforeUnmount(reset)
 
 function selectPlace(option: typeof options[number]) {
   if (option.id === selected.value.id) return
@@ -50,15 +48,7 @@ async function play() {
   failed.value = false
   playing.value = true
   await nextTick()
-  const video = player.value
-  if (!video) return
-  video.focus({ preventScroll: true })
-  try {
-    await video.play()
-  } catch (error) {
-    // Safari puede exigir otro toque en sus controles nativos.
-    if (video === player.value && error instanceof DOMException && error.name === 'NotSupportedError') failed.value = true
-  }
+  player.value?.focus({ preventScroll: true })
 }
 </script>
 
@@ -74,8 +64,9 @@ async function play() {
       </button>
     </div>
     <div :key="selected.id" class="screen">
-      <video v-if="playing && !failed" ref="player" controls playsinline tabindex="0" :src="access[selected.id]"
-        :poster="poster" :aria-label="'Bienvenida de Scarlett · ' + selected.label" @error="failed = true"></video>
+      <iframe v-if="playing && !failed" ref="player" :src="access[selected.id]"
+        :title="'Bienvenida de Scarlett · ' + selected.label" allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen @error="failed = true"></iframe>
       <button v-else type="button" class="cover" :disabled="refreshing" :aria-label="(failed ? 'Reintentar' : 'Ver bienvenida') + ' · ' + duration + ' · ' + selected.label" @click="play">
         <img :src="poster" @error="($event.target as HTMLImageElement).hidden = true" width="960" height="540" alt="" />
         <span class="play"><i class="fa-solid fa-play" aria-hidden="true"></i>
@@ -83,6 +74,7 @@ async function play() {
         </span>
       </button>
     </div>
+    <button v-if="playing && !failed" class="retry" @click="failed = true">¿Problemas para reproducir?</button>
     <p v-if="failed" role="alert">No se pudo cargar el video. Puedes leer el resumen y volver a verlo en Mi asesoría.</p>
     <details :open="failed">
       <summary>Resumen del video · {{ selected.label }}</summary>
@@ -91,7 +83,7 @@ async function play() {
     </details>
     <slot />
     <ol class="roadmap">
-      <li v-if="!place"><strong>Responde 7 preguntas</strong>Cuéntanos tu objetivo, dónde entrenas y cuántos días tienes. Lo que elijas en el cuestionario será la base de tu rutina.</li>
+      <li v-if="!place"><strong>Completa 5 pasos</strong>Cuéntanos tu objetivo, dónde entrenas y cuántos días tienes. Lo que elijas en el cuestionario será la base de tu rutina.</li>
       <li><strong>Tus primeras 4 semanas</strong>Scarlett usa tus respuestas para preparar tu rutina. Cuando esté lista, la encontrarás en «Mi asesoría».</li>
       <li v-if="welcome.plan === 'annual'"><strong>6 sesiones individuales con Scarlett</strong>Una cada dos meses, además de la reunión grupal mensual. Tienes entrada gratuita a los eventos de Scarlett.</li>
       <li v-else><strong>Una reunión grupal al mes</strong>Entrenas con todo el contenido disponible desde el primer día y tienes un 50 % de descuento en los eventos de Scarlett.</li>
@@ -110,7 +102,7 @@ async function play() {
   line-height: 1.46;
   text-align: left;
 }
-.welcome-top { color: #215f5c; font-size: .8rem; font-weight: 700; }
+.welcome-top { color: $letts-canela; font-size: .8rem; font-weight: 700; }
 h2 { font: 600 clamp(1.7rem, 4vw, 2.3rem)/1.09 $font-display; letter-spacing: -.045em; margin: .4rem 0; }
 button, summary { color: inherit; cursor: pointer; font: inherit; }
 .places {
@@ -129,7 +121,8 @@ button, summary { color: inherit; cursor: pointer; font: inherit; }
   background: $lpb-cafe;
   border-radius: 16px;
   overflow: hidden;
-  video, button, img { display: block; width: 100%; height: 100%; }
+  iframe, button, img { display: block; width: 100%; height: 100%; }
+  iframe { border: 0; }
   img[hidden] { display: none; }
   &:focus-within { outline: 3px solid $lpb-cafe; outline-offset: 3px; }
 }
@@ -146,11 +139,12 @@ button, summary { color: inherit; cursor: pointer; font: inherit; }
   font-weight: 700;
   border-radius: 99px;
 }
+.retry { min-height: 44px; font-size: .84rem; text-decoration: underline; }
 summary { padding: .8rem 0; font-weight: 650; font-size: .84rem; }
 details p { margin-bottom: 1rem; }
-.roadmap { list-style: none; padding: 1rem 0 0; margin-top: .75rem; border-top: 1px solid $lpb-aqua; display: grid; gap: 1rem; counter-reset: step; }
+.roadmap { list-style: none; padding: 1rem 0 0; margin-top: .75rem; border-top: 1px solid $lpb-aqua; display: flex; flex-direction: column; gap: 1rem; counter-reset: step; }
 li { position: relative; padding-left: 2.6rem; font-size: .88rem; }
-li::before { counter-increment: step; content: counter(step); position: absolute; inset: 0 auto auto 0; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; background: $lpb-aqua-soft; border-radius: 50%; font-weight: 700; }
+li::before { counter-increment: step; content: counter(step); position: absolute; inset: 0 auto auto 0; display: flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; background: $lpb-aqua-soft; border-radius: 50%; font-weight: 700; }
 strong { display: block; font-size: .96rem; margin-bottom: .12rem; }
 :focus-visible { outline: 3px solid $lpb-cafe; outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
