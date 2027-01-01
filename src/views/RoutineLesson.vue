@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { coachingService, type RoutineSession } from '@/services/coachingService'
 import { useOffers } from './Presale/useOffers'
 import { useRoute } from 'vue-router'
+import LettsBenefits from './Presale/LettsBenefits.vue'
 import type { PlanId } from '@/config/coaching'
 
 const props = defineProps<{ session: RoutineSession; goal?: string; level?: string; mailNotice: string; busy: boolean }>()
@@ -191,6 +192,7 @@ onBeforeUnmount(() => {
     <aside class="offer">
       <h2>Continúa en <em>Lett’s.</em></h2>
       <p>Desbloquea la clase completa, sigue tu plan de 4 semanas y registra tus cargas con Scarlett.</p>
+      <LettsBenefits :plan="offer ? offer.id : undefined" />
       <p class="details">Únete a más de 300 mujeres que han cambiado su vida con Scarlett.</p>
       <template v-if="ended && offer">
         <div class="price">

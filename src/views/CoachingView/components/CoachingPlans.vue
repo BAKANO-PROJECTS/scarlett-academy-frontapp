@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Los planes de /asesorias, antes de empezar el formulario. */
-import { PLAN_COPY } from '@/config/coaching'
+import { SALE_PLANS } from '@/config/coaching'
 import { useCoachingIntake } from '../useCoachingIntake'
 
 const { available, bonusDays, isPresale, deadlineLabel, afterLabel, prices, regular, money, perMonth, startWith } = useCoachingIntake()
@@ -9,9 +9,9 @@ const { available, bonusDays, isPresale, deadlineLabel, afterLabel, prices, regu
 <template>
   <section class="plans section" aria-labelledby="plans-title">
     <h2 id="plans-title" class="display display--md">Elige<br /><span>tu plan.</span></h2>
-    <p class="plans__lead">Empieza con un mes, elige tres o seis meses o entrena todo el año con seguimiento individual.</p>
+    <p class="plans__lead">Empieza con un mes, elige tres meses o entrena todo el año con seguimiento individual.</p>
     <div class="plans__list">
-      <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual', 'plan--off': !available[p.id] }">
+      <article v-for="p in SALE_PLANS" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual', 'plan--off': !available[p.id] }">
         <p class="plan__tag">{{ p.tagline }}</p>
         <h3>{{ p.brand }}</h3>
         <p v-if="isPresale(p.id)" class="plan__badge">Precio de preventa · hasta el {{ deadlineLabel }}</p>

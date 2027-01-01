@@ -3,7 +3,7 @@ import { openCheckout } from '@/services/academyMeta'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { EVERY, MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
+import { EVERY, MONTHS, PLAN_COPY, trainingBenefits, trainingFormat, type PlanId } from '@/config/coaching'
 import { campaignOrigin, registeredVisit } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -133,7 +133,13 @@ async function pay() {
             <label>Correo para recibir tu acceso<input id="vip-email" v-model.trim="email" :readonly="Boolean(routine?.email)" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" class="letts-change" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
-          <p id="email-info">{{ routine ? 'Recibirás el acceso por correo. Completa tu cuestionario en Lett’s para ver la clase completa y tu plan de 4 semanas.' : 'Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.' }}</p>
+          <p id="email-info">
+            <strong>{{ trainingBenefits }}</strong> {{ trainingFormat }}
+            <template v-if="plan === 'annual'">
+              Videollamada grupal mensual con Scarlett y una individual cada 2 meses.
+            </template>
+            Completa tu cuestionario después de pagar.
+          </p>
           <div class="pair location">
             <div>
               <label for="vip-country">País</label>

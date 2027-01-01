@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Qué incluye la asesoría: cuatro pilares. */
+/** Qué incluye la asesoría. */
 import { PILLARS } from '../content'
 </script>
 
@@ -7,7 +7,7 @@ import { PILLARS } from '../content'
   <section class="band" aria-labelledby="incluye-title">
     <div class="wrap">
       <p class="kicker kicker--lime">Asesorías online</p>
-      <h2 id="incluye-title" class="display display--md">Cuatro cosas que<br /><span>solo da Scarlett.</span></h2>
+      <h2 id="incluye-title" class="display display--md">Todo lo que incluye<br /><span>Lett’S.</span></h2>
       <div class="pillars">
         <article v-for="(p, i) in PILLARS" :key="p.title" class="pillar reveal">
           <span class="pillar__n" aria-hidden="true">0{{ i + 1 }}</span>
@@ -37,6 +37,6 @@ import { PILLARS } from '../content'
   .pillars { flex-direction: row; flex-wrap: wrap; > * { flex: 1 1 calc(50% - 1rem); } }
 }
 @media (min-width: 1000px) {
-  .pillars > * { flex-basis: calc(25% - 1rem); }
+  .pillars > * { flex-basis: calc(33.33% - 1rem); }
 }
 </style>

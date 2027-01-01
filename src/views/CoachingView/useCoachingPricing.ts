@@ -3,7 +3,7 @@
  * (compartido con home y /preventa); el que se cobra lo decide el servidor.
  */
 import { computed, type Ref } from 'vue'
-import { PLAN_COPY, type PlanId } from '@/config/coaching'
+import { SALE_PLANS, type PlanId } from '@/config/coaching'
 import type { Coupon } from '@/services/coachingService'
 import { usePresale } from '@/composables/usePresale'
 
@@ -14,7 +14,7 @@ export function useCoachingPricing(coupon: Ref<Coupon | null>) {
   const hasCoupon = (id: PlanId) => Boolean(coupon.value) && !isPresale(id)
   const finalPrice = (id: PlanId) => hasCoupon(id) ? Math.round(prices.value[id] * (100 - coupon.value!.percent)) / 100 : prices.value[id]
   const couponUntil = computed(() => coupon.value ? new Date(coupon.value.validUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }) : '')
-  const presalePlans = computed(() => PLAN_COPY.filter((p) => isPresale(p.id)))
+  const presalePlans = computed(() => SALE_PLANS.filter((p) => isPresale(p.id)))
 
   return { hasCoupon, finalPrice, couponUntil, presalePlans }
 }

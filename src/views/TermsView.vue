@@ -39,7 +39,7 @@ onMounted(() => {
       <section>
         <h2>2. Qué incluye la asesoría</h2>
         <p>
-          La asesoría es un servicio digital y personal. Antes de armar tu plan respondes un formulario de ingreso; con tus respuestas y una evaluación inicial, Scarlett y su equipo preparan tu plan de entrenamiento por fases. Los beneficios de cada plan (mensual, trimestral, semestral o anual) son los que se muestran en la página de asesorías al momento de la compra.
+          Lett’S es un servicio digital de entrenamiento personalizado. Con tus respuestas al formulario de ingreso y una evaluación inicial, Scarlett y su equipo preparan tu plan por fases. Entrenas con videos pregrabados. No hay clases en vivo. Todos los planes incluyen una guía nutricional y acceso a la comunidad privada de mujeres. Reina VIP incluye una videollamada grupal mensual con Scarlett y una individual cada dos meses. Los beneficios de cada plan (mensual, trimestral o anual) son los que se muestran en la página de asesorías al momento de la compra.
         </p>
         <p>
           El acceso es personal e intransferible, dura el tiempo del plan comprado y se entrega al correo registrado. Los resultados dependen de cada persona: de su constancia, su alimentación, su descanso y su condición de partida. No se garantiza un resultado específico de peso, medidas o apariencia.
@@ -56,13 +56,13 @@ onMounted(() => {
       <section>
         <h2>4. Pagos, renovación automática y devoluciones</h2>
         <p>
-          Los pagos se procesan a través de PayPhone. Cada pago cubre el periodo del plan elegido: un mes (Mensual), tres meses (Trimestral), seis meses (Semestral) o doce meses (Anual VIP).
+          Los pagos se procesan a través de PayPhone. Cada pago cubre el periodo del plan elegido: un mes (Mensual), tres meses (Trimestral) o doce meses (Anual VIP).
         </p>
         <p>
-          <strong>Los planes se renuevan automáticamente.</strong> Antes de pagar ves el monto y la frecuencia de tu plan. Al pulsar «Quiero mejorar mi vida» o «Empezar mis 7 días gratis» autorizas los cobros con ese monto y frecuencia. Al confirmar el pago, PayPhone guarda tu tarjeta de forma segura (nosotros nunca vemos ni guardamos su número). El plan se renueva cada mes, cada 3 meses, cada 6 meses o cada año, según tu elección, hasta que canceles. Solo se cobra la renovación de tu plan, nunca otros montos ni conceptos.
+          <strong>Los planes se renuevan automáticamente.</strong> Antes de pagar ves el monto y la frecuencia de tu plan. Al pulsar «Quiero mejorar mi vida» o «Empezar mis 7 días gratis» autorizas los cobros con ese monto y frecuencia. Al confirmar el pago, PayPhone guarda tu tarjeta de forma segura (nosotros nunca vemos ni guardamos su número). El plan se renueva cada mes, cada 3 meses o cada año, según tu elección, hasta que canceles. Los planes semestrales contratados anteriormente se renuevan cada 6 meses. Solo se cobra la renovación de tu plan, nunca otros montos ni conceptos.
         </p>
         <p>
-          Te escribimos al correo registrado antes de cada renovación (3 días antes en los planes Mensual y Trimestral y 7 días antes en el Semestral y el Anual VIP) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro. Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
+          Te escribimos al correo registrado antes de cada renovación (3 días antes en los planes Mensual y Trimestral y 7 días antes en el Anual VIP y en los planes semestrales contratados anteriormente) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro. Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
         </p>
         <p>
           Al elegir «Recibir correos de Scarlett» o «Armar mi rutina», solicitas la guía de pesas o tu rutina, los precios y las ofertas de Lett’s by Scarlett Córdova. Recibirás cuatro correos durante la primera semana, luego uno semanal y un aviso de cierre si hay preventa. El seguimiento se detiene al pagar con ese correo, responder o usar el enlace de baja. Tu compra y los mensajes sobre tu cuenta y tus pagos siguen vigentes.

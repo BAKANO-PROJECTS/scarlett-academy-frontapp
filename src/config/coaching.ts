@@ -104,16 +104,24 @@ export interface PlanCopy {
 
 export const EVERY: Record<PlanId, string> = { monthly: 'cada mes', quarterly: 'cada 3 meses', semester: 'cada 6 meses', annual: 'cada año' }
 export const MONTHS: Record<PlanId, number> = { monthly: 1, quarterly: 3, semester: 6, annual: 12 }
-export const isPlanId = (id: unknown): id is PlanId => typeof id === 'string' && Object.hasOwn(MONTHS, id)
+export const isPlanId = (id: unknown): id is PlanId => typeof id === 'string' && SALE_PLANS.some(plan => plan.id === id)
+
+export const trainingFormat = 'Entrena a tu ritmo con videos pregrabados. No hay clases en vivo.'
+export const trainingBenefits = 'Rutina personalizada, guía nutricional y comunidad privada de mujeres.'
+const essentials = [
+  'Entrenamiento de fuerza personalizado para casa o gym',
+  trainingFormat,
+  'Guía nutricional',
+  'Comunidad privada de mujeres',
+]
 
 export const PLAN_COPY: PlanCopy[] = [
   {
     id: 'quarterly', name: 'Trimestral', brand: 'Reina', tagline: 'Empieza a tu ritmo', period: '/ 3 meses',
     forWho: 'Para construir el hábito con un plan que se adapta a ti.',
     includes: [
-      'Rutina personalizada para casa o gimnasio',
+      ...essentials,
       'Actualización mensual del entrenamiento',
-      'Comunidad de alumnas',
     ],
     note: 'Pago de 3 meses',
   },
@@ -121,11 +129,12 @@ export const PLAN_COPY: PlanCopy[] = [
     id: 'annual', name: 'Anual VIP', brand: 'Reina VIP', tagline: 'Seguimiento individual', period: '/ año',
     forWho: 'Para quien quiere a Scarlett de cerca.',
     includes: [
+      ...essentials,
       'Todo el contenido desbloqueado desde el día 1',
-      'Reunión personal con Scarlett cada 2 meses (6 al año)',
-      'Acceso directo a Scarlett: se salta todos los procesos',
+      'Videollamada individual con Scarlett cada 2 meses (6 al año)',
+      'Contacto directo con Scarlett',
       'Entrada gratis a los eventos organizados por Scarlett',
-      'Reunión grupal todos los meses',
+      'Videollamada grupal mensual con Scarlett',
       'Eventos exclusivos y descuentos en marcas',
     ],
     note: 'Pago de 12 meses',
@@ -134,12 +143,12 @@ export const PLAN_COPY: PlanCopy[] = [
     id: 'semester', name: 'Semestral', brand: 'Regia', tagline: 'Todo abierto desde el día 1', period: '/ 6 meses',
     forWho: 'Para quien ya decidió y no quiere esperar.',
     includes: [
+      ...essentials,
       'Todo el contenido desbloqueado desde el día 1',
-      'Reunión grupal con Scarlett todos los meses',
+      'Videollamada grupal mensual con Scarlett',
       'Eventos exclusivos de Scarlett',
       'Descuentos en marcas aliadas',
       '50% de descuento en eventos organizados por Scarlett',
-      'Comunidad de alumnas',
     ],
     note: 'Pago de 6 meses',
   },
@@ -147,17 +156,22 @@ export const PLAN_COPY: PlanCopy[] = [
     id: 'monthly', name: 'Mensual', brand: 'Bella', tagline: 'Premios por quedarse', period: '/ mes',
     forWho: 'Para quien quiere probar sin compromiso.',
     includes: [
+      ...essentials,
       'Rutina guiada con pesas, series y descansos',
       'El contenido se desbloquea mes a mes',
       'Un premio por cada etapa que cumple',
       'Eventos exclusivos de Scarlett',
       'Descuentos en marcas aliadas',
       '50% de descuento en eventos organizados por Scarlett',
-      'Comunidad de alumnas',
     ],
     note: 'Pago de 1 mes',
   },
 ]
+
+// Regia se conserva para identificar las suscripciones anteriores.
+export const SALE_PLANS = PLAN_COPY.filter(
+  (plan): plan is PlanCopy & { id: Exclude<PlanId, 'semester'> } => plan.id !== 'semester',
+)
 
 export const ALERT_LABELS: Record<string, string> = {
   medical_authorization: 'Embarazo o postparto: pedir autorización médica',

@@ -15,7 +15,7 @@ function offer(sale) {
     presale: { active: sale, onlyPresale: sale, deadline: new Date(cutoff - 1).toISOString() },
     plans: rows.map(([id, months, promo, regularPrice]) => ({
       id, months, price: sale ? promo : regularPrice, regularPrice,
-      available: true, isPresale: sale, bonusDays: sale && id === 'monthly' ? 7 : 0,
+      available: id !== 'semester', isPresale: sale && id !== 'semester', bonusDays: sale && id === 'monthly' ? 7 : 0,
     })),
   }
 }
@@ -44,16 +44,20 @@ async function check(browser, base, width, sale) {
     await page.goto(base + '/?utm_source=control', { waitUntil: 'domcontentloaded' })
     const visible = offer(sale).plans.filter(p => p.available)
     const link = id => page.locator('[data-plan="' + id + '"]')
-    await link('semester').waitFor()
+    await link('annual').waitFor()
     assert.equal(await page.locator('[data-plan]').count(), visible.length)
+    const benefits = page.locator('.hero .buy + .benefits')
+    assert.deepEqual(await benefits.locator('dt').allTextContents(), ['Lett’S lift', 'Lett’S eat', 'Lett’S talk'])
+    assert.match(await benefits.innerText(), /videos pregrabados.*No hay clases en vivo/)
+    assert.match(await benefits.innerText(), /Reina VIP.*videollamada grupal mensual/)
     const text = await page.locator('#precios').innerText()
     if (sale) {
       assert.match(text, /11 de enero de 2027 a las 23:59/)
       assert.match(text, /12 de enero/)
     } else assert.doesNotMatch(text, /preventa/i)
     assert.equal(await page.locator('input[type=email], .reminder').count(), 0)
-    const labels = { quarterly: 'Reina', annual: 'Reina VIP', semester: 'Regia', monthly: 'Bella' }
-    assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Reina', 'Reina VIP', 'Regia', 'Bella'])
+    const labels = { quarterly: 'Reina', annual: 'Reina VIP', monthly: 'Bella' }
+    assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Reina', 'Reina VIP', 'Bella'])
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
@@ -72,7 +76,7 @@ async function check(browser, base, width, sale) {
     assert.equal(await page.locator('.durations input:checked').inputValue(), 'quarterly')
     assert.equal(await page.locator('.mast img').getAttribute('alt'), 'Lett’s')
     assert.deepEqual(await page.locator('[data-plan]').evaluateAll(nodes => nodes.map(n => n.dataset.plan)),
-      ['quarterly', 'annual', 'semester', 'monthly'])
+      ['quarterly', 'annual', 'monthly'])
     for (const id of featured) {
       const plan = visible.find(p => p.id === id)
       await duration.filter({ has: page.locator(`input[value="${id}"]`) }).click()
@@ -98,7 +102,7 @@ async function check(browser, base, width, sale) {
     assert.equal(await alternative.locator('.skip').innerText(), 'No quiero cambiar mi vida\nVolver a los planes')
     await page.keyboard.press('Escape')
     await alternative.waitFor({ state: 'hidden' })
-    await link('semester').waitFor()
+    await link('annual').waitFor()
     await settled()
     await page.locator('.hero .compare').click()
     await page.waitForFunction(() => Math.abs(document.querySelector('#precios').getBoundingClientRect().top) < 12)
@@ -127,7 +131,7 @@ async function check(browser, base, width, sale) {
       }
       assert.equal(await page.locator('#vip-checkout .reminder').count(), 0)
       assert.equal(await page.locator('#vip-checkout input[type=checkbox]').count(), 1)
-      const period = { monthly: 'cada mes', quarterly: 'cada 3 meses', semester: 'cada 6 meses', annual: 'cada año' }
+      const period = { monthly: 'cada mes', quarterly: 'cada 3 meses', annual: 'cada año' }
       assert.ok((await page.locator('.heading').innerText()).includes(period[id]))
       assert.equal(await page.locator('#charge-info').innerText(), `Al continuar, autorizas el cobro de $${price} ${period[id]}.`)
       assert.equal(await page.locator('#vip-checkout .submit').innerText(), 'Quiero mejorar mi vida')
@@ -140,12 +144,12 @@ async function check(browser, base, width, sale) {
       assert.match(await page.locator('#vip-checkout .followup-note').innerText(), /3 recordatorios diarios.*72 horas.*baja/)
       await checkWidth()
       await page.goBack({ waitUntil: 'domcontentloaded' })
-      await link('semester').waitFor()
+      await link('annual').waitFor()
       await settled()
       await page.waitForFunction(y => Math.abs(scrollY - y) < 3, before)
     }
     // La selección y el formulario comparten la ruta /asesorias.
-    await link('semester').click()
+    await link('annual').click()
     await page.locator('.checkout .back').click()
     await page.locator('.selector').waitFor()
     await settled()
@@ -232,6 +236,10 @@ async function check(browser, base, width, sale) {
       assert.match(await page.locator('#subscription-price').innerText(), /\$97 USD cada 3 meses/)
       assert.equal(await page.locator('#vip-checkout .submit').innerText(), 'Quiero mejorar mi vida')
     }
+    await page.goto(base + '/asesorias?comprar=semester')
+    await page.locator('.selector #precios').waitFor()
+    assert.equal(await page.locator('[data-plan="semester"], #vip-checkout').count(), 0)
+    assert.equal(await page.locator('[data-plan]').count(), 3)
     console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))
   } finally {
     await ctx.unrouteAll({ behavior: 'ignoreErrors' })
