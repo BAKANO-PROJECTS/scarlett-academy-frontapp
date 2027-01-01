@@ -92,7 +92,7 @@ async function cancel() {
       <template v-else-if="canceled">Se cancelaron los avisos.</template>
     </p>
     <button v-if="saved && accepted.get(email)" type="button" :disabled="sending" @click="cancel">Cancelar avisos</button>
-    <p v-if="error" role="alert">{{ error }}</p>
+    <p v-if="error" class="letts-change" role="alert">{{ error }}</p>
   </component>
 </template>
 
