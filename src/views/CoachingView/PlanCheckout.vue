@@ -2,6 +2,7 @@
 import { openCheckout } from '@/services/academyMeta'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useUserStore } from '@/stores/user'
 import { EVERY, MONTHS, PLAN_COPY, type PlanId } from '@/config/coaching'
 import { campaignOrigin, registeredVisit } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
@@ -23,14 +24,16 @@ const selection = computed(() => ({
 const { plan, routine } = defineProps<{ plan: PlanId; routine?: RoutineCheckout }>()
 const emit = defineEmits<{ back: []; changeEmail: [] }>()
 const choice = computed(() => PLAN_COPY.find(p => p.id === plan)!)
-const name = ref(routine?.name ?? '')
-const email = ref(routine?.email ?? '')
+const user = useUserStore()
+const fromAccount = route.query.desde === 'cuenta' && user.isAuthenticated && user.role === 'user'
+const name = ref(routine?.name ?? (fromAccount ? user.fullName : ''))
+const email = ref(routine?.email ?? (fromAccount ? user.email || '' : ''))
 const city = ref('')
 const countryCode = ref(guessCountry())
 const country = computed(() => countryByCode(countryCode.value))
 const cities = computed(() => cityOptions(country.value))
 watch(countryCode, () => { city.value = '' })
-const correction = computed(() => routine?.email ? undefined : emailSuggestion(email.value))
+const correction = computed(() => routine?.email || fromAccount ? undefined : emailSuggestion(email.value))
 const terms = ref(false)
 const authorized = ref(false)
 const sending = ref(false)
@@ -91,6 +94,7 @@ async function pay() {
     <div class="inner">
       <div class="checkout-nav">
         <button v-if="routine" type="button" class="back" :disabled="sending" @click="emit('back')"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</button>
+        <RouterLink v-else-if="fromAccount" class="back" to="/app"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a Mi asesoría</RouterLink>
         <RouterLink v-else class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</RouterLink>
         <BrandWordmark dark size="sm" />
       </div>
@@ -117,7 +121,10 @@ async function pay() {
       </div>
       <form v-else id="vip-checkout" @submit.prevent="pay">
         <fieldset :disabled="sending">
-          <div v-if="routine?.email && routine.name" class="contact-summary">
+          <div v-if="fromAccount && email" class="contact-summary">
+            <div><strong>{{ name }}</strong><span>{{ email }}</span></div>
+          </div>
+          <div v-else-if="routine?.email && routine.name" class="contact-summary">
             <div><strong>{{ name }}</strong><span>{{ email }}</span></div>
             <button type="button" class="change-email" @click="emit('changeEmail')">Editar</button>
           </div>
@@ -143,16 +150,16 @@ async function pay() {
           <p class="followup-note">Si queda pendiente, Scarlett podrá enviarte hasta 3 recordatorios diarios por correo durante 72 horas. Puedes darte de baja en cada mensaje.</p>
           <p id="charge-info">Al continuar, autorizas el cobro de <strong>{{ price }} {{ EVERY[plan] }}</strong>.</p>
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
-          <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : routine ? 'Pagar ' + price + ' con PayPhone' : 'Quiero mejorar mi vida' }}</button>
+          <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : routine || fromAccount ? 'Pagar ' + price + ' con PayPhone' : 'Quiero mejorar mi vida' }}</button>
           <div class="assurance">
             <PaymentTrust />
             <p id="cancel-info">Cancela cuando quieras.</p>
           </div>
-          <RouterLink v-if="!routine" class="exit" :to="selection">No quiero cambiar mi vida</RouterLink>
+          <RouterLink v-if="!routine && !fromAccount" class="exit" :to="selection">No quiero cambiar mi vida</RouterLink>
         </fieldset>
       </form>
       <p v-if="routine" class="login">¿Ya eres alumna? <RouterLink to="/login">Entrar a Lett’s</RouterLink></p>
-      <p v-else class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
+      <p v-else-if="!fromAccount" class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
     </div>
   </section>
 </template>
