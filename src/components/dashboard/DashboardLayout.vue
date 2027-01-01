@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { adminLinks, studentLinks, accountLink, creditLink } from '@/config/admin'
 import DashboardSidebar from './DashboardSidebar.vue'
+import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import DashboardPageHeader from './DashboardPageHeader.vue'
 import DashboardSkeleton from './DashboardSkeleton.vue'
 import { createStudentPreview, previewKey } from './studentPreview'
@@ -70,7 +71,10 @@ onBeforeUnmount(() => {
           :aria-expanded="modal" class="menu-toggle" @click="open = true">
           <i class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
-        <span class="toolbar__title">{{ title }}</span>
+        <span class="toolbar__title">{{ route.name === 'paid-intake' ? 'Tu rutina' : title }}</span>
+        <RouterLink v-if="mobile && !admin && user.role !== 'admin'" class="mobile-brand" to="/app" aria-label="Lett’s · Mi asesoría">
+          <BrandWordmark variant="mono" />
+        </RouterLink>
         <RouterLink v-if="admin" class="switch" :to="{ name: 'dashboard' }">
           <i class="fa-solid fa-eye" aria-hidden="true"></i>Ver como alumna
         </RouterLink>
@@ -83,7 +87,7 @@ onBeforeUnmount(() => {
           <i class="fa-solid fa-eye" aria-hidden="true"></i>
           <span><strong>Vista de alumna</strong> · Datos de ejemplo. Los cambios se descartan al salir.</span>
         </p>
-        <DashboardPageHeader v-if="!admin && route.name !== 'dashboard'" :loading="loading" :preview="preview" />
+        <DashboardPageHeader v-if="!admin && route.name !== 'dashboard' && route.name !== 'paid-intake'" :loading="loading" :preview="preview" />
         <RouterView v-slot="{ Component }">
           <DashboardSkeleton v-if="loading" />
           <section v-else-if="previewData && route.name === 'payments'" class="preview-payment">
@@ -116,6 +120,7 @@ onBeforeUnmount(() => {
   .menu-toggle { width: 44px; height: 44px; flex: none; font-size: 1.15rem; }
   &__title { font-weight: 750; font-size: .96rem; line-height: 1.15; overflow-wrap: anywhere; }
 }
+.mobile-brand { margin-left: auto; display: flex; align-items: center; min-height: 44px; }
 .switch {
   margin-left: auto; display: flex; gap: .45rem; align-items: center; justify-content: center;
   min-height: 44px; font-size: .8rem; font-weight: 700; text-align: center; line-height: 1.22;
