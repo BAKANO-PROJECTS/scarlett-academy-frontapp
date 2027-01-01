@@ -82,7 +82,7 @@ onMounted(() => load())
     <template v-else>
       <header class="spread">
         <div>
-          <p class="eyebrow">Scarlett Academy</p>
+          <p class="eyebrow">Lett’s by Scarlett Córdova</p>
           <h2 ref="heading" class="display-md" tabindex="-1">Cursos</h2>
         </div>
         <button type="button" class="primary" :disabled="loading" @click="edit()">
