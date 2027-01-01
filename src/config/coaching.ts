@@ -86,7 +86,7 @@ export const QUESTIONS: Question[][] = [
 export const INJURY_IDS = ['knee', 'back', 'shoulder', 'other']
 
 export const optionLabel = (key: Question['key'], id: string): string =>
-  key === 'place' && id === 'home_none' ? 'Casa · equipo por definir' :
+  key === 'place' && id === 'home_none' ? 'Casa sin equipo' :
     QUESTIONS.flat().find((q) => q.key === key)?.options.find((o) => o.id === id)?.label ?? id
 
 export interface PlanCopy {
@@ -105,20 +105,6 @@ export const isPlanId = (id: unknown): id is PlanId => typeof id === 'string' &&
 
 export const PLAN_COPY: PlanCopy[] = [
   {
-    id: 'monthly', name: 'Mensual', tagline: 'Premios por quedarse', period: '/ mes',
-    forWho: 'Para quien quiere probar sin compromiso.',
-    includes: [
-      'Rutina guiada con pesas, series y descansos',
-      'El contenido se desbloquea mes a mes',
-      'Un premio por cada etapa que cumple',
-      'Eventos exclusivos de Scarlett',
-      'Descuentos en marcas aliadas',
-      '50% de descuento en eventos organizados por Scarlett',
-      'Comunidad de alumnas',
-    ],
-    note: 'Pago de 1 mes',
-  },
-  {
     id: 'quarterly', name: 'Trimestral', tagline: 'Empieza a tu ritmo', period: '/ 3 meses',
     forWho: 'Para construir el hábito con un plan que se adapta a ti.',
     includes: [
@@ -127,6 +113,19 @@ export const PLAN_COPY: PlanCopy[] = [
       'Comunidad de alumnas',
     ],
     note: 'Pago de 3 meses',
+  },
+  {
+    id: 'annual', name: 'Anual VIP', tagline: 'Seguimiento individual', period: '/ año',
+    forWho: 'Para quien quiere a Scarlett de cerca.',
+    includes: [
+      'Todo el contenido desbloqueado desde el día 1',
+      'Reunión personal con Scarlett cada 2 meses (6 al año)',
+      'Acceso directo a Scarlett: se salta todos los procesos',
+      'Entrada gratis a los eventos organizados por Scarlett',
+      'Reunión grupal todos los meses',
+      'Eventos exclusivos y descuentos en marcas',
+    ],
+    note: 'Pago de 12 meses',
   },
   {
     id: 'semester', name: 'Semestral', tagline: 'Todo abierto desde el día 1', period: '/ 6 meses',
@@ -142,17 +141,18 @@ export const PLAN_COPY: PlanCopy[] = [
     note: 'Pago de 6 meses',
   },
   {
-    id: 'annual', name: 'Anual VIP', tagline: 'Seguimiento individual', period: '/ año',
-    forWho: 'Para quien quiere a Scarlett de cerca.',
+    id: 'monthly', name: 'Mensual', tagline: 'Premios por quedarse', period: '/ mes',
+    forWho: 'Para quien quiere probar sin compromiso.',
     includes: [
-      'Todo el contenido desbloqueado desde el día 1',
-      'Reunión personal con Scarlett cada 2 meses (6 al año)',
-      'Acceso directo a Scarlett: se salta todos los procesos',
-      'Entrada gratis a los eventos organizados por Scarlett',
-      'Reunión grupal todos los meses',
-      'Eventos exclusivos y descuentos en marcas',
+      'Rutina guiada con pesas, series y descansos',
+      'El contenido se desbloquea mes a mes',
+      'Un premio por cada etapa que cumple',
+      'Eventos exclusivos de Scarlett',
+      'Descuentos en marcas aliadas',
+      '50% de descuento en eventos organizados por Scarlett',
+      'Comunidad de alumnas',
     ],
-    note: 'Pago de 12 meses',
+    note: 'Pago de 1 mes',
   },
 ]
 
