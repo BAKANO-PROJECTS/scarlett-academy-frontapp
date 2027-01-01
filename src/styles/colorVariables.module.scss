@@ -2,38 +2,43 @@
 // Scarlett Cordova — tokens compartidos con el funnel del ebook.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Paleta de Scarlett — variante "aurora boreal". Cuatro colores: aqua, celeste,
-// café y crema (+ blanco). Los demás tokens son tonos de esos cuatro.
-$lpb-aqua:         #86CDCB; // color predominante: fondos claros, acentos sobre la noche
-$lpb-aqua-soft:    #DDF1EF; // superficies largas (dashboard, campos, modales)
-$lpb-celeste:      #C0D6FF; // tarjetas y etiquetas
-$lpb-crema:        #FCF4F0; // tarjetas y letras sobre la noche
-$lpb-cafe:         #2B1B12; // letras, botones y la noche de la aurora (9:1 sobre aqua)
-$lpb-cafe-medio:   #6B4428; // palabras destacadas sobre claro (4.7:1 sobre aqua)
-$lpb-vino:         $lpb-cafe; // nombre anterior, lo usan muchas vistas
+// Lett’s by Scarlett Córdova. Los nombres históricos siguen disponibles para los componentes.
+$letts-cacao:  #2A0800;
+$letts-canela: #775144;
+$letts-rubor:  #C09891;
+$letts-polvo:  #BEA8A7;
+$letts-piel:   #F4DBD8;
+
+$lpb-aqua:         $letts-piel;
+$lpb-aqua-soft:    #FAEAE7;
+$lpb-celeste:      #E8C8C3;
+$lpb-crema:        #FFF9F6;
+$lpb-cafe:         $letts-cacao;
+$lpb-cafe-medio:   $letts-canela;
+$lpb-vino:         $lpb-cafe;
 
 // Roles (nombres de paletas anteriores, para no romper imports)
 $lpb-bordeaux:     $lpb-cafe;
 $lpb-rose:         $lpb-cafe;
 $lpb-oak:          $lpb-aqua;
 $lpb-bronze:       $lpb-aqua;
-$lpb-taupe:        #6E8F8C; // bordes de campos (3.5:1 sobre blanco)
+$lpb-taupe:        #946C63;
 
 // Marca (nombres históricos: "green" es el acento principal)
 $lpb-green:        $lpb-cafe;
-$lpb-green-dark:   #1A100A;
-$lpb-vino-light:   #4A3426; // hover de botones café
+$lpb-green-dark:   #200600;
+$lpb-vino-light:   #542A20; // hover de botones café
 $lpb-green-deep:   $lpb-cafe;
 $lpb-black:        $lpb-cafe;
-$lpb-ink:          #1A100A;
-$lpb-graphite:     #3E2C21;
-$lpb-muted:        #4E3A2E; // texto secundario (5.9:1 sobre aqua)
+$lpb-ink:          #200600;
+$lpb-graphite:     #48261F;
+$lpb-muted:        #654239; // texto secundario (5.9:1 sobre aqua)
 $lpb-light:        $lpb-crema;
 $lpb-surface:      $lpb-crema;
 $lpb-cream:        $lpb-aqua-soft;
 $lpb-paper:        $lpb-crema;
 $lpb-white:        #FFFFFF;
-$lpb-line:         #B9E0DE;
+$lpb-line:         #E4C5BF;
 
 // Legacy aliases (compat con scaffold inicial — no romper imports antiguos)
 $primary:          $lpb-green;
@@ -45,8 +50,8 @@ $text-light:       $lpb-white;
 $text-secondary:   $lpb-muted;
 
 // Acentos
-$lpb-gold:         $lpb-aqua;    // acentos chicos sobre la noche
-$lpb-amber:        $lpb-cafe-medio; // texto destacado sobre claro
+$lpb-gold:         $lpb-aqua;
+$lpb-amber:        $lpb-cafe-medio;
 
 // Alert colors
 $alert-warning:    #F59E0B;
