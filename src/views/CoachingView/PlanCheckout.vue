@@ -30,7 +30,7 @@ const cities = computed(() => cityOptions(country.value))
 watch(countryCode, () => { city.value = '' })
 const correction = computed(() => emailSuggestion(email.value))
 const terms = ref(false)
-const renew = ref(false)
+const authorized = ref(false)
 const sending = ref(false)
 const error = ref('')
 const box = ref<PaymentBoxConfig>()
@@ -38,18 +38,20 @@ const paymentTitle = ref<HTMLElement>()
 const price = computed(() => money(prices.value[plan]))
 
 watch([price, () => bonusDays.value[plan], () => available.value[plan], () => isPresale(plan)], () => {
-  if (renew.value || box.value) error.value = 'La oferta cambió. Revisa el nuevo importe y vuelve a autorizar el pago.'
+  if (authorized.value || box.value) error.value = 'La oferta cambió. Revisa el nuevo importe y vuelve a autorizar el pago.'
   box.value = undefined
-  renew.value = false
+  authorized.value = false
 })
 async function pay() {
   if (sending.value || box.value || status.value !== 'ready' || !available.value[plan]) return
-  if (!terms.value || !renew.value) return
+  if (!terms.value) return
   if (!city.value.trim()) {
     error.value = 'Escribe tu ciudad.'
     document.getElementById('vip-city')?.focus()
     return
   }
+  // Solo el envío del formulario autoriza el importe y la frecuencia visibles.
+  authorized.value = true
   sending.value = true
   error.value = ''
   const expectedPrice = prices.value[plan]
@@ -58,11 +60,11 @@ async function pay() {
     const { data } = await coachingService.buyPlan({
       name: name.value, email: email.value.toLowerCase(), country: country.value.name, city: city.value.trim(),
       origin: campaignOrigin(route.query),
-      plan, expectedPrice, expectedBonusDays, visitId: registeredVisit(), acceptedTerms: terms.value, acceptedRecurring: renew.value, trial: false,
+      plan, expectedPrice, expectedBonusDays, visitId: registeredVisit(), acceptedTerms: terms.value, acceptedRecurring: authorized.value, trial: false,
     })
     if (data.data.amount !== Math.round(expectedPrice * 100) || data.data.accessMonths !== MONTHS[plan] ||
         (data.data.bonusDays ?? 0) !== expectedBonusDays || expectedBonusDays !== bonusDays.value[plan] ||
-        expectedPrice !== prices.value[plan] || !renew.value || !available.value[plan]) {
+        expectedPrice !== prices.value[plan] || !authorized.value || !available.value[plan]) {
       throw new Error('El importe cambió. Vuelve a consultar el plan antes de pagar.')
     }
     box.value = data.data
@@ -73,10 +75,8 @@ async function pay() {
   } catch (err: unknown) {
     const e = err as { message?: string, status?: number }
     error.value = e.message || 'No pudimos iniciar el pago. Intenta de nuevo.'
-    if (e.status === 409) {
-      renew.value = false
-      await reload()
-    }
+    authorized.value = false
+    if (e.status === 409) await reload()
   } finally {
     sending.value = false
   }
@@ -108,7 +108,7 @@ async function pay() {
         <p v-if="box.bonusDays">Tu primer mes incluye 7 días extra.</p>
         <p>Visa o Mastercard · Cancela cuando quieras en Mi cuenta → Pagos.</p>
         <PayphoneBox :config="box" />
-        <button @click="box = undefined; renew = false">Corregir mis datos</button>
+        <button @click="box = undefined; authorized = false">Corregir mis datos</button>
       </div>
       <form v-else id="vip-checkout" @submit.prevent="pay">
         <fieldset :disabled="sending">
@@ -131,12 +131,9 @@ async function pay() {
             </div>
           </div>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
-          <label class="check">
-            <input id="vip-renew" v-model="renew" type="checkbox" required aria-describedby="subscription-price cancel-info" />
-            <span>Renovación automática</span>
-          </label>
+          <p id="charge-info">Al continuar, autorizas el cobro de <strong>{{ price }} {{ EVERY[plan] }}</strong>.</p>
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
-          <button class="submit" type="submit" aria-describedby="subscription-price cancel-info">{{ sending ? 'Preparando pago…' : 'Quiero mejorar mi vida' }}</button>
+          <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : 'Quiero mejorar mi vida' }}</button>
           <p id="cancel-info">Cancela cuando quieras.</p>
           <RouterLink class="exit" :to="selection" aria-label="No quiero cambiar mi vida · Volver a los planes">No quiero cambiar mi vida</RouterLink>
         </fieldset>
@@ -170,7 +167,7 @@ input { font: inherit; accent-color: $lpb-cafe; }
 input:not([type=checkbox]) { margin-top: .3rem; border: 1px solid $lpb-muted; border-radius: 12px; padding: .65rem .75rem; background: white; min-height: 46px; width: 100%; font-size: 1rem; font-weight: 450; color: $lpb-cafe; }
 input[type=checkbox] { flex: none; width: 21px; height: 21px; }
 .check { min-height: 44px; font-size: .86rem; align-items: center; cursor: pointer; }
-.check + .check { margin-top: -.55rem; }
+#charge-info { margin-top: -.55rem; font-size: .83rem; line-height: 1.45; }
 .login { text-align: center; margin-top: 1rem; }
 #email-info { font-size: .82rem; }
 #cancel-info, .exit { text-align: center; line-height: 1.45; }
@@ -208,7 +205,7 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
   .heading { margin-block: .25rem .75rem; }
   form > fieldset { gap: .55rem; }
   .pair:first-child { gap: .5rem; }
-  .check + .check { margin-top: -.35rem; }
+  #charge-info { margin-top: -.25rem; }
 }
 @media(min-width: 590px) {
   .checkout { padding-inline: 2rem; }
