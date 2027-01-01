@@ -74,8 +74,16 @@
 }
 </script>
     <script>
+      // Retirar el enlace privado antes de inicializar el router y la medición.
+      if (location.pathname === '/rutina' && location.hash.startsWith('#r=')) {
+        const reference = location.hash.slice(3)
+        if (/^[a-f0-9]{64}$/.test(reference)) {
+          try { sessionStorage.setItem('letts-routine', reference) } catch {}
+        }
+        history.replaceState(history.state, '', location.pathname + location.search)
+      }
       if (['scarlettcordova.com','www.scarlettcordova.com'].includes(location.hostname) &&
-          ['/', '/inicio', '/asesorias', '/preventa', '/media-kit'].includes(location.pathname) &&
+          ['/', '/inicio', '/asesorias', '/preventa', '/media-kit', '/rutina'].includes(location.pathname) &&
           !/^(1|yes)$/i.test(navigator.doNotTrack || '') && !navigator.globalPrivacyControl &&
           !location.search.match(/[?&](qa|test|debug|preview|token|ctoken|email|code|t|f)=/i)) {
       !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?

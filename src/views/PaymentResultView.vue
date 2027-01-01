@@ -46,7 +46,10 @@ onMounted(async () => {
     result.value = data.data
     status.value = data.data.status === 'approved' ? 'success' : 'error'
     if (status.value === 'success' && data.data.needsIntake) {
-      try { localStorage.removeItem('coaching-intake-saved') } catch { /* navegación privada */ }
+      try {
+        localStorage.removeItem('coaching-intake-saved')
+        sessionStorage.removeItem('letts-routine')
+      } catch { /* navegación privada */ }
     }
     if (status.value === 'error') message.value = 'No pudimos confirmar tu pago. Si se hizo el cargo, escríbenos y lo revisamos.'
   } catch (err: unknown) {

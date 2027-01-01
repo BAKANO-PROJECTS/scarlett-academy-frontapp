@@ -71,6 +71,14 @@ async function assign(attribution?: Attribution): Promise<Assignment> {
 }
 
 let pending: Promise<Assignment> | undefined
+export function registerRoutineVisit(query: LocationQuery) {
+  const attribution = typeof query.enfoque === 'string' && getAngle(query.enfoque) ? {
+    focus: query.enfoque, ...campaignOrigin(query) ?? { channel: 'directo', creative: 'general' },
+  } : undefined
+  const request = pending = assign(attribution)
+  void request.then(() => { if (pending === request) pending = undefined })
+}
+
 export async function recordSelection(plan: PlanId) {
   try {
     if (pending) await pending

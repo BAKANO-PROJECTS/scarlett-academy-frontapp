@@ -6,7 +6,26 @@ import type { PaidWelcome, PlanId } from '@/config/coaching'
 
 export interface CoachingPlan { id: PlanId; name: string; months: number; price: number; regularPrice: number; isPresale: boolean; bonusDays?: number; available?: boolean }
 export interface CoachingPresale { active: boolean; deadline: string; prices: Partial<Record<PlanId, number>>; onlyPresale?: boolean }
-export type PendingIntake = Pick<IntakeBasics, 'name' | 'email' | 'city' | 'country'>
+export interface RoutineAnswers {
+  place: 'home_equipment' | 'gym'
+  goal: 'glutes' | 'full' | 'strength'
+  experience: 'beginner' | 'returning' | 'regular'
+}
+export interface RoutineSession extends RoutineAnswers {
+  rows: { exercise: string; sets: string; guidance: string; clip: string | null }[]
+  completedFirst: boolean
+  reference: string
+  marketing?: boolean
+}
+export interface RoutineCheckout {
+  name: string
+  email: string
+  reference: string
+  completedFirst: boolean
+}
+export type PendingIntake = Pick<IntakeBasics, 'name' | 'email' | 'city' | 'country'> & {
+  routine?: RoutineAnswers & { completedFirst: boolean }
+}
 export interface MyCoaching {
   welcome?: PaidWelcome | null
   pendingIntake?: PendingIntake | null
@@ -69,11 +88,26 @@ export interface CoachingIntake {
 }
 
 class CoachingService extends APIBase {
+  createRoutine(payload: RoutineAnswers & { name: string; email: string; marketing: boolean; visitId?: string }) {
+    return this.post<ApiResponse<RoutineSession>>('coaching/routine', { ...payload, ...checkoutMeasurement() },
+      { 'Content-Type': 'application/json' })
+  }
+
+  resumeRoutine(reference: string) {
+    return this.post<ApiResponse<Omit<RoutineSession, 'reference'>>>('coaching/routine/resume', { reference },
+      { 'Content-Type': 'application/json' })
+  }
+
+  completeFirst(reference: string) {
+    return this.post('coaching/routine/progress', { reference, completedFirst: true }, { 'Content-Type': 'application/json' })
+  }
+
   plans() {
     return this.get<ApiResponse<PlansResponse>>('coaching/plans')
   }
 
   buyPlan(payload: PendingIntake & {
+    routineReference?: string; completedFirst?: boolean
     origin?: { channel: string; creative: string }
     plan: PlanId; expectedPrice: number; expectedBonusDays?: number; visitId?: string; trial: boolean; acceptedTerms: boolean; acceptedRecurring: boolean
   }) {

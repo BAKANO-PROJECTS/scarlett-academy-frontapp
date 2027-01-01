@@ -87,7 +87,7 @@ export function seoAfterEach(to: RouteLocationNormalized) {
   const rebrand = (value: string) =>
     value.replaceAll('metodosk.ec', new URL(SITE).hostname)
   const indexable = !meta.requiresAuth && !meta.requiresAdmin &&
-    ['home', 'presale', 'terms', 'privacy-policy', 'legal-notice', 'coaching', 'login', 'register', 'media-kit'].includes(String(to.name)) &&
+    ['home', 'presale', 'routine', 'terms', 'privacy-policy', 'legal-notice', 'coaching', 'login', 'register', 'media-kit'].includes(String(to.name)) &&
     !Object.keys(to.query).some(key => /^(comprar|token|ctoken|email|code|t|f|sesion|siguiente)$/i.test(key)) &&
     !location.hostname.endsWith('.vercel.app')
   setMeta('robots', indexable ? 'index, follow, max-snippet:-1, max-image-preview:large' : 'noindex, nofollow')

@@ -36,6 +36,7 @@ watch(completed, async () => {
   </div>
   <div v-else :ref="setFormSection" class="paid-form">
     <div class="progress-info"><span :key="step" class="letts-change">{{ titles[step] }}</span><span>Paso {{ step + 1 }} de {{ total + 1 }}</span></div>
+    <p v-if="step === 0 && profile.routine?.completedFirst">Ya hiciste tu primera serie. Ahora completa tus datos para ajustar tu plan de cuatro semanas.</p>
     <div class="progress-track" role="progressbar" :aria-valuenow="step + 1" :aria-valuemin="0" :aria-valuemax="total + 1" aria-label="Progreso del cuestionario">
       <span :style="{ transform: 'scaleX(' + (step + 1) / (total + 1) + ')' }"></span>
     </div>
