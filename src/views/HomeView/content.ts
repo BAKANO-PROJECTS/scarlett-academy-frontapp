@@ -1,4 +1,4 @@
-/** Textos fijos de la home: pilares, pasos, certificaciones y las 7 preguntas. */
+/** Textos fijos de la home: pilares, pasos, certificaciones y el cuestionario. */
 
 export const PILLARS = [
   { title: 'Contenido', text: 'Módulos de entrenamiento y estilo de vida de Scarlett, en video, para casa o gimnasio.' },
@@ -9,7 +9,7 @@ export const PILLARS = [
 
 export const STEPS = [
   { title: 'Eliges tu plan', text: 'Pagas con tarjeta en PayPhone. El correo de tu compra será el de tu cuenta.' },
-  { title: 'Respondes 7 preguntas', text: 'Entra en Mi asesoría y cuéntame tu objetivo, tu experiencia y dónde entrenas.' },
+  { title: 'Completas 5 pasos', text: 'Entra en Mi asesoría y cuéntame tu objetivo, tu experiencia y dónde entrenas.' },
   { title: 'Entrena paso a paso', text: 'Recibe tu plan de 4 semanas. Sigue los ejercicios y descansos, registra el peso y consulta la carga sugerida para tu próxima sesión.' },
 ]
 
@@ -38,12 +38,12 @@ export const CERTS = [
 ]
 export type Cert = (typeof CERTS)[number]
 
-/** Las 7 preguntas del formulario y lo que cada una decide en el plan. */
+/** Las preguntas del formulario y lo que cada una decide en el plan. */
 export const ANSWERS = [
   { q: 'Tu objetivo', a: 'Bajar grasa, ganar músculo, las dos cosas o ganar fuerza.' },
   { q: 'Cómo responde tu cuerpo', a: 'Si te cuesta subir de peso, si subes en abdomen o en cadera y piernas.' },
   { q: 'Tu experiencia con pesas', a: 'Desde cero hasta más de 2 años entrenando constante.' },
-  { q: 'Dónde y cuántos días', a: 'En el gimnasio o en casa con mancuernas. De 2 a 5 o más días.' },
+  { q: 'Dónde y cuántos días', a: 'En el gimnasio de 2 a 5 días, en casa con equipo de 2 a 4 días o sin equipo de 2 a 3 días.' },
   { q: 'Lesiones y salud', a: 'Rodilla, espalda, hombro, embarazo o postparto, condición hormonal. Scarlett lo revisa antes.' },
   { q: 'Tu relación con la comida', a: 'Para que entrenes sin culpa ni castigo por lo que comes.' },
   { q: 'Lo que te ha frenado', a: 'Tiempo, constancia, miedo a las pesas o un estancamiento.' },
