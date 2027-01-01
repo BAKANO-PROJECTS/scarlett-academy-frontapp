@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
   <aside id="academy-sidebar" ref="rail" class="sidebar"
     :class="{ opened: open, collapsed, mobile }" :inert="mobile && !open"
     :role="mobile ? 'dialog' : undefined" :aria-modal="open || undefined"
-    aria-label="Menú de Scarlett Academy" @keydown="trapFocus">
+    aria-label="Menú de Lett’s by Scarlett Córdova" @keydown="trapFocus">
     <div class="brand">
       <RouterLink :to="{ name: admin ? 'admin-coaching' : 'dashboard' }" @click="emit('close')">
         <BrandWordmark size="sm" :variant="collapsed ? 'mono' : 'full'" />
@@ -155,7 +155,6 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .sidebar {
-  --wordmark-accent: #{$lpb-aqua};
   position: fixed; inset: 0; height: 100dvh; z-index: 900; display: flex; flex-direction: column;
   padding: max(1rem, env(safe-area-inset-top)) 1.25rem max(.85rem, env(safe-area-inset-bottom));
   color: $lpb-crema; background: $lpb-cafe; overflow-y: auto; overscroll-behavior: contain;
