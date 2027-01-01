@@ -34,5 +34,5 @@ export function useOffers() {
     void recordSelection(id)
     selectPlan(id, prices.value[id])
   }
-  return { presale, status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched, startLabel }
+  return { presale, status, reload, prices, regular, bonusDays, plans, sale, tags, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched, startLabel }
 }

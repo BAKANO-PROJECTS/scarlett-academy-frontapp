@@ -218,6 +218,7 @@ function choose(plan: PlanId) {
             :session="session" :mail-notice="mailNotice" />
           <form v-else-if="page === 'details'" @submit.prevent="create">
             <h1>Vamos a armar <em>tu rutina.</em></h1>
+            <p>¡Te preparo tu rutina y tu guía nutricional con tu plan de Lett’S!</p>
             <p>{{ goalLabel }} · {{ place === 'gym' ? 'En el gym' : 'En casa' }}</p>
             <fieldset :disabled="busy">
               <label>Nombre<input v-model.trim="name" autocomplete="given-name" required maxlength="70" pattern=".*\S.*" /></label>

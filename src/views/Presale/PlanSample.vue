@@ -15,9 +15,6 @@ const intro = computed(() => {
   return gym.value ? 'Para este día de fuerza usamos la prensa, la máquina de hip thrust y la polea del gimnasio.' :
     'Para esta sesión en casa te muestro tres ejercicios con mancuernas.'
 })
-const equipment = computed(() => gym.value
-  ? props.angle?.glutes ? 'Barra, banco y mancuernas' : 'Prensa, máquina de hip thrust y polea'
-  : props.angle?.glutes ? 'Mancuernas y un banco o sofá firme' : 'Un par de mancuernas')
 </script>
 
 <template>
@@ -26,12 +23,11 @@ const equipment = computed(() => gym.value
       <div class="sample-heading">
         <div>
           <p class="eyeline">Tu plan por dentro</p>
-          <h2 id="sample-title">{{ angle?.glutes ? 'Glúteos' : 'Pesas' }} <em :key="selected.place" class="letts-change">{{ gym ? 'en el gym.' : 'en casa.' }}</em></h2>
+          <h2 id="sample-title">{{ angle?.glutes ? 'Glúteos' : 'Pesas' }} <em :key="selected.place" class="letts-change">{{ gym ? 'en el gym.' : 'en la casa.' }}</em></h2>
         </div>
         <img src="/media-kit/scarlett-15.webp" width="100" height="120" alt="Scarlett Córdova, tu entrenadora" />
       </div>
-      <p v-soft-resize="gym" class="equipment"><strong>Equipo para este ejemplo</strong> <span :key="selected.place" class="letts-change">{{ equipment }}</span></p>
-      <slot name="intro" />
+      <slot name="intro" :place="selected.place" />
       <p v-soft-resize="gym"><span :key="selected.place" class="letts-change">{{ intro }}</span></p>
       <ol class="weeks" aria-label="Tus primeras cuatro semanas">
         <li><strong>Semana 1</strong> Practica la técnica y elige tu peso inicial.</li>
@@ -80,8 +76,6 @@ const equipment = computed(() => gym.value
 .sample-heading h2 { font-size: clamp(2rem, 8.8vw, 3.3rem); }
 .sample-heading em { display: block; }
 .sample-intro p span { display: block; }
-.sample-intro .equipment { font-size: .94rem; line-height: 1.45; margin-top: 1rem; }
-.equipment strong { display: block; font-weight: 700; color: var(--accent-deep); }
 .weeks {
   list-style: none; padding: 0; margin: 1.1rem 0 0; font-size: .92rem; line-height: 1.45;
   li { padding: .65rem 0; border-top: 1px solid var(--line); }

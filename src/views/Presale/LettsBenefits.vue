@@ -9,7 +9,7 @@ defineProps<{ plan?: PlanId }>()
     <dl>
       <div><dt>Lett’S <em>lift</em></dt><dd>Entrenamiento de fuerza</dd></div>
       <div><dt>Lett’S <em>eat</em></dt><dd>Guía nutricional</dd></div>
-      <div><dt>Lett’S <em>talk</em></dt><dd>Comunidad privada de mujeres</dd></div>
+      <div><dt>Lett’S <em>talk</em></dt><dd>Acceso a comunidad privada de mujeres poderosas</dd></div>
     </dl>
     <p class="intro-copy">
       <strong>Lett’S es tu plataforma de entrenamiento personalizado, dirigida por Scarlett Córdova.</strong>

@@ -107,12 +107,12 @@ export const MONTHS: Record<PlanId, number> = { monthly: 1, quarterly: 3, semest
 export const isPlanId = (id: unknown): id is PlanId => typeof id === 'string' && SALE_PLANS.some(plan => plan.id === id)
 
 export const trainingFormat = 'Entrena a tu ritmo con videos pregrabados. No hay clases en vivo.'
-export const trainingBenefits = 'Rutina personalizada, guía nutricional y comunidad privada de mujeres.'
+export const trainingBenefits = 'Rutina personalizada, guía nutricional y acceso a comunidad privada de mujeres poderosas.'
 const essentials = [
   'Entrenamiento de fuerza personalizado para casa o gym',
   trainingFormat,
   'Guía nutricional',
-  'Comunidad privada de mujeres',
+  'Acceso a comunidad privada de mujeres poderosas',
 ]
 
 export const PLAN_COPY: PlanCopy[] = [
