@@ -68,7 +68,7 @@ const trialEnd = computed(() => {
             <strong>{{ money(finalPrice(plan)) }} <small>hoy</small></strong>
           </label>
         </div>
-        <p v-if="trial" class="trial__note">
+        <p v-if="trial" class="trial__note letts-change">
           Tienes acceso completo hasta el <strong>{{ trialEnd }}</strong>. Ese día se cobra <strong>{{ money(finalPrice(plan)) }}</strong>
           y se renueva {{ EVERY[plan] }}. Cancela antes desde tu cuenta y no pagas nada.
         </p>
@@ -82,7 +82,7 @@ const trialEnd = computed(() => {
         <input id="f-recurring" ref="recurringBox" v-model="acceptedRecurring" type="checkbox" name="acceptedRecurring" required />
         <label for="f-recurring">
           Autorizo que mi tarjeta quede guardada de forma segura en PayPhone y que se cobren automáticamente
-          <strong>{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong><template v-if="trial">, empezando el {{ trialEnd }} al terminar mi prueba gratis,</template> para renovar mi asesoría hasta que la cancele.
+          <strong :key="plan" class="letts-change">{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong><template v-if="trial">, empezando el {{ trialEnd }} al terminar mi prueba gratis,</template> para renovar mi asesoría hasta que la cancele.
           <template v-if="bonusDays[plan]"> Mi primer mes incluye siete días extra. Si compro antes del 11 de enero, la primera renovación será el 18 de febrero.</template>
           Te avisamos por correo antes de cada cobro y puedes cancelar cuando quieras desde tu cuenta (Pagos) o escribiendo a team@scarlettcordova.com.
         </label>
