@@ -147,6 +147,8 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
       <section v-if="idx === -1" class="card letts-change">
         <h2 class="sub">Antes de empezar</h2>
         <p><strong>Calentamiento:</strong> 5 minutos de movimiento suave y 1–2 series ligeras del primer ejercicio.</p>
+        <ExerciseVideo v-if="data?.firstLesson" :video-key="data.firstLesson.key"
+          :label="'Ver mi primera clase completa · ' + data.firstLesson.exercise" />
         <ExerciseVideo v-for="key in data?.mobility" :key="key" :video-key="key"
           :label="key === 'movilidad-superior' ? 'Movilidad de tren superior' : 'Movilidad de tren inferior'" />
         <p><strong>RIR {{ weekInfo?.rir }}:</strong> termina cada serie sintiendo que podías hacer {{ weekInfo?.rir }} repeticiones más con buena técnica.</p>

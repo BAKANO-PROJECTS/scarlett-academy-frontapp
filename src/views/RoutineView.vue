@@ -7,6 +7,7 @@ import { registerRoutineVisit, registeredVisit } from '@/composables/useConversi
 import { coachingService, type RoutineAnswers, type RoutineSession } from '@/services/coachingService'
 import CoachPortrait from './Presale/CoachPortrait.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
+import RoutineLesson from './RoutineLesson.vue'
 import PlanCheckout from './CoachingView/PlanCheckout.vue'
 
 const goals = [
@@ -21,7 +22,7 @@ const levels = [
 ] as const
 const route = useRoute()
 const storageKey = 'letts-routine'
-const steps = ['place', 'goal', 'experience', 'details', 'session', 'exercise', 'plans', 'checkout'] as const
+const steps = ['place', 'goal', 'experience', 'details', 'session', 'plans', 'checkout'] as const
 type Step = typeof steps[number]
 const page = ref<Step>('place')
 const step = computed(() => steps.indexOf(page.value))
@@ -33,15 +34,11 @@ const experience = ref<RoutineAnswers['experience']>()
 const name = ref('')
 const email = ref('')
 const session = ref<RoutineSession>()
-const first = computed(() => session.value?.rows[0])
 const chosen = ref<PlanId>()
 const busy = ref(false)
 const restoring = ref(false)
 const error = ref('')
 const notice = ref('')
-const playbackError = ref(false)
-const video = ref<HTMLVideoElement>()
-const progress = ref(0)
 const goalLabel = computed(() => goals.find(item => item.id === goal.value)?.label)
 
 function remember(reference: string) {
@@ -119,25 +116,12 @@ function edit(next: 'place' | 'details') {
   show(next)
 }
 
-function start() {
-  playbackError.value = false
-  progress.value = 0
-  show('exercise')
-}
-
-function retryVideo() {
-  playbackError.value = false
-  video.value?.load()
-  void video.value?.play().catch(() => {})
-}
-
 async function complete() {
   if (!session.value || busy.value) return
   busy.value = true
   try {
     await coachingService.completeFirst(session.value.reference)
     session.value.completedFirst = true
-    await show('plans')
   } catch {
     error.value = 'No pudimos guardar tu serie. Reintenta o continúa a los planes.'
   } finally {
@@ -160,10 +144,11 @@ function choose(plan: PlanId) {
         <span>{{ step + 1 }} de 4</span>
         <div><i :style="{ width: (step + 1) * 25 + '%' }"></i></div>
       </div>
+      <RouterLink v-else-if="page === 'session'" class="login-link" :to="{ name: 'login', query: { siguiente: 'training-plan' } }">Ya soy alumna · Entrar</RouterLink>
       <button v-else class="back" :disabled="busy" @click="show('session')">Mi rutina</button>
     </header>
     <p v-if="restoring" role="status" class="status">Recuperando tu rutina…</p>
-    <div v-else class="layout" :class="{ questions: step < 4, wide: page === 'plans' }">
+    <div v-else class="layout" :class="{ questions: step < 4, wide: page === 'plans' || page === 'session' }">
       <Transition :name="direction">
         <section :key="page" ref="panel" class="panel" tabindex="-1" :aria-busy="busy">
           <p v-if="error" role="alert">{{ error }}</p>
@@ -211,37 +196,14 @@ function choose(plan: PlanId) {
             </small>
             <button type="button" class="back" :disabled="busy" @click="show('experience')">Volver</button>
           </form>
-          <template v-else-if="page === 'session' && session && first">
-            <h1>{{ name ? name + ', tu' : 'Tu' }} rutina <em>está lista.</em></h1>
-            <p>{{ goalLabel }} · {{ place === 'gym' ? 'En el gym' : 'En casa' }} · {{ levels.find(item => item.id === experience)?.label }}</p>
+          <template v-else-if="page === 'session' && session">
             <p v-if="notice" role="status">{{ notice }}</p>
-            <ol>
-              <li v-for="(row, i) in session.rows" :key="row.exercise">
-                <img v-if="row.clip" :src="'/rutina/' + row.clip + '.jpg'" alt="" width="112" height="80" />
-                <span v-else class="number">{{ i + 1 }}</span>
-                <span>{{ row.exercise }}<small>{{ row.sets }} · series × repeticiones</small></span>
-              </li>
-            </ol>
-            <p v-if="session.completedFirst" class="done">✓ Primera serie completada</p>
-            <button v-if="!session.completedFirst" class="next" @click="start">Empezar con el primer ejercicio</button>
-            <button v-else class="next" @click="show('plans')">Continuar con mi plan</button>
-            <button class="back" @click="edit('place')">Cambiar mis respuestas</button>
-          </template>
-          <template v-else-if="page === 'exercise' && first">
-            <h1>{{ first.exercise }}</h1>
-            <video ref="video" :src="'/rutina/' + first.clip + '.mp4'" :poster="'/rutina/' + first.clip + '.jpg'"
-              :aria-label="'Scarlett demuestra ' + first.exercise" playsinline muted autoplay controls
-              controlslist="nodownload" disablepictureinpicture
-              @timeupdate="progress = video?.currentTime ?? 0" @error="playbackError = true" />
-            <p v-if="playbackError" role="alert">No pudimos abrir el video. <button class="back" @click="retryVideo">Reintentar</button></p>
-            <p v-else class="timing">{{ Math.min(20, Math.floor(progress)) }} / 20 s · {{ first.sets }} series × repeticiones</p>
-            <p>{{ first.guidance }}</p>
-            <small>Empieza con una carga ligera. Si sientes dolor, detente.</small>
-            <button class="next" :disabled="busy" @click="complete">{{ busy ? 'Guardando…' : 'Completé mi primera serie' }}</button>
-            <button class="back" :disabled="busy" @click="show('plans')">Ver planes y precios</button>
+            <RoutineLesson :session="session" :goal="goalLabel" :busy="busy"
+              @plans="show('plans')" @choose="choose" @complete="complete" />
+            <button class="back" :disabled="busy" @click="edit('place')">Cambiar mis respuestas</button>
           </template>
           <template v-else-if="page === 'plans'">
-            <p class="status">{{ session?.completedFirst ? '¡Primera serie completada! ' : '' }}Continúa con tu rutina de 4 semanas.</p>
+            <p class="status">Únete a más de 300 mujeres que han cambiado su vida con Scarlett.</p>
             <PlanChoices for-routine @choose="choose" />
           </template>
           <PlanCheckout v-else-if="page === 'checkout' && chosen && session" :plan="chosen"
@@ -298,7 +260,7 @@ h1 {
   em { color: $letts-canela; font-style: normal; }
 }
 p { margin: 1rem 0; text-wrap: pretty; }
-.status, .done { text-align: center; font-weight: 700; }
+.status { text-align: center; font-weight: 700; }
 [role=alert] { color: #8d2828; }
 button { font-weight: 750; min-height: 48px; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid $letts-canela; outline-offset: 3px; }
@@ -353,22 +315,9 @@ label {
 .next { width: 100%; padding: 1rem; border-radius: 3rem; margin-top: 1.2rem; }
 .back { display: block; margin: .55rem auto; }
 header .back { margin: 0; }
+.login-link { display: flex; align-items: center; min-height: 44px; font-weight: 700; font-size: .86rem; }
 .back, a { text-decoration: underline; text-underline-offset: .18em; }
 small { display: block; margin-top: .55rem; font-size: .85rem; color: $letts-canela; }
-ol { padding: 0; list-style: none; }
-li {
-  display: flex;
-  gap: .9rem;
-  align-items: center;
-  padding: 1rem 0;
-  border-top: 1px solid $letts-rubor;
-  font-weight: 700;
-  img, .number { flex: 0 0 5.5rem; width: 5.5rem; height: 4rem; border-radius: .7rem; object-fit: cover; }
-  .number { display: grid; place-items: center; font-size: 1.25rem; background: $letts-piel; }
-  small { margin-top: .25rem; font-weight: 500; }
-}
-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: $letts-cacao; border-radius: 1rem; }
-.timing { font-size: .9rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .wide :deep(.choices) { width: 100%; padding-top: 1rem; }
 .portrait-panel { display: none; }
 @media (min-width: 900px) {
@@ -398,11 +347,5 @@ video { display: block; width: 100%; aspect-ratio: 16 / 9; background: $letts-ca
   .places button:hover img { scale: 1.04; }
   button:active { scale: .98; }
   .option:hover, .places button:hover { background: $letts-cacao; color: white; }
-  li { animation: reveal .4s both; }
-  li:nth-child(2) { animation-delay: .08s; }
-  li:nth-child(3) { animation-delay: .16s; }
-}
-@keyframes reveal {
-  from { opacity: 0; translate: 0 10px; }
 }
 </style>

@@ -21,6 +21,7 @@ export interface TrainingData {
   weeks?: WeekInfo[]
   videos?: Record<string, string>
   mobility?: string[]
+  firstLesson?: { key: string; exercise: string } | null
   completed?: { week: number; session: number; dayKey: string; completedAt: string }[]
   next?: { week: number; session: number; dayKey: string } | null
   suggestions?: Record<string, { weight: number | null; text: string; last: LoggedSet[] | null }>

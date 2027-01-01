@@ -9,7 +9,8 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
 
 <template>
   <section id="precios" class="choices" aria-labelledby="compare-title" tabindex="-1">
-    <h2 id="compare-title">Compara los <em>planes.</em></h2>
+    <h2 id="compare-title">{{ forRoutine ? 'Entra a' : 'Compara los' }} <em>{{ forRoutine ? 'Lett’s.' : 'planes.' }}</em></h2>
+    <p v-if="forRoutine" class="cutoff">Elige tu plan para ver la clase completa y seguir tu rutina de 4 semanas con Scarlett.</p>
     <template v-if="status === 'ready' && plans.length">
       <p v-if="sale" class="cutoff">
         <strong>La preventa termina el {{ deadlineLabel }} de {{ year }} a las 23:59</strong> (hora de Ecuador continental).
@@ -28,7 +29,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           <p v-else class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
           <p class="benefit">{{ plan.detail }}</p>
           <button v-if="forRoutine" type="button" class="choose" @click="track(plan.id); $emit('choose', plan.id)">
-            Elegir {{ plan.benefit }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            Comprar {{ plan.benefit }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </button>
           <RouterLink v-else :to="checkout(plan.id)"
             class="choose" :data-plan="plan.id" @click="track(plan.id)">
