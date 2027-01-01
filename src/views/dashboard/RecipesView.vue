@@ -77,6 +77,7 @@ function closeRecipe() {
         v-for="category in categories"
         :key="category.value"
         class="filter-btn"
+        :aria-pressed="selectedCategory === category.value"
         :class="{ 'filter-btn--active': selectedCategory === category.value }"
         type="button"
         @click="selectedCategory = category.value"
@@ -85,7 +86,7 @@ function closeRecipe() {
       </button>
     </section>
 
-    <section class="recipe-grid">
+    <section :key="selectedCategory" class="recipe-grid letts-change">
       <RecipeCard
         v-for="recipe in filteredRecipes"
         :key="recipe.id"
