@@ -89,7 +89,11 @@ function markDone(i: number) {
   if (list.some((s) => !s.done)) startRest(ex.value!.restSeconds)
 }
 const allDone = computed(() => (ex.value ? sets[ex.value.id]?.every((s) => s.done) : false))
-const go = (n: number) => { skipRest(); idx.value = n; window.scrollTo({ top: 0, behavior: 'smooth' }) }
+const go = (n: number) => {
+  skipRest()
+  idx.value = n
+  window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+}
 
 async function finish() {
   if (!plan.value || saving.value) return
@@ -140,7 +144,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
       </header>
 
       <!-- Calentamiento -->
-      <section v-if="idx === -1" class="card">
+      <section v-if="idx === -1" class="card letts-change">
         <h2 class="sub">Antes de empezar</h2>
         <p><strong>Calentamiento:</strong> 5 minutos de movimiento suave y 1–2 series ligeras del primer ejercicio.</p>
         <ExerciseVideo v-for="key in data?.mobility" :key="key" :video-key="key"
@@ -154,7 +158,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
       </section>
 
       <!-- Ejercicio -->
-      <section v-else-if="ex" :key="ex.id" class="card ex">
+      <section v-else-if="ex" :key="ex.id" class="card ex letts-change">
         <p class="kicker kicker--dark">Ejercicio {{ idx + 1 }} de {{ exercises.length }}</p>
         <h2 class="ex__name">{{ ex.name }}</h2>
         <ExerciseVideo v-if="data?.videos?.[ex.name]" :video-key="data.videos[ex.name]!" :label="'Ver técnica · ' + ex.name" />
@@ -186,7 +190,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
               </template>
             </fieldset>
             <button v-if="!s.done" type="button" class="pill pill--set" @click="markDone(i)">✓ Serie hecha</button>
-            <button v-else type="button" class="edit" @click="s.done = false">Editar</button>
+            <button v-else type="button" class="edit letts-change" @click="s.done = false">Editar</button>
           </li>
         </ol>
 
@@ -261,7 +265,7 @@ $ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cre
   input:checked + label { background: $ink; color: $lime; border-color: $ink; }
   input:focus-visible + label { outline: 3px solid rgba($orange, .45); } }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-.edit { align-self: flex-start; background: none; border: 0; min-height: 40px; font: inherit; font-weight: 700; color: $orange; text-decoration: underline; cursor: pointer; }
+.edit { align-self: flex-start; background: none; border: 0; min-height: 54px; font: inherit; font-weight: 700; color: $orange; text-decoration: underline; cursor: pointer; }
 .nav { display: flex; justify-content: space-between; align-items: center; gap: .75rem; > .pill { flex: 1; } }
 .rest { position: fixed; inset: auto 0 0 0; z-index: 1100; background: $ink; color: $paper; border-radius: 26px 26px 0 0; padding: 1.25rem 16px calc(1.25rem + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; align-items: center; gap: .5rem; box-shadow: 0 -20px 50px -10px rgba(0, 0, 0, .6);
