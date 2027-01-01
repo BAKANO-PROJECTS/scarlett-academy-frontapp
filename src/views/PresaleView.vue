@@ -4,7 +4,6 @@ import { smoothToggle } from '@/composables/useSmoothDetails'
 import { vSoftResize } from '@/composables/softResize'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
-import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import type { PlanId } from '@/config/coaching'
 import { useConversion } from '@/composables/useConversion'
 import { useOffers } from './Presale/useOffers'
@@ -15,7 +14,7 @@ import CoachPortrait from './Presale/CoachPortrait.vue'
 import { campaignMessage, getAngle } from './Presale/angles'
 import './Presale/landing.scss'
 
-const { presale, status, reload, plans, checkout, track, prices, regular, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money, perMonth, launched, startLabel } = useOffers()
+const { presale, status, reload, plans, checkout, track, prices, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money, perMonth, launched, startLabel } = useOffers()
 const route = useRoute()
 const selection = ref<PlanId>()
 const angle = computed(() => getAngle(route.query.enfoque))
@@ -86,9 +85,7 @@ onBeforeUnmount(() => {
                 <input type="radio" name="duracion" :value="p.id" :checked="selected.id === p.id" @change="selection = p.id" />
                 <span>{{ p.benefit }}</span>
                 <strong>{{ money(prices[p.id]) }}</strong>
-                <small v-if="bonusDays[p.id]">+ 7 días extra</small>
-                <small v-else-if="isPresale(p.id)">Ahorras {{ money(regular[p.id] - prices[p.id]) }}</small>
-                <small v-else>{{ p.duration }}</small>
+                <small>{{ p.duration }}</small>
               </label>
             </div>
             <SessionPreview class="letts-change" v-if="heroLayout === 'sample'" :angle="angle" />
@@ -124,7 +121,6 @@ onBeforeUnmount(() => {
           <h2 :key="pitch?.headline" class="letts-change">{{ pitch?.headline ?? 'Pesas' }} <em>{{ pitch?.emphasis ?? 'sin miedo.' }}</em></h2>
           <p :key="pitch?.intro" class="intro letts-change">{{ pitch?.intro ?? 'Entrena en casa o en el gym con una rutina de pesas que se adapta a tu nivel y a tus horarios.' }}</p>
         </div>
-        <PresaleReminder v-if="status === 'ready' && selected" placement="hero" />
       </section>
     </div>
     <ol class="perks" aria-label="Cómo funciona la asesoría">
@@ -146,14 +142,13 @@ onBeforeUnmount(() => {
             <template v-else>Pago hoy con PayPhone · Renovación automática</template>
           </small>
           <SessionPreview v-if="sampleLayout === 'offer'" :angle="angle" />
-          <PresaleReminder placement="sample" />
         </div>
       </template>
       <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
         <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span>
       </RouterLink>
     </PlanSample>
-    <div ref="offers"><PlanChoices hide-guide /></div>
+    <div ref="offers"><PlanChoices /></div>
     <section id="scarlett" class="proof" aria-labelledby="coach">
       <div class="wrap split">
         <div>
@@ -161,7 +156,7 @@ onBeforeUnmount(() => {
           <h2 id="coach">Soy Scarlett <em>Córdova.</em></h2>
           <p>Después de pagar, entra en Mi asesoría con el correo de tu compra. Cuéntanos tu objetivo, tu experiencia y dónde entrenas. Con tus respuestas se arma tu plan de 4 semanas.</p>
           <p>En cada sesión te guío desde el calentamiento. Ves el ejercicio que sigue, cuántas series hacer y cuánto descansar. Anota los kilos y las repeticiones para saber cómo progresar la próxima vez.</p>
-          <p>Con el Anual VIP, en nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
+          <p>Con VIP, en nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
           <a class="textlink" href="/certificaciones/issa.webp" target="_blank" rel="noopener">Ver mi certificado ISSA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
         </div>
         <figure>
@@ -187,10 +182,10 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué incluye mi primer mes?</summary>
-          <p>Tu plan de cuatro semanas, la guía de cada sesión, el registro de tus pesos y repeticiones, la comunidad y acceso gradual al contenido. Las reuniones grupales empiezan con el semestral y las individuales con el Anual VIP.</p>
+          <p>Tu plan de cuatro semanas, la guía de cada sesión, el registro de tus pesos y repeticiones, la comunidad y acceso gradual al contenido. Evolución incluye reuniones grupales y VIP añade sesiones individuales.</p>
         </details>
         <details>
-          <summary @click="smoothToggle">¿Qué más incluye el Anual VIP?</summary>
+          <summary @click="smoothToggle">¿Qué más incluye VIP?</summary>
           <p>Desde el primer día tienes acceso a todo el contenido, incluidos videos de entrenamiento. También tienes descuentos en marcas aliadas y entrada gratuita a los eventos que organizo.</p>
         </details>
         <details>
@@ -219,7 +214,7 @@ onBeforeUnmount(() => {
           <span :key="selected.id" class="letts-change">Registrarme · {{ money(prices[selected.id]) }} USD</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </RouterLink>
         <p>Puedes cancelar la renovación cuando quieras y conservar tu acceso hasta el final del período pagado.</p>
-        <a class="textlink" href="#guia">Quiero información</a>
+        <a class="textlink" href="#preguntas">Preguntas frecuentes</a>
         <a class="textlink" href="#precios">Comparar los planes</a>
       </template>
       <button v-else-if="status === 'error'" class="action" @click="reload">Volver a consultar precio</button>
