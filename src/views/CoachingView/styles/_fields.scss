@@ -7,6 +7,7 @@
   small { color: rgba($ink, .74); font-size: .8rem; }
   input, textarea { font: inherit; font-size: max(1rem, 1em); padding: .7rem 1rem; min-height: 50px; width: 100%; box-sizing: border-box;
     border: 1.5px solid $lpb-taupe; border-radius: 16px; background: $lpb-white; color: $ink;
+    transition: border-color .18s, box-shadow .2s;
     &:focus-visible { outline: 3px solid rgba($orange, .35); outline-offset: 0; border-color: $orange; }
     &:user-invalid { border-color: #8d2828; } }
   textarea { resize: vertical; }
