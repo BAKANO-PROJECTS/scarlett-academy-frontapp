@@ -34,7 +34,7 @@ const trialEnd = computed(() => {
       <div v-if="presaleOnly" class="only" role="note">
         <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
         <p>El precio especial termina a las 23:59, hora de Ecuador continental. Desde el {{ afterLabel }} se aplican los precios normales a las nuevas compras.</p>
-        <p>Pagas hoy el plan completo. Si compras antes del {{ COACHING_START }}, tus meses cuentan desde ese día.</p>
+        <p>Empezamos el {{ COACHING_START }}.<template v-if="bonusDays[plan]"> Si compras antes, tu primera renovación será el 18 de febrero.</template></p>
       </div>
       <div v-if="coupon && !presaleOnly" class="coupon" role="note">
         <p class="coupon__tag">Tu cupón · {{ coupon.percent }}% de descuento</p>
@@ -81,24 +81,22 @@ const trialEnd = computed(() => {
       <div v-if="!box" class="terms">
         <input id="f-recurring" ref="recurringBox" v-model="acceptedRecurring" type="checkbox" name="acceptedRecurring" required />
         <label for="f-recurring">
-          Autorizo que mi tarjeta quede guardada de forma segura en PayPhone y que se cobren automáticamente
-          <strong :key="plan" class="letts-change">{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong><template v-if="trial">, empezando el {{ trialEnd }} al terminar mi prueba gratis,</template> para renovar mi asesoría hasta que la cancele.
-          <template v-if="bonusDays[plan]"> Mi primer mes incluye siete días extra. Si compro antes del 11 de enero, la primera renovación será el 18 de febrero.</template>
-          Te avisamos por correo antes de cada cobro y puedes cancelar cuando quieras desde tu cuenta (Pagos) o escribiendo a team@scarlettcordova.com.
+          Renovación automática · <strong :key="plan" class="letts-change">{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong>
         </label>
       </div>
       <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
       <div v-if="!box" class="intake__actions">
         <button v-if="!resumed" type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
         <button type="button" class="solid-link" :disabled="sending" @click="pay">
-          {{ sending ? 'Abriendo pago…' : trial ? 'Empezar mis 7 días gratis' : `Pagar ${money(finalPrice(plan))}` }} <span aria-hidden="true">→</span>
+          {{ sending ? 'Abriendo pago…' : trial ? 'Empezar mis 7 días gratis' : 'Quiero mejorar mi vida' }}
         </button>
       </div>
+      <p v-if="!box" class="cancel">Cancela cuando quieras.</p>
       <div v-else class="intake__pay" role="status">
         <p v-if="trial">Verificación de tarjeta · <strong>$1 USD con solicitud de anulación hoy</strong> · prueba gratis hasta el {{ trialEnd }} · luego {{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</p>
         <p v-else>Asesoría {{ selectedPlanCopy.name }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }} · se renueva {{ EVERY[plan] }}</p>
         <PayphoneBox :key="box.clientTransactionId" :config="box" @error="error = $event" />
-        <small>Para renovar automáticamente, paga con Visa o Mastercard en PayPhone.</small>
+        <small>Visa o Mastercard · PayPhone</small>
       </div>
     </template>
   </div>
@@ -123,8 +121,8 @@ const trialEnd = computed(() => {
 .trial { display: flex; flex-direction: column; gap: .6rem; border: 0; padding: 0; margin: 0;
   &__legend { font-family: $display; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: $orange; margin-bottom: .2rem; }
   &__note { background: rgba($lime, .16); border-radius: 16px; padding: .8rem 1rem; font-size: .9rem; line-height: 1.5; color: rgba($ink, .8); strong { color: $ink; } } }
+.cancel { text-align: center; font-size: .9rem; font-weight: 600; }
 .terms { display: flex; align-items: flex-start; gap: .65rem; font-size: .95rem;
-  // Arriba y no centrada: la casilla de renovación tiene un texto de varias líneas.
   input { width: 24px; height: 24px; flex-shrink: 0; margin-top: .6rem; accent-color: $orange; }
   label { padding-block: .6rem; } a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; } }
 </style>
