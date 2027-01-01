@@ -12,9 +12,9 @@ const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money } = use
 <template>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__copy">
-      <p class="kicker">Scarlett Córdova</p>
-      <p class="kicker kicker--lime">Así entrena Scarlett</p>
-      <h1 id="hero-title" class="display">Entrena<br />con Scarlett.<br /><span>A tu ritmo.</span></h1>
+      <p class="kicker">Lett’s by Scarlett Córdova</p>
+      <h1 id="hero-title" class="display">Entrena con Scarlett. <span>A tu ritmo.</span></h1>
+      <p v-if="prices.quarterly" class="hero__price">Trimestral · {{ money(prices.quarterly) }} por 3 meses</p>
       <p class="hero__lead">Tu rutina con pesas, <strong>paso a paso</strong>. Entrena con mancuernas en casa o con pesas y máquinas en el gimnasio.</p>
       <div class="hero__actions">
         <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
@@ -42,7 +42,9 @@ const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money } = use
   display: flex; flex-direction: column; gap: 2rem;
   padding: 2.5rem 16px 3.5rem;
   @include hero-crema;
-  &__copy { display: flex; flex-direction: column; gap: 1rem; .kicker + .kicker { margin-top: -.5rem; } }
+  &__copy { display: flex; flex-direction: column; gap: 1rem; }
+  .display { font: 800 clamp(2.5rem, 6vw, 5.5rem)/1.04 $font-sans; text-transform: none; letter-spacing: -.06em; max-width: 12ch; }
+  &__price { font-weight: 800; color: $letts-canela; font-size: 1.15rem; }
   &__lead { font-size: clamp(1.05rem, 3.8vw, 1.35rem); font-weight: 600; max-width: 34ch; }
   &__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; > .pill { flex: 1 1 auto; } }
   &__note { font-size: .9rem; color: rgba($ink, .8); strong { color: $ink; } s { opacity: .6; } }
