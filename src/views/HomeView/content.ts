@@ -43,7 +43,7 @@ export const ANSWERS = [
   { q: 'Tu objetivo', a: 'Bajar grasa, ganar músculo, las dos cosas o ganar fuerza.' },
   { q: 'Cómo responde tu cuerpo', a: 'Si te cuesta subir de peso, si subes en abdomen o en cadera y piernas.' },
   { q: 'Tu experiencia con pesas', a: 'Desde cero hasta más de 2 años entrenando constante.' },
-  { q: 'Dónde y cuántos días', a: 'En el gimnasio de 2 a 5 días, en casa con equipo de 2 a 4 días o sin equipo de 2 a 3 días.' },
+  { q: 'Dónde y cuántos días', a: 'En casa con mancuernas u objetos con peso de 2 a 4 días, o en el gym de 2 a 5 días.' },
   { q: 'Lesiones y salud', a: 'Rodilla, espalda, hombro, embarazo o postparto, condición hormonal. Scarlett lo revisa antes.' },
   { q: 'Tu relación con la comida', a: 'Para que entrenes sin culpa ni castigo por lo que comes.' },
   { q: 'Lo que te ha frenado', a: 'Tiempo, constancia, miedo a las pesas o un estancamiento.' },

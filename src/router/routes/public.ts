@@ -31,6 +31,18 @@ export const publicRoutes: RouteRecordRaw[] = [
     } satisfies RouteMeta,
   },
   {
+    path: '/rutina',
+    name: 'routine-preview',
+    component: () => import('@/views/RoutinePreview.vue'),
+    meta: {
+      title: 'Tu primera sesión | Lett’s by Scarlett Córdova',
+      description: 'Elige dónde entrenar y descubre una sesión de ejemplo de Lett’s con Scarlett Córdova.',
+      canonical: `${SITE}/rutina`,
+      ogUrl: `${SITE}/rutina`,
+      ogImage: OG_IMAGE,
+    } satisfies RouteMeta,
+  },
+  {
     path: '/terminos',
     name: 'terms',
     component: () => import('@/views/TermsView.vue'),

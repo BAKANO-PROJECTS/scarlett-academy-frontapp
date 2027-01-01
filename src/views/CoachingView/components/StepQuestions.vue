@@ -16,10 +16,6 @@ function availableDays(place: string) {
 
 function choices(q: Question) {
   if (!paidFlow) return q.options
-  if (q.key === 'place') return [
-    { id: 'gym', label: 'Gimnasio' }, { id: 'home_equipment', label: 'Casa con mancuernas y bandas' },
-    { id: 'home_none', label: 'Casa sin equipo' },
-  ]
   if (q.key === 'days') return availableDays(answers.place)
   if (q.key === 'goal') return [
     { id: 'fat_loss', label: 'Bajar grasa' }, { id: 'muscle', label: 'Ganar músculo' },
