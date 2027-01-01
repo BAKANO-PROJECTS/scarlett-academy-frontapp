@@ -43,6 +43,7 @@ const AUTH_ROUTES = new Set([
   'pay-response',
   'media-kit',
   'presale',
+  'routine-preview',
 ])
 const isStandalone = computed(
   () => isDashboard.value || (route.name === 'coaching' && isPlanId(route.query.comprar)) || AUTH_ROUTES.has(String(route.name ?? '')),
