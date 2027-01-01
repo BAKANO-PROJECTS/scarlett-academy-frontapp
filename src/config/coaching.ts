@@ -46,9 +46,9 @@ export const QUESTIONS: Question[][] = [
     { id: 'over_2y', label: 'Más de 2 años y soy constante' },
   ] }],
   [
-    { key: 'place', title: '¿Dónde entrenas con pesas?', hint: 'Una opción', options: [
-      { id: 'gym', label: 'Gimnasio completo' },
-      { id: 'home_equipment', label: 'Casa con mancuernas' },
+    { key: 'place', title: '¿Dónde quieres entrenar?', hint: 'Una opción', options: [
+      { id: 'home_equipment', label: 'En casa con mancuernas u objetos con peso' },
+      { id: 'gym', label: 'En el gym' },
     ] },
     { key: 'days', title: '¿Cuántos días por semana?', hint: 'Una opción', options: [
       { id: '2-3', label: '2–3' },

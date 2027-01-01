@@ -108,6 +108,7 @@ function createIntake(paidFlow = false) {
       const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
       if (saved?.basics) Object.assign(basics, saved.basics)
       if (saved?.answers) Object.assign(answers, saved.answers)
+      if (answers.place === 'home_none') answers.place = ''
       if (saved?.countryCode) countryCode.value = saved.countryCode
       if (saved?.phoneRaw) phoneRaw.value = saved.phoneRaw
     } catch { /* sin almacenamiento: se empieza en blanco */ }
