@@ -11,6 +11,7 @@ import { coachingService } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
+import PaymentTrust from '@/components/presale/PaymentTrust.vue'
 
 const { prices, regular, status, reload, available, bonusDays, money, isPresale, deadlineLabel, afterLabel, launched, startLabel } = usePresale()
 const route = useRoute()
@@ -106,7 +107,8 @@ async function pay() {
         <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
         <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
         <p v-if="box.bonusDays">Tu primer mes incluye 7 días extra.</p>
-        <p>Visa o Mastercard · Cancela cuando quieras en Mi cuenta → Pagos.</p>
+        <p>Cancela cuando quieras en Mi cuenta → Pagos.</p>
+        <PaymentTrust />
         <PayphoneBox :config="box" />
         <button @click="box = undefined; authorized = false">Corregir mis datos</button>
       </div>
@@ -134,7 +136,10 @@ async function pay() {
           <p id="charge-info">Al continuar, autorizas el cobro de <strong>{{ price }} {{ EVERY[plan] }}</strong>.</p>
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : 'Quiero mejorar mi vida' }}</button>
-          <p id="cancel-info">Cancela cuando quieras.</p>
+          <div class="assurance">
+            <PaymentTrust />
+            <p id="cancel-info">Cancela cuando quieras.</p>
+          </div>
           <RouterLink class="exit" :to="selection" aria-label="No quiero cambiar mi vida · Volver a los planes">No quiero cambiar mi vida</RouterLink>
         </fieldset>
       </form>
@@ -171,7 +176,8 @@ input[type=checkbox] { flex: none; width: 21px; height: 21px; }
 .login { text-align: center; margin-top: 1rem; }
 #email-info { font-size: .82rem; }
 #cancel-info, .exit { text-align: center; line-height: 1.45; }
-#cancel-info { font-size: .9rem; font-weight: 600; }
+.assurance { display: flex; flex-direction: column; gap: .45rem; }
+#cancel-info { font-size: .86rem; font-weight: 600; }
 .exit { min-height: 44px; display: grid; place-items: center; color: $letts-canela; font-size: .83rem; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
