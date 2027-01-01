@@ -16,7 +16,12 @@ import { useCoachingPricing } from './useCoachingPricing'
 const DRAFT_KEY = 'coaching-intake-draft'
 const SAVED_KEY = 'coaching-intake-saved'
 export const TOTAL = QUESTIONS.length
-
+const paidSteps = [
+  [QUESTIONS[0]![0]!, QUESTIONS[2]![0]!],
+  QUESTIONS[3]!,
+  QUESTIONS[4]!,
+  QUESTIONS[6]!,
+]
 
 function createIntake(paidFlow = false) {
   const completed = ref(false)
@@ -57,7 +62,7 @@ function createIntake(paidFlow = false) {
   const step = ref(0)
   const intakeId = ref<string | null>(null)
   const suggestedPlan = ref<PlanId | null>(null)
-  const plan = ref<PlanId>('monthly')
+  const plan = ref<PlanId>('quarterly')
   const box = ref<PaymentBoxConfig | null>(null)
   const sending = ref(false)
   const error = ref('')
@@ -67,7 +72,12 @@ function createIntake(paidFlow = false) {
   const setHeading = (el: unknown) => { stepHeading.value = (el as HTMLElement | null) ?? null }
   const setFormSection = (el: unknown) => { formSection.value = (el as HTMLElement | null) ?? null }
 
-  const questionGroup = computed<Question[]>(() => QUESTIONS[step.value - 1] ?? [])
+  const total = paidFlow ? paidSteps.length : TOTAL
+  const questionGroup = computed<Question[]>(() => (paidFlow ? paidSteps : QUESTIONS)[step.value - 1] ?? [])
+  if (paidFlow) {
+    answers.bodyResponse = 'unknown'
+    answers.food = 'skip'
+  }
   const needsInjury = computed(() => answers.conditions.some((c) => INJURY_IDS.includes(c)))
   const isPostpartum = computed(() => answers.conditions.includes('pregnancy_postpartum'))
   const selectedPlanCopy = computed(() => PLAN_COPY.find((p) => p.id === plan.value)!)
@@ -167,11 +177,11 @@ function createIntake(paidFlow = false) {
   function onStepSubmit(event: Event) {
     const form = event.target as HTMLFormElement
     if (!form.reportValidity()) return
-    if (step.value === 5 && answers.conditions.length === 0) {
+    if (questionGroup.value.some(q => q.key === 'conditions') && answers.conditions.length === 0) {
       error.value = 'Marca al menos una opción (o «Ninguna»).'
       return
     }
-    if (step.value < TOTAL) goTo(step.value + 1)
+    if (step.value < total) goTo(step.value + 1)
     else submitIntake()
   }
 
@@ -194,6 +204,11 @@ function createIntake(paidFlow = false) {
       }
       if (paidFlow) {
         if (completed.value) return
+        const days = payload.answers.days
+        if (days === '2' || days === '3') {
+          payload.answers.days = '2-3'
+          payload.answers.daysPerWeek = days === '2' ? 2 : 3
+        }
         const { data } = await coachingService.finishIntake({ basics: payload.basics, answers: payload.answers })
         if (!data.data.intakeId) throw new Error('No se pudo confirmar el cuestionario.')
         completed.value = true
@@ -274,7 +289,7 @@ function createIntake(paidFlow = false) {
     flowOpen, acceptedTerms, acceptedRecurring, trialAvailable, trial, resumed, coupon, basics, answers, website,
     countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint,
     step, intakeId, suggestedPlan, plan, box, sending, error, stepHeading, formSection, setHeading, setFormSection,
-    questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving,
+    total, questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving,
     exitFlow, focusStep, goTo, startWith, onStepSubmit, preparePayment,
   }
 }
