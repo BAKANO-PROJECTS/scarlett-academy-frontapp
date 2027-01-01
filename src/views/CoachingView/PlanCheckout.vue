@@ -88,7 +88,7 @@ async function pay() {
   <section class="checkout">
     <div class="inner">
       <div class="checkout-nav">
-        <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Cambiar de plan</RouterLink>
+        <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</RouterLink>
         <BrandWordmark dark size="sm" />
       </div>
       <div class="heading">
@@ -140,7 +140,7 @@ async function pay() {
             <PaymentTrust />
             <p id="cancel-info">Cancela cuando quieras.</p>
           </div>
-          <RouterLink class="exit" :to="selection" aria-label="No quiero cambiar mi vida · Volver a los planes">No quiero cambiar mi vida</RouterLink>
+          <RouterLink class="exit" :to="selection">No quiero cambiar mi vida</RouterLink>
         </fieldset>
       </form>
       <p class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
@@ -154,7 +154,7 @@ async function pay() {
 .deadline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; font-size: .81rem; margin-bottom: 1rem; line-height: 1.45; }
 .inner { max-width: 610px; margin: auto; font-size: .9rem; overflow-wrap: anywhere; }
 .back, .heading, .pair, .check, .submit { display: flex; align-items: center; gap: .7rem; }
-.back { min-height: 44px; font-weight: 650; width: fit-content; font-size: .82rem; }
+.back { min-height: 44px; font-weight: 700; width: fit-content; font-size: .92rem; }
 .heading { justify-content: space-between; margin: .5rem 0 1.2rem; flex-wrap: wrap; }
 h1 { font: 800 clamp(2rem, 7vw, 2.9rem)/1 $font-sans; letter-spacing: -.05em; }
 .heading strong { font-size: 1rem; }
@@ -178,8 +178,19 @@ input[type=checkbox] { flex: none; width: 21px; height: 21px; }
 #cancel-info, .exit { text-align: center; line-height: 1.45; }
 .assurance { display: flex; flex-direction: column; gap: .45rem; }
 #cancel-info { font-size: .86rem; font-weight: 600; }
-.exit { min-height: 44px; display: grid; place-items: center; color: $letts-canela; font-size: .83rem; }
-a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
+.exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  border: 1px solid $letts-canela;
+  border-radius: 16px;
+  color: $letts-cacao;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.exit:hover { background: rgba($letts-cacao, .06); }
+a:not(.back, .exit), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }
 [role=alert] { color: #8d2828; }
