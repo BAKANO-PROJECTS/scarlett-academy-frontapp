@@ -14,6 +14,13 @@ export const offerMeta = {
   },
 }
 
+export const reviewMeta = {
+  rutina: {
+    title: 'Tu primera sesión | Lett’s by Scarlett Córdova',
+    description: 'Elige dónde entrenar y descubre una sesión de ejemplo de Lett’s con Scarlett Córdova.',
+  },
+}
+
 export const accountMeta = {
   login: {
     title: 'Iniciar sesión | Lett’s',

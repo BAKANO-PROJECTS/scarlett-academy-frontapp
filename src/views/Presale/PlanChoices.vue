@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import type { PlanId } from '@/config/coaching'
 import { useOffers } from './useOffers'
 
+defineProps<{ preview?: boolean }>()
+defineEmits<{ choose: [plan: PlanId] }>()
 const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched } = useOffers()
 </script>
 
@@ -24,7 +27,10 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           <p v-if="bonusDays[plan.id]" class="monthly">{{ launched ? 'Tu plan empieza al confirmar el pago.' : 'Tu tiempo cuenta desde el 11 de enero.' }}</p>
           <p v-else class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
           <p class="benefit">{{ plan.detail }}</p>
-          <RouterLink :to="checkout(plan.id)"
+          <button v-if="preview" type="button" class="choose" @click="$emit('choose', plan.id)">
+            Elegir {{ plan.benefit }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+          <RouterLink v-else :to="checkout(plan.id)"
             class="choose" :data-plan="plan.id" @click="track(plan.id)">
             Elegir {{ plan.benefit }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i>
           </RouterLink>
@@ -51,7 +57,8 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
   scroll-margin-top: .5rem;
   h2 { font: 800 clamp(2.15rem, 4.1vw, 3.7rem)/1.08 $font-sans; letter-spacing: -.045em; }
   em { color: var(--deep); }
-  button { min-height: 44px; text-decoration: underline; }
+  button { min-height: 44px; }
+  .cutoff button { text-decoration: underline; }
 }
 .cutoff, .fine { max-width: 70ch; margin: 1rem auto 0; line-height: 1.55; text-wrap: pretty; }
 .cutoff { font-size: clamp(.95rem, 1.3vw, 1.06rem); }
