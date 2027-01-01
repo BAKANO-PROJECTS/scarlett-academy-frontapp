@@ -123,7 +123,7 @@ async function check(browser, base, width, sale) {
         assert.match(await page.locator('.deadline').innerText(), /7 días extra/)
         assert.match(await page.locator('.deadline').innerText(), Date.now() >= launch && live ? /Empezamos hoy/ : /18 de febrero/)
       }
-      assert.equal(await page.locator('.reminder input[type=checkbox]').count(), 0)
+      assert.equal(await page.locator('#vip-checkout .reminder').count(), 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
       const period = { monthly: 'cada mes', quarterly: 'cada 3 meses', semester: 'cada 6 meses', annual: 'cada año' }
       assert.ok((await page.locator('.heading').innerText()).includes(period[id]))
@@ -132,7 +132,7 @@ async function check(browser, base, width, sale) {
       assert.equal(await page.locator('#cancel-info').innerText(), 'Cancela cuando quieras.')
       assert.equal(await page.locator('.checkout .exit').innerText(), 'No quiero cambiar mi vida')
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
-      assert.match(await page.locator('.card-note').innerText(), /Visa o Mastercard/)
+      assert.doesNotMatch(await page.locator('#vip-checkout').innerText(), /Recibir correos de Scarlett|Puedes darte de baja/)
       await checkWidth()
       await page.goBack({ waitUntil: 'domcontentloaded' })
       await link('semester').waitFor()
@@ -149,13 +149,19 @@ async function check(browser, base, width, sale) {
     await settled()
     assert.equal(new URL(page.url()).searchParams.get('comprar'), 'quarterly')
     if (!live && sale) {
+      assert.equal(await page.locator('#vip-terms').isChecked(), false)
+      assert.equal(await page.locator('#vip-renew').isChecked(), false)
+      assert.equal(await page.locator('#vip-checkout .submit').isEnabled(), true)
+      await checkWidth()
+      await page.locator('.checkout .back').click()
+      await page.locator('.selector .reminder').waitFor()
       const button = page.locator('.reminder .send')
-      const email = page.locator('#vip-email')
+      const email = page.locator('#presale-email')
       const ready = () => page.locator('.reminder [role=status]').filter({ hasText: 'Solicitud recibida' }).waitFor()
       const address = 'alumna@example.invalid'
       await email.fill('incompleto')
       await button.click()
-      await page.locator('.reminder [role=alert]').waitFor()
+      assert.equal(await email.evaluate(el => el.validity.typeMismatch), true)
       await email.fill(address.toUpperCase())
       await email.blur()
       assert.deepEqual(reminders, [])
@@ -163,13 +169,8 @@ async function check(browser, base, width, sale) {
       await page.locator('.reminder [role=alert]').filter({ hasText: 'Inténtalo' }).waitFor()
       await button.click()
       await ready()
-      const expected = { email: address, plan: 'quarterly', source: 'checkout', consent: true, consentVersion: 'guia-pesas-v5' }
+      const expected = { email: address, source: 'plans', consent: true, consentVersion: 'guia-pesas-v5' }
       assert.deepEqual(reminders, [expected, expected])
-      assert.equal(await page.locator('#vip-terms').isChecked(), false)
-      assert.equal(await page.locator('#vip-renew').isChecked(), false)
-      assert.equal(await page.locator('#vip-checkout .submit').isEnabled(), true)
-      await checkWidth()
-      await page.locator('.checkout .back').click()
       const field = page.locator('#presale-email')
       await field.fill(address)
       await ready()
@@ -247,9 +248,7 @@ async function check(browser, base, width, sale) {
           assert.equal(changed.get('comprar'), 'annual')
           assert.equal(changed.get('utm_content'), code)
           assert.equal(changed.get('enfoque'), focus)
-          const paymentBeforeGuide = await page.locator('#vip-checkout').evaluate(form =>
-            !!(form.querySelector('.submit').compareDocumentPosition(form.querySelector('.reminder')) & Node.DOCUMENT_POSITION_FOLLOWING))
-          assert.ok(paymentBeforeGuide)
+          assert.equal(await page.locator('#vip-checkout .reminder').count(), 0)
         }
       }
     }
