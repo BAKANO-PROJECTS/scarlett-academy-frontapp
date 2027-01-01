@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import type { PlanId } from '@/config/coaching'
@@ -13,7 +14,7 @@ import CoachPortrait from './Presale/CoachPortrait.vue'
 import { campaignMessage, getAngle } from './Presale/angles'
 import './Presale/landing.scss'
 
-const { presale, status, reload, plans, checkout, track, prices, regular, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money } = useOffers()
+const { presale, status, reload, plans, checkout, track, prices, regular, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money, perMonth } = useOffers()
 const route = useRoute()
 const selection = ref<PlanId>()
 const angle = computed(() => getAngle(route.query.enfoque))
@@ -25,15 +26,16 @@ const campaign = computed(() => {
 const pitch = computed(() => campaign.value ?? angle.value)
 const returning = computed(() => campaign.value && route.query.utm_content === 'RT1')
 const selected = computed(() => {
-  const preferred = selection.value ?? route.query.plan ?? angle.value?.plan
+  const preferred = selection.value ?? route.query.plan ?? 'quarterly'
   return plans.value.find(p => p.id === preferred) ?? plans.value[0]
 })
+const featured = computed(() => plans.value.filter(p => p.id !== 'semester' || selected.value?.id === 'semester' || plans.value.length < 4))
 const offerLine = '1 mes + 1 semana de regalo'
 const monthlyOffer = computed(() => selected.value?.id === 'monthly' && bonusDays.value.monthly === 7)
 const purchaseLabel = computed(() => {
   if (!selected.value) return ''
   const price = money(prices.value[selected.value.id])
-  return monthlyOffer.value ? `Reservar por ${price} USD hoy` : `Registrarme · ${price} USD`
+  return `Reservar por ${price} USD hoy`
 })
 const monthlyRenewal = computed(() => `Renovación automática de ${money(prices.value.monthly)} al mes. Si reservas antes del 11 de enero, vuelves a pagar el 18 de febrero.`)
 const { label, lockLabel, layout } = useConversion(presale, status, monthlyOffer)
@@ -63,9 +65,8 @@ onBeforeUnmount(() => {
   <div class="vip">
     <a class="skip" href="#oferta">Saltar a la oferta</a>
     <div class="cover">
-      <CoachPortrait :key="pitch?.photo" :photo="pitch?.photo" />
       <header class="mast wrap">
-        <RouterLink class="brand" to="/">Scarlett <em>Academy</em></RouterLink>
+        <RouterLink class="brand" to="/"><BrandWordmark size="sm" /></RouterLink>
         <nav aria-label="Asesorías online">
           <a href="#precios">Planes</a>
           <a href="#plan">Tu entrenamiento</a>
@@ -75,24 +76,18 @@ onBeforeUnmount(() => {
         <RouterLink class="access" to="/login"><i class="fa-regular fa-user" aria-hidden="true"></i> Mi cuenta</RouterLink>
       </header>
       <section id="oferta" class="hero wrap" aria-labelledby="vip-title">
-        <div class="pitch">
-          <p class="eyeline"><span v-if="live && status === 'ready'">Preventa abierta</span><template v-else>Asesoría online</template></p>
-          <h1 id="vip-title">{{ pitch?.headline ?? 'Entrena con' }}<br /><em>{{ pitch?.emphasis ?? 'Scarlett.' }}</em></h1>
-          <p class="intro">{{ pitch?.intro ?? 'Entrena para ganar masa muscular con una rutina guiada. Usa mancuernas en casa o pesas y máquinas en el gimnasio.' }}</p>
-        </div>
         <div class="purchase">
+          <p v-if="live && status === 'ready'" class="eyeline">Preventa hasta el {{ deadlineLabel }}</p>
+          <h1 id="vip-title">Elige tu plan<span>.</span></h1>
           <template v-if="status === 'ready' && selected">
-            <div v-if="!campaign" class="picker-heading">
-              <span id="choose-duration">Duración del plan</span>
-              <a class="compare" href="#precios" @pointerenter="lockLabel" @pointerdown="lockLabel" @focus="lockLabel" @click="lockLabel">
-                {{ label }} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
-              </a>
-            </div>
-            <div v-if="!campaign" class="durations" role="radiogroup" aria-labelledby="choose-duration" :class="{ four: plans.length === 4 }">
-              <label v-for="p in plans" :key="p.id" :class="{ chosen: selected.id === p.id }">
+            <div class="durations" role="radiogroup" aria-label="Elige tu plan de entrenamiento">
+              <label v-for="p in featured" :key="p.id" :class="{ chosen: selected.id === p.id, extra: p.id === 'semester' && featured.length === 4 }">
                 <input type="radio" name="duracion" :value="p.id" :checked="selected.id === p.id" @change="selection = p.id" />
-                <span>{{ p.duration }}{{ p.id === 'annual' ? ' VIP' : '' }}</span>
-                <strong>{{ money(prices[p.id]) }}<s v-if="isPresale(p.id) && !bonusDays[p.id]">{{ money(regular[p.id]) }}</s></strong>
+                <span>{{ p.benefit }}</span>
+                <strong>{{ money(prices[p.id]) }}</strong>
+                <small v-if="bonusDays[p.id]">+ 7 días extra</small>
+                <small v-else-if="isPresale(p.id)">Ahorras {{ money(regular[p.id] - prices[p.id]) }}</small>
+                <small v-else>{{ p.duration }}</small>
               </label>
             </div>
             <SessionPreview v-if="heroLayout === 'sample'" :angle="angle" />
@@ -100,7 +95,7 @@ onBeforeUnmount(() => {
               <i class="fa-solid fa-check" aria-hidden="true"></i>
               <span v-if="returning"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos el {{ COACHING_START }}.</span>
               <span v-else-if="bonusDays[selected.id]"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas el {{ COACHING_START }}.</span>
-              <span v-else>{{ selected.detail }}</span>
+              <span v-else><strong>{{ selected.duration }} · {{ perMonth(selected.id) }} al mes.</strong> {{ selected.detail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
               {{ purchaseLabel }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -109,13 +104,12 @@ onBeforeUnmount(() => {
               <strong>Puedes cancelar la renovación cuando quieras.</strong>
               <span v-if="returning">Luego {{ money(prices.monthly) }} al mes con renovación automática. Cancela en Mi cuenta → Pagos y conserva tu acceso hasta el final del período pagado.</span>
               <span v-else-if="monthlyOffer">{{ monthlyRenewal }}</span>
-              <span v-else>Pago con PayPhone · Renovación automática</span>
+              <span v-else>Pago completo hoy · Renovación automática {{ selected.id === 'monthly' ? 'cada mes' : `cada ${selected.duration}` }}.<template v-if="live"> Empezamos el {{ COACHING_START }}.</template></span>
             </p>
             <SessionPreview v-if="heroLayout === 'offer'" :angle="angle" />
-            <PresaleReminder placement="hero" />
             <div class="campaign-links">
               <a class="textlink" href="#plan">Ver cómo entrenas <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
-              <a v-if="campaign" class="compare" href="#precios" @pointerenter="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }}</a>
+              <a class="compare" href="#precios" @pointerenter="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }}</a>
             </div>
           </template>
           <div v-else-if="status === 'loading'" class="skeleton" role="status" aria-label="Consultando precios de los planes"></div>
@@ -124,14 +118,16 @@ onBeforeUnmount(() => {
             <button class="action" @click="reload">Volver a consultar</button>
           </div>
         </div>
+        <div class="pitch">
+          <CoachPortrait :key="pitch?.photo" :photo="pitch?.photo" />
+          <h2>{{ pitch?.headline ?? 'Pesas' }} <em>{{ pitch?.emphasis ?? 'sin miedo.' }}</em></h2>
+          <p class="intro">{{ pitch?.intro ?? 'Entrena en casa o en el gym con una rutina de pesas que se adapta a tu nivel y a tus horarios.' }}</p>
+        </div>
+        <PresaleReminder v-if="status === 'ready' && selected" placement="hero" />
       </section>
-      <p v-if="live && status === 'ready' && !campaign" class="start-date">
-        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-        <span>Tu plan empieza el <strong>{{ COACHING_START }} de 2027</strong><template v-if="bonusDays.monthly"> · El mensual incluye 7 días extra</template></span>
-      </p>
     </div>
     <ol class="perks" aria-label="Cómo funciona la asesoría">
-      <li><i class="fa-regular fa-clipboard" aria-hidden="true"></i><span>Responde 7 preguntas<small>Tu objetivo, experiencia y equipo</small></span></li>
+      <li><i class="fa-regular fa-clipboard" aria-hidden="true"></i><span>Completa 5 pasos<small>Tu objetivo, experiencia y equipo</small></span></li>
       <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Entrena paso a paso<small>Ejercicios, series y descansos</small></span></li>
       <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Registra tu progreso<small>La academia te sugiere la próxima carga</small></span></li>
     </ol>
@@ -153,7 +149,7 @@ onBeforeUnmount(() => {
         </div>
       </template>
       <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
-        Registrarme · {{ money(prices[selected.id]) }} USD
+        {{ purchaseLabel }}
       </RouterLink>
     </PlanSample>
     <div ref="offers"><PlanChoices hide-guide /></div>
@@ -162,7 +158,7 @@ onBeforeUnmount(() => {
         <div>
           <p class="eyeline">Tu entrenadora</p>
           <h2 id="coach">Soy Scarlett <em>Córdova.</em></h2>
-          <p>Después de pagar, entra en Mi asesoría con el correo de tu compra. Responde 7 preguntas sobre tu objetivo, tu experiencia y dónde entrenas. Con tus respuestas se arma tu plan de 4 semanas.</p>
+          <p>Después de pagar, entra en Mi asesoría con el correo de tu compra. Cuéntanos tu objetivo, tu experiencia y dónde entrenas. Con tus respuestas se arma tu plan de 4 semanas.</p>
           <p>En cada sesión te guío desde el calentamiento. Ves el ejercicio que sigue, cuántas series hacer y cuánto descansar. Anota los kilos y las repeticiones para saber cómo progresar la próxima vez.</p>
           <p>Con el Anual VIP, en nuestras reuniones individuales revisamos cómo te fue, qué te costó y qué podemos ajustar. También tendrás un canal directo conmigo entre reuniones.</p>
           <a class="textlink" href="/certificaciones/issa.webp" target="_blank" rel="noopener">Ver mi certificado ISSA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
@@ -205,7 +201,7 @@ onBeforeUnmount(() => {
           <p v-if="live">Pagas hoy el plan completo por PayPhone. Si compras antes del {{ COACHING_START }}, tus meses cuentan desde ese día. La preventa cierra el {{ deadlineLabel }} a las 23:59, hora de Ecuador continental.</p>
           <p v-if="bonusDays.monthly">El mensual incluye una semana extra en tu primer período. Si compras antes del 11 de enero, tu primera renovación será el 18 de febrero por {{ money(prices.monthly) }}. Luego se renueva cada mes.</p>
           <p v-if="!live">El período empieza al confirmar el pago de tu plan por PayPhone.</p>
-          <p>Una vez confirmado el pago, entra con el correo de tu compra y responde las 7 preguntas para personalizar tu rutina.</p>
+          <p>Una vez confirmado el pago, entra con el correo de tu compra y completa el cuestionario para personalizar tu rutina.</p>
         </details>
         <details>
           <summary>¿Puedo cancelar cuando quiera?</summary>
@@ -228,7 +224,7 @@ onBeforeUnmount(() => {
       <button v-else-if="status === 'error'" class="action" @click="reload">Volver a consultar precio</button>
     </section>
     <footer class="wrap">
-      <RouterLink class="brand" to="/inicio">Scarlett <em>Academy</em></RouterLink>
+      <RouterLink class="brand" to="/"><BrandWordmark dark size="sm" /></RouterLink>
       <RouterLink to="/inicio">Todos los programas</RouterLink>
       <RouterLink to="/terminos">Términos</RouterLink>
       <RouterLink to="/politicas-privacidad">Privacidad</RouterLink>
@@ -236,7 +232,7 @@ onBeforeUnmount(() => {
     </footer>
     <div v-if="selected && status === 'ready' && showBar" class="quick">
       <strong>{{ selected.duration }} · {{ money(prices[selected.id]) }}</strong>
-      <RouterLink class="action" :to="checkout(selected.id)" @click="track(selected.id)">Registrarme <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
+      <RouterLink class="action" :to="checkout(selected.id)" @click="track(selected.id)">Reservar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
     </div>
   </div>
 </template>
