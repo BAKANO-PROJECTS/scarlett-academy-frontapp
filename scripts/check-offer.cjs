@@ -52,8 +52,8 @@ async function check(browser, base, width, sale) {
       assert.match(text, /12 de enero/)
     } else assert.doesNotMatch(text, /preventa/i)
     assert.equal(await page.locator('input[type=email], .reminder').count(), 0)
-    const labels = { quarterly: 'Impulso', annual: 'VIP', semester: 'Evolución', monthly: 'Inicio' }
-    assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Impulso', 'VIP', 'Evolución', 'Inicio'])
+    const labels = { quarterly: 'Reina', annual: 'Reina VIP', semester: 'Regia', monthly: 'Bella' }
+    assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Reina', 'Reina VIP', 'Regia', 'Bella'])
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
@@ -86,7 +86,7 @@ async function check(browser, base, width, sale) {
     const alternative = page.locator('dialog.alternative[open]')
     await alternative.waitFor()
     assert.ok((await alternative.innerText()).includes('$37 USD'))
-    assert.match(await alternative.innerText(), /Inicio · Mensual/)
+    assert.match(await alternative.innerText(), /Bella · Mensual/)
     await page.keyboard.press('Escape')
     await alternative.waitFor({ state: 'hidden' })
     await link('semester').waitFor()
