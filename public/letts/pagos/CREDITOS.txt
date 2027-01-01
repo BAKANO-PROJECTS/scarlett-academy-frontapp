@@ -1,0 +1,6 @@
+Visa y Mastercard · SVG Credit Card & Payment Icons de Aaron Fagan.
+https://github.com/aaronfagan/svg-credit-card-payment-icons
+https://github.com/aaronfagan/svg-credit-card-payment-icons/blob/main/logo/visa.svg
+https://github.com/aaronfagan/svg-credit-card-payment-icons/blob/main/logo/mastercard.svg
+Archivos sin modificar. Apache License 2.0 (LICENSE.txt).
+Las marcas pertenecen a sus respectivos titulares.
