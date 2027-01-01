@@ -25,10 +25,10 @@ const workout = computed(() => (props.angle?.glutes ? glutes : examples)[props.a
   margin-block: .8rem;
   padding: .85rem 1rem;
   border-radius: 1rem;
-  background: #e3f1ed;
-  color: #192527;
+  background: $lpb-aqua-soft;
+  color: $letts-cacao;
 }
-strong { color: #285d5b; }
+strong { color: $letts-canela; }
 ul { list-style: none; padding: 0; margin: .4rem 0 0; }
 li {
   display: flex;
@@ -36,7 +36,7 @@ li {
   align-items: baseline;
   gap: .6rem;
   padding-block: .28rem;
-  border-top: 1px solid #285d5b33;
+  border-top: 1px solid rgba($letts-canela, .2);
 }
 li span:last-child { flex: none; font-variant-numeric: tabular-nums; font-weight: 650; }
 </style>
