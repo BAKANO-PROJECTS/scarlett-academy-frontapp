@@ -1,4 +1,4 @@
-import { legalMeta, offerMeta } from '@/config/offerMeta'
+import { accountMeta, legalMeta, offerMeta } from '@/config/offerMeta'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
 import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from '../meta'
 
@@ -68,11 +68,8 @@ export const publicRoutes: RouteRecordRaw[] = [
     name: 'login',
     component: () => import('@/views/LoginView.vue'),
     meta: {
-      title: 'Iniciar sesión | Lett’s',
-      description: 'Accede a tu cuenta de Scarlett Córdova y continúa con tu proceso.',
+      ...accountMeta.login,
       canonical: `${SITE}/login`,
-      ogTitle: 'Iniciar sesión | Lett’s',
-      ogDescription: 'Accede a tu cuenta de Scarlett Córdova y continúa con tu proceso.',
       ogUrl: `${SITE}/login`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
@@ -82,11 +79,8 @@ export const publicRoutes: RouteRecordRaw[] = [
     name: 'register',
     component: () => import('@/views/RegisterView.vue'),
     meta: {
-      title: 'Registro | Lett’s',
-      description: 'El registro a la comunidad todavía no está abierto. Pronto podrás crear tu cuenta.',
+      ...accountMeta.registro,
       canonical: `${SITE}/registro`,
-      ogTitle: 'Registro | Lett’s',
-      ogDescription: 'El registro a la comunidad todavía no está abierto. Pronto podrás crear tu cuenta.',
       ogUrl: `${SITE}/registro`,
       ogImage: OG_IMAGE,
     } satisfies RouteMeta,
