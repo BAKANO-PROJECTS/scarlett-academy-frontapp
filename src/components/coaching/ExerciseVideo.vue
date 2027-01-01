@@ -28,7 +28,7 @@ async function play() {
     </button>
     <p v-if="error" role="alert">No pudimos cargar el video. Inténtalo de nuevo.</p>
     <template v-if="url">
-      <iframe :src="url" :title="label" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen />
+      <iframe :src="url" :title="label" class="letts-change" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen />
       <button type="button" @click="url = ''">Cerrar video</button>
     </template>
   </div>
