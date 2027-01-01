@@ -123,7 +123,7 @@ async function pay() {
           </div>
           <button v-if="correction" class="letts-change" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
           <button v-if="routine?.email" type="button" class="change-email" @click="emit('changeEmail')">Cambiar correo</button>
-          <p id="email-info">{{ routine ? 'Después de pagar, completa tus datos para ajustar tu rutina de 4 semanas.' : 'Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.' }}</p>
+          <p id="email-info">{{ routine ? 'Después de pagar, entra a Lett’s con este correo y completa tu cuestionario para ver la clase completa y tu rutina de 4 semanas.' : 'Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.' }}</p>
           <div class="pair location">
             <div>
               <label for="vip-country">País</label>
@@ -147,7 +147,8 @@ async function pay() {
           <RouterLink v-if="!routine" class="exit" :to="selection">No quiero cambiar mi vida</RouterLink>
         </fieldset>
       </form>
-      <p class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
+      <p v-if="routine" class="login">¿Ya eres alumna? <RouterLink to="/login">Entrar a Lett’s</RouterLink></p>
+      <p v-else class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
     </div>
   </section>
 </template>

@@ -98,6 +98,11 @@ class CoachingService extends APIBase {
       { 'Content-Type': 'application/json' })
   }
 
+  routineVideo(reference: string) {
+    return this.post<ApiResponse<{ url: string; duration: number }>>('coaching/routine/video', { reference },
+      { 'Content-Type': 'application/json' }, { timeout: 6000 })
+  }
+
   completeFirst(reference: string) {
     return this.post('coaching/routine/progress', { reference, completedFirst: true }, { 'Content-Type': 'application/json' })
   }
