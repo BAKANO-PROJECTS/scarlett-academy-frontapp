@@ -19,6 +19,8 @@ export interface TrainingData {
     schedule: string[][]
   } | null
   weeks?: WeekInfo[]
+  videos?: Record<string, string>
+  mobility?: string[]
   completed?: { week: number; session: number; dayKey: string; completedAt: string }[]
   next?: { week: number; session: number; dayKey: string } | null
   suggestions?: Record<string, { weight: number | null; text: string; last: LoggedSet[] | null }>
@@ -30,6 +32,10 @@ export interface ProgressData {
 }
 
 class TrainingService extends APIBase {
+  video(key: string) {
+    return this.get<ApiResponse<{ url: string; expiresAt: number }>>(`training/video/${encodeURIComponent(key)}`)
+  }
+
   plan() {
     return this.get<ApiResponse<TrainingData>>('training/plan')
   }
@@ -56,7 +62,7 @@ class TrainingService extends APIBase {
 }
 
 export interface AdminPlanData {
-  plan: { title: string; place: 'gym' | 'home'; coachNote: string | null; days: PlanDay[]; schedule: string[][]; editedAt: string | null } | null
+  plan: { status: 'active' | 'review'; title: string; place: 'gym' | 'home'; coachNote: string | null; days: PlanDay[]; schedule: string[][]; editedAt: string | null } | null
   sessions?: number
 }
 
