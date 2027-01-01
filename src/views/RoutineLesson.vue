@@ -6,8 +6,10 @@ import { useOffers } from './Presale/useOffers'
 const props = defineProps<{ session: RoutineSession; goal?: string; busy: boolean }>()
 const emit = defineEmits<{ plans: []; choose: [plan: 'quarterly']; complete: [] }>()
 const first = computed(() => props.session.rows[0]!)
-const { status, available, prices, money, track, launched, startLabel } = useOffers()
+const { status, plans, prices, money, track, launched, startLabel } = useOffers()
+const quarterly = computed(() => status.value === 'ready' && plans.value.some(plan => plan.id === 'quarterly'))
 const frame = ref<HTMLIFrameElement>()
+const video = ref<HTMLVideoElement>()
 const replay = ref<HTMLButtonElement>()
 const stream = ref('')
 const duration = ref(0)
@@ -102,9 +104,9 @@ onBeforeUnmount(() => {
         <iframe v-if="stream" ref="frame" :src="stream" :title="'Scarlett demuestra ' + first.exercise"
           allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"
           @error="useFallback" />
-        <video v-else-if="fallback && !ended && !failed" :src="'/rutina/' + first.clip + '.mp4'"
+        <video ref="video" v-else-if="fallback && !ended && !failed" :src="'/rutina/' + first.clip + '.mp4'"
           :aria-label="'Scarlett demuestra ' + first.exercise" playsinline muted autoplay controls
-          controlslist="nodownload" @timeupdate="elapsed = $event.target instanceof HTMLVideoElement ? $event.target.currentTime : 0"
+          controlslist="nodownload" @timeupdate="elapsed = video?.currentTime ?? 0"
           @ended="finish" @error="failed = true" />
         <Transition name="reveal">
           <div v-if="ended" class="invitation">
@@ -137,14 +139,14 @@ onBeforeUnmount(() => {
     <aside class="offer">
       <h2>Desbloquea tu rutina en <em>Lett’s.</em></h2>
       <p>Únete a más de 300 mujeres que han cambiado su vida con Scarlett.</p>
-      <div v-if="status === 'ready' && available.quarterly" class="price">
+      <div v-if="quarterly" class="price">
         <strong>{{ money(prices.quarterly) }}</strong> USD cada 3 meses
       </div>
-      <button v-if="status === 'ready' && available.quarterly" class="action" @click="buy">
+      <button v-if="quarterly" class="action" @click="buy">
         Comprar plan trimestral <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
       </button>
-      <button :class="status === 'ready' && available.quarterly ? 'more' : 'action'" @click="emit('plans')">
-        {{ status === 'ready' && available.quarterly ? 'Ver otros planes' : 'Ver planes y precios' }}
+      <button :class="quarterly ? 'more' : 'action'" @click="emit('plans')">
+        {{ quarterly ? 'Ver otros planes' : 'Ver planes y precios' }}
       </button>
       <p class="details">Paga con PayPhone y entra con tu correo. Completa tu cuestionario para ver la clase completa y tu plan de 4 semanas.</p>
       <p class="details">{{ launched ? 'Comienza al confirmar el pago.' : 'Tu plan empieza ' + startLabel + '.' }} Cancela cuando quieras.</p>
