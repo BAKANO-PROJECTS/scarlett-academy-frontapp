@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue'
 import { EVERY, PLAN_COPY } from '@/config/coaching'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
+import PaymentTrust from '@/components/presale/PaymentTrust.vue'
 import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
 const {
@@ -87,12 +88,12 @@ const trialEnd = computed(() => {
           {{ sending ? 'Abriendo pago…' : trial ? 'Empezar mis 7 días gratis' : 'Quiero mejorar mi vida' }}
         </button>
       </div>
+      <PaymentTrust />
       <p v-if="!box" class="cancel">Cancela cuando quieras.</p>
       <div v-else class="intake__pay" role="status">
         <p v-if="trial">Verificación de tarjeta · <strong>$1 USD con solicitud de anulación hoy</strong> · prueba gratis hasta el {{ trialEnd }} · luego {{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</p>
         <p v-else>Asesoría {{ selectedPlanCopy.brand }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }} · se renueva {{ EVERY[plan] }}</p>
         <PayphoneBox :key="box.clientTransactionId" :config="box" @error="error = $event" />
-        <small>Visa o Mastercard · PayPhone</small>
       </div>
     </template>
   </div>
@@ -105,7 +106,7 @@ const trialEnd = computed(() => {
 
 .intake {
   &__lead { color: rgba($ink, .75); }
-  &__pay { display: flex; flex-direction: column; gap: 1rem; small { color: rgba($ink, .74); font-size: .8rem; } }
+  &__pay { display: flex; flex-direction: column; gap: 1rem; }
 }
 .only { background: rgba($orange, .1); border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .4rem; font-size: .95rem;
   &__tag { font-family: $display; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: $orange; } strong { color: $ink; } }
