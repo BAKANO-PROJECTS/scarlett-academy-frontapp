@@ -112,7 +112,7 @@ const essentials = [
   'Entrenamiento de fuerza personalizado para casa o gym',
   trainingFormat,
   'Guía nutricional',
-  'Acceso a comunidad privada de mujeres poderosas',
+  'Acceso a comunidad privada de mujeres poderosas en Telegram',
 ]
 
 export const PLAN_COPY: PlanCopy[] = [
