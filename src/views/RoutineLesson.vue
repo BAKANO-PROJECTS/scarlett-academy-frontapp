@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
         </div>
         <p v-if="bonusDays[offer.id]">Tu primer mes incluye 7 días extra.</p>
         <button class="action" @click="buy">
-          Comprar plan {{ offer.id === 'monthly' ? 'mensual' : 'trimestral' }}
+          Comprar {{ offer.benefit }}
           <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </button>
       </template>

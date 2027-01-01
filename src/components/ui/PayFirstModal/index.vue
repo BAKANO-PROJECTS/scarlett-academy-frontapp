@@ -54,13 +54,14 @@ function continueToPayment() {
             <label v-for="item in plans" :key="item.id" :class="{ selected: item.id === plan.id }">
               <input type="radio" name="letts-plan" :value="item.id" :checked="item.id === plan.id"
                 @change="selected = item.id" />
-              <span>{{ item.name }}</span>
+              <span>{{ item.benefit }}</span>
               <strong>{{ money(prices[item.id]) }}</strong>
             </label>
           </fieldset>
           <div class="summary" aria-live="polite">
             <div :key="plan.id" class="letts-change">
-              <p>{{ plan.detail }}</p>
+              <p><strong>{{ plan.tagline }}</strong></p>
+              <p>{{ plan.includes.join(' · ') }}</p>
               <p v-if="bonusDays[plan.id]"><strong>{{ bonusDays[plan.id] }} días extra de regalo</strong> en tu primer mes.</p>
               <p v-else-if="isPresale(plan.id)">
                 <strong>Ahorras {{ money(regular[plan.id] - prices[plan.id]) }}</strong> hasta el {{ deadlineLabel }}.

@@ -50,7 +50,7 @@ async function check(browser, base, width, sale) {
     assert.deepEqual(await benefits.locator('dt').allTextContents(), ['Lett’S lift', 'Lett’S eat', 'Lett’S talk'])
     assert.match(await benefits.innerText(), /videos pregrabados.*No hay clases en vivo/)
     assert.match(await benefits.innerText(), /Reina VIP.*videollamada grupal mensual/)
-    assert.match(await benefits.innerText(), /Acceso a comunidad privada de mujeres poderosas/)
+    assert.match(await benefits.innerText(), /Comunidad privada en Telegram/)
     assert.match(await page.locator('.pitch').innerText(), /¿Qué es Lett’S\?[\s\S]*Te preparo tu rutina y tu guía nutricional/)
     assert.equal(new URL(await page.locator('.perks a').evaluate(a => a.href)).pathname, '/rutina')
     const text = await page.locator('#precios').innerText()
@@ -59,8 +59,8 @@ async function check(browser, base, width, sale) {
       assert.match(text, /12 de enero/)
     } else assert.doesNotMatch(text, /preventa/i)
     assert.equal(await page.locator('input[type=email], .reminder').count(), 0)
-    const labels = { quarterly: 'Reina', annual: 'Reina VIP', monthly: 'Bella' }
-    assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Reina', 'Reina VIP', 'Bella'])
+    const labels = { quarterly: 'Reina', annual: 'Reina VIP', monthly: 'Corona' }
+    assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Reina', 'Reina VIP', 'Corona'])
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
@@ -100,7 +100,7 @@ async function check(browser, base, width, sale) {
     const alternative = page.locator('dialog.alternative[open]')
     await alternative.waitFor()
     assert.ok((await alternative.innerText()).includes('$37 USD'))
-    assert.match(await alternative.innerText(), /Bella · Mensual/)
+    assert.match(await alternative.innerText(), /Corona · Mensual/)
     await checkPayment(alternative)
     assert.equal(await alternative.locator('.skip').innerText(), 'No quiero cambiar mi vida\nVolver a los planes')
     await page.keyboard.press('Escape')
@@ -112,8 +112,11 @@ async function check(browser, base, width, sale) {
     for (const { id, price, regularPrice } of visible) {
       const card = await link(id).locator('..').innerText()
       assert(card.includes('$' + price) && card.includes('$' + regularPrice))
-      assert.match(card, /Te preparo tu rutina y tu guía nutricional/)
-      assert.match(card, /Telegram/)
+      assert.match(card, /Entrenamiento personalizado/)
+      assert.match(card, /Guía nutricional/)
+      assert.equal(card.includes('Telegram'), id !== 'monthly')
+      assert.equal(card.includes('Videollamada'), id === 'annual')
+      assert.match(card, { quarterly: /Vive como reina/, annual: /Tu año de reina, conmigo de cerca/, monthly: /Ponte la corona/ }[id])
       if (id === 'monthly') {
         assert.equal(card.includes('semana extra'), sale)
         assert.doesNotMatch(card, /ahorras \$0/i)

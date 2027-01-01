@@ -107,63 +107,38 @@ export const MONTHS: Record<PlanId, number> = { monthly: 1, quarterly: 3, semest
 export const isPlanId = (id: unknown): id is PlanId => typeof id === 'string' && SALE_PLANS.some(plan => plan.id === id)
 
 export const trainingFormat = 'Entrena a tu ritmo con videos pregrabados. No hay clases en vivo.'
-export const trainingBenefits = 'Rutina personalizada, guía nutricional y acceso a comunidad privada de mujeres poderosas.'
-const essentials = [
-  'Entrenamiento de fuerza personalizado para casa o gym',
-  trainingFormat,
-  'Guía nutricional',
-  'Acceso a comunidad privada de mujeres poderosas en Telegram',
-]
+export const trainingBenefits = 'Entrenamiento personalizado y guía nutricional.'
+const essentials = ['Entrenamiento personalizado', 'Guía nutricional']
+const community = 'Comunidad privada en Telegram'
 
 export const PLAN_COPY: PlanCopy[] = [
   {
-    id: 'quarterly', name: 'Trimestral', brand: 'Reina', tagline: 'Empieza a tu ritmo', period: '/ 3 meses',
+    id: 'quarterly', name: 'Trimestral', brand: 'Reina', tagline: 'Vive como reina', period: '/ 3 meses',
     forWho: 'Para construir el hábito con un plan que se adapta a ti.',
-    includes: [
-      ...essentials,
-      'Actualización mensual del entrenamiento',
-    ],
+    includes: [...essentials, community],
     note: 'Pago de 3 meses',
   },
   {
-    id: 'annual', name: 'Anual VIP', brand: 'Reina VIP', tagline: 'Seguimiento individual', period: '/ año',
+    id: 'annual', name: 'Anual VIP', brand: 'Reina VIP', tagline: 'Tu año de reina, conmigo de cerca', period: '/ año',
     forWho: 'Para quien quiere a Scarlett de cerca.',
     includes: [
       ...essentials,
-      'Todo el contenido desbloqueado desde el día 1',
-      'Videollamada individual con Scarlett cada 2 meses (6 al año)',
-      'Contacto directo con Scarlett',
-      'Entrada gratis a los eventos organizados por Scarlett',
-      'Videollamada grupal mensual con Scarlett',
-      'Eventos exclusivos y descuentos en marcas',
+      community,
+      'Videollamada grupal conmigo cada mes',
+      'Videollamada individual conmigo cada 2 meses',
     ],
     note: 'Pago de 12 meses',
   },
   {
     id: 'semester', name: 'Semestral', brand: 'Regia', tagline: 'Todo abierto desde el día 1', period: '/ 6 meses',
     forWho: 'Para quien ya decidió y no quiere esperar.',
-    includes: [
-      ...essentials,
-      'Todo el contenido desbloqueado desde el día 1',
-      'Videollamada grupal mensual con Scarlett',
-      'Eventos exclusivos de Scarlett',
-      'Descuentos en marcas aliadas',
-      '50% de descuento en eventos organizados por Scarlett',
-    ],
+    includes: [...essentials, community, 'Videollamada grupal con Scarlett cada mes'],
     note: 'Pago de 6 meses',
   },
   {
-    id: 'monthly', name: 'Mensual', brand: 'Bella', tagline: 'Premios por quedarse', period: '/ mes',
+    id: 'monthly', name: 'Mensual', brand: 'Corona', tagline: 'Ponte la corona', period: '/ mes',
     forWho: 'Para quien quiere probar sin compromiso.',
-    includes: [
-      ...essentials,
-      'Rutina guiada con pesas, series y descansos',
-      'El contenido se desbloquea mes a mes',
-      'Un premio por cada etapa que cumple',
-      'Eventos exclusivos de Scarlett',
-      'Descuentos en marcas aliadas',
-      '50% de descuento en eventos organizados por Scarlett',
-    ],
+    includes: [...essentials],
     note: 'Pago de 1 mes',
   },
 ]

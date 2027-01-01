@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PLAN_COPY } from '@/config/coaching'
+
 export interface PaymentItem {
   id: string
   plan: 'reto' | 'monthly' | 'quarterly' | 'semester' | 'annual'
@@ -53,7 +55,7 @@ function formatDate(iso: string) {
           </tr>
           <tr v-for="item in items" :key="item.id">
             <td>{{ formatDate(item.createdAt) }}</td>
-            <td>{{ item.plan === 'annual' ? 'Anualidad' : item.plan === 'semester' ? 'Semestral' : item.plan === 'quarterly' ? 'Trimestral' : item.plan === 'reto' ? 'Reto' : 'Mensualidad' }}</td>
+            <td>{{ item.plan === 'reto' ? 'Reto' : PLAN_COPY.find(plan => plan.id === item.plan)?.brand }}</td>
             <td>USD {{ item.amount }}</td>
             <td>
               <span class="history__badge" :class="`history__badge--${item.status}`">

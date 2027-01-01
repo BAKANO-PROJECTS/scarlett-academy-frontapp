@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import { trainingBenefits, trainingFormat, type PlanId } from '@/config/coaching'
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { useOffers } from './useOffers'
 
-const props = defineProps<{ forRoutine?: boolean }>()
+defineProps<{ forRoutine?: boolean }>()
 defineEmits<{ choose: [plan: PlanId] }>()
 const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched } = useOffers()
-const route = useRoute()
-const featured = computed(() => props.forRoutine && route.query.plan === 'monthly' ? 'monthly' : 'quarterly')
-const ordered = computed(() => featured.value === 'monthly'
-  ? [...plans.value.filter(p => p.id === 'monthly'), ...plans.value.filter(p => p.id !== 'monthly')]
-  : plans.value)
 </script>
 
 <template>
@@ -25,16 +18,24 @@ const ordered = computed(() => featured.value === 'monthly'
       </p>
       <p v-else class="cutoff">Precios regulares. Elige cuánto tiempo quieres entrenar conmigo.</p>
       <div class="options letts-change">
-        <article v-for="plan in ordered" :key="plan.id" :class="{ best: plan.id === featured }">
-          <p class="category">{{ plan.duration }}</p>
-          <h3>{{ plan.benefit }}</h3>
-          <p class="total">{{ money(prices[plan.id]) }} <small>USD</small></p>
+        <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'quarterly' }">
+          <div class="plan-heading">
+            <span aria-hidden="true">👑</span>
+            <h3>{{ plan.benefit }}</h3>
+            <span class="duration">· {{ plan.duration }}</span>
+            <strong class="total">· {{ money(prices[plan.id]) }}</strong>
+          </div>
+          <p class="tagline">{{ plan.tagline }}</p>
+          <ul class="benefits-list">
+            <li v-for="item in plan.includes" :key="item">
+              <i class="fa-solid fa-check" aria-hidden="true"></i>{{ item }}
+            </li>
+          </ul>
           <p v-if="bonusDays[plan.id]" class="next"><strong>1 semana extra de regalo</strong></p>
           <p v-else-if="isPresale(plan.id)" class="next">Ahorras <strong>{{ money(regular[plan.id] - prices[plan.id]) }}</strong> · Regular {{ money(regular[plan.id]) }}</p>
           <p v-else class="next">Precio regular</p>
           <p v-if="bonusDays[plan.id]" class="monthly">{{ launched ? 'Tu plan empieza al confirmar el pago.' : 'Tu tiempo cuenta desde el 11 de enero.' }}</p>
           <p v-else class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
-          <p class="benefit">{{ plan.detail }}</p>
           <button v-if="forRoutine" type="button" class="choose" @click="track(plan.id); $emit('choose', plan.id)">
             Comprar {{ plan.benefit }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </button>
@@ -87,19 +88,29 @@ article {
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  h3 { font: 750 1.7rem/1.1 $font-sans; letter-spacing: -.04em; margin-block: .85rem; }
+  h3 { font: 800 1.1rem/1.25 $font-sans; letter-spacing: -.035em; text-transform: uppercase; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   article:is(:hover, :focus-within) { translate: 0 -3px; box-shadow: 0 10px 25px rgba($letts-cacao, .09); }
 }
-.category { font: 700 .76rem/1.35 $font-sans; text-transform: uppercase; letter-spacing: .045em; color: var(--deep); }
-.total { font: 800 clamp(2.75rem, 4vw, 3.5rem)/1 $font-sans; letter-spacing: -.065em; }
-.total small { font-size: .9rem; letter-spacing: 0; }
-.next, .monthly { font-size: .9rem; line-height: 1.5; }
-.next { margin-top: .5rem; }
-.benefit { border-top: 1px solid rgba($lpb-cafe,.16); margin: 1rem 0 1.2rem; padding-top: 1rem; line-height: 1.55; font-size: .95rem; }
+.plan-heading {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .35rem;
+  font: 650 .92rem/1.35 $font-sans;
+  .duration, .total { white-space: nowrap; }
+  .total { font-size: 1.1rem; font-weight: 800; }
+}
+.tagline { margin-top: 1rem; font-size: 1.1rem; line-height: 1.3; font-weight: 750; color: var(--deep); }
+.benefits-list {
+  list-style: none; margin: .85rem 0 1.2rem; padding: 0; display: grid; gap: .55rem;
+  font-size: .95rem; line-height: 1.4;
+  li { display: flex; align-items: baseline; gap: .6rem; }
+  i { color: var(--deep); font-size: .82rem; }
+}
+.next, .monthly { font-size: .85rem; line-height: 1.45; }
+.next { margin-top: auto; }
+.monthly { margin-bottom: 1.15rem; }
 .choose {
-  margin-top: auto; width: 100%; min-height: 50px; border-radius: 2rem; border: 1px solid currentColor;
+  width: 100%; min-height: 50px; border-radius: 2rem; border: 1px solid currentColor;
   display: flex; align-items: center; justify-content: center; gap: .8rem; font-weight: 750;
   @media (prefers-reduced-motion: no-preference) {
     transition: scale .14s, background-color .18s, color .18s;
@@ -112,11 +123,10 @@ article {
 .best {
   background: $letts-piel;
   border: 2px solid var(--deep);
-  .category { color: $lpb-cafe; }
   .choose { background: $lpb-cafe; color: white; border-color: $lpb-cafe; }
 }
 @media (hover:hover) { article .choose:hover { background: var(--deep); color: white; } }
-@media (min-width: 540px) and (max-width: 1010px) {
-  .options:has(article:nth-child(4)) article { flex-basis: 45%; }
+@media (min-width: 760px) {
+  article { flex-basis: 19rem; }
 }
 </style>

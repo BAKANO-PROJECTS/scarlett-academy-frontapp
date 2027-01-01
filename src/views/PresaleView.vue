@@ -5,7 +5,7 @@ import { vSoftResize } from '@/composables/softResize'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
 import LettsBenefits from './Presale/LettsBenefits.vue'
-import { trainingBenefits, trainingFormat, type PlanId } from '@/config/coaching'
+import { trainingFormat, type PlanId } from '@/config/coaching'
 import { useConversion } from '@/composables/useConversion'
 import { useOffers } from './Presale/useOffers'
 import { useRoute } from 'vue-router'
@@ -86,6 +86,7 @@ onBeforeUnmount(() => {
             <div class="durations" role="radiogroup" aria-label="Elige tu plan de entrenamiento">
               <label v-for="p in plans" :key="p.id" :class="{ chosen: selected.id === p.id }">
                 <input type="radio" name="duracion" :value="p.id" :checked="selected.id === p.id" @change="selection = p.id" />
+                <span aria-hidden="true" class="crown">👑</span>
                 <span>{{ p.benefit }}</span>
                 <strong>{{ money(prices[p.id]) }}</strong>
                 <small>{{ p.duration }}</small>
@@ -134,7 +135,7 @@ onBeforeUnmount(() => {
         <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
         <span><RouterLink :to="formLink">Llena este formulario</RouterLink><small>Tu plan personalizado según tus objetivos.</small></span>
       </li>
-      <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Entrena con mi comunidad<small>Sesiones en videos pregrabados. Entrena a tu ritmo.</small></span></li>
+      <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Entrenemos juntas<small>Sesiones en videos pregrabados. Entrena a tu ritmo.</small></span></li>
       <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Registra tu progreso<small>Mes a mes, ajusta tus cargas para ganar fuerza.</small></span></li>
     </ol>
 
@@ -146,7 +147,7 @@ onBeforeUnmount(() => {
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
             <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span>
           </RouterLink>
-          <p class="summary"><strong>Lett’S lift · Lett’S eat · Lett’S talk</strong><br>{{ trainingBenefits }} {{ trainingFormat }}</p>
+          <p class="summary"><strong>{{ selected.tagline }}</strong><br>{{ selected.includes.join(" · ") }}. {{ trainingFormat }}</p>
           <small><strong>Puedes cancelar la renovación cuando quieras.</strong>
             <template v-if="monthlyOffer">{{ monthlyRenewal }}</template>
             <template v-else>Pago hoy con PayPhone · Renovación automática</template>
@@ -192,7 +193,7 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué es Lett’S y cómo entreno?</summary>
-          <p>Lett’S es mi plataforma de entrenamiento personalizado. Tú eliges qué entrenar, cuándo y dónde. {{ trainingFormat }} Te preparo tu rutina y tu guía nutricional. También tienes acceso a mi comunidad privada de mujeres poderosas en Telegram.</p>
+          <p>Lett’S es mi plataforma de entrenamiento personalizado. Tú eliges qué entrenar, cuándo y dónde. {{ trainingFormat }} Te preparo tu rutina y tu guía nutricional. Con Reina y Reina VIP también tienes acceso a mi comunidad privada de mujeres en Telegram.</p>
         </details>
         <details>
           <summary @click="smoothToggle">¿Cómo cambia mi rutina?</summary>
@@ -200,7 +201,7 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué planes incluyen videollamadas?</summary>
-          <p>Con Reina VIP nos reunimos por videollamada en grupo una vez al mes para resolver dudas y hablar de tus avances. También tenemos una videollamada individual cada dos meses. Con los tres planes puedes compartir tus avances en la comunidad privada.</p>
+          <p>Con Reina VIP nos reunimos por videollamada en grupo una vez al mes para resolver dudas y hablar de tus avances. También tenemos una videollamada individual cada dos meses. Con Reina y Reina VIP puedes compartir tus avances en nuestra comunidad privada en Telegram.</p>
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué más incluye Reina VIP?</summary>

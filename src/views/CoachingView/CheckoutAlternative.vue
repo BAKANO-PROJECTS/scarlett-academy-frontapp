@@ -46,8 +46,8 @@ onBeforeUnmount(() => dialog.value?.close())
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
       <p class="name">{{ offer.benefit }} · {{ offer.name }}</p>
-      <h2 id="alternative-title">{{ offer.id === 'monthly' ? '¿Empezamos con un mes?' : '¿Entrenamos 3 meses?' }}</h2>
-      <p class="detail">{{ offer.id === 'quarterly' ? 'Te preparo tu rutina y la ajusto cada mes.' : 'Te guío en cada ejercicio desde el primer día.' }}</p>
+      <h2 id="alternative-title">{{ offer.tagline }}</h2>
+      <p class="detail">{{ offer.includes.join(' · ') }}</p>
       <div class="summary">
         <p class="price"><strong>{{ money(prices[offer.id]) }} USD</strong> por {{ offer.duration }}</p>
         <p v-if="offer.id === 'quarterly'">

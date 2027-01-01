@@ -80,7 +80,7 @@ html:has(.vip) {
   .durations {
     flex-wrap: wrap; align-items: stretch; gap: .45rem;
     label {
-      position: relative; flex: 1 1 0; min-width: 0; padding: .85rem .2rem;
+      position: relative; flex: 1 1 0; min-width: 0; padding: .55rem .2rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
       background: $piel; color: $ink; text-align: center; border: 2px solid transparent;
       border-radius: 1rem; cursor: pointer;
@@ -92,6 +92,7 @@ html:has(.vip) {
     }
     input { position: absolute; width: 1px; height: 1px; opacity: 0; }
     span { font-weight: 800; font-size: clamp(.73rem, 3vw, 1rem); }
+    .crown { line-height: 1; font-size: 1rem; }
     strong { font: 800 clamp(1.55rem, 6.5vw, 2.5rem)/1.13 $font-sans; letter-spacing: -.055em; }
     small { font-size: clamp(.65rem, 2.6vw, .85rem); font-weight: 650; }
   }
