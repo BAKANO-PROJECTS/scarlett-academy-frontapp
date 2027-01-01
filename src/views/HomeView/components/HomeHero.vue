@@ -1,12 +1,11 @@
 <script setup lang="ts">
 /** Hero de la home con la foto y el precio de preventa. */
 import { RouterLink } from 'vue-router'
-import { COACHING_START } from '@/config/coaching'
 import { useHomeImage } from '../useHomeImage'
 import { useHomePricing } from '../usePricing'
 
 const img = useHomeImage()
-const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money } = useHomePricing()
+const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money, startLabel } = useHomePricing()
 </script>
 
 <template>
@@ -21,7 +20,7 @@ const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money } = use
         <a href="#planes" class="pill pill--ghost">Ver planes</a>
       </div>
       <p v-if="sale && first" class="hero__note">
-        Arrancamos el <strong>{{ COACHING_START }}</strong>. Preventa desde <strong>{{ money(prices[first]) }}</strong> hasta el {{ deadlineLabel }}. <template v-if="bonusDays.monthly">El primer mes incluye una semana extra.</template><template v-else>Precios normales desde el {{ afterLabel }}.</template>
+        Arrancamos <strong>{{ startLabel }}</strong>. Preventa desde <strong>{{ money(prices[first]) }}</strong> hasta el {{ deadlineLabel }}. <template v-if="bonusDays.monthly">El primer mes incluye una semana extra.</template><template v-else>Precios normales desde el {{ afterLabel }}.</template>
       </p>
     </div>
     <figure class="hero__photo">
