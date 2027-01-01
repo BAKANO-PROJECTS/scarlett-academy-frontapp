@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import type { PlanId } from '@/config/coaching'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useUserStore } from '@/stores/user'
@@ -20,7 +21,7 @@ const nav = ref<HTMLElement>()
 const rail = ref<HTMLElement>()
 const closeButton = ref<HTMLButtonElement>()
 const logoutDialog = ref(false)
-const paymentDialog = ref(false)
+const paymentSection = ref('')
 const credits = ref(false)
 const active = computed(() => props.admin ? adminLinks : studentLinks)
 const canSwitch = computed(() => user.role === 'admin')
@@ -30,7 +31,13 @@ let motion: gsap.Context | undefined
 function navigate(event: MouseEvent, name: string) {
   if (props.admin || canSwitch.value || user.hasActiveAccess || name === 'payments') return
   event.preventDefault()
-  paymentDialog.value = true
+  paymentSection.value = name
+}
+
+function choosePlan(plan: PlanId) {
+  paymentSection.value = ''
+  emit('close')
+  void router.push({ name: 'coaching', query: { comprar: plan, desde: 'cuenta' } })
 }
 
 function logout() {
@@ -112,7 +119,7 @@ onBeforeUnmount(() => {
     <nav ref="nav" aria-label="Secciones de la academia">
       <p class="group">{{ admin ? 'Administración' : 'Mi academia' }}</p>
       <RouterLink v-for="item in active" :key="item.name" :to="{ name: item.name }" class="item"
-        :title="collapsed ? item.label : undefined" @click="navigate($event, item.name)">
+        :title="collapsed ? item.label : undefined" @click.capture="navigate($event, item.name)">
         <i class="fa-solid" :class="'fa-' + item.icon" aria-hidden="true"></i>
         <span>{{ item.label }}</span>
       </RouterLink>
@@ -149,8 +156,8 @@ onBeforeUnmount(() => {
   </aside>
   <ConfirmModal :open="logoutDialog" title="Cerrar sesión" message="Para volver a tu cuenta tendrás que iniciar sesión."
     action-label="Cerrar sesión" danger @confirm="logout" @cancel="logoutDialog = false" />
-  <PayFirstModal :open="paymentDialog" @confirm="paymentDialog = false; router.push({ name: 'payments' })"
-    @cancel="paymentDialog = false" />
+  <PayFirstModal v-if="paymentSection" :section="paymentSection" @confirm="choosePlan"
+    @cancel="paymentSection = ''" />
 </template>
 
 <style scoped lang="scss">
