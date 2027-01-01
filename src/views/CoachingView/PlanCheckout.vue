@@ -10,7 +10,6 @@ import { countryOptions, cityOptions, countryByCode, emailSuggestion, guessCount
 import { coachingService } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
-import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 
 const { prices, regular, status, reload, available, bonusDays, money, isPresale, deadlineLabel, afterLabel, launched, startLabel } = usePresale()
@@ -139,9 +138,7 @@ async function pay() {
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
           <button class="submit" type="submit" aria-describedby="subscription-price cancel-info">{{ sending ? 'Preparando pago…' : 'Quiero mejorar mi vida' }}</button>
           <p id="cancel-info">Cancela cuando quieras.</p>
-          <p class="card-note">Visa o Mastercard · PayPhone</p>
           <RouterLink class="exit" :to="selection" aria-label="No quiero cambiar mi vida · Volver a los planes">No quiero cambiar mi vida</RouterLink>
-          <PresaleReminder :plan="plan" :email="email" />
         </fieldset>
       </form>
       <p class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
@@ -175,10 +172,9 @@ input[type=checkbox] { flex: none; width: 21px; height: 21px; }
 .check { min-height: 44px; font-size: .86rem; align-items: center; cursor: pointer; }
 .check + .check { margin-top: -.55rem; }
 .login { text-align: center; margin-top: 1rem; }
-#email-info, .card-note { font-size: .82rem; }
-#cancel-info, .card-note, .exit { text-align: center; line-height: 1.45; }
+#email-info { font-size: .82rem; }
+#cancel-info, .exit { text-align: center; line-height: 1.45; }
 #cancel-info { font-size: .9rem; font-weight: 600; }
-.card-note { color: $letts-canela; margin-top: -.35rem; }
 .exit { min-height: 44px; display: grid; place-items: center; color: $letts-canela; font-size: .83rem; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
