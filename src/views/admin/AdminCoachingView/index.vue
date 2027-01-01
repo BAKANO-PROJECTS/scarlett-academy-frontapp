@@ -6,6 +6,13 @@ import { ALERT_LABELS, ARCHETYPE_LABELS, PLAN_COPY, QUESTIONS, optionLabel, type
 import { TEMPLATES, TEMPLATE_RULES } from '@/config/coachingTemplates'
 import ConversionPanel from './ConversionPanel.vue'
 import AdminModal from '@/components/admin/AdminModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import { smoothToggle } from '@/composables/useSmoothDetails'
+
+const statuses = [
+  { value: '', label: 'Todos' }, { value: 'paid', label: 'Pagados' },
+  { value: 'checkout', label: 'En pago' }, { value: 'submitted', label: 'Solo formulario' },
+]
 
 const intakes = ref<CoachingIntake[]>([])
 const loading = ref(false)
@@ -187,19 +194,15 @@ onMounted(load)
         <h2 class="coach__card-title">Formularios <span v-if="pendingReview" class="coach__badge">{{ pendingReview }} por revisar</span></h2>
         <div class="coach__filters">
           <label for="f-status" class="visually-hidden">Estado</label>
-          <select id="f-status" v-model="filters.status" @change="load">
-            <option value="">Todos</option>
-            <option value="paid">Pagados</option>
-            <option value="checkout">En pago</option>
-            <option value="submitted">Solo formulario</option>
-          </select>
+          <AppSelect id="f-status" :model-value="filters.status" :options="statuses"
+            @update:model-value="filters.status = String($event)" @change="load" />
           <label class="coach__check"><input v-model="filters.alerts" type="checkbox" @change="load" /> Solo con alertas</label>
         </div>
       </div>
 
       <p v-if="loading" class="coach__muted">Cargando…</p>
       <p v-else-if="!intakes.length" class="coach__muted">Todavía no hay formularios.</p>
-      <div v-else class="coach__table-wrap">
+      <div v-else class="coach__table-wrap letts-change">
         <table class="coach__table">
           <thead>
             <tr><th>Clienta</th><th>Estado</th><th>Plan</th><th>Arquetipo</th><th>Alertas</th><th>Fecha</th><th /></tr>
@@ -255,7 +258,7 @@ onMounted(load)
               <textarea v-model="planData.plan.coachNote" rows="3" maxlength="1000" placeholder="Ej.: Esta semana prioriza la técnica en el hip thrust." />
             </label>
             <details v-for="d in planData.plan.days" :key="d.key" class="pe__day">
-              <summary>{{ dayTitle(d) }} · {{ d.exercises.length }} ejercicios</summary>
+              <summary @click="smoothToggle">{{ dayTitle(d) }} · {{ d.exercises.length }} ejercicios</summary>
               <div v-for="e in d.exercises" :key="e.id" class="pe__ex">
                 <label class="pe__field">Ejercicio<input v-model="e.name" maxlength="120" /></label>
                 <label class="pe__field pe__field--short">Series × reps<input v-model="e.doseLabel" maxlength="40" placeholder="3 × 10–12" /></label>
@@ -284,7 +287,7 @@ onMounted(load)
           <p>{{ template.summary }}</p>
           <p v-if="template.extra">{{ template.extra }}</p>
           <details v-for="(v, vi) in variants" :key="v.label" :open="vi === 0" class="detail__variant">
-            <summary>{{ v.label }}</summary>
+            <summary @click="smoothToggle">{{ v.label }}</summary>
             <div class="coach__table-wrap">
               <table class="coach__table">
                 <thead><tr><th>Día</th><th>Ejercicio</th><th>Series × reps</th><th>Nota</th></tr></thead>
@@ -294,7 +297,7 @@ onMounted(load)
           </details>
           <p><strong>Por qué así:</strong> {{ template.why }}</p>
           <details class="detail__variant">
-            <summary>Cómo usar la plantilla (RIR, progresión, descansos)</summary>
+            <summary @click="smoothToggle">Cómo usar la plantilla (RIR, progresión, descansos)</summary>
             <ul><li v-for="w in TEMPLATE_RULES.weeks" :key="w[0]">Semana {{ w[0] }}: {{ w[1] }} · {{ w[2] }}</li></ul>
             <ul><li v-for="n in TEMPLATE_RULES.notes" :key="n">{{ n }}</li></ul>
           </details>
