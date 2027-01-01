@@ -6,7 +6,6 @@ import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import type { PlanId } from '@/config/coaching'
-import { COACHING_START } from '@/config/coaching'
 import { useConversion } from '@/composables/useConversion'
 import { useOffers } from './Presale/useOffers'
 import { useRoute } from 'vue-router'
@@ -16,14 +15,14 @@ import CoachPortrait from './Presale/CoachPortrait.vue'
 import { campaignMessage, getAngle } from './Presale/angles'
 import './Presale/landing.scss'
 
-const { presale, status, reload, plans, checkout, track, prices, regular, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money, perMonth } = useOffers()
+const { presale, status, reload, plans, checkout, track, prices, regular, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money, perMonth, launched, startLabel } = useOffers()
 const route = useRoute()
 const selection = ref<PlanId>()
 const angle = computed(() => getAngle(route.query.enfoque))
 const campaign = computed(() => {
   if (!isPresale('monthly') || bonusDays.value.monthly !== 7 || route.query.plan !== 'monthly' ||
       selected.value?.id !== 'monthly') return
-  return campaignMessage(route.query.utm_source, route.query.utm_content)
+  return campaignMessage(route.query.utm_source, route.query.utm_content, startLabel.value)
 })
 const pitch = computed(() => campaign.value ?? angle.value)
 const returning = computed(() => campaign.value && route.query.utm_content === 'RT1')
@@ -39,7 +38,7 @@ const purchaseLabel = computed(() => {
   const price = money(prices.value[selected.value.id])
   return `Reservar por ${price} USD hoy`
 })
-const monthlyRenewal = computed(() => `Renovación automática de ${money(prices.value.monthly)} al mes. Si reservas antes del 11 de enero, vuelves a pagar el 18 de febrero.`)
+const monthlyRenewal = computed(() => `Renovación automática de ${money(prices.value.monthly)} al mes. ${launched.value ? 'Tu primer mes incluye 7 días extra.' : 'Si reservas antes del 11 de enero, vuelves a pagar el 18 de febrero.'}`)
 const { label, lockLabel, layout } = useConversion(presale, status, monthlyOffer)
 const entry = route.hash
 const heroLayout = computed(() => entry === '#oferta' && monthlyOffer.value ? layout.value : undefined)
@@ -95,8 +94,8 @@ onBeforeUnmount(() => {
             <SessionPreview class="letts-change" v-if="heroLayout === 'sample'" :angle="angle" />
             <p v-soft-resize="selected.id" class="included" aria-live="polite" aria-atomic="true">
               <i class="fa-solid fa-check" aria-hidden="true"></i>
-              <span v-if="returning" class="letts-change"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos el {{ COACHING_START }}.</span>
-              <span v-else-if="bonusDays[selected.id]" class="letts-change"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas el {{ COACHING_START }}.</span>
+              <span v-if="returning" class="letts-change"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos {{ startLabel }}.</span>
+              <span v-else-if="bonusDays[selected.id]" class="letts-change"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas {{ startLabel }}.</span>
               <span v-else :key="selected.id" class="letts-change"><strong>{{ selected.duration }} · {{ perMonth(selected.id) }} al mes.</strong> {{ selected.detail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
@@ -106,7 +105,7 @@ onBeforeUnmount(() => {
               <strong>Puedes cancelar la renovación cuando quieras.</strong>
               <span v-if="returning">Luego {{ money(prices.monthly) }} al mes con renovación automática. Cancela en Mi cuenta → Pagos y conserva tu acceso hasta el final del período pagado.</span>
               <span v-else-if="monthlyOffer" class="letts-change">{{ monthlyRenewal }}</span>
-              <span v-else :key="selected.id" class="letts-change">Pago completo hoy · Renovación automática {{ selected.id === 'monthly' ? 'cada mes' : `cada ${selected.duration}` }}.<template v-if="live"> Empezamos el {{ COACHING_START }}.</template></span>
+              <span v-else :key="selected.id" class="letts-change">Pago completo hoy · Renovación automática {{ selected.id === 'monthly' ? 'cada mes' : `cada ${selected.duration}` }}.<template v-if="live"> Empezamos {{ startLabel }}.</template></span>
             </p>
             <SessionPreview v-if="heroLayout === 'offer'" class="letts-change" :angle="angle" />
             <div class="campaign-links">
@@ -138,7 +137,7 @@ onBeforeUnmount(() => {
       <template v-if="['meta', 'email'].includes(String(route.query.utm_source)) && selected && status === 'ready'" #intro>
         <div class="sample-offer">
           <SessionPreview v-if="sampleLayout === 'sample'" :angle="angle" />
-          <p v-if="bonusDays[selected.id]">Tu rutina de 4 semanas · {{ offerLine }}. Empiezas el {{ COACHING_START }}.</p>
+          <p v-if="bonusDays[selected.id]">Tu rutina de 4 semanas · {{ offerLine }}. Empiezas {{ startLabel }}.</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
             <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span>
           </RouterLink>
@@ -200,8 +199,8 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary @click="smoothToggle">¿Cuándo pago y cuándo empieza mi plan?</summary>
-          <p v-if="live">Pagas hoy el plan completo por PayPhone. Si compras antes del {{ COACHING_START }}, tus meses cuentan desde ese día. La preventa cierra el {{ deadlineLabel }} a las 23:59, hora de Ecuador continental.</p>
-          <p v-if="bonusDays.monthly">El mensual incluye una semana extra en tu primer período. Si compras antes del 11 de enero, tu primera renovación será el 18 de febrero por {{ money(prices.monthly) }}. Luego se renueva cada mes.</p>
+          <p v-if="live">Pagas hoy el plan completo por PayPhone. {{ launched ? 'Empezamos hoy. Tu plan cuenta desde la confirmación del pago.' : 'Si compras antes del 11 de enero, tus meses cuentan desde ese día.' }} La preventa cierra el {{ deadlineLabel }} a las 23:59, hora de Ecuador continental.</p>
+          <p v-if="bonusDays.monthly">El mensual incluye una semana extra en tu primer período. <template v-if="!launched">Si compras antes del 11 de enero, tu primera renovación será el 18 de febrero por {{ money(prices.monthly) }}. </template>Luego se renueva cada mes.</p>
           <p v-if="!live">El período empieza al confirmar el pago de tu plan por PayPhone.</p>
           <p>Una vez confirmado el pago, entra con el correo de tu compra y completa el cuestionario para personalizar tu rutina.</p>
         </details>
