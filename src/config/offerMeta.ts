@@ -14,6 +14,17 @@ export const offerMeta = {
   },
 }
 
+export const accountMeta = {
+  login: {
+    title: 'Iniciar sesión | Lett’s',
+    description: 'Accede a tu cuenta de Lett’s by Scarlett Córdova para consultar tu rutina de entrenamiento y tu progreso.',
+  },
+  registro: {
+    title: 'Registro | Lett’s',
+    description: 'El registro a la comunidad todavía no está abierto. Pronto podrás crear tu cuenta.',
+  },
+}
+
 export const legalMeta = {
   'terminos': {
     title: 'Términos y condiciones | Scarlett Córdova',
