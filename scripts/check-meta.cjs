@@ -78,6 +78,7 @@ async function check(browser, optOut, plan = 'semester', layout, width = 390, cr
   await page.locator('.payment h2').waitFor()
   assert.equal(checkout.acceptedRecurring, true)
   assert.equal(checkout.acceptedTerms, true)
+  assert.equal(checkout.checkoutFollowUp, true)
   const queue = await page.evaluate(() => Array.from(window.fbq?.queue || [], row => Array.from(row)))
   if (optOut) {
     assert.equal(checkout.origin, undefined)
