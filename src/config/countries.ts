@@ -35,6 +35,12 @@ export const COUNTRIES: Country[] = [
 
 export const countryByCode = (code: string) => COUNTRIES.find((c) => c.code === code) ?? COUNTRIES[0]!
 
+export const countryOptions = COUNTRIES.map(c => ({
+  value: c.code, label: c.name, flag: c.flag, hint: '+' + c.dial,
+}))
+
+export const cityOptions = (country: Country) => country.cities.map(city => ({ value: city, label: city }))
+
 /** País por defecto según la zona horaria del navegador (Ecuador si no se reconoce). */
 export function guessCountry(): string {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
