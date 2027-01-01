@@ -2,6 +2,14 @@
 import { trainingBenefits, trainingFormat, type PlanId } from '@/config/coaching'
 import { useOffers } from './useOffers'
 
+const benefitIcons: Record<string, string> = {
+  'Entrenamiento personalizado': 'fa-dumbbell',
+  'Guía nutricional': 'fa-apple-whole',
+  'Comunidad privada en Telegram': 'fa-user-group',
+  'Videollamada grupal conmigo cada mes': 'fa-video',
+  'Videollamada individual conmigo cada 2 meses': 'fa-user',
+}
+
 defineProps<{ forRoutine?: boolean }>()
 defineEmits<{ choose: [plan: PlanId] }>()
 const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched } = useOffers()
@@ -20,7 +28,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
       <div class="options letts-change">
         <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'quarterly' }">
           <div class="plan-heading">
-            <span aria-hidden="true">👑</span>
+            <i class="fa-solid fa-crown" aria-hidden="true"></i>
             <h3>{{ plan.benefit }}</h3>
             <span class="duration">· {{ plan.duration }}</span>
             <strong class="total">· {{ money(prices[plan.id]) }}</strong>
@@ -28,7 +36,8 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           <p class="tagline">{{ plan.tagline }}</p>
           <ul class="benefits-list">
             <li v-for="item in plan.includes" :key="item">
-              <i class="fa-solid fa-check" aria-hidden="true"></i>{{ item }}
+              <i class="fa-solid" :class="benefitIcons[item] ?? 'fa-check'" aria-hidden="true"></i>
+              <span>{{ item }}</span>
             </li>
           </ul>
           <p v-if="bonusDays[plan.id]" class="next"><strong>1 semana extra de regalo</strong></p>
@@ -96,6 +105,7 @@ article {
 .plan-heading {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .35rem;
   font: 650 .92rem/1.35 $font-sans;
+  .fa-crown { font-size: 1.12rem; color: var(--deep); margin-right: .1rem; }
   .duration, .total { white-space: nowrap; }
   .total { font-size: 1.1rem; font-weight: 800; }
 }
@@ -103,8 +113,13 @@ article {
 .benefits-list {
   list-style: none; margin: .85rem 0 1.2rem; padding: 0; display: grid; gap: .55rem;
   font-size: .95rem; line-height: 1.4;
-  li { display: flex; align-items: baseline; gap: .6rem; }
-  i { color: var(--deep); font-size: .82rem; }
+  li { display: flex; align-items: center; gap: .7rem; }
+  i {
+    display: grid; place-items: center; flex: none;
+    width: 1.8rem; height: 1.8rem; border-radius: 50%;
+    background: rgba($letts-canela, .09); color: var(--deep); font-size: .83rem;
+  }
+  span { text-wrap: pretty; }
 }
 .next, .monthly { font-size: .85rem; line-height: 1.45; }
 .next { margin-top: auto; }
@@ -123,10 +138,12 @@ article {
 .best {
   background: $letts-piel;
   border: 2px solid var(--deep);
+  .benefits-list i { background: rgba(white, .55); color: $lpb-cafe; }
   .choose { background: $lpb-cafe; color: white; border-color: $lpb-cafe; }
 }
 @media (hover:hover) { article .choose:hover { background: var(--deep); color: white; } }
 @media (min-width: 760px) {
   article { flex-basis: 19rem; }
+  .options { align-items: flex-start; }
 }
 </style>

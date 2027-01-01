@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
             <div class="durations" role="radiogroup" aria-label="Elige tu plan de entrenamiento">
               <label v-for="p in plans" :key="p.id" :class="{ chosen: selected.id === p.id }">
                 <input type="radio" name="duracion" :value="p.id" :checked="selected.id === p.id" @change="selection = p.id" />
-                <span aria-hidden="true" class="crown">👑</span>
+                <i class="fa-solid fa-crown crown" aria-hidden="true"></i>
                 <span>{{ p.benefit }}</span>
                 <strong>{{ money(prices[p.id]) }}</strong>
                 <small>{{ p.duration }}</small>

@@ -8,7 +8,7 @@ const selected = computed(() => SALE_PLANS.find(item => item.id === props.plan))
 
 <template>
   <section class="benefits" aria-label="Qué incluye tu plan">
-    <p v-if="selected" class="tagline" aria-live="polite"><span aria-hidden="true">👑</span> {{ selected.tagline }}</p>
+    <p v-if="selected" class="tagline" aria-live="polite">{{ selected.tagline }}</p>
     <dl>
       <div><dt>Lett’S <em>lift</em></dt><dd>Entrenamiento de fuerza</dd></div>
       <div><dt>Lett’S <em>eat</em></dt><dd>Guía nutricional</dd></div>

@@ -88,11 +88,13 @@ html:has(.vip) {
       &:active { scale: .97; }
       &:hover { border-color: $letts-rubor; }
       &:has(:focus-visible) { outline: 3px solid white; outline-offset: 3px; }
-      &.chosen { background: $letts-rubor; border-color: $paper; box-shadow: inset 0 0 0 2px $ink; }
+      &.chosen { background: $letts-rubor; border-color: $paper; box-shadow: inset 0 0 0 2px $ink;
+        .crown { color: $ink; }
+      }
     }
     input { position: absolute; width: 1px; height: 1px; opacity: 0; }
     span { font-weight: 800; font-size: clamp(.73rem, 3vw, 1rem); }
-    .crown { line-height: 1; font-size: 1rem; }
+    .crown { line-height: 1; font-size: .96rem; color: $letts-canela; }
     strong { font: 800 clamp(1.55rem, 6.5vw, 2.5rem)/1.13 $font-sans; letter-spacing: -.055em; }
     small { font-size: clamp(.65rem, 2.6vw, .85rem); font-weight: 650; }
   }

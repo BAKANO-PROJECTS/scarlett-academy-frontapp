@@ -61,6 +61,8 @@ async function check(browser, base, width, sale) {
     assert.equal(await page.locator('input[type=email], .reminder').count(), 0)
     const labels = { quarterly: 'Reina', annual: 'Reina VIP', monthly: 'Corona' }
     assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Reina', 'Reina VIP', 'Corona'])
+    assert.equal(await page.locator('#precios .fa-crown').count(), 3)
+    assert.equal(await page.locator('.durations .fa-crown').count(), 3)
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
@@ -249,7 +251,7 @@ async function check(browser, base, width, sale) {
       assert.equal(await page.locator('#vip-checkout .submit').innerText(), 'Quiero mejorar mi vida')
     }
     await page.goto(base + '/asesorias?comprar=semester')
-    await page.locator('.selector #precios').waitFor()
+    await page.locator('.selector #precios [data-plan=annual]').waitFor()
     assert.equal(await page.locator('[data-plan="semester"], #vip-checkout').count(), 0)
     assert.equal(await page.locator('[data-plan]').count(), 3)
     console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))
