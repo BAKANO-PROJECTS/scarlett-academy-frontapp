@@ -3,8 +3,11 @@ import { computed } from 'vue'
 import { examples, glutes } from './examples'
 import type { getAngle } from './angles'
 
-const props = defineProps<{ angle?: ReturnType<typeof getAngle> }>()
-const workout = computed(() => (props.angle?.glutes ? glutes : examples)[props.angle?.gym ? 1 : 0]!)
+const props = defineProps<{ angle?: ReturnType<typeof getAngle>; place?: string }>()
+const workout = computed(() => {
+  const options = props.angle?.glutes ? glutes : examples
+  return options.find(item => item.place === props.place) ?? options[props.angle?.gym ? 1 : 0]!
+})
 </script>
 
 <template>

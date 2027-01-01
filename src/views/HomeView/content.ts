@@ -3,10 +3,10 @@
 export const PILLARS = [
   { title: 'Lett’S lift', text: 'Entrenamiento de fuerza personalizado en casa o en el gym. Videos pregrabados a tu ritmo. No hay clases en vivo.' },
   { title: 'Lett’S eat', text: 'Guía nutricional para acompañar tu entrenamiento.' },
-  { title: 'Lett’S talk', text: 'Comunidad privada de mujeres. Reina VIP incluye una videollamada grupal mensual con Scarlett.' },
+  { title: 'Lett’S talk', text: 'Acceso a comunidad privada de mujeres poderosas.' },
   { title: 'Eventos', text: 'Eventos exclusivos solo para alumnas y descuento o entrada gratis a los eventos que organiza Scarlett.' },
   { title: 'Marcas', text: 'Descuentos en las marcas con las que trabaja Scarlett: ropa deportiva, suplementos, implementos.' },
-  { title: 'Reina VIP', text: 'Una videollamada individual con Scarlett cada dos meses y un canal directo con ella.' },
+  { title: 'Reina VIP', text: 'Videollamada grupal mensual con Scarlett, una individual cada dos meses y un canal directo con ella.' },
 ]
 
 export const STEPS = [

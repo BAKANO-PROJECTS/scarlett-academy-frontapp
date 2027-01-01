@@ -50,6 +50,9 @@ async function check(browser, base, width, sale) {
     assert.deepEqual(await benefits.locator('dt').allTextContents(), ['Lett’S lift', 'Lett’S eat', 'Lett’S talk'])
     assert.match(await benefits.innerText(), /videos pregrabados.*No hay clases en vivo/)
     assert.match(await benefits.innerText(), /Reina VIP.*videollamada grupal mensual/)
+    assert.match(await benefits.innerText(), /Acceso a comunidad privada de mujeres poderosas/)
+    assert.match(await page.locator('.pitch').innerText(), /¿Qué es Lett’S\?[\s\S]*Te preparo tu rutina y tu guía nutricional/)
+    assert.equal(new URL(await page.locator('.perks a').evaluate(a => a.href)).pathname, '/rutina')
     const text = await page.locator('#precios').innerText()
     if (sale) {
       assert.match(text, /11 de enero de 2027 a las 23:59/)
@@ -167,7 +170,7 @@ async function check(browser, base, width, sale) {
       const campaigns = [
         ['SC1', 'progreso', 'oferta'], ['SC2', 'casa', 'plan'], ['SC13', 'gluteos', 'plan'],
         ['SC16', 'gym', 'plan'], ['SC20', 'gym', 'oferta'], ['SC22', 'casa', 'oferta'],
-        ['SC22V', 'gluteos', 'plan'], ['SC23', 'gym', 'plan'], ['SC24', 'progreso', 'plan'],
+        ['SC29', 'gluteos', 'plan'], ['SC22V', 'gluteos', 'plan'], ['SC23', 'gym', 'plan'], ['SC24', 'progreso', 'plan'],
         ['RT1', 'gym', 'oferta'],
       ]
       for (const [code, focus, anchor] of campaigns) {
@@ -180,6 +183,10 @@ async function check(browser, base, width, sale) {
         const notice = page.locator(anchor === 'plan' ? '.sample-offer small' : '.hero .hint')
         assert.match(await notice.innerText(), /Puedes cancelar la renovación cuando quieras/)
         if (code !== 'RT1') assert.match(await notice.innerText(), live && Date.now() >= launch ? /7 días extra/ : /18 de febrero/)
+        if (code === 'SC24') {
+          assert.match(await page.locator('#sample-title').innerText(), /en la casa/)
+          assert.match(await page.locator('#plan table').innerText(), /Sentadilla con mancuerna/)
+        }
         if (code === 'RT1') {
           assert.match(await page.locator('.hero .pitch h2').innerText(), /7 días gratis/)
           assert.match(await page.locator('.hero .included').innerText(), /Pagas \$37 hoy/)

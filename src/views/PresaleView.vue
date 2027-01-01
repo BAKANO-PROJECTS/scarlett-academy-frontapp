@@ -15,7 +15,7 @@ import CoachPortrait from './Presale/CoachPortrait.vue'
 import { campaignMessage, getAngle } from './Presale/angles'
 import './Presale/landing.scss'
 
-const { presale, status, reload, plans, checkout, track, prices, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money, perMonth, launched, startLabel } = useOffers()
+const { presale, status, reload, plans, tags, checkout, track, prices, bonusDays, sale: live, isPresale, deadlineLabel, afterLabel, money, perMonth, launched, startLabel } = useOffers()
 const route = useRoute()
 const selection = ref<PlanId>()
 const angle = computed(() => getAngle(route.query.enfoque))
@@ -24,7 +24,10 @@ const campaign = computed(() => {
       selected.value?.id !== 'monthly') return
   return campaignMessage(route.query.utm_source, route.query.utm_content, startLabel.value)
 })
-const pitch = computed(() => campaign.value ?? angle.value)
+const formLink = computed(() => ({
+  name: 'routine',
+  query: { ...tags.value, plan: selected.value?.id },
+}))
 const returning = computed(() => campaign.value && route.query.utm_content === 'RT1')
 const selected = computed(() => {
   const preferred = selection.value ?? route.query.plan ?? 'quarterly'
@@ -118,22 +121,27 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="pitch">
-          <CoachPortrait :key="pitch?.photo" :photo="pitch?.photo" />
-          <h2 :key="pitch?.headline" class="letts-change">{{ pitch?.headline ?? 'Pesas' }} <em>{{ pitch?.emphasis ?? 'sin miedo.' }}</em></h2>
-          <p :key="pitch?.intro" class="intro letts-change">{{ pitch?.intro ?? 'Entrena en casa o en el gym con una rutina de pesas que se adapta a tu nivel y a tus horarios.' }}</p>
+          <CoachPortrait :key="campaign?.photo ?? angle?.photo" :photo="campaign?.photo ?? angle?.photo" />
+          <h2 v-if="campaign" class="letts-change campaign-title">{{ campaign.headline }} <em>{{ campaign.emphasis }}</em></h2>
+          <h2>¿Qué es <em>Lett’S?</em></h2>
+          <p class="intro">Somos una comunidad de mujeres que queremos vernos y sentirnos bien. Juntas perdemos el miedo a las pesas y comemos saludable porque amamos y honramos nuestro cuerpo.</p>
+          <p class="intro promise">¡Te preparo tu rutina y tu guía nutricional!</p>
         </div>
       </section>
     </div>
     <ol class="perks" aria-label="Cómo funciona la asesoría">
-      <li><i class="fa-regular fa-clipboard" aria-hidden="true"></i><span>Completa 5 pasos<small>Tu objetivo, experiencia y equipo</small></span></li>
-      <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Entrena paso a paso<small>Ejercicios, series y descansos</small></span></li>
-      <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Registra tu progreso<small>La academia te sugiere la próxima carga</small></span></li>
+      <li>
+        <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
+        <span><RouterLink :to="formLink">Llena este formulario</RouterLink><small>Tu plan personalizado según tus objetivos.</small></span>
+      </li>
+      <li><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>Entrena con mi comunidad<small>Sesiones en videos pregrabados. Entrena a tu ritmo.</small></span></li>
+      <li><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Registra tu progreso<small>Mes a mes, ajusta tus cargas para ganar fuerza.</small></span></li>
     </ol>
 
     <PlanSample :key="route.fullPath" :angle="angle">
-      <template v-if="['meta', 'email'].includes(String(route.query.utm_source)) && selected && status === 'ready'" #intro>
+      <template v-if="['meta', 'email'].includes(String(route.query.utm_source)) && selected && status === 'ready'" #intro="{ place }">
         <div class="sample-offer">
-          <SessionPreview v-if="sampleLayout === 'sample'" :angle="angle" />
+          <SessionPreview v-if="sampleLayout === 'sample'" :angle="angle" :place="place" />
           <p v-if="bonusDays[selected.id]">Tu rutina personalizada · {{ offerLine }}. Empiezas {{ startLabel }}.</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
             <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span>
@@ -143,7 +151,7 @@ onBeforeUnmount(() => {
             <template v-if="monthlyOffer">{{ monthlyRenewal }}</template>
             <template v-else>Pago hoy con PayPhone · Renovación automática</template>
           </small>
-          <SessionPreview v-if="sampleLayout === 'offer'" :angle="angle" />
+          <SessionPreview v-if="sampleLayout === 'offer'" :angle="angle" :place="place" />
         </div>
       </template>
       <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
@@ -184,7 +192,7 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué es Lett’S y cómo entreno?</summary>
-          <p>Lett’S es mi plataforma de entrenamiento personalizado. Tú eliges qué entrenar, cuándo y dónde. {{ trainingFormat }} Cada plan incluye una guía nutricional y acceso a la comunidad privada de mujeres.</p>
+          <p>Lett’S es mi plataforma de entrenamiento personalizado. Tú eliges qué entrenar, cuándo y dónde. {{ trainingFormat }} Te preparo tu rutina y tu guía nutricional. También tienes acceso a la comunidad privada de mujeres poderosas.</p>
         </details>
         <details>
           <summary @click="smoothToggle">¿Cómo cambia mi rutina?</summary>
