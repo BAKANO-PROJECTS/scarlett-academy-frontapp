@@ -20,7 +20,7 @@ const { scarlett } = useCloudinary()
 // Franja de anuncio: la preventa vigente, o el mensaje de siempre si ya terminó.
 const { status, presale, deadlineLabel } = usePresale()
 const announcement = computed(() => status.value === 'ready' && presale.value.active
-  ? `Preventa hasta el ${deadlineLabel.value} · Ver precios`
+  ? `Preventa hasta el ${deadlineLabel.value}`
   : 'Asesorías online 100% personalizadas')
 const sentinel = ref<HTMLElement | null>(null)
 const scrolled = ref(false)
@@ -128,7 +128,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
       <span>{{ announcement }}</span><strong>Empezar <span aria-hidden="true">→</span></strong>
     </RouterLink>
     <div class="site-nav__inner">
-      <RouterLink :to="{ name: 'home' }" class="site-nav__brand" aria-label="Scarlett Cordova, inicio" @click="close"><BrandWordmark size="sm" /></RouterLink>
+      <RouterLink :to="{ name: 'home' }" class="site-nav__brand" aria-label="Lett’s by Scarlett Córdova, inicio" @click="close"><BrandWordmark size="sm" /></RouterLink>
       <nav class="site-nav__links" aria-label="Navegación principal">
         <RouterLink v-for="link in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }" class="site-nav__link" active-class="" exact-active-class="" :class="{ 'is-active': isActive(link) }" :aria-current="isActive(link) ? 'page' : undefined">{{ link.label }}</RouterLink>
       </nav>
@@ -149,12 +149,12 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
         </div>
         <div class="mobile-menu__veil" aria-hidden="true" />
         <div class="mobile-menu__header">
-          <RouterLink :to="{ name: 'home' }" aria-label="Scarlett Cordova, inicio" @click="close"><BrandWordmark size="sm" /></RouterLink>
+          <RouterLink :to="{ name: 'home' }" aria-label="Lett’s by Scarlett Córdova, inicio" @click="close"><BrandWordmark size="sm" /></RouterLink>
           <button ref="closeButton" type="button" class="mobile-menu__close" @click="close">Cerrar <span aria-hidden="true">×</span></button>
         </div>
         <div class="mobile-menu__body">
           <p class="mobile-menu__eyebrow">Tu siguiente capítulo</p>
-          <nav class="mobile-menu__links" aria-label="Explora Scarlett Cordova">
+          <nav class="mobile-menu__links" aria-label="Explora Lett’s by Scarlett Córdova">
             <RouterLink v-for="(link, index) in links" :key="link.label" :to="link.to ?? { name: 'home', hash: link.hash }" @click="close" @mouseenter="activePhoto = link.photo" @focus="activePhoto = link.photo">
               <span class="mobile-menu__link-content"><span class="mobile-menu__number" aria-hidden="true">0{{ index + 1 }}</span><span>{{ link.label }}</span><span class="mobile-menu__arrow" aria-hidden="true">↗</span></span>
             </RouterLink>
@@ -162,7 +162,7 @@ const logout = () => { user.logout(); close(); router.push({ name: 'home' }) }
           <footer class="mobile-menu__footer">
             <RouterLink :to="account" @click="close">Mi cuenta <span aria-hidden="true">↗</span></RouterLink>
             <button v-if="user.isAuthenticated" type="button" @click="logout">Cerrar sesión</button>
-            <p>Entrenamiento<br /><span>Scarlett Cordova</span></p>
+            <p>Pesas<br /><span>sin miedo.</span></p>
           </footer>
         </div>
       </div>
@@ -233,7 +233,6 @@ $nav-display: 'Montserrat', $font-sans;
 @media (max-width: 600px) {
   .site-nav__inner { gap: .75rem; }
   .site-nav__actions { gap: .5rem; }
-  .site-nav__brand :deep(.wordmark__name) { font-size: .95rem; }
   .site-nav__cta { padding: .55rem .9rem; font-size: .7rem; }
   .site-nav__bar { font-size: .62rem; letter-spacing: .03em; gap: .4rem; }
 }
