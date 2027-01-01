@@ -67,15 +67,22 @@ async function check(browser, base, width, sale) {
     const direct = page.locator('.hero .buy')
     assert.match(await page.locator('.hero .hint').innerText(), /Puedes cancelar la renovación cuando quieras/)
     const duration = page.locator('.durations label')
-    assert.equal(await duration.count(), visible.length)
-    for (const [index, plan] of visible.entries()) {
-      await duration.nth(index).click()
+    const featured = ['quarterly', 'annual', 'monthly']
+    assert.deepEqual(await duration.locator('input').evaluateAll(inputs => inputs.map(i => i.value)), featured)
+    assert.equal(await page.locator('.durations input:checked').inputValue(), 'quarterly')
+    assert.equal(await page.locator('.mast img').getAttribute('alt'), 'Lett’s')
+    assert.deepEqual(await page.locator('[data-plan]').evaluateAll(nodes => nodes.map(n => n.dataset.plan)),
+      ['quarterly', 'annual', 'semester', 'monthly'])
+    for (const id of featured) {
+      const plan = visible.find(p => p.id === id)
+      await duration.filter({ has: page.locator(`input[value="${id}"]`) }).click()
       const href = new URL(await direct.getAttribute('href'), base)
       assert.equal(href.pathname, '/asesorias')
       assert.equal(href.searchParams.get('comprar'), plan.id)
       assert.equal(href.searchParams.get('utm_source'), 'control')
       assert.ok((await direct.innerText()).includes('$' + plan.price + ' USD'))
     }
+    await duration.filter({ has: page.locator('input[value="annual"]') }).click()
     await direct.click()
     await page.locator('#vip-name').waitFor()
     await settled()
@@ -185,7 +192,7 @@ async function check(browser, base, width, sale) {
         assert.match(await notice.innerText(), /Puedes cancelar la renovación cuando quieras/)
         if (code !== 'RT1') assert.match(await notice.innerText(), /18 de febrero/)
         if (code === 'RT1') {
-          assert.match(await page.locator('.hero h1').innerText(), /7 días gratis/)
+          assert.match(await page.locator('.hero .pitch h2').innerText(), /7 días gratis/)
           assert.match(await page.locator('.hero .included').innerText(), /Pagas \$37 hoy/)
           assert.match(await notice.innerText(), /\$37 al mes con renovación automática/)
           assert.match(await notice.innerText(), /Mi cuenta → Pagos/)
@@ -261,7 +268,7 @@ async function checkLegalPages(browser, base) {
 // Solo en local. Todas las confirmaciones son respuestas simuladas.
 async function checkWelcome(browser, base, width) {
   const page = await browser.newPage({ viewport: { width, height: 800 }, serviceWorkers: 'block' })
-  const welcome = { plan: 'semester', home: '/demo-home.mp4', gym: '/demo-gym.mp4', expiresAt: Date.now() + 600000 }
+  const welcome = { plan: 'semester', home: '/demo-home', gym: '/demo-gym', expiresAt: Date.now() + 600000 }
   let receipt
   let account
   try {
@@ -272,7 +279,7 @@ async function checkWelcome(browser, base, width) {
       if (url.pathname === '/api/payments/confirm') return route.fulfill({ json: { data: receipt } })
       if (url.pathname === '/api/coaching/mine') return route.fulfill({ json: { data: account } })
       if (url.pathname === '/api/training/plan') return route.fulfill({ json: { data: { plan: null } } })
-      if (url.pathname.endsWith('.mp4')) return route.abort()
+      if (url.pathname.startsWith('/demo-')) return route.fulfill({ body: 'Video de prueba' })
       return url.origin === base && req.method() === 'GET' ? route.continue() : route.abort()
     })
     const guide = page.locator('.welcome')
@@ -290,10 +297,12 @@ async function checkWelcome(browser, base, width) {
       const cover = guide.locator('.cover')
       const box = await cover.boundingBox()
       assert(box.y >= 0 && box.y + box.height <= 800)
-      assert.equal(await guide.locator('video').count(), 0)
+      assert.equal(await guide.locator('iframe').count(), 0)
       await guide.getByRole('button', { name: 'En gimnasio', exact: true }).click()
       assert.match(await cover.innerText(), /1:05/)
       await cover.click()
+      await guide.locator('iframe[src="/demo-gym"]').waitFor()
+      await guide.locator('.retry').click()
       await guide.locator('[role=alert]').waitFor()
       await guide.locator('details p').waitFor()
       await guide.locator('a').click()
