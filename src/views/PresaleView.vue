@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { smoothToggle } from '@/composables/useSmoothDetails'
+import { vSoftResize } from '@/composables/softResize'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
@@ -90,23 +92,23 @@ onBeforeUnmount(() => {
                 <small v-else>{{ p.duration }}</small>
               </label>
             </div>
-            <SessionPreview v-if="heroLayout === 'sample'" :angle="angle" />
-            <p class="included" aria-live="polite">
+            <SessionPreview class="letts-change" v-if="heroLayout === 'sample'" :angle="angle" />
+            <p v-soft-resize="selected.id" class="included" aria-live="polite" aria-atomic="true">
               <i class="fa-solid fa-check" aria-hidden="true"></i>
-              <span v-if="returning"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos el {{ COACHING_START }}.</span>
-              <span v-else-if="bonusDays[selected.id]"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas el {{ COACHING_START }}.</span>
-              <span v-else><strong>{{ selected.duration }} · {{ perMonth(selected.id) }} al mes.</strong> {{ selected.detail }}</span>
+              <span v-if="returning" class="letts-change"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos el {{ COACHING_START }}.</span>
+              <span v-else-if="bonusDays[selected.id]" class="letts-change"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas el {{ COACHING_START }}.</span>
+              <span v-else :key="selected.id" class="letts-change"><strong>{{ selected.duration }} · {{ perMonth(selected.id) }} al mes.</strong> {{ selected.detail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
-              {{ purchaseLabel }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
-            <p class="hint">
+            <p v-soft-resize="selected.id" class="hint">
               <strong>Puedes cancelar la renovación cuando quieras.</strong>
               <span v-if="returning">Luego {{ money(prices.monthly) }} al mes con renovación automática. Cancela en Mi cuenta → Pagos y conserva tu acceso hasta el final del período pagado.</span>
-              <span v-else-if="monthlyOffer">{{ monthlyRenewal }}</span>
-              <span v-else>Pago completo hoy · Renovación automática {{ selected.id === 'monthly' ? 'cada mes' : `cada ${selected.duration}` }}.<template v-if="live"> Empezamos el {{ COACHING_START }}.</template></span>
+              <span v-else-if="monthlyOffer" class="letts-change">{{ monthlyRenewal }}</span>
+              <span v-else :key="selected.id" class="letts-change">Pago completo hoy · Renovación automática {{ selected.id === 'monthly' ? 'cada mes' : `cada ${selected.duration}` }}.<template v-if="live"> Empezamos el {{ COACHING_START }}.</template></span>
             </p>
-            <SessionPreview v-if="heroLayout === 'offer'" :angle="angle" />
+            <SessionPreview v-if="heroLayout === 'offer'" class="letts-change" :angle="angle" />
             <div class="campaign-links">
               <a class="textlink" href="#plan">Ver cómo entrenas <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
               <a class="compare" href="#precios" @pointerenter="lockLabel" @focus="lockLabel" @click="lockLabel">{{ label }}</a>
@@ -120,8 +122,8 @@ onBeforeUnmount(() => {
         </div>
         <div class="pitch">
           <CoachPortrait :key="pitch?.photo" :photo="pitch?.photo" />
-          <h2>{{ pitch?.headline ?? 'Pesas' }} <em>{{ pitch?.emphasis ?? 'sin miedo.' }}</em></h2>
-          <p class="intro">{{ pitch?.intro ?? 'Entrena en casa o en el gym con una rutina de pesas que se adapta a tu nivel y a tus horarios.' }}</p>
+          <h2 :key="pitch?.headline" class="letts-change">{{ pitch?.headline ?? 'Pesas' }} <em>{{ pitch?.emphasis ?? 'sin miedo.' }}</em></h2>
+          <p :key="pitch?.intro" class="intro letts-change">{{ pitch?.intro ?? 'Entrena en casa o en el gym con una rutina de pesas que se adapta a tu nivel y a tus horarios.' }}</p>
         </div>
         <PresaleReminder v-if="status === 'ready' && selected" placement="hero" />
       </section>
@@ -138,7 +140,7 @@ onBeforeUnmount(() => {
           <SessionPreview v-if="sampleLayout === 'sample'" :angle="angle" />
           <p v-if="bonusDays[selected.id]">Tu rutina de 4 semanas · {{ offerLine }}. Empiezas el {{ COACHING_START }}.</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
-            {{ purchaseLabel }}
+            <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span>
           </RouterLink>
           <small><strong>Puedes cancelar la renovación cuando quieras.</strong>
             <template v-if="monthlyOffer">{{ monthlyRenewal }}</template>
@@ -149,7 +151,7 @@ onBeforeUnmount(() => {
         </div>
       </template>
       <RouterLink v-if="selected && status === 'ready'" class="action" :to="checkout(selected.id)" @click="track(selected.id)">
-        {{ purchaseLabel }}
+        <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span>
       </RouterLink>
     </PlanSample>
     <div ref="offers"><PlanChoices hide-guide /></div>
@@ -173,38 +175,38 @@ onBeforeUnmount(() => {
       <h2 id="faq">Antes de <em>empezar.</em></h2>
       <div class="answers">
         <details>
-          <summary>¿Y si nunca he entrenado con pesas?</summary>
+          <summary @click="smoothToggle">¿Y si nunca he entrenado con pesas?</summary>
           <p>Puedes empezar desde cero. En la primera semana trabajamos la técnica y buscamos un peso que puedas manejar con control.</p>
         </details>
         <details>
-          <summary>¿Qué necesito para entrenar en casa?</summary>
+          <summary @click="smoothToggle">¿Qué necesito para entrenar en casa?</summary>
           <p>Prepara un par de mancuernas. Si son ajustables, podrás aumentar el peso poco a poco. Según tu rutina, también puedes necesitar bandas y un banco o un sofá firme.</p>
         </details>
         <details>
-          <summary>¿Cómo sé qué peso usar?</summary>
+          <summary @click="smoothToggle">¿Cómo sé qué peso usar?</summary>
           <p>La primera semana, empieza con una carga que te permita terminar cada serie sintiendo que podrías hacer tres repeticiones más con buena técnica. Guarda el peso y las repeticiones. La academia usa ese registro para sugerirte la siguiente carga.</p>
         </details>
         <details>
-          <summary>¿Qué incluye mi primer mes?</summary>
+          <summary @click="smoothToggle">¿Qué incluye mi primer mes?</summary>
           <p>Tu plan de cuatro semanas, la guía de cada sesión, el registro de tus pesos y repeticiones, la comunidad y acceso gradual al contenido. Las reuniones grupales empiezan con el semestral y las individuales con el Anual VIP.</p>
         </details>
         <details>
-          <summary>¿Qué más incluye el Anual VIP?</summary>
+          <summary @click="smoothToggle">¿Qué más incluye el Anual VIP?</summary>
           <p>Desde el primer día tienes acceso a todo el contenido, incluidos videos de entrenamiento. También tienes descuentos en marcas aliadas y entrada gratuita a los eventos que organizo.</p>
         </details>
         <details>
-          <summary>¿Incluye una dieta personalizada?</summary>
+          <summary @click="smoothToggle">¿Incluye una dieta personalizada?</summary>
           <p>El foco es el entrenamiento. Hablamos de tus hábitos y recibes orientación general sobre alimentación. Para una dieta clínica o individual, consulta con un profesional de nutrición.</p>
         </details>
         <details>
-          <summary>¿Cuándo pago y cuándo empieza mi plan?</summary>
+          <summary @click="smoothToggle">¿Cuándo pago y cuándo empieza mi plan?</summary>
           <p v-if="live">Pagas hoy el plan completo por PayPhone. Si compras antes del {{ COACHING_START }}, tus meses cuentan desde ese día. La preventa cierra el {{ deadlineLabel }} a las 23:59, hora de Ecuador continental.</p>
           <p v-if="bonusDays.monthly">El mensual incluye una semana extra en tu primer período. Si compras antes del 11 de enero, tu primera renovación será el 18 de febrero por {{ money(prices.monthly) }}. Luego se renueva cada mes.</p>
           <p v-if="!live">El período empieza al confirmar el pago de tu plan por PayPhone.</p>
           <p>Una vez confirmado el pago, entra con el correo de tu compra y completa el cuestionario para personalizar tu rutina.</p>
         </details>
         <details>
-          <summary>¿Puedo cancelar cuando quiera?</summary>
+          <summary @click="smoothToggle">¿Puedo cancelar cuando quiera?</summary>
           <p>Sí. Puedes cancelar la renovación cuando quieras y seguir entrenando hasta el final del período que pagaste.</p>
           <p>Entra en Mi cuenta → Pagos y elige «Cancelar suscripción» antes del próximo cobro. También puedes escribir a <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>. El plan se renueva automáticamente por el mismo importe mientras siga activo.</p>
         </details>
@@ -215,7 +217,7 @@ onBeforeUnmount(() => {
       <p v-if="live">Preventa hasta el {{ deadlineLabel }}. Desde el {{ afterLabel }} rigen los precios normales.</p>
       <template v-if="status === 'ready' && selected">
         <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
-          Registrarme · {{ money(prices[selected.id]) }} USD <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <span :key="selected.id" class="letts-change">Registrarme · {{ money(prices[selected.id]) }} USD</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </RouterLink>
         <p>Puedes cancelar la renovación cuando quieras y conservar tu acceso hasta el final del período pagado.</p>
         <a class="textlink" href="#guia">Quiero información</a>
@@ -230,9 +232,11 @@ onBeforeUnmount(() => {
       <RouterLink to="/politicas-privacidad">Privacidad</RouterLink>
       <RouterLink to="/aviso-legal">Aviso legal</RouterLink>
     </footer>
-    <div v-if="selected && status === 'ready' && showBar" class="quick">
-      <strong>{{ selected.duration }} · {{ money(prices[selected.id]) }}</strong>
-      <RouterLink class="action" :to="checkout(selected.id)" @click="track(selected.id)">Reservar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
-    </div>
+    <Transition name="letts-fade">
+      <div v-if="selected && status === 'ready' && showBar" class="quick">
+        <strong :key="selected.id" class="letts-change">{{ selected.duration }} · {{ money(prices[selected.id]) }}</strong>
+        <RouterLink class="action" :to="checkout(selected.id)" @click="track(selected.id)">Reservar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></RouterLink>
+      </div>
+    </Transition>
   </div>
 </template>
