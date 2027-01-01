@@ -15,7 +15,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
         Desde el {{ afterLabel }} se aplican los precios normales a las nuevas compras.
       </p>
       <p v-else class="cutoff">Precios regulares. Elige cuánto tiempo quieres entrenar conmigo.</p>
-      <div class="options">
+      <div class="options letts-change">
         <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'quarterly' }">
           <p class="category">{{ plan.benefit }}</p>
           <h3>{{ plan.duration }}</h3>
@@ -69,12 +69,16 @@ article, .placeholder {
 }
 .placeholder { min-height: 22rem; opacity: .65; }
 article {
+  transition: border-color .2s, box-shadow .24s, translate .26s var(--letts-ease);
   padding: clamp(1.15rem, 2vw, 1.8rem);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
   h3 { font: 750 1.7rem/1.1 $font-sans; letter-spacing: -.04em; margin-block: .85rem; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  article:is(:hover, :focus-within) { translate: 0 -3px; box-shadow: 0 10px 25px rgba($letts-cacao, .09); }
 }
 .category { font: 700 .78rem/1.2 $font-mono; text-transform: uppercase; letter-spacing: .09em; color: var(--deep); }
 .total { font: 800 clamp(2.75rem, 4vw, 3.5rem)/1 $font-sans; letter-spacing: -.065em; }
