@@ -1,4 +1,4 @@
-import { accountMeta, legalMeta, offerMeta, reviewMeta } from '@/config/offerMeta'
+import { accountMeta, legalMeta, offerMeta } from '@/config/offerMeta'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
 import { BRAND_DESC, BRAND_TITLE, OG_IMAGE, SITE } from '../meta'
 
@@ -32,10 +32,10 @@ export const publicRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/rutina',
-    name: 'routine-preview',
-    component: () => import('@/views/RoutinePreview.vue'),
+    name: 'routine',
+    component: () => import('@/views/RoutineView.vue'),
     meta: {
-      ...reviewMeta.rutina,
+      ...offerMeta.rutina,
       canonical: `${SITE}/rutina`,
       ogUrl: `${SITE}/rutina`,
       ogImage: OG_IMAGE,

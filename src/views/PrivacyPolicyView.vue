@@ -45,6 +45,9 @@ onMounted(() => {
           Datos de compra: tu nombre, correo, teléfono, país, el plan o producto que compraste, el monto y el código de autorización del pago. Los datos de tu tarjeta nunca pasan por nosotros: los procesa y guarda PayPhone.
         </p>
         <p>
+          Al armar tu primera rutina guardamos tu nombre, correo, lugar de entrenamiento, objetivo, experiencia y si completaste la primera serie. Usamos estos datos para preparar la sesión y permitirte retomarla durante 30 días. Si compras un plan, incorporamos tus respuestas a tu perfil. Guardamos un identificador en la pestaña para que puedas volver a tu rutina.
+        </p>
+        <p>
           Si pides la guía por correo, guardamos tu correo, el plan y el tema que elegiste, cuándo lo solicitaste y el registro de confirmaciones, envíos, respuestas y bajas.
         </p>
         <p>
@@ -70,7 +73,7 @@ onMounted(() => {
           Para darte acceso a tu asesoría y a tus productos, preparar y ajustar tu plan, hacer el seguimiento de tu progreso, cobrar las renovaciones que aceptaste, responderte y enviarte avisos sobre tus compras.
         </p>
         <p>
-          Al elegir «Recibir correos de Scarlett», autorizas el envío de la guía de pesas, precios y ofertas. Recibirás cuatro mensajes la primera semana, luego uno semanal y un aviso de cierre si hay preventa. Usamos el estado de pago asociado a tu correo para adaptar un mensaje si dejaste tu registro pendiente. Los avisos se detienen al pagar con ese correo, responder o usar el enlace de baja. Las solicitudes anteriores conservan la frecuencia que aceptaste.
+          Al elegir «Recibir correos de Scarlett» o «Armar mi rutina y recibir ofertas por correo», autorizas el envío de la guía de pesas, precios y ofertas. Recibirás cuatro mensajes la primera semana, luego uno semanal y un aviso de cierre si hay preventa. Usamos el estado de pago asociado a tu correo para adaptar un mensaje si dejaste tu registro pendiente. Los avisos se detienen al pagar con ese correo, responder o usar el enlace de baja. Las solicitudes anteriores conservan la frecuencia que aceptaste.
         </p>
         <p>
           Tus fotos de progreso, fotos de antes y después, videos y testimonios se usan para tu seguimiento y, con tu autorización expresa, en publicidad, anuncios, testimonios y redes sociales de Scarlett Córdova, a su criterio (punto 6 de los <RouterLink :to="{ name: 'terms' }">términos y condiciones</RouterLink>). La autorización cubre también lo que compartiste antes. Tu peso, tus medidas, tus respuestas de salud y tus datos de contacto nunca se publican.

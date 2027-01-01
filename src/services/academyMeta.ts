@@ -4,6 +4,7 @@ import type { PlanId } from '@/config/coaching'
 const names: Record<string, string> = {
   '/': 'Planes de entrenamiento online',
   '/preventa': 'Planes de entrenamiento online',
+  '/rutina': 'Primera rutina de Lett’s',
   '/inicio': 'Scarlett Córdova — Home',
   '/asesorias': 'Asesorías online',
   '/media-kit': '',

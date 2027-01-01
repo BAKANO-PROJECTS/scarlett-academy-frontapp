@@ -23,6 +23,11 @@ export interface Question {
   options: Option[]
 }
 
+export const TRAINING_PLACES = [
+  { id: 'home_equipment', label: 'En casa con mancuernas u objetos con peso' },
+  { id: 'gym', label: 'En el gym' },
+] satisfies { id: 'home_equipment' | 'gym'; label: string }[]
+
 /** Una pantalla por pregunta; la 4 tiene dos partes (lugar y días). */
 export const QUESTIONS: Question[][] = [
   [{ key: 'goal', title: '¿Qué quieres lograr conmigo?', hint: 'Una opción', options: [
@@ -46,10 +51,7 @@ export const QUESTIONS: Question[][] = [
     { id: 'over_2y', label: 'Más de 2 años y soy constante' },
   ] }],
   [
-    { key: 'place', title: '¿Dónde entrenas con pesas?', hint: 'Una opción', options: [
-      { id: 'gym', label: 'Gimnasio completo' },
-      { id: 'home_equipment', label: 'Casa con mancuernas' },
-    ] },
+    { key: 'place', title: '¿Dónde quieres entrenar?', hint: 'Una opción', options: TRAINING_PLACES },
     { key: 'days', title: '¿Cuántos días por semana?', hint: 'Una opción', options: [
       { id: '2-3', label: '2–3' },
       { id: '4', label: '4' },

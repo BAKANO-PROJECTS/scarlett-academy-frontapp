@@ -11,15 +11,11 @@ const days = [
   { id: '2', label: '2' }, { id: '3', label: '3' }, { id: '4', label: '4' }, { id: '5+', label: '5' },
 ]
 function availableDays(place: string) {
-  return days.slice(0, place === 'gym' ? 4 : place === 'home_none' ? 2 : 3)
+  return days.slice(0, place === 'gym' ? 4 : 3)
 }
 
 function choices(q: Question) {
   if (!paidFlow) return q.options
-  if (q.key === 'place') return [
-    { id: 'gym', label: 'Gimnasio' }, { id: 'home_equipment', label: 'Casa con mancuernas y bandas' },
-    { id: 'home_none', label: 'Casa sin equipo' },
-  ]
   if (q.key === 'days') return availableDays(answers.place)
   if (q.key === 'goal') return [
     { id: 'fat_loss', label: 'Bajar grasa' }, { id: 'muscle', label: 'Ganar músculo' },

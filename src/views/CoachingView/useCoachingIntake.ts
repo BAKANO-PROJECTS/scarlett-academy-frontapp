@@ -108,6 +108,7 @@ function createIntake(paidFlow = false) {
       const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
       if (saved?.basics) Object.assign(basics, saved.basics)
       if (saved?.answers) Object.assign(answers, saved.answers)
+      if (answers.place === 'home_none') answers.place = ''
       if (saved?.countryCode) countryCode.value = saved.countryCode
       if (saved?.phoneRaw) phoneRaw.value = saved.phoneRaw
     } catch { /* sin almacenamiento: se empieza en blanco */ }
@@ -298,7 +299,13 @@ export function provideCoachingIntake(profile?: PendingIntake): CoachingIntake {
   const intake = createIntake(Boolean(profile))
   if (profile) {
     intake.countryCode.value = COUNTRIES.find(c => c.name === profile.country)?.code ?? 'EC'
-    Object.assign(intake.basics, profile)
+    const { routine, ...basics } = profile
+    Object.assign(intake.basics, basics)
+    if (routine) {
+      intake.answers.place = routine.place
+      intake.answers.goal = routine.goal === 'glutes' ? 'muscle' : routine.goal === 'strength' ? 'strength' : ''
+      intake.answers.experience = routine.experience === 'beginner' ? 'never' : ''
+    }
   }
   provide(KEY, intake)
   return intake

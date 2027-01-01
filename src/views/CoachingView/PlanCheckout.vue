@@ -7,7 +7,7 @@ import { campaignOrigin, registeredVisit } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { countryOptions, cityOptions, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
-import { coachingService } from '@/services/coachingService'
+import { coachingService, type RoutineCheckout } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
@@ -20,16 +20,17 @@ const selection = computed(() => ({
   query: { planes: '1', ...Object.fromEntries(Object.entries(route.query).filter(([k, v]) =>
     /^(utm_(source|medium|campaign|term|content|id)|fbclid|enfoque)$/.test(k) && typeof v === 'string')) },
 }))
-const { plan } = defineProps<{ plan: PlanId }>()
+const { plan, routine } = defineProps<{ plan: PlanId; routine?: RoutineCheckout }>()
+const emit = defineEmits<{ back: []; changeEmail: [] }>()
 const choice = computed(() => PLAN_COPY.find(p => p.id === plan)!)
-const name = ref('')
-const email = ref('')
+const name = ref(routine?.name ?? '')
+const email = ref(routine?.email ?? '')
 const city = ref('')
 const countryCode = ref(guessCountry())
 const country = computed(() => countryByCode(countryCode.value))
 const cities = computed(() => cityOptions(country.value))
 watch(countryCode, () => { city.value = '' })
-const correction = computed(() => emailSuggestion(email.value))
+const correction = computed(() => routine?.email ? undefined : emailSuggestion(email.value))
 const terms = ref(false)
 const authorized = ref(false)
 const sending = ref(false)
@@ -59,6 +60,7 @@ async function pay() {
   const expectedBonusDays = bonusDays.value[plan]
   try {
     const { data } = await coachingService.buyPlan({
+      ...(routine ? { routineReference: routine.reference, completedFirst: routine.completedFirst } : {}),
       name: name.value, email: email.value.toLowerCase(), country: country.value.name, city: city.value.trim(),
       origin: campaignOrigin(route.query),
       plan, expectedPrice, expectedBonusDays, visitId: registeredVisit(), acceptedTerms: terms.value, acceptedRecurring: authorized.value, trial: false,
@@ -88,7 +90,8 @@ async function pay() {
   <section class="checkout">
     <div class="inner">
       <div class="checkout-nav">
-        <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</RouterLink>
+        <button v-if="routine" type="button" class="back" :disabled="sending" @click="emit('back')"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</button>
+        <RouterLink v-else class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</RouterLink>
         <BrandWordmark dark size="sm" />
       </div>
       <div class="heading">
@@ -116,10 +119,11 @@ async function pay() {
         <fieldset :disabled="sending">
           <div class="pair">
             <label>Nombre y apellido<input id="vip-name" v-model.trim="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
-            <label>Correo para recibir tu acceso<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
+            <label>Correo para recibir tu acceso<input id="vip-email" v-model.trim="email" :readonly="Boolean(routine?.email)" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" class="letts-change" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
-          <p id="email-info">Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.</p>
+          <button v-if="routine?.email" type="button" class="change-email" @click="emit('changeEmail')">Cambiar correo</button>
+          <p id="email-info">{{ routine ? 'Después de pagar, completa tus datos para ajustar tu rutina de 4 semanas.' : 'Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.' }}</p>
           <div class="pair location">
             <div>
               <label for="vip-country">País</label>
@@ -135,12 +139,12 @@ async function pay() {
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
           <p id="charge-info">Al continuar, autorizas el cobro de <strong>{{ price }} {{ EVERY[plan] }}</strong>.</p>
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
-          <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : 'Quiero mejorar mi vida' }}</button>
+          <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : routine ? 'Pagar ' + price + ' con PayPhone' : 'Quiero mejorar mi vida' }}</button>
           <div class="assurance">
             <PaymentTrust />
             <p id="cancel-info">Cancela cuando quieras.</p>
           </div>
-          <RouterLink class="exit" :to="selection">No quiero cambiar mi vida</RouterLink>
+          <RouterLink v-if="!routine" class="exit" :to="selection">No quiero cambiar mi vida</RouterLink>
         </fieldset>
       </form>
       <p class="login">¿Ya pagaste? <RouterLink to="/app/cuestionario">Completa tu cuestionario</RouterLink></p>
@@ -150,6 +154,7 @@ async function pay() {
 
 <style scoped lang="scss">
 .checkout { min-height: 100svh; background: $letts-piel; color: $lpb-cafe; padding: .5rem 18px 2rem; }
+.change-email { min-height: 44px; text-decoration: underline; font-weight: 700; }
 .checkout-nav { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-block: .25rem; }
 .deadline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; font-size: .81rem; margin-bottom: 1rem; line-height: 1.45; }
 .inner { max-width: 610px; margin: auto; font-size: .9rem; overflow-wrap: anywhere; }

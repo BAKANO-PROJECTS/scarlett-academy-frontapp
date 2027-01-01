@@ -12,12 +12,9 @@ export const offerMeta = {
     title: 'Planes de pesas en casa y gimnasio | Lett’s',
     description: 'Elige tu plan de pesas en Lett’s by Scarlett Córdova. Después del pago, completa 5 pasos para recibir una rutina que te guía en cada serie y descanso.',
   },
-}
-
-export const reviewMeta = {
   rutina: {
     title: 'Tu primera sesión | Lett’s by Scarlett Córdova',
-    description: 'Elige dónde entrenar y descubre una sesión de ejemplo de Lett’s con Scarlett Córdova.',
+    description: 'Arma tu primera rutina de pesas con Scarlett Córdova. Elige casa o gimnasio, ajusta las series a tu nivel y empieza con un video de 20 segundos.',
   },
 }
 

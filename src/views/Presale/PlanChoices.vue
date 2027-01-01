@@ -2,7 +2,7 @@
 import type { PlanId } from '@/config/coaching'
 import { useOffers } from './useOffers'
 
-defineProps<{ preview?: boolean }>()
+defineProps<{ forRoutine?: boolean }>()
 defineEmits<{ choose: [plan: PlanId] }>()
 const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched } = useOffers()
 </script>
@@ -27,7 +27,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           <p v-if="bonusDays[plan.id]" class="monthly">{{ launched ? 'Tu plan empieza al confirmar el pago.' : 'Tu tiempo cuenta desde el 11 de enero.' }}</p>
           <p v-else class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
           <p class="benefit">{{ plan.detail }}</p>
-          <button v-if="preview" type="button" class="choose" @click="$emit('choose', plan.id)">
+          <button v-if="forRoutine" type="button" class="choose" @click="track(plan.id); $emit('choose', plan.id)">
             Elegir {{ plan.benefit }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </button>
           <RouterLink v-else :to="checkout(plan.id)"
