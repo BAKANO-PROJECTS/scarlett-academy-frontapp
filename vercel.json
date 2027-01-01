@@ -4,6 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/registro", "destination": "/registro.html" },
     { "source": "/inicio", "destination": "/inicio.html" },
     { "source": "/asesorias", "destination": "/asesorias.html" },
     { "source": "/terminos", "destination": "/terminos.html" },
