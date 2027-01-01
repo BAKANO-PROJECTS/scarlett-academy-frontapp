@@ -8,6 +8,7 @@ import { usePresale } from '@/composables/usePresale'
 import { COUNTRIES, countryByCode, emailSuggestion, guessCountry } from '@/config/countries'
 import { coachingService } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
+import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 
@@ -82,9 +83,12 @@ async function pay() {
 <template>
   <section class="checkout">
     <div class="inner">
-      <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Cambiar de plan</RouterLink>
+      <div class="checkout-nav">
+        <RouterLink class="back" :to="selection"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Cambiar de plan</RouterLink>
+        <BrandWordmark dark size="sm" />
+      </div>
       <div class="heading">
-        <h1>Registro · {{ choice.name }}</h1>
+        <h1>{{ choice.name }}</h1>
         <strong v-if="status === 'ready' && available[plan]"><small v-if="isPresale(plan)">Preventa</small>{{ price }} USD {{ choice.period }}</strong>
       </div>
       <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">
@@ -110,7 +114,7 @@ async function pay() {
             <label>Correo para recibir tu acceso<input id="vip-email" v-model.trim="email" required type="email" autocomplete="email" maxlength="150" aria-describedby="email-info" /></label>
           </div>
           <button v-if="correction" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
-          <p id="email-info">Después de pagar, responde 7 preguntas y recibe tu rutina de 4 semanas.</p>
+          <p id="email-info">Después de pagar, completa 5 pasos y recibe tu rutina de 4 semanas.</p>
           <div class="pair location">
             <label>País<input id="vip-country" v-model.trim="countryName" required list="countries" autocomplete="country-name" /></label>
             <datalist id="countries"><option v-for="c in COUNTRIES" :key="c.code" :value="c.name" /></datalist>
@@ -139,15 +143,16 @@ async function pay() {
 </template>
 
 <style scoped lang="scss">
-.checkout { min-height: 100svh; background: $lpb-crema; color: $lpb-cafe; padding: .5rem 18px 2rem; }
+.checkout { min-height: 100svh; background: $letts-piel; color: $lpb-cafe; padding: .5rem 18px 2rem; }
+.checkout-nav { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-block: .25rem; }
 .deadline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; font-size: .81rem; margin-bottom: 1rem; line-height: 1.45; }
 .inner { max-width: 610px; margin: auto; font-size: .9rem; overflow-wrap: anywhere; }
 .back, .heading, .pair, .check, .submit { display: flex; align-items: center; gap: .7rem; }
 .back { min-height: 44px; font-weight: 650; width: fit-content; font-size: .82rem; }
 .heading { justify-content: space-between; margin: .5rem 0 1.2rem; flex-wrap: wrap; }
-h1 { font: 600 clamp(2rem, 7vw, 2.9rem)/1 $font-display; letter-spacing: -.05em; }
+h1 { font: 800 clamp(2rem, 7vw, 2.9rem)/1 $font-sans; letter-spacing: -.05em; }
 .heading strong { font-size: 1rem; }
-.heading small { display: block; font-size: .75rem; color: #215f5c; }
+.heading small { display: block; font-size: .75rem; color: $letts-canela; }
 fieldset { min-width: 0; border: 0; }
 form > fieldset, .payment { display: flex; flex-direction: column; gap: .9rem; }
 label:not(.check) { font-size: .84rem; font-weight: 700; }
@@ -162,7 +167,7 @@ input[type=checkbox] { flex: none; width: 19px; height: 19px; }
 .login { text-align: center; margin-top: 1rem; }
 #email-info, .card-note { font-size: .82rem; }
 #cancel-info { font-size: .85rem; line-height: 1.45; text-wrap: pretty; }
-#cancel-info strong { color: #215f5c; }
+#cancel-info strong { color: $letts-canela; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }
@@ -181,7 +186,7 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
 @media(max-width: 589px) {
   .deadline { margin-bottom: .55rem; }
   .heading h1 { font-size: clamp(1.42rem, 6.3vw, 2rem); }
-  .heading { gap: .35rem; }
+  .heading { gap: .35rem; align-items: baseline; }
   .heading small { display: inline; margin-right: .25rem; }
   .back { min-height: 44px; }
   .location label:first-child { flex: 0 1 40%; }
