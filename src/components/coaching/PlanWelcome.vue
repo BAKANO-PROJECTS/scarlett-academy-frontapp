@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import { smoothToggle } from '@/composables/useSmoothDetails'
 import { MONTHS, type PaidWelcome } from '@/config/coaching'
 import { useCloudinary } from '@/composables/useCloudinary'
 import { coachingService } from '@/services/coachingService'
@@ -77,7 +78,7 @@ async function play() {
     <button v-if="playing && !failed" class="retry" @click="failed = true">¿Problemas para reproducir?</button>
     <p v-if="failed" role="alert">No se pudo cargar el video. Puedes leer el resumen y volver a verlo en Mi asesoría.</p>
     <details :open="failed">
-      <summary>Resumen del video · {{ selected.label }}</summary>
+      <summary @click="smoothToggle">Resumen del video · {{ selected.label }}</summary>
       <p v-if="selected.id === 'home'">Reserva una hora fija, prepara tu espacio y empieza con el calentamiento. Sigue los videos, las series y los descansos de tu rutina. Si un ejercicio se vuelve fácil, escríbele a Scarlett por el chat para ajustar la dificultad.</p>
       <p v-else>Revisa los ejercicios antes de ir al gimnasio. Mira la técnica en cada video, sigue las series y los descansos y registra el peso que usaste. Las últimas repeticiones deben costarte sin perder la técnica. Resuelve tus dudas con Scarlett por el chat.</p>
     </details>
