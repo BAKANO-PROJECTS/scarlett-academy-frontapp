@@ -92,6 +92,7 @@ export const optionLabel = (key: Question['key'], id: string): string =>
 export interface PlanCopy {
   id: PlanId
   name: string
+  brand: string
   tagline: string
   period: string
   forWho: string
@@ -105,7 +106,7 @@ export const isPlanId = (id: unknown): id is PlanId => typeof id === 'string' &&
 
 export const PLAN_COPY: PlanCopy[] = [
   {
-    id: 'quarterly', name: 'Trimestral', tagline: 'Empieza a tu ritmo', period: '/ 3 meses',
+    id: 'quarterly', name: 'Trimestral', brand: 'Impulso', tagline: 'Empieza a tu ritmo', period: '/ 3 meses',
     forWho: 'Para construir el hábito con un plan que se adapta a ti.',
     includes: [
       'Rutina personalizada para casa o gimnasio',
@@ -115,7 +116,7 @@ export const PLAN_COPY: PlanCopy[] = [
     note: 'Pago de 3 meses',
   },
   {
-    id: 'annual', name: 'Anual VIP', tagline: 'Seguimiento individual', period: '/ año',
+    id: 'annual', name: 'Anual VIP', brand: 'VIP', tagline: 'Seguimiento individual', period: '/ año',
     forWho: 'Para quien quiere a Scarlett de cerca.',
     includes: [
       'Todo el contenido desbloqueado desde el día 1',
@@ -128,7 +129,7 @@ export const PLAN_COPY: PlanCopy[] = [
     note: 'Pago de 12 meses',
   },
   {
-    id: 'semester', name: 'Semestral', tagline: 'Todo abierto desde el día 1', period: '/ 6 meses',
+    id: 'semester', name: 'Semestral', brand: 'Evolución', tagline: 'Todo abierto desde el día 1', period: '/ 6 meses',
     forWho: 'Para quien ya decidió y no quiere esperar.',
     includes: [
       'Todo el contenido desbloqueado desde el día 1',
@@ -141,7 +142,7 @@ export const PLAN_COPY: PlanCopy[] = [
     note: 'Pago de 6 meses',
   },
   {
-    id: 'monthly', name: 'Mensual', tagline: 'Premios por quedarse', period: '/ mes',
+    id: 'monthly', name: 'Mensual', brand: 'Inicio', tagline: 'Premios por quedarse', period: '/ mes',
     forWho: 'Para quien quiere probar sin compromiso.',
     includes: [
       'Rutina guiada con pesas, series y descansos',
