@@ -1,10 +1,7 @@
-import type { PlanId } from '@/config/coaching'
-
 interface Angle {
   headline: string
   emphasis: string
   intro: string
-  plan: PlanId
   example: string
   gym?: boolean
   glutes?: boolean
@@ -16,7 +13,6 @@ const angles: Record<string, Angle> = {
     headline: 'Piernas y',
     emphasis: 'glúteos.',
     intro: 'Entrena glúteos con mancuernas en casa o con barra y pesas en el gimnasio. Tu rutina se adapta a tu nivel y a los días que tienes.',
-    plan: 'quarterly',
     example: 'En el hip thrust con barra, anota los kilos de cada serie. La academia te indica cuándo subir el peso.',
     gym: true,
     glutes: true,
@@ -27,7 +23,6 @@ const angles: Record<string, Angle> = {
     emphasis: 'en casa.',
     intro: 'Con tus mancuernas puedes entrenar para ganar masa muscular. Te preparo una rutina según tu nivel y los pesos que tienes.',
     photo: 0,
-    plan: 'quarterly',
     example: 'Te guío en cada serie de piernas, espalda y hombros, desde el calentamiento hasta el último descanso.',
   },
   gym: {
@@ -35,7 +30,6 @@ const angles: Record<string, Angle> = {
     emphasis: 'a las pesas.',
     intro: 'Empieza con pesas y máquinas en el gimnasio. Si entrenas en casa, prepara tus mancuernas. Tu rutina se adapta a tu experiencia.',
     photo: 1,
-    plan: 'quarterly',
     example: 'Empieza por la prensa. La academia te indica las series, los descansos y cómo elegir el peso.',
     gym: true,
   },
@@ -44,7 +38,6 @@ const angles: Record<string, Angle> = {
     emphasis: 'este mes?',
     intro: 'Registra tus pesos y repeticiones. En tu próxima sesión verás cuándo mantener la carga y cuándo aumentarla.',
     photo: 1,
-    plan: 'semester',
     example: 'Si ya completas las repeticiones con buena técnica, revisamos si conviene ajustar la carga. Estas son dos versiones de una sesión.',
     gym: true,
   },
@@ -53,7 +46,6 @@ const angles: Record<string, Angle> = {
     emphasis: 'conmigo.',
     intro: 'Soy Scarlett Córdova. Quiero saber cómo te está yendo. Con el Anual VIP conversamos tú y yo cada dos meses.',
     photo: 0,
-    plan: 'annual',
     example: 'En tu sesión individual podemos revisar un ejercicio que te cuesta y decidir cómo adaptarlo a tu equipo.',
   },
 }
