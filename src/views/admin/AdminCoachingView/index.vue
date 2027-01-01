@@ -38,6 +38,7 @@ const answerRows = computed(() => {
   const s = selected.value
   if (!s) return []
   return QUESTIONS.flat().map((q: Question) => {
+    if (q.key === 'days' && s.answers.daysPerWeek) return { title: q.title, value: String(s.answers.daysPerWeek) }
     const v = (s.answers as unknown as Record<string, string | string[]>)[q.key]
     return { title: q.title, value: Array.isArray(v) ? v.map((id) => optionLabel(q.key, id)).join(', ') : optionLabel(q.key, v ?? '') }
   })
@@ -115,7 +116,7 @@ watch(selected, async (i) => {
   try { planData.value = (await trainingService.adminPlan(i._id)).data.data } catch { planMsg.value = 'No se pudo cargar el plan.' }
   finally { planLoading.value = false }
 })
-async function savePlan() {
+async function savePlan(approve = false) {
   const i = selected.value, p = planData.value?.plan
   if (!i || !p || planSaving.value) return
   planSaving.value = true
@@ -125,8 +126,14 @@ async function savePlan() {
       coachNote: p.coachNote,
       days: p.days.map((d) => ({ key: d.key, exercises: d.exercises.map(({ id, name, doseLabel, note, coachNote }) => ({ id, name, doseLabel, note, coachNote })) })),
     })
+    if (approve) await trainingService.approvePlan(i._id)
+    if (selected.value?._id !== i._id) return
     planData.value = res.data.data
-    planMsg.value = 'Plan guardado. La clienta ya ve los cambios.'
+    if (approve && planData.value?.plan) {
+      planData.value.plan.status = 'active'
+      if (i.plan) i.plan.status = 'active'
+    }
+    planMsg.value = approve ? 'Rutina aprobada y disponible para la alumna.' : 'Cambios guardados.'
   } catch (err: unknown) {
     planMsg.value = (err as { message?: string }).message || 'No se pudo guardar el plan.'
   } finally {
@@ -256,7 +263,11 @@ onMounted(load)
                 <label class="pe__field pe__field--wide">Comentario para ella<input v-model="e.coachNote" maxlength="500" placeholder="Opcional" /></label>
               </div>
             </details>
-            <button type="button" class="coach__btn" :disabled="planSaving" @click="savePlan">{{ planSaving ? 'Guardando…' : 'Guardar cambios del plan' }}</button>
+            <button type="button" class="coach__btn" :disabled="planSaving" @click="savePlan()">{{ planSaving ? 'Guardando…' : 'Guardar cambios del plan' }}</button>
+            <template v-if="planData.plan.status === 'review'">
+              <p>Revisa las alertas y guarda tus ajustes antes de habilitar la rutina.</p>
+              <button type="button" class="coach__btn" :disabled="planSaving" @click="savePlan(true)">Guardar y aprobar rutina</button>
+            </template>
           </template>
           <p v-else>La clienta todavía no tiene cuenta: el plan se arma cuando se confirma su pago.</p>
           <p v-if="planMsg" role="status" class="pe__msg">{{ planMsg }}</p>
