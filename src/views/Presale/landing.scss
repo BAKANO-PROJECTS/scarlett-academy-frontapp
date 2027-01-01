@@ -77,6 +77,8 @@ html:has(.vip) {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
       background: $piel; color: $ink; text-align: center; border: 2px solid transparent;
       border-radius: 1rem; cursor: pointer;
+      transition: background-color .22s, border-color .2s, box-shadow .2s, scale .24s var(--letts-ease);
+      &:active { scale: .97; }
       &:hover { border-color: $letts-rubor; }
       &:has(:focus-visible) { outline: 3px solid white; outline-offset: 3px; }
       &.chosen { background: $letts-rubor; border-color: $paper; box-shadow: inset 0 0 0 2px $ink; }
@@ -138,9 +140,9 @@ html:has(.vip) {
   summary {
     list-style: none; cursor: pointer; font-weight: 700; gap: 1rem; justify-content: space-between; padding-block: 1rem;
     &::-webkit-details-marker { display: none; }
-    &::after { content: '+'; font: 500 1.6rem/1 $font-mono; }
+    &::after { content: '+'; font: 500 1.6rem/1 $font-mono; transition: rotate .28s var(--letts-ease); }
   }
-  details[open] summary::after { content: '−'; }
+  details[open] summary::after { rotate: 45deg; }
   .closing {
     display: flex; flex-direction: column; align-items: center; gap: 1.6rem; text-align: center;
     padding: clamp(2rem, 4vw, 4rem) var(--gutter); background: $piel;
@@ -153,10 +155,14 @@ html:has(.vip) {
     position: fixed; z-index: 4; inset: auto 0 0; padding: .65rem var(--gutter) calc(.65rem + env(safe-area-inset-bottom));
     justify-content: space-between; background: $paper; border-top: 1px solid var(--line);
     .action { width: auto; min-height: 46px; font-size: .87rem; padding-inline: 1.2rem; gap: .85rem; }
+    &.letts-fade-enter-from, &.letts-fade-leave-to { translate: 0 18px; }
   }
   :is(summary, button, a) { scroll-margin-bottom: 88px; }
   @media (min-width: 540px) {
     .closing .action { width: fit-content; min-width: 310px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .durations label:active { scale: 1; }
   }
   @media (min-width: 760px) {
     .mast { min-height: 80px; }
