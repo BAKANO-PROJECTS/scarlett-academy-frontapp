@@ -1,11 +1,10 @@
 <script setup lang="ts">
 /** Hero de /asesorias: se esconde al empezar el formulario. */
 import { useCloudinary } from '@/composables/useCloudinary'
-import { COACHING_START } from '@/config/coaching'
 import { useCoachingIntake } from '../useCoachingIntake'
 
 const { scarlett } = useCloudinary()
-const { presalePlans, bonusDays, deadlineLabel, afterLabel, prices, regular, money, startWith } = useCoachingIntake()
+const { presalePlans, bonusDays, deadlineLabel, afterLabel, prices, regular, money, startWith, startLabel } = useCoachingIntake()
 </script>
 
 <template>
@@ -13,7 +12,7 @@ const { presalePlans, bonusDays, deadlineLabel, afterLabel, prices, regular, mon
     <div class="hero__copy">
       <p class="kicker">Asesorías online con Scarlett Córdova</p>
       <h1 id="hero-title" class="display">Tu plan.<br /><span>Hecho para ti.</span></h1>
-      <p class="hero__lead"><template v-if="presalePlans.length">Arrancamos el <strong>{{ COACHING_START }}</strong>. </template>Entrena con mancuernas en casa o con pesas y máquinas en el gimnasio. Responde 7 preguntas y recibe una rutina que te guía en cada serie.</p>
+      <p class="hero__lead"><template v-if="presalePlans.length">Arrancamos <strong>{{ startLabel }}</strong>. </template>Entrena con mancuernas en casa o con pesas y máquinas en el gimnasio. Responde 7 preguntas y recibe una rutina que te guía en cada serie.</p>
       <a href="#formulario" class="pill" @click.prevent="startWith()">Empezar ahora <span aria-hidden="true">↘</span></a>
       <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
         <strong>Preventa hasta el {{ deadlineLabel }}</strong>
