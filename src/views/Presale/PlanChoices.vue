@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PlanId } from '@/config/coaching'
+import { trainingBenefits, trainingFormat, type PlanId } from '@/config/coaching'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useOffers } from './useOffers'
@@ -17,7 +17,7 @@ const ordered = computed(() => featured.value === 'monthly'
 <template>
   <section id="precios" class="choices" aria-labelledby="compare-title" tabindex="-1">
     <h2 id="compare-title">{{ forRoutine ? 'Entra a' : 'Compara los' }} <em>{{ forRoutine ? 'Lett’s.' : 'planes.' }}</em></h2>
-    <p v-if="forRoutine" class="cutoff">Elige tu plan para ver la clase completa y seguir tu rutina de 4 semanas con Scarlett.</p>
+    <p class="cutoff"><strong>Todos los planes con Scarlett Córdova</strong><br>{{ trainingBenefits }} {{ trainingFormat }}</p>
     <template v-if="status === 'ready' && plans.length">
       <p v-if="sale" class="cutoff">
         <strong>La preventa termina el {{ deadlineLabel }} de {{ year }} a las 23:59</strong> (hora de Ecuador continental).

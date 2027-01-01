@@ -60,6 +60,7 @@ html:has(.vip) {
     margin-top: 1rem;
     p { font-size: .95rem; font-weight: 700; color: var(--accent-deep); }
     .action { margin-block: .65rem; }
+    .summary { font-size: .88rem; font-weight: 550; color: $ink; margin-bottom: .65rem; }
     small { display: block; font-size: .8rem; line-height: 1.45; }
     small strong { display: block; font-size: .9rem; color: var(--accent-deep); }
     .textlink { margin-top: .2rem; font-size: .88rem; color: var(--accent-deep); }
@@ -87,9 +88,6 @@ html:has(.vip) {
     span { font-weight: 800; font-size: clamp(.73rem, 3vw, 1rem); }
     strong { font: 800 clamp(1.55rem, 6.5vw, 2.5rem)/1.13 $font-sans; letter-spacing: -.055em; }
     small { font-size: clamp(.65rem, 2.6vw, .85rem); font-weight: 650; }
-    .extra { flex: 1 0 100%; flex-direction: row; gap: .7rem; min-height: 44px; padding: .45rem;
-      strong { font-size: 1.05rem; }
-    }
   }
   .included {
     font-size: .85rem; gap: .55rem; line-height: 1.45; min-height: 3.8rem; padding-block: .6rem;

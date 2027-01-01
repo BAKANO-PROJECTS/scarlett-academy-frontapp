@@ -7,10 +7,10 @@ const site = 'https://scarlettcordova.com'
 const dist = resolve('dist')
 const plans = [['monthly', 37, 1], ['quarterly', 97, 3], ['semester', 177, 6], ['annual', 297, 12]]
   .map(([id, price, months]) => ({
-    id, months, price, regularPrice: id === 'monthly' ? price : price + 10, available: true,
+    id, months, price, regularPrice: id === 'monthly' ? price : price + 10, available: id !== 'semester',
     bonusDays: id === 'monthly' ? 7 : 0,
   }))
-async function check(browser, optOut, plan = 'semester', layout, width = 390, creative = plan === 'monthly' ? 'SC22V' : 'SC13') {
+async function check(browser, optOut, plan = 'annual', layout, width = 390, creative = plan === 'monthly' ? 'SC22V' : 'SC13') {
   const selected = plans.find(p => p.id === plan)
   const page = await browser.newPage({ viewport: { width, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce',
     userAgent: 'Mozilla/5.0 (QA local) Chrome/130.0' })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Paso final: plan recomendado, cupón, términos y pago. */
 import { computed, ref } from 'vue'
-import { EVERY, PLAN_COPY } from '@/config/coaching'
+import { EVERY, SALE_PLANS } from '@/config/coaching'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 import PaymentTrust from '@/components/presale/PaymentTrust.vue'
 import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
@@ -28,8 +28,8 @@ const trialEnd = computed(() => {
     <p v-if="status === 'loading'" role="status" class="checking" aria-label="Verificando planes"></p>
     <p v-else-if="status === 'error'" role="alert">No se pudo verificar el precio. <button type="button" class="ghost-link" @click="reload">Reintentar</button></p>
     <template v-else>
-      <p v-if="suggestedPlan && !presaleOnly" class="intake__lead">
-        Según tus respuestas te recomendamos el plan <strong>{{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.brand }}</strong>. Puedes elegir otro.
+      <p v-if="suggestedPlan && suggestedPlan !== 'semester' && available[suggestedPlan] && !presaleOnly" class="intake__lead">
+        Según tus respuestas te recomendamos el plan <strong>{{ SALE_PLANS.find((p) => p.id === suggestedPlan)?.brand }}</strong>. Puedes elegir otro.
       </p>
       <div v-if="presaleOnly" class="only" role="note">
         <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
@@ -44,10 +44,10 @@ const trialEnd = computed(() => {
       <fieldset class="question">
         <legend class="visually-hidden">Elige tu plan</legend>
         <div class="options">
-          <template v-for="p in PLAN_COPY" :key="p.id">
+          <template v-for="p in SALE_PLANS" :key="p.id">
             <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" :disabled="!available[p.id]" />
             <label :for="`plan-${p.id}`" class="option option--plan">
-              <span>{{ p.brand }}<em v-if="(p.id === suggestedPlan || (suggestedPlan && !available[suggestedPlan] && p.id === 'semester')) && available[p.id]"> · recomendado</em><small v-if="bonusDays[p.id]" class="option__presale">1 semana extra de regalo</small><small v-else-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
+              <span>{{ p.brand }}<em v-if="p.id === suggestedPlan && available[p.id]"> · recomendado</em><small v-if="bonusDays[p.id]" class="option__presale">1 semana extra de regalo</small><small v-else-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
               <strong><s v-if="hasCoupon(p.id) || (isPresale(p.id) && !bonusDays[p.id])" class="option__was">{{ money(isPresale(p.id) ? regular[p.id] : prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
             </label>
           </template>

@@ -4,7 +4,8 @@ import { smoothToggle } from '@/composables/useSmoothDetails'
 import { vSoftResize } from '@/composables/softResize'
 import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PlanChoices from './Presale/PlanChoices.vue'
-import type { PlanId } from '@/config/coaching'
+import LettsBenefits from './Presale/LettsBenefits.vue'
+import { trainingBenefits, trainingFormat, type PlanId } from '@/config/coaching'
 import { useConversion } from '@/composables/useConversion'
 import { useOffers } from './Presale/useOffers'
 import { useRoute } from 'vue-router'
@@ -29,7 +30,6 @@ const selected = computed(() => {
   const preferred = selection.value ?? route.query.plan ?? 'quarterly'
   return plans.value.find(p => p.id === preferred) ?? plans.value[0]
 })
-const featured = computed(() => plans.value.filter(p => p.id !== 'semester' || selected.value?.id === 'semester' || plans.value.length < 4))
 const offerLine = '1 mes + 1 semana de regalo'
 const monthlyOffer = computed(() => selected.value?.id === 'monthly' && bonusDays.value.monthly === 7)
 const purchaseLabel = computed(() => {
@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
           <h1 id="vip-title">Elige tu plan, <em>reina.</em></h1>
           <template v-if="status === 'ready' && selected">
             <div class="durations" role="radiogroup" aria-label="Elige tu plan de entrenamiento">
-              <label v-for="p in featured" :key="p.id" :class="{ chosen: selected.id === p.id, extra: p.id === 'semester' && featured.length === 4 }">
+              <label v-for="p in plans" :key="p.id" :class="{ chosen: selected.id === p.id }">
                 <input type="radio" name="duracion" :value="p.id" :checked="selected.id === p.id" @change="selection = p.id" />
                 <span>{{ p.benefit }}</span>
                 <strong>{{ money(prices[p.id]) }}</strong>
@@ -98,6 +98,7 @@ onBeforeUnmount(() => {
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
               <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </RouterLink>
+            <LettsBenefits :plan="selected.id" />
             <p v-soft-resize="selected.id" class="hint">
               <strong>Puedes cancelar la renovación cuando quieras.</strong>
               <span v-if="returning">Luego {{ money(prices.monthly) }} al mes con renovación automática. Cancela en Mi cuenta → Pagos y conserva tu acceso hasta el final del período pagado.</span>
@@ -133,10 +134,11 @@ onBeforeUnmount(() => {
       <template v-if="['meta', 'email'].includes(String(route.query.utm_source)) && selected && status === 'ready'" #intro>
         <div class="sample-offer">
           <SessionPreview v-if="sampleLayout === 'sample'" :angle="angle" />
-          <p v-if="bonusDays[selected.id]">Tu rutina de 4 semanas · {{ offerLine }}. Empiezas {{ startLabel }}.</p>
+          <p v-if="bonusDays[selected.id]">Tu rutina personalizada · {{ offerLine }}. Empiezas {{ startLabel }}.</p>
           <RouterLink :to="checkout(selected.id)" class="action" @click="track(selected.id)">
             <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span>
           </RouterLink>
+          <p class="summary"><strong>Lett’S lift · Lett’S eat · Lett’S talk</strong><br>{{ trainingBenefits }} {{ trainingFormat }}</p>
           <small><strong>Puedes cancelar la renovación cuando quieras.</strong>
             <template v-if="monthlyOffer">{{ monthlyRenewal }}</template>
             <template v-else>Pago hoy con PayPhone · Renovación automática</template>
@@ -181,16 +183,24 @@ onBeforeUnmount(() => {
           <p>La primera semana, empieza con una carga que te permita terminar cada serie sintiendo que podrías hacer tres repeticiones más con buena técnica. Guarda el peso y las repeticiones. La academia usa ese registro para sugerirte la siguiente carga.</p>
         </details>
         <details>
-          <summary @click="smoothToggle">¿Qué incluye mi primer mes?</summary>
-          <p>Tu plan de cuatro semanas, la guía de cada sesión, el registro de tus pesos y repeticiones, la comunidad y acceso gradual al contenido. Regia incluye reuniones grupales y Reina VIP añade sesiones individuales.</p>
+          <summary @click="smoothToggle">¿Qué es Lett’S y cómo entreno?</summary>
+          <p>Lett’S es mi plataforma de entrenamiento personalizado. Tú eliges qué entrenar, cuándo y dónde. {{ trainingFormat }} Cada plan incluye una guía nutricional y acceso a la comunidad privada de mujeres.</p>
+        </details>
+        <details>
+          <summary @click="smoothToggle">¿Cómo cambia mi rutina?</summary>
+          <p>Al empezar me cuentas tu objetivo, tu nivel, tus horarios y el equipo que tienes. Semana a semana ajustas las cargas y las repeticiones con la guía de tu rutina. Al cerrar cada mes, tus registros nos ayudan a adaptar la siguiente fase.</p>
+        </details>
+        <details>
+          <summary @click="smoothToggle">¿Qué planes incluyen videollamadas?</summary>
+          <p>Con Reina VIP nos reunimos por videollamada en grupo una vez al mes para resolver dudas y hablar de tus avances. También tenemos una videollamada individual cada dos meses. Con los tres planes puedes compartir tus avances en la comunidad privada.</p>
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué más incluye Reina VIP?</summary>
           <p>Desde el primer día tienes acceso a todo el contenido, incluidos videos de entrenamiento. También tienes descuentos en marcas aliadas y entrada gratuita a los eventos que organizo.</p>
         </details>
         <details>
-          <summary @click="smoothToggle">¿Incluye una dieta personalizada?</summary>
-          <p>El foco es el entrenamiento. Hablamos de tus hábitos y recibes orientación general sobre alimentación. Para una dieta clínica o individual, consulta con un profesional de nutrición.</p>
+          <summary @click="smoothToggle">¿Qué incluye la guía nutricional?</summary>
+          <p>Recibes orientación para mejorar tus hábitos de alimentación y acompañar tu entrenamiento. Para una dieta clínica o individual, consulta con un profesional de nutrición.</p>
         </details>
         <details>
           <summary @click="smoothToggle">¿Cuándo pago y cuándo empieza mi plan?</summary>

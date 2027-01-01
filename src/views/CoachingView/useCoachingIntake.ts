@@ -6,7 +6,7 @@ import { openCheckout } from '@/services/academyMeta'
  */
 import { computed, inject, nextTick, onMounted, provide, reactive, ref, watch, type InjectionKey } from 'vue'
 import { useRoute } from 'vue-router'
-import { QUESTIONS, PLAN_COPY, INJURY_IDS, type PlanId, type Question } from '@/config/coaching'
+import { QUESTIONS, SALE_PLANS, INJURY_IDS, type PlanId, type Question } from '@/config/coaching'
 import { coachingService, type Coupon, type IntakeAnswers, type IntakeBasics, type PendingIntake } from '@/services/coachingService'
 import type { PaymentBoxConfig } from '@/services/paymentService'
 import { usePresale } from '@/composables/usePresale'
@@ -80,7 +80,7 @@ function createIntake(paidFlow = false) {
   }
   const needsInjury = computed(() => answers.conditions.some((c) => INJURY_IDS.includes(c)))
   const isPostpartum = computed(() => answers.conditions.includes('pregnancy_postpartum'))
-  const selectedPlanCopy = computed(() => PLAN_COPY.find((p) => p.id === plan.value)!)
+  const selectedPlanCopy = computed(() => SALE_PLANS.find((p) => p.id === plan.value)!)
   const started = computed(() => flowOpen.value || step.value > 0)
 
   async function resumeFromEmail() {
@@ -132,8 +132,8 @@ function createIntake(paidFlow = false) {
 
   /** Plan a preseleccionar: el sugerido si se puede comprar; si no, el de preventa. */
   function bestPlan(id: PlanId): PlanId {
-    if (available.value[id]) return id
-    return available.value.semester ? 'semester' : PLAN_COPY.find((p) => available.value[p.id])?.id ?? id
+    if (id !== 'semester' && available.value[id]) return id
+    return SALE_PLANS.find((p) => available.value[p.id])?.id ?? 'quarterly'
   }
 
   function exitFlow() {
