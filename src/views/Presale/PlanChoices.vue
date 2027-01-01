@@ -15,7 +15,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
       <p v-else class="cutoff">Precios regulares. Elige cuánto tiempo quieres entrenar conmigo.</p>
       <div class="options letts-change">
         <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'quarterly' }">
-          <p class="category">{{ plan.name }} · {{ plan.duration }}</p>
+          <p class="category">{{ plan.duration }}</p>
           <h3>{{ plan.benefit }}</h3>
           <p class="total">{{ money(prices[plan.id]) }} <small>USD</small></p>
           <p v-if="bonusDays[plan.id]" class="next"><strong>1 semana extra de regalo</strong></p>
