@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Paso final: plan recomendado, cupón, las dos casillas de consentimiento y el pago. */
+/** Paso final: plan recomendado, cupón, términos y pago. */
 import { computed, ref } from 'vue'
 import { EVERY, PLAN_COPY } from '@/config/coaching'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
@@ -7,13 +7,12 @@ import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
 const {
   basics, suggestedPlan, status, reload, presaleOnly, deadlineLabel, afterLabel, prices, regular, money, startLabel, launched,
-  coupon, couponUntil, bonusDays, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trialAvailable, trial,
+  coupon, couponUntil, bonusDays, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, trialAvailable, trial,
   error, resumed, sending, selectedPlanCopy, setHeading, goTo, preparePayment,
 } = useCoachingIntake()
 
 const termsBox = ref<HTMLInputElement | null>(null)
-const recurringBox = ref<HTMLInputElement | null>(null)
-const pay = () => preparePayment({ terms: termsBox.value, recurring: recurringBox.value })
+const pay = () => preparePayment(termsBox.value)
 
 /** Fin de la prueba: hoy + 7 días. El servidor usa la hora de la confirmación. */
 const trialEnd = computed(() => {
@@ -78,16 +77,13 @@ const trialEnd = computed(() => {
         <input id="f-terms" ref="termsBox" v-model="acceptedTerms" type="checkbox" name="acceptedTerms" required />
         <label for="f-terms">Acepto los <RouterLink :to="{ name: 'terms' }" target="_blank">términos y condiciones</RouterLink></label>
       </div>
-      <div v-if="!box" class="terms">
-        <input id="f-recurring" ref="recurringBox" v-model="acceptedRecurring" type="checkbox" name="acceptedRecurring" required />
-        <label for="f-recurring">
-          Renovación automática · <strong :key="plan" class="letts-change">{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong>
-        </label>
-      </div>
+      <p v-if="!box" id="f-charge" class="terms">
+        <span>Al continuar, autorizas el cobro de <strong :key="plan" class="letts-change">{{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</strong><template v-if="trial"> tras la prueba</template>.</span>
+      </p>
       <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
       <div v-if="!box" class="intake__actions">
         <button v-if="!resumed" type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
-        <button type="button" class="solid-link" :disabled="sending" @click="pay">
+        <button type="button" class="solid-link" :disabled="sending" aria-describedby="f-charge" @click="pay">
           {{ sending ? 'Abriendo pago…' : trial ? 'Empezar mis 7 días gratis' : 'Quiero mejorar mi vida' }}
         </button>
       </div>
