@@ -3,6 +3,7 @@ const assert = require('node:assert/strict')
 const { chromium } = require('playwright-core')
 const live = process.env.LIVE === 'true'
 const cutoff = Date.parse('2027-01-12T00:00:00-05:00')
+const launch = Date.parse('2027-01-11T00:00:00-05:00')
 const rows = [
   ['monthly', 1, 37, 37],
   ['quarterly', 3, 97, 111],
@@ -28,7 +29,7 @@ async function check(browser, base, width, sale) {
   try {
     const page = await ctx.newPage()
     page.setDefaultTimeout(18000)
-    if (!live) await page.clock.setFixedTime(new Date(cutoff + (sale ? -60000 : 60000)))
+    if (!live) await page.clock.setFixedTime(new Date(sale ? launch - 60000 : cutoff + 60000))
     page.on('pageerror', e => errors.push(e.name))
     await page.route('**/*', route => {
       const req = route.request()
@@ -119,8 +120,8 @@ async function check(browser, base, width, sale) {
       assert.equal(params.get('utm_source'), 'control')
       assert((await page.locator('.heading').innerText()).includes('$' + price + ' USD'))
       if (id === 'monthly' && sale) {
-        assert.match(await page.locator('.deadline').innerText(), /7 días extra.*11 de enero/)
-        assert.match(await page.locator('.deadline').innerText(), /18 de febrero/)
+        assert.match(await page.locator('.deadline').innerText(), /7 días extra/)
+        assert.match(await page.locator('.deadline').innerText(), Date.now() >= launch && live ? /Empezamos hoy/ : /18 de febrero/)
       }
       assert.equal(await page.locator('.reminder input[type=checkbox]').count(), 0)
       assert.equal(await page.locator('#vip-renew').isChecked(), false)
@@ -201,7 +202,7 @@ async function check(browser, base, width, sale) {
         assert.match(await button.innerText(), /Reservar por \$37 USD hoy/)
         const notice = page.locator(anchor === 'plan' ? '.sample-offer small' : '.hero .hint')
         assert.match(await notice.innerText(), /Puedes cancelar la renovación cuando quieras/)
-        if (code !== 'RT1') assert.match(await notice.innerText(), /18 de febrero/)
+        if (code !== 'RT1') assert.match(await notice.innerText(), live && Date.now() >= launch ? /7 días extra/ : /18 de febrero/)
         if (code === 'RT1') {
           assert.match(await page.locator('.hero .pitch h2').innerText(), /7 días gratis/)
           assert.match(await page.locator('.hero .included').innerText(), /Pagas \$37 hoy/)
@@ -251,6 +252,18 @@ async function check(browser, base, width, sale) {
           assert.ok(paymentBeforeGuide)
         }
       }
+    }
+    if (!live && sale) {
+      await page.clock.setFixedTime(new Date(launch))
+      await page.goto(base + '/', { waitUntil: 'domcontentloaded' })
+      await page.locator('.buy').waitFor()
+      assert.match(await page.locator('.hero .hint').innerText(), /Empezamos hoy/)
+      assert.match(await page.locator('.buy').innerText(), /\$97/)
+      await page.locator('.buy').click()
+      await page.locator('#vip-name').waitFor()
+      assert.match(await page.locator('.deadline').innerText(), /Empezamos hoy/)
+      assert.match(await page.locator('#subscription-price').innerText(), /\$97 USD cada 3 meses/)
+      assert.equal(await page.locator('#vip-checkout .submit').innerText(), 'Quiero mejorar mi vida')
     }
     console.log(width, sale ? 'Preventa' : 'Normal', visible.map(p => p.price))
   } finally {
