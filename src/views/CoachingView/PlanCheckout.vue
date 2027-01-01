@@ -202,7 +202,12 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
   .heading { gap: .35rem; align-items: baseline; }
   .heading small { display: inline; margin-right: .25rem; }
   .back { min-height: 44px; }
-  .location { flex-direction: column; gap: .55rem; }
+  .location { gap: .55rem; }
+  .location > div:first-child { flex: 1.08; }
+  .location :deep(.app-select__trigger) { padding-inline: .55rem; gap: .3rem; }
+  .location :deep(.app-select__label) { font-size: .9rem; gap: .35rem; }
+  .location :deep(.app-select__label small) { display: none; }
+  .location :deep(.app-select__input) { font-size: 1rem; }
   .check, #cancel-info { line-height: 1.4; }
   .card-note { text-align: center; }
   .heading { margin-block: .25rem .75rem; }
