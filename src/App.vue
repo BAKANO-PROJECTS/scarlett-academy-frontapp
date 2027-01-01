@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { isPlanId } from '@/config/coaching'
+import { isPlanId, type PlanId } from '@/config/coaching'
+import CheckoutAlternative from '@/views/CoachingView/CheckoutAlternative.vue'
 // import { useUserStore } from '@/stores/user'
 import TheNav from '@/components/layout/TheNav.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
@@ -9,6 +10,15 @@ import TheFooter from '@/components/layout/TheFooter.vue'
 
 
 const route = useRoute()
+const alternative = ref<PlanId>()
+let offered = false
+watch(() => route.query.comprar, (current, previous) => {
+  alternative.value = undefined
+  if (offered || current || !isPlanId(previous)) return
+  if (route.name !== 'presale' && !(route.name === 'coaching' && route.query.planes)) return
+  offered = true
+  alternative.value = previous
+})
 // const userStore = useUserStore()
 // const preloaded = ref(false)
 
@@ -47,6 +57,7 @@ const isStandalone = computed(
       <RouterView />
     </main>
     <TheFooter v-if="!isStandalone" />
+    <CheckoutAlternative v-if="alternative" :previous="alternative" @close="alternative = undefined" />
   </div>
 </template>
 
