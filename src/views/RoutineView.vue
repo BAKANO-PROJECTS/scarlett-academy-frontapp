@@ -90,21 +90,18 @@ onMounted(() => {
   } catch { /* El formulario funciona sin almacenamiento. */ }
 })
 
-async function create(event: SubmitEvent) {
+async function create() {
   if (busy.value || !place.value || !goal.value || !experience.value) return
-  const marketing = event.submitter?.getAttribute('value') === 'offers'
   busy.value = true
   error.value = ''
   try {
     const { data } = await coachingService.createRoutine({
       name: name.value, email: email.value.toLowerCase(), place: place.value,
-      goal: goal.value, experience: experience.value, marketing, visitId: registeredVisit(),
+      goal: goal.value, experience: experience.value, marketing: true, visitId: registeredVisit(),
     })
     session.value = data.data
     remember(data.data.reference)
-    notice.value = marketing && !data.data.marketing
-      ? 'No pudimos activar los correos. Puedes seguir entrenando aquí.'
-      : marketing ? 'Si el correo no llega, puedes continuar aquí.' : ''
+    notice.value = data.data.marketing ? '' : 'No pudimos activar los correos. Puedes seguir entrenando aquí.'
     await show('session')
   } catch (err) {
     const failure = err as { status?: number; message?: string }
@@ -205,11 +202,12 @@ function choose(plan: PlanId) {
             <fieldset :disabled="busy">
               <label>Nombre<input v-model.trim="name" autocomplete="given-name" required maxlength="70" pattern=".*\S.*" /></label>
               <label>Correo<input v-model.trim="email" type="email" autocomplete="email" required maxlength="150" /></label>
-              <button type="submit" class="next">{{ busy ? 'Armando tu rutina…' : 'Armar mi rutina' }}</button>
-              <button type="submit" value="offers" class="offers">Armar mi rutina y recibir ofertas por correo</button>
+              <button type="submit" class="next" aria-describedby="routine-email">
+                {{ busy ? 'Armando tu rutina…' : 'Armar mi rutina' }}
+              </button>
             </fieldset>
-            <small>Con ofertas recibirás tu rutina y novedades de Scarlett. Son cuatro correos la primera semana, luego uno semanal y un aviso de cierre de preventa. Puedes darte de baja en cada correo.
-              <a href="/politicas-privacidad" target="_blank" rel="noopener">Política de privacidad</a>
+            <small id="routine-email">Al continuar, autorizas a Scarlett a enviarte tu rutina y ofertas por correo.
+              <a href="/politicas-privacidad" target="_blank" rel="noopener">Privacidad y baja</a>
             </small>
             <button type="button" class="back" :disabled="busy" @click="show('experience')">Volver</button>
           </form>
@@ -352,8 +350,7 @@ label {
     background: white;
   }
 }
-.next, .offers { width: 100%; padding: 1rem; border-radius: 3rem; margin-top: 1.2rem; }
-.offers { margin-top: .65rem; border: 1px solid $letts-canela; font-size: .94rem; }
+.next { width: 100%; padding: 1rem; border-radius: 3rem; margin-top: 1.2rem; }
 .back { display: block; margin: .55rem auto; }
 header .back { margin: 0; }
 .back, a { text-decoration: underline; text-underline-offset: .18em; }
@@ -396,11 +393,11 @@ video { display: block; width: 100%; aspect-ratio: 16 / 9; background: $letts-ca
   .forward-leave-active, .backward-leave-active { transition: opacity .16s, translate .2s; pointer-events: none; }
   .forward-enter-from, .backward-leave-to { opacity: 0; translate: 16px 0; }
   .backward-enter-from, .forward-leave-to { opacity: 0; translate: -16px 0; }
-  .places button, .option, .next, .offers { transition: background .25s, color .25s, scale .15s; }
+  .places button, .option, .next { transition: background .25s, color .25s, scale .15s; }
   .places img { transition: scale .45s; }
   .places button:hover img { scale: 1.04; }
   button:active { scale: .98; }
-  .option:hover, .offers:hover, .places button:hover { background: $letts-cacao; color: white; }
+  .option:hover, .places button:hover { background: $letts-cacao; color: white; }
   li { animation: reveal .4s both; }
   li:nth-child(2) { animation-delay: .08s; }
   li:nth-child(3) { animation-delay: .16s; }
