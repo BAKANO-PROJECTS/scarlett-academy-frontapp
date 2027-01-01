@@ -16,19 +16,19 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
       </p>
       <p v-else class="cutoff">Precios regulares. Elige cuánto tiempo quieres entrenar conmigo.</p>
       <div class="options">
-        <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'semester' }">
+        <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'quarterly' }">
           <p class="category">{{ plan.benefit }}</p>
           <h3>{{ plan.duration }}</h3>
           <p class="total">{{ money(prices[plan.id]) }} <small>USD</small></p>
           <p v-if="bonusDays[plan.id]" class="next"><strong>1 semana extra de regalo</strong></p>
-          <p v-else-if="isPresale(plan.id)" class="next">Desde el {{ afterLabel }} <strong>{{ money(regular[plan.id]) }}</strong></p>
+          <p v-else-if="isPresale(plan.id)" class="next">Ahorras <strong>{{ money(regular[plan.id] - prices[plan.id]) }}</strong> · Regular {{ money(regular[plan.id]) }}</p>
           <p v-else class="next">Precio regular</p>
           <p v-if="bonusDays[plan.id]" class="monthly">Tu tiempo cuenta desde el 11 de enero.</p>
           <p v-else class="monthly">Equivale a {{ perMonth(plan.id) }} al mes</p>
           <p class="benefit">{{ plan.detail }}</p>
           <RouterLink :to="checkout(plan.id)"
             class="choose" :data-plan="plan.id" @click="track(plan.id)">
-            Registrarme <i aria-hidden="true" class="fa-solid fa-arrow-right"></i>
+            Elegir {{ plan.benefit }} <i aria-hidden="true" class="fa-solid fa-arrow-right"></i>
           </RouterLink>
         </article>
       </div>
@@ -44,15 +44,15 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
 
 <style scoped lang="scss">
 .choices {
-  --deep: #285d5b;
-  width: min(1080px, 100% - 2.5rem);
+  --deep: #{ $letts-canela };
+  width: min(1200px, 100% - 2.5rem);
   margin-inline: auto;
   padding: clamp(2rem, 5vw, 4rem) 0;
   color: $lpb-cafe;
   font-family: $font-sans;
   text-align: center;
   scroll-margin-top: .5rem;
-  h2 { font: 550 clamp(2.15rem, 4.1vw, 3.7rem)/1.08 $font-display; letter-spacing: -.045em; }
+  h2 { font: 800 clamp(2.15rem, 4.1vw, 3.7rem)/1.08 $font-sans; letter-spacing: -.045em; }
   em { color: var(--deep); }
   button { min-height: 44px; text-decoration: underline; }
 }
@@ -62,6 +62,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
 .options { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.6rem; }
 article, .placeholder {
   flex: 1 1 14.5rem;
+  min-width: 0;
   border-radius: 1.6rem;
   background: white;
   border: 1px solid rgba($lpb-cafe,.18);
@@ -73,10 +74,10 @@ article {
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  h3 { font: 520 2rem/1.1 $font-display; letter-spacing: -.04em; margin-block: .85rem; }
+  h3 { font: 750 1.7rem/1.1 $font-sans; letter-spacing: -.04em; margin-block: .85rem; }
 }
 .category { font: 700 .78rem/1.2 $font-mono; text-transform: uppercase; letter-spacing: .09em; color: var(--deep); }
-.total { font: 700 clamp(2.75rem, 4vw, 3.5rem)/1 $font-mono; letter-spacing: -.065em; }
+.total { font: 800 clamp(2.75rem, 4vw, 3.5rem)/1 $font-sans; letter-spacing: -.065em; }
 .total small { font-size: .9rem; letter-spacing: 0; }
 .next, .monthly { font-size: .9rem; line-height: 1.5; }
 .next { margin-top: .5rem; }
@@ -93,9 +94,9 @@ article {
   &:focus-visible { outline: 3px solid var(--deep); outline-offset: 4px; }
 }
 .best {
-  background: $lpb-aqua-soft;
+  background: $letts-piel;
   border: 2px solid var(--deep);
-  .category { color: $lpb-cafe; background: $lpb-aqua; padding: .38rem .65rem; border-radius: 2rem; margin-block: -.38rem; }
+  .category { color: $lpb-cafe; }
   .choose { background: $lpb-cafe; color: white; border-color: $lpb-cafe; }
 }
 @media (hover:hover) { article .choose:hover { background: var(--deep); color: white; } }
