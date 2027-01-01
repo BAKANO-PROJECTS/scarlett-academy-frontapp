@@ -93,12 +93,12 @@ async function pay() {
       </div>
       <div class="heading">
         <h1>{{ choice.name }}</h1>
-        <strong v-if="status === 'ready' && available[plan]"><small v-if="isPresale(plan)">Preventa</small>{{ price }} USD {{ choice.period }}</strong>
+        <strong v-if="status === 'ready' && available[plan]" id="subscription-price"><small v-if="isPresale(plan)">Preventa</small>{{ price }} USD {{ EVERY[plan] }}</strong>
       </div>
       <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">
         <strong>Preventa hasta el {{ deadlineLabel }} · 23:59 en Ecuador</strong>
-        <span v-if="bonusDays[plan]">1 mes + 7 días extra. Empezamos el 11 de enero.</span>
-        <span v-else>Precio normal desde el {{ afterLabel }} · {{ money(regular[plan]) }}</span>
+        <span v-if="bonusDays[plan]">7 días extra · Si compras antes del 11 de enero, renuevas el 18 de febrero.</span>
+        <span v-else>Empezamos el 11 de enero · Precio normal desde el {{ afterLabel }} · {{ money(regular[plan]) }}</span>
       </p>
       <div v-if="status === 'loading'" role="status" aria-label="Verificando precio" class="placeholder"></div>
       <p v-else-if="status === 'error'" role="alert">No se pudo verificar el precio. <button @click="reload">Volver a intentar</button></p>
@@ -107,7 +107,7 @@ async function pay() {
         <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
         <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
         <p v-if="box.bonusDays">Tu primer mes cuenta desde el 11 de enero e incluye 7 días extra.</p>
-        <p>Usa Visa o Mastercard. Puedes cancelar la renovación cuando quieras en Mi cuenta → Pagos y conservar el acceso hasta el final del período pagado.</p>
+        <p>Cancela cuando quieras en Mi cuenta → Pagos.</p>
         <PayphoneBox :config="box" />
         <button @click="box = undefined; renew = false">Corregir mis datos</button>
       </div>
@@ -133,17 +133,14 @@ async function pay() {
           </div>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
           <label class="check">
-            <input id="vip-renew" v-model="renew" type="checkbox" required aria-describedby="cancel-info" />
-            <span>
-              Autorizo a PayPhone a cobrar <strong>{{ price }} USD hoy</strong>, guardar mi tarjeta y renovar automáticamente por <strong>{{ price }} USD {{ EVERY[plan] }}</strong>.
-              <template v-if="bonusDays[plan]"> Si compro antes del 11 de enero, el próximo cobro será el 18 de febrero de 2027.</template>
-              <template v-else-if="isPresale(plan)"> Si compro antes del 11 de enero de 2027, mis meses cuentan desde ese día.</template>
-            </span>
+            <input id="vip-renew" v-model="renew" type="checkbox" required aria-describedby="subscription-price cancel-info" />
+            <span>Renovación automática</span>
           </label>
-          <p id="cancel-info">Cancela antes del próximo cobro en <strong>Mi cuenta → Pagos</strong>. Conservas el acceso pagado.</p>
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
-          <button class="submit" type="submit">{{ sending ? 'Preparando pago…' : 'Pagar ' + price + ' con PayPhone' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-          <p class="card-note">Usa Visa o Mastercard en PayPhone.</p>
+          <button class="submit" type="submit" aria-describedby="subscription-price cancel-info">{{ sending ? 'Preparando pago…' : 'Quiero mejorar mi vida' }}</button>
+          <p id="cancel-info">Cancela cuando quieras.</p>
+          <p class="card-note">Visa o Mastercard · PayPhone</p>
+          <RouterLink class="exit" :to="selection" aria-label="No quiero cambiar mi vida · Volver a los planes">No quiero cambiar mi vida</RouterLink>
           <PresaleReminder :plan="plan" :email="email" />
         </fieldset>
       </form>
@@ -175,12 +172,14 @@ label:not(.check) { font-size: .84rem; font-weight: 700; }
 input { font: inherit; accent-color: $lpb-cafe; }
 input:not([type=checkbox]) { margin-top: .3rem; border: 1px solid $lpb-muted; border-radius: 12px; padding: .65rem .75rem; background: white; min-height: 46px; width: 100%; font-size: 1rem; font-weight: 450; color: $lpb-cafe; }
 input[type=checkbox] { flex: none; width: 21px; height: 21px; }
-.check { min-height: 44px; font-size: .86rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
-.check input { margin: .1rem 0 0; }
+.check { min-height: 44px; font-size: .86rem; align-items: center; cursor: pointer; }
+.check + .check { margin-top: -.55rem; }
 .login { text-align: center; margin-top: 1rem; }
 #email-info, .card-note { font-size: .82rem; }
-#cancel-info { font-size: .85rem; line-height: 1.45; text-wrap: pretty; }
-#cancel-info strong { color: $letts-canela; }
+#cancel-info, .card-note, .exit { text-align: center; line-height: 1.45; }
+#cancel-info { font-size: .9rem; font-weight: 600; }
+.card-note { color: $letts-canela; margin-top: -.35rem; }
+.exit { min-height: 44px; display: grid; place-items: center; color: $letts-canela; font-size: .83rem; }
 a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }
@@ -199,8 +198,9 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
 @media(max-width: 589px) {
   .deadline { margin-bottom: .55rem; }
   .heading h1 { font-size: clamp(1.42rem, 6.3vw, 2rem); }
-  .heading { gap: .35rem; align-items: baseline; }
-  .heading small { display: inline; margin-right: .25rem; }
+  .heading { gap: .35rem; align-items: center; }
+  .heading strong { font-size: .92rem; text-align: right; }
+  .heading small { display: block; }
   .back { min-height: 44px; }
   .location { gap: .55rem; }
   .location > div:first-child { flex: 1.08; }
@@ -208,12 +208,11 @@ a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-o
   .location :deep(.app-select__label) { font-size: .9rem; gap: .35rem; }
   .location :deep(.app-select__label small) { display: none; }
   .location :deep(.app-select__input) { font-size: 1rem; }
-  .check, #cancel-info { line-height: 1.4; }
-  .card-note { text-align: center; }
+  .check { line-height: 1.4; }
   .heading { margin-block: .25rem .75rem; }
   form > fieldset { gap: .55rem; }
   .pair:first-child { gap: .5rem; }
-  .check { padding-block: .2rem; }
+  .check + .check { margin-top: -.35rem; }
 }
 @media(min-width: 590px) {
   .checkout { padding-inline: 2rem; }
