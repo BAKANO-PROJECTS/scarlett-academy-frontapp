@@ -65,7 +65,7 @@ onMounted(() => {
           Te escribimos al correo registrado antes de cada renovación (3 días antes en los planes Mensual y Trimestral y 7 días antes en el Semestral y el Anual VIP) con el monto y la fecha del cobro, y te enviamos una confirmación después de cada cobro. Si tu banco no aprueba una renovación, no la reintentamos: te avisamos y decides si vuelves a pagar.
         </p>
         <p>
-          Al elegir «Recibir correos de Scarlett», solicitas la guía de pesas, los precios y las ofertas de Scarlett Academy. Recibirás cuatro correos durante la primera semana, luego uno semanal y un aviso de cierre si hay preventa. Si queda un pago pendiente, uno de esos mensajes te ayudará a retomar tu registro. El seguimiento se detiene al pagar con ese correo, responder o usar el enlace de baja. Tu compra y los mensajes sobre tu cuenta y tus pagos siguen vigentes.
+          Al elegir «Recibir correos de Scarlett», solicitas la guía de pesas, los precios y las ofertas de Lett’s by Scarlett Córdova. Recibirás cuatro correos durante la primera semana, luego uno semanal y un aviso de cierre si hay preventa. Si queda un pago pendiente, uno de esos mensajes te ayudará a retomar tu registro. El seguimiento se detiene al pagar con ese correo, responder o usar el enlace de baja. Tu compra y los mensajes sobre tu cuenta y tus pagos siguen vigentes.
         </p>
         <p>
           <strong>Puedes cancelar cuando quieras</strong>, desde tu cuenta en la sección Pagos o escribiendo a <a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a>. Al cancelar borramos tu tarjeta guardada, no se hacen más cobros y conservas el acceso hasta el final del periodo que ya pagaste. Para que no se cobre una renovación, cancela antes de su fecha.
