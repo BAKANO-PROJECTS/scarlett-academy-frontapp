@@ -5,8 +5,8 @@ import { INSTAGRAM_URL } from '@/config/site'
 </script>
 <template>
   <footer class="site-footer">
-    <div class="site-footer__top"><RouterLink :to="{ name: 'home' }" aria-label="Scarlett Cordova, inicio"><BrandWordmark size="md" /></RouterLink><p>Entrena con Scarlett.</p><a :href="INSTAGRAM_URL" target="_blank" rel="noopener noreferrer">Scarlett en Instagram ↗</a></div>
-    <div class="site-footer__bottom"><span>© {{ new Date().getFullYear() }} Scarlett Cordova</span><nav aria-label="Enlaces del sitio"><a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a><RouterLink :to="{ name: 'terms' }">Términos</RouterLink><RouterLink :to="{ name: 'privacy-policy' }">Privacidad</RouterLink><RouterLink :to="{ name: 'legal-notice' }">Aviso legal</RouterLink><RouterLink :to="{ name: 'login' }">Mi cuenta ↗</RouterLink></nav></div>
+    <div class="site-footer__top"><RouterLink :to="{ name: 'home' }" aria-label="Lett’s by Scarlett Córdova, inicio"><BrandWordmark size="md" /></RouterLink><p>Entrena con Scarlett.</p><a :href="INSTAGRAM_URL" target="_blank" rel="noopener noreferrer">Scarlett en Instagram ↗</a></div>
+    <div class="site-footer__bottom"><span>© {{ new Date().getFullYear() }} Scarlett Córdova</span><nav aria-label="Enlaces del sitio"><a href="mailto:team@scarlettcordova.com">team@scarlettcordova.com</a><RouterLink :to="{ name: 'terms' }">Términos</RouterLink><RouterLink :to="{ name: 'privacy-policy' }">Privacidad</RouterLink><RouterLink :to="{ name: 'legal-notice' }">Aviso legal</RouterLink><RouterLink :to="{ name: 'login' }">Mi cuenta ↗</RouterLink></nav></div>
   </footer>
 </template>
 <style scoped lang="scss">
