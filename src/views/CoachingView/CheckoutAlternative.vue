@@ -57,7 +57,10 @@ onBeforeUnmount(() => dialog.value?.close())
       </div>
       <RouterLink class="choose" :to="checkout(offer.id)" @click="track(offer.id)">Elegir {{ offer.benefit }}</RouterLink>
       <PaymentTrust />
-      <button type="button" class="skip" @click="dialog?.close()">Volver a los planes</button>
+      <button type="button" class="skip" @click="dialog?.close()">
+        No quiero cambiar mi vida
+        <span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</span>
+      </button>
     </div>
   </dialog>
 </template>
@@ -86,7 +89,18 @@ h2 { margin: .8rem auto .5rem; font: 800 clamp(1.55rem, 6vw, 1.85rem)/1.12 $font
 .payment-trust { margin-top: .85rem; }
 .choose, .skip { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; font-weight: 700; border-radius: 2rem; }
 .choose { background: $letts-cacao; color: white; }
-.skip { margin-top: .3rem; font-size: .9rem; color: $letts-canela; }
+.skip {
+  flex-direction: column;
+  gap: .2rem;
+  margin-top: 1rem;
+  padding: .6rem .45rem;
+  border: 1px solid $letts-canela;
+  border-radius: 16px;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: $letts-cacao;
+  span { display: inline-flex; align-items: center; gap: .45rem; font-size: .88rem; font-weight: 600; }
+}
 .close:hover, .skip:hover { background: rgba($letts-cacao, .06); }
 :focus-visible { outline: 2px solid $letts-canela; outline-offset: 3px; }
 @media (min-width: 480px) {
@@ -97,6 +111,8 @@ h2 { margin: .8rem auto .5rem; font: 800 clamp(1.55rem, 6vw, 1.85rem)/1.12 $font
   .alternative[open] { animation: letts-enter .3s var(--letts-ease); }
   .alternative[open]::backdrop { animation: dim .25s ease; }
   .choose:hover { background: $letts-canela; }
+  .skip i { transition: translate .2s var(--letts-ease); }
+  .skip:is(:hover, :focus-visible) i { translate: -3px; }
 }
 @keyframes dim { from { opacity: 0; } }
 </style>
