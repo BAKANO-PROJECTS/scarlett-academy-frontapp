@@ -68,14 +68,14 @@ const isStandalone = computed(
   html[data-page-motion] {
     &::view-transition-old(root), &::view-transition-new(root) {
       mix-blend-mode: normal;
-      animation: page-depth .38s cubic-bezier(.32, 0, .18, 1) both;
+      animation: page-depth .26s ease both;
     }
     &[data-page-motion="forward"]::view-transition-new(root),
     &[data-page-motion="back"]::view-transition-old(root) {
       z-index: 1;
       overflow: clip;
       animation-name: page-reveal;
-      box-shadow: 0 -10px 44px rgba($lpb-cafe, .12);
+      animation-duration: .32s;
     }
     &[data-page-motion="back"]::view-transition-old(root),
     &[data-page-motion="back"]::view-transition-new(root) {
@@ -85,11 +85,11 @@ const isStandalone = computed(
   }
 }
 @keyframes page-depth {
-  to { transform: scale(1.025); filter: brightness(.9); }
+  to { opacity: .92; }
 }
 @keyframes page-reveal {
-  from { transform: translateY(100%); border-radius: 32px 32px 0 0; }
-  to { transform: translateY(0); border-radius: 0; }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 // Fundido genérico (<Transition name="fade">) para quien no define el suyo.
