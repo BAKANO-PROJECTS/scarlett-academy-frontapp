@@ -57,7 +57,7 @@ const equipment = computed(() => gym.value
       <small>Estos son los primeros tres ejercicios de una sesión de ejemplo.</small>
       <details class="guidance">
         <summary>¿Cómo me guía la academia?</summary>
-        <p>Después del pago, responde 7 preguntas para recibir tu plan de 4 semanas según tu nivel y tus horarios.</p>
+        <p>Después del pago, completa 5 pasos para recibir tu plan de 4 semanas según tu nivel y tus horarios.</p>
         <p>Primero ves el calentamiento. Después, sigue el ejercicio de la pantalla y registra los kilos y las repeticiones de cada serie.</p>
         <p>Un temporizador marca tu descanso. En la siguiente sesión, la academia te muestra tu último peso y te sugiere si mantenerlo o aumentarlo.</p>
       </details>
@@ -97,17 +97,16 @@ const equipment = computed(() => gym.value
 @media (min-width: 720px) {
   .sample-heading img { display: none; }
   #plan.split {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: 2rem; align-items: center;
-    > :first-child { width: auto; }
+    flex-flow: row wrap; gap: 2rem; align-items: center;
+    > :first-child { width: auto; flex: 1 1 40%; }
   }
-  .sample { grid-column: 2; grid-row: 1 / 3; }
-  .coach { grid-column: 1; }
+  .sample { flex: 1 1 46%; }
+  .coach { display: none; }
 }
 @media (min-width: 1080px) {
-  #plan.split { grid-template-columns: .9fr 1fr 1.32fr; }
-  .coach { grid-row: 1; }
-  .sample { grid-column: 3; grid-row: 1; }
+  #plan.split > :first-child { flex: 1 1 26%; }
+  .coach { display: block; flex: 0 1 27%; min-width: 0; order: 1; }
+  .sample { flex: 1 1 34%; order: 2; }
 }
 .switch { display: flex; background: $lpb-crema; border-radius: 99px; padding: .3rem; }
 button {
@@ -118,7 +117,7 @@ button {
   &:hover { text-decoration: underline; }
 }
 table { width: 100%; border-collapse: collapse; font-size: clamp(.85rem, 1.42vw, 1rem); text-align: left; }
-caption { font: 600 1.35rem $font-display; margin: 1.6rem 0 .7rem; text-align: left; }
+caption { font: 750 1.35rem $font-sans; margin: 1.6rem 0 .7rem; text-align: left; }
 td, th { padding: .9rem 0; border-bottom: 1px solid var(--line); }
 td:last-child, th:last-child { text-align: right; padding-left: .65rem; width: 32%; }
 td:last-child { font-family: $font-mono; font-weight: 600; }
