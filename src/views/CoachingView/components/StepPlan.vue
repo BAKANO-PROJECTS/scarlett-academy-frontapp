@@ -29,7 +29,7 @@ const trialEnd = computed(() => {
     <p v-else-if="status === 'error'" role="alert">No se pudo verificar el precio. <button type="button" class="ghost-link" @click="reload">Reintentar</button></p>
     <template v-else>
       <p v-if="suggestedPlan && !presaleOnly" class="intake__lead">
-        Según tus respuestas te recomendamos el plan <strong>{{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.name }}</strong>. Puedes elegir otro.
+        Según tus respuestas te recomendamos el plan <strong>{{ PLAN_COPY.find((p) => p.id === suggestedPlan)?.brand }}</strong>. Puedes elegir otro.
       </p>
       <div v-if="presaleOnly" class="only" role="note">
         <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
@@ -47,7 +47,7 @@ const trialEnd = computed(() => {
           <template v-for="p in PLAN_COPY" :key="p.id">
             <input :id="`plan-${p.id}`" v-model="plan" type="radio" class="visually-hidden" name="plan" :value="p.id" :disabled="!available[p.id]" />
             <label :for="`plan-${p.id}`" class="option option--plan">
-              <span>{{ p.name }}<em v-if="(p.id === suggestedPlan || (suggestedPlan && !available[suggestedPlan] && p.id === 'semester')) && available[p.id]"> · recomendado</em><small v-if="bonusDays[p.id]" class="option__presale">1 semana extra de regalo</small><small v-else-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
+              <span>{{ p.brand }}<em v-if="(p.id === suggestedPlan || (suggestedPlan && !available[suggestedPlan] && p.id === 'semester')) && available[p.id]"> · recomendado</em><small v-if="bonusDays[p.id]" class="option__presale">1 semana extra de regalo</small><small v-else-if="isPresale(p.id)" class="option__presale">Preventa · ahorras {{ money(regular[p.id] - prices[p.id]) }}</small><small v-else-if="!available[p.id]" class="option__presale option__presale--off">Se abre después de la preventa</small></span>
               <strong><s v-if="hasCoupon(p.id) || (isPresale(p.id) && !bonusDays[p.id])" class="option__was">{{ money(isPresale(p.id) ? regular[p.id] : prices[p.id]) }}</s> {{ money(finalPrice(p.id)) }} <small>{{ p.period }}</small></strong>
             </label>
           </template>
@@ -94,7 +94,7 @@ const trialEnd = computed(() => {
       <p v-if="!box" class="cancel">Cancela cuando quieras.</p>
       <div v-else class="intake__pay" role="status">
         <p v-if="trial">Verificación de tarjeta · <strong>$1 USD con solicitud de anulación hoy</strong> · prueba gratis hasta el {{ trialEnd }} · luego {{ money(finalPrice(plan)) }} {{ EVERY[plan] }}</p>
-        <p v-else>Asesoría {{ selectedPlanCopy.name }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }} · se renueva {{ EVERY[plan] }}</p>
+        <p v-else>Asesoría {{ selectedPlanCopy.brand }} · <strong>{{ money(box.displayAmount) }} USD</strong> · {{ selectedPlanCopy.note }} · se renueva {{ EVERY[plan] }}</p>
         <PayphoneBox :key="box.clientTransactionId" :config="box" @error="error = $event" />
         <small>Visa o Mastercard · PayPhone</small>
       </div>
