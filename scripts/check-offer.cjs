@@ -25,7 +25,6 @@ async function check(browser, base, width, sale) {
     reducedMotion: width === 360 ? 'reduce' : 'no-preference', serviceWorkers: 'block',
   })
   const errors = []
-  const reminders = []
   try {
     const page = await ctx.newPage()
     page.setDefaultTimeout(18000)
@@ -34,15 +33,6 @@ async function check(browser, base, width, sale) {
     await page.route('**/*', route => {
       const req = route.request()
       const url = new URL(req.url())
-      if (!live && req.method() === 'POST' && url.pathname === '/api/coaching/reminders') {
-        reminders.push(req.postDataJSON())
-        if (reminders.length === 1) return route.fulfill({ status: 503, json: {} })
-        return route.fulfill({ status: 202, json: { data: { accepted: true, withdrawalToken: 'test-only' } } })
-      }
-      if (!live && req.method() === 'POST' && url.pathname === '/api/coaching/reminders/baja') {
-        assert.equal(req.postDataJSON().token, 'test-only')
-        return route.fulfill({ status: 200, body: 'Baja registrada' })
-      }
       if (!['GET', 'OPTIONS', 'HEAD'].includes(req.method())) return route.abort()
       if (url.pathname === '/api/coaching/plans') {
         if (!live) return route.fulfill({ json: { data: offer(sale) } })
@@ -61,7 +51,9 @@ async function check(browser, base, width, sale) {
       assert.match(text, /11 de enero de 2027 a las 23:59/)
       assert.match(text, /12 de enero/)
     } else assert.doesNotMatch(text, /preventa/i)
-    assert.equal(await page.locator('#presale-email').count(), 1)
+    assert.equal(await page.locator('input[type=email], .reminder').count(), 0)
+    const labels = { quarterly: 'Impulso', annual: 'VIP', semester: 'Evolución', monthly: 'Inicio' }
+    assert.deepEqual(await page.locator('#precios h3').allTextContents(), ['Impulso', 'VIP', 'Evolución', 'Inicio'])
     const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
@@ -94,7 +86,7 @@ async function check(browser, base, width, sale) {
     const alternative = page.locator('dialog.alternative[open]')
     await alternative.waitFor()
     assert.ok((await alternative.innerText()).includes('$37 USD'))
-    assert.match(await alternative.innerText(), /Mensual/)
+    assert.match(await alternative.innerText(), /Inicio · Mensual/)
     await page.keyboard.press('Escape')
     await alternative.waitFor({ state: 'hidden' })
     await link('semester').waitFor()
@@ -119,6 +111,7 @@ async function check(browser, base, width, sale) {
       assert.equal(params.get('comprar'), id)
       assert.equal(params.get('utm_source'), 'control')
       assert((await page.locator('.heading').innerText()).includes('$' + price + ' USD'))
+      assert.equal(await page.locator('.heading h1').innerText(), labels[id])
       if (id === 'monthly' && sale) {
         assert.match(await page.locator('.deadline').innerText(), /7 días extra/)
         assert.match(await page.locator('.deadline').innerText(), Date.now() >= launch && live ? /Empezamos hoy/ : /18 de febrero/)
@@ -144,48 +137,15 @@ async function check(browser, base, width, sale) {
     await page.locator('.checkout .back').click()
     await page.locator('.selector').waitFor()
     await settled()
+    assert.equal(await page.locator('input[type=email], .reminder').count(), 0)
     await link('quarterly').click()
     await page.locator('#vip-name').waitFor()
     await settled()
     assert.equal(new URL(page.url()).searchParams.get('comprar'), 'quarterly')
-    if (!live && sale) {
-      assert.equal(await page.locator('#vip-terms').isChecked(), false)
-      assert.equal(await page.locator('#vip-renew').isChecked(), false)
-      assert.equal(await page.locator('#vip-checkout .submit').isEnabled(), true)
-      await checkWidth()
-      await page.locator('.checkout .back').click()
-      await page.locator('.selector .reminder').waitFor()
-      const button = page.locator('.reminder .send')
-      const email = page.locator('#presale-email')
-      const ready = () => page.locator('.reminder [role=status]').filter({ hasText: 'Solicitud recibida' }).waitFor()
-      const address = 'alumna@example.invalid'
-      await email.fill('incompleto')
-      await button.click()
-      assert.equal(await email.evaluate(el => el.validity.typeMismatch), true)
-      await email.fill(address.toUpperCase())
-      await email.blur()
-      assert.deepEqual(reminders, [])
-      await button.click()
-      await page.locator('.reminder [role=alert]').filter({ hasText: 'Inténtalo' }).waitFor()
-      await button.click()
-      await ready()
-      const expected = { email: address, source: 'plans', consent: true, consentVersion: 'guia-pesas-v5' }
-      assert.deepEqual(reminders, [expected, expected])
-      const field = page.locator('#presale-email')
-      await field.fill(address)
-      await ready()
-      await page.goto(base + '/#precios', { waitUntil: 'domcontentloaded' })
-      await field.fill('otra@example.invalid')
-      await field.blur()
-      assert.equal(reminders.length, 2)
-      await field.press('Enter')
-      await ready()
-      assert.deepEqual(reminders[2], { email: 'otra@example.invalid', source: 'plans', consent: true, consentVersion: 'guia-pesas-v5' })
-      assert.equal(reminders.length, 3)
-      await page.getByRole('button', { name: 'Cancelar avisos' }).click()
-      await page.locator('.reminder [role=status]').filter({ hasText: 'Se cancelaron los avisos' }).waitFor()
-      await checkWidth()
-    }
+    assert.equal(await page.locator('#vip-terms').isChecked(), false)
+    assert.equal(await page.locator('#vip-renew').isChecked(), false)
+    assert.equal(await page.locator('#vip-checkout .submit').isEnabled(), true)
+    await checkWidth()
     assert.deepEqual(errors, [])
     if (sale) {
       const campaigns = [
@@ -210,11 +170,7 @@ async function check(browser, base, width, sale) {
           assert.match(await notice.innerText(), /\$37 al mes con renovación automática/)
           assert.match(await notice.innerText(), /Mi cuenta → Pagos/)
         }
-        const form = page.locator(anchor === 'plan' ? '#guia-plan' : '#guia')
-        assert.match(await form.locator('.info').innerText(), /Puedes darte de baja cuando quieras/)
-        assert.equal(await form.locator('input[type=checkbox]').count(), 0)
-        assert.equal(await form.locator('.send').innerText(), 'Recibir correos de Scarlett')
-        assert.ok(await form.locator('[type=email]').isVisible())
+        assert.equal(await page.locator('input[type=email], .reminder').count(), 0)
         const url = new URL(await button.evaluate(node => node.href))
         assert.equal(url.searchParams.get('utm_content'), code)
         assert.equal(url.searchParams.get('comprar'), 'monthly')
