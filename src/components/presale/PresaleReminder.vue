@@ -114,21 +114,22 @@ input {
 a { text-decoration: underline; text-underline-offset: .16em; }
 input::placeholder { color: $lpb-muted; }
 button {
-  min-height: 44px; text-decoration: underline; font-weight: 700; color: #215653;
+  min-height: 44px; text-decoration: underline; font-weight: 700; color: $letts-canela;
   &:disabled { background: $lpb-aqua-soft; cursor: default; }
   @media (hover: hover) { &:enabled:hover { background: $lpb-aqua-soft; } }
   @media (prefers-reduced-motion: no-preference) { transition: background-color .18s ease-out; }
 }
-:focus-visible { outline: 3px solid #215653; outline-offset: 3px; }
+:focus-visible { outline: 3px solid $letts-canela; outline-offset: 3px; }
 .send {
   flex: 1 1 13rem; min-height: 46px; border: 1px solid currentColor; border-radius: 2rem;
   background: transparent; text-decoration: none; padding: .65rem 1rem; font-size: .9rem;
 }
 .on-cover {
-  .send, button { color: #a7e4dd; }
-  .send:hover, button:hover { color: #192527; background: #a7e4dd; }
-  .info { color: #e4edee; }
-  :focus-visible { outline-color: #a7e4dd; }
+  .send, button { color: $letts-piel; }
+  .send:enabled:hover, button:enabled:hover { color: $letts-cacao; background: $letts-piel; }
+  .send:disabled { color: $letts-cacao; }
+  .info { color: $letts-piel; }
+  :focus-visible { outline-color: $letts-piel; }
   [role=alert] { color: #ffd9d9; }
 }
 .compact {
