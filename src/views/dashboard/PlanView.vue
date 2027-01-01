@@ -62,7 +62,7 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
           <strong>Semana {{ w.week }}</strong><span>RIR {{ w.rir }}</span>
         </button>
       </div>
-      <p class="focus">{{ data?.weeks?.[week - 1]?.focus }}</p>
+      <p :key="week" class="focus letts-change">{{ data?.weeks?.[week - 1]?.focus }}</p>
 
       <article v-for="s in sessions" :key="s.i" class="session" :class="{ 'is-done': isDone(week, s.i), 'is-next': isNext(week, s.i) }">
         <header>
@@ -70,7 +70,7 @@ const totalCount = computed(() => plan.value?.schedule.flat().length ?? 0)
           <span v-if="isDone(week, s.i)" class="chip chip--ok">✓ Hecha</span>
           <span v-else-if="isNext(week, s.i)" class="chip">Siguiente</span>
         </header>
-        <ul>
+        <ul :key="s.day.key" class="letts-change">
           <li v-for="e in s.day.exercises" :key="e.id"><span>{{ e.name }}<em v-if="e.coachNote" class="ex-coach">Scarlett: {{ e.coachNote }}</em></span><small>{{ e.doseLabel }}</small></li>
         </ul>
         <RouterLink v-if="plan.status === 'active'" :to="{ name: 'training-session', query: { semana: week, sesion: s.i } }" class="link">
@@ -112,6 +112,7 @@ $ink: $lpb-vino; $orange: $lpb-green; $lime: $lpb-gold; $paper: $lpb-paper; $cre
   &.is-on { background: $ink; color: $paper; span { color: $lime; } } &:focus-visible { outline: 3px solid rgba($orange, .45); } }
 .focus { font-weight: 700; color: rgba($ink, .7); }
 .session { background: $paper; border-radius: 22px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .7rem; border: 2px solid transparent;
+  transition: border-color .2s, opacity .22s;
   &.is-next { border-color: $orange; } &.is-done { opacity: .75; }
   header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; } h2 { margin: 0; font-family: $display; font-weight: 900; text-transform: uppercase; font-size: 1rem; }
   ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .4rem; }
