@@ -206,6 +206,7 @@ footer .item { font-size: .9rem; min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sidebar { transition: transform .26s ease, visibility 0s .26s, width .22s ease; }
-  .item, .view-switch { transition: background .16s ease; }
+  .item, .view-switch { transition: background .2s, color .2s, translate .25s var(--letts-ease); }
+  .item:active, .view-switch:active { translate: 2px 0; }
 }
 </style>
