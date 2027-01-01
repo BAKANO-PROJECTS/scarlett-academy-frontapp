@@ -4,7 +4,7 @@ export const PILLARS = [
   { title: 'Contenido', text: 'Módulos de entrenamiento y estilo de vida de Scarlett, en video, para casa o gimnasio.' },
   { title: 'Eventos', text: 'Eventos exclusivos solo para alumnas y descuento o entrada gratis a los eventos que organiza Scarlett.' },
   { title: 'Marcas', text: 'Descuentos en las marcas con las que trabaja Scarlett: ropa deportiva, suplementos, implementos.' },
-  { title: 'Scarlett en vivo', text: 'Reuniones grupales con Evolución y VIP. Con VIP también tienes reuniones personales y un canal directo con ella.' },
+  { title: 'Scarlett en vivo', text: 'Reuniones grupales con Regia y Reina VIP. Con Reina VIP también tienes reuniones personales y un canal directo con ella.' },
 ]
 
 export const STEPS = [
