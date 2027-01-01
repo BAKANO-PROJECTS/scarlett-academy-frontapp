@@ -153,7 +153,7 @@ onMounted(load)
         </section>
         <section v-if="account.packs.length" class="stack">
           <h3>Elige una recarga</h3>
-          <p>Usa tus créditos para desbloquear cursos en Scarlett Academy.</p>
+          <p>Usa tus créditos para desbloquear cursos en Lett’s by Scarlett Córdova.</p>
           <div v-for="pack in account.packs" :key="pack.id" class="panel row">
             <div>
               <strong>{{ credits(pack.credits) }}</strong>
