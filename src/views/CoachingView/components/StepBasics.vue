@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /** Paso 0 del formulario: datos básicos, país y WhatsApp. */
 import { computed, ref } from 'vue'
-import { COUNTRIES, countryByCode, e164, nationalNumber, emailSuggestion } from '@/config/countries'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import { COUNTRIES, countryOptions, cityOptions, countryByCode, e164, nationalNumber, emailSuggestion } from '@/config/countries'
 import { useCoachingIntake } from '../useCoachingIntake'
 
 const {
@@ -25,6 +26,7 @@ const phonePreview = computed(() => {
   }
   return 'Con o sin el 0 inicial, o con el código del país: lo ordenamos por ti.'
 })
+const cities = computed(() => cityOptions(country.value))
 const isQuickCountry = computed(() => QUICK_COUNTRIES.some((c) => c.code === countryCode.value))
 const showCountrySelect = computed(() => otherCountry.value || !isQuickCountry.value)
 
@@ -55,6 +57,7 @@ function onSubmit(event: Event) {
   phoneInput.value?.setCustomValidity(phoneE164.value ? '' : phonePreview.value)
   if (phoneE164.value) basics.whatsapp = phoneE164.value
   basics.email = basics.email.trim().toLowerCase()
+  basics.city = basics.city.trim()
   onStepSubmit(event)
 }
 </script>
@@ -75,7 +78,7 @@ function onSubmit(event: Event) {
     <div v-if="!paidFlow" class="field">
       <label for="f-email">Correo</label>
       <input id="f-email" :readonly="paidFlow" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" aria-describedby="f-email-hint" @blur="onEmailBlur" @input="emailHint = null" />
-      <p v-if="emailHint" class="email-hint" role="status">¿Quisiste decir <strong>{{ emailHint }}</strong>? <button type="button" @click="useEmailHint">Usar este</button></p>
+      <p v-if="emailHint" class="email-hint letts-change" role="status">¿Quisiste decir <strong>{{ emailHint }}</strong>? <button type="button" @click="useEmailHint">Usar este</button></p>
       <small id="f-email-hint">{{ paidFlow ? 'Este es el correo de tu compra.' : 'Aquí te llega tu acceso.' }}</small>
     </div>
     <div class="field-row span-2">
@@ -102,25 +105,19 @@ function onSubmit(event: Event) {
             <span class="flags__flag" aria-hidden="true">🌎</span><span>{{ showCountrySelect && !isQuickCountry ? country.name : 'Otro país' }}</span>
           </button>
         </div>
-        <select v-show="paidFlow || showCountrySelect" id="f-country" v-model="countryCode" class="country" name="country" autocomplete="country" required>
-          <button type="button" class="country__button"><selectedcontent></selectedcontent></button>
-          <option v-for="c in COUNTRIES" :key="c.code" :value="c.code" class="country__option">
-            <span class="country__flag" aria-hidden="true">{{ c.flag }}</span>
-            <span class="country__name">{{ c.name }}<span class="visually-hidden">,</span></span>
-            <span class="country__dial">+{{ c.dial }}</span>
-          </option>
-        </select>
+        <AppSelect v-if="paidFlow || showCountrySelect" id="f-country" :model-value="countryCode" :options="countryOptions"
+          @update:model-value="countryCode = String($event)" />
     </div>
     <div v-if="!paidFlow" class="field">
         <label for="f-city">Ciudad</label>
-        <input id="f-city" v-model.trim="basics.city" name="city" list="f-city-list" autocomplete="address-level2" placeholder="Escribe y elige" required enterkeyhint="next" aria-describedby="f-city-hint" />
-        <datalist id="f-city-list"><option v-for="c in country.cities" :key="c" :value="c" /></datalist>
+        <AppSelect id="f-city" :model-value="basics.city" :options="cities" editable required :maxlength="120"
+          autocomplete="address-level2" placeholder="Escribe tu ciudad" @update:model-value="basics.city = String($event)" />
         <small id="f-city-hint">¿No está tu ciudad? Escríbela igual.</small>
     </div>
     <div class="field" :class="{ 'span-2': paidFlow }">
       <label for="f-whatsapp">WhatsApp <span class="field__note">· solo para avisos de tu plan</span></label>
       <div class="phone">
-        <span class="phone__code" aria-hidden="true">{{ country.flag }} +{{ country.dial }}</span>
+        <span :key="countryCode" class="phone__code letts-change" aria-hidden="true">{{ country.flag }} +{{ country.dial }}</span>
         <input id="f-whatsapp" ref="phoneInput" v-model="phoneRaw" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required enterkeyhint="next" :aria-invalid="phoneTouched && !!phoneRaw && !phoneE164" aria-describedby="f-whatsapp-hint" @input="onPhoneInput" @blur="phoneTouched = true" />
       </div>
       <small id="f-whatsapp-hint" :class="{ 'is-ok': phoneE164, 'is-bad': phoneTouched && phoneRaw && !phoneE164 }" aria-live="polite">{{ phonePreview }}</small>
@@ -136,4 +133,5 @@ function onSubmit(event: Event) {
 @use '../styles/form';
 @use '../styles/fields';
 @use '../styles/country';
+:deep(#f-country) { min-height: 54px; }
 </style>
