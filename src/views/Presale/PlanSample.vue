@@ -25,7 +25,8 @@ const intro = computed(() => {
           <p class="eyeline">Tu plan por dentro</p>
           <h2 id="sample-title">{{ angle?.glutes ? 'Glúteos' : 'Pesas' }} <em :key="selected.place" class="letts-change">{{ gym ? 'en el gym.' : 'en la casa.' }}</em></h2>
         </div>
-        <img src="/media-kit/scarlett-15.webp" width="100" height="120" alt="Scarlett Córdova, tu entrenadora" />
+        <img src="/media-kit/scarlett-08.webp" width="1600" height="2400" loading="lazy"
+          alt="Scarlett Córdova haciendo una sentadilla con una mancuerna" />
       </div>
       <slot name="intro" :place="selected.place" />
       <p v-soft-resize="gym"><span :key="selected.place" class="letts-change">{{ intro }}</span></p>
@@ -63,8 +64,8 @@ const intro = computed(() => {
     </div>
     <img
       class="coach"
-      :src="angle?.glutes ? '/media-kit/scarlett-08.webp' : '/media-kit/scarlett-09.webp'"
-      :alt="angle?.glutes ? 'Scarlett Córdova haciendo una sentadilla con una mancuerna' : 'Scarlett Córdova haciendo remo con dos mancuernas'"
+      src="/media-kit/scarlett-07.jpg"
+      alt="Scarlett Córdova con su conjunto deportivo de entrenamiento"
       loading="lazy" width="1600" height="2400"
     />
   </section>
@@ -72,7 +73,7 @@ const intro = computed(() => {
 
 <style scoped lang="scss">
 .sample-heading { display: flex; align-items: center; gap: .85rem; justify-content: space-between; }
-.sample-heading img { width: clamp(76px, 23vw, 106px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 8%; border-radius: 1rem; }
+.sample-heading img { width: clamp(76px, 23vw, 106px); height: auto; aspect-ratio: 2 / 3; border-radius: 1rem; }
 .sample-heading h2 { font-size: clamp(2rem, 8.8vw, 3.3rem); }
 .sample-heading em { display: block; }
 .sample-intro p span { display: block; }
@@ -92,16 +93,18 @@ const intro = computed(() => {
   font-weight: 750; font-size: .8rem;
 }
 @media (min-width: 720px) {
-  .sample-heading img { display: none; }
+  .sample-heading img { width: clamp(78px, 8vw, 100px); }
   #plan.split {
     flex-flow: row wrap; gap: 2rem; align-items: center;
     > :first-child { width: auto; flex: 1 1 40%; }
   }
   .sample { flex: 1 1 46%; }
-  .coach { display: none; }
+  .coach { flex: 0 0 auto; }
 }
 @media (min-width: 1080px) {
   #plan.split > :first-child { flex: 1 1 26%; }
+  .sample-heading h2 { font-size: clamp(1.9rem, 2.5vw, 2.45rem); }
+  .sample-heading img { width: clamp(72px, 6.5vw, 94px); }
   .coach { display: block; flex: 0 1 27%; min-width: 0; order: 1; }
   .sample { flex: 1 1 34%; order: 2; }
 }
