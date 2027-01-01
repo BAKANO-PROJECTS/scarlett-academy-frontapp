@@ -6,16 +6,17 @@ import { recordSelection } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 
 const details: Record<PlanId, string> = {
-  quarterly: 'Tu rutina personalizada, ajustes cada mes y comunidad de alumnas.',
-  annual: 'Seis sesiones individuales con Scarlett, contacto directo y todo el contenido desde el primer día.',
-  semester: 'Acceso a todo el contenido y una reunión grupal con Scarlett cada mes.',
-  monthly: 'Tu rutina guiada, comunidad de alumnas y acceso gradual al contenido.',
+  quarterly: 'Rutina personalizada, ajustes mensuales y comunidad.',
+  annual: '6 sesiones individuales con Scarlett, contacto directo y acceso completo.',
+  semester: 'Acceso completo y una reunión grupal con Scarlett al mes.',
+  monthly: 'Rutina guiada, comunidad y contenido mes a mes.',
 }
 
-const choices = PLAN_COPY.map(({ id, name }) => ({
+const choices = PLAN_COPY.map(({ id, name, brand }) => ({
   id,
   duration: id === 'monthly' ? '1 mes' : `${MONTHS[id]} meses`,
-  benefit: name,
+  benefit: brand,
+  name,
   detail: details[id],
 }))
 
