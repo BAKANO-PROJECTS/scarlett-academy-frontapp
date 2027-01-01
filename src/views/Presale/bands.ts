@@ -16,7 +16,7 @@ export function createBands(canvas: HTMLCanvasElement) {
   light.position.set(-2, 4, 3)
   scene.add(group, light, new AmbientLight(0xffffff, 1.7))
   const geometry = new TorusGeometry(1.22, .018, 10, 112)
-  const material = new MeshStandardMaterial({ color: 0xddf1ef, roughness: .28 })
+  const material = new MeshStandardMaterial({ color: 0xf4dbd8, roughness: .28 })
   for (let i = 0; i < 2; i++) {
     const band = new Mesh(geometry, material)
     band.rotation.x = .94 + i * .12
