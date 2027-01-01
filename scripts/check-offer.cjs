@@ -58,6 +58,13 @@ async function check(browser, base, width, sale) {
     await checkWidth()
     const settled = () => page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
     const direct = page.locator('.hero .buy')
+    const checkPayment = async (container) => {
+      const trust = container.locator('.payment-trust')
+      assert.match(await trust.innerText(), /Pago seguro con PayPhone/)
+      const cards = trust.locator('img')
+      assert.deepEqual(await cards.evaluateAll(images => images.map(img => img.alt)), ['Visa', 'Mastercard'])
+      await cards.evaluateAll(images => Promise.all(images.map(img => img.decode())))
+    }
     assert.match(await page.locator('.hero .hint').innerText(), /Puedes cancelar la renovación cuando quieras/)
     const duration = page.locator('.durations label')
     const featured = ['quarterly', 'annual', 'monthly']
@@ -87,6 +94,7 @@ async function check(browser, base, width, sale) {
     await alternative.waitFor()
     assert.ok((await alternative.innerText()).includes('$37 USD'))
     assert.match(await alternative.innerText(), /Bella · Mensual/)
+    await checkPayment(alternative)
     await page.keyboard.press('Escape')
     await alternative.waitFor({ state: 'hidden' })
     await link('semester').waitFor()
@@ -123,6 +131,7 @@ async function check(browser, base, width, sale) {
       assert.equal(await page.locator('#charge-info').innerText(), `Al continuar, autorizas el cobro de $${price} ${period[id]}.`)
       assert.equal(await page.locator('#vip-checkout .submit').innerText(), 'Quiero mejorar mi vida')
       assert.equal(await page.locator('#cancel-info').innerText(), 'Cancela cuando quieras.')
+      await checkPayment(page.locator('#vip-checkout'))
       assert.equal(await page.locator('.checkout .exit').innerText(), 'No quiero cambiar mi vida')
       assert.equal(await page.locator('#vip-terms').isChecked(), false)
       assert.doesNotMatch(await page.locator('#vip-checkout').innerText(), /Recibir correos de Scarlett|Puedes darte de baja/)
