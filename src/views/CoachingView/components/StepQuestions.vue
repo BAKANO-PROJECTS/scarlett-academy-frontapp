@@ -1,8 +1,31 @@
 <script setup lang="ts">
 /** Pasos 1..7 del formulario: las preguntas del grupo del paso actual. */
-import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
+import { QUESTIONS, type Question } from '@/config/coaching'
+import { useCoachingIntake } from '../useCoachingIntake'
 
-const { paidFlow, step, questionGroup, answers, needsInjury, isPostpartum, error, sending, setHeading, goTo, onStepSubmit } = useCoachingIntake()
+const { paidFlow, total, step, questionGroup, answers, needsInjury, isPostpartum, error, sending, setHeading, goTo, onStepSubmit } = useCoachingIntake()
+
+function choices(q: Question) {
+  if (!paidFlow) return q.options
+  if (q.key === 'place') return [
+    { id: 'gym', label: 'Gimnasio' }, { id: 'home_equipment', label: 'Casa con mancuernas y bandas' },
+    { id: 'home_none', label: 'Casa sin equipo' },
+  ]
+  if (q.key === 'days') return [
+    { id: '2', label: '2' }, { id: '3', label: '3' }, { id: '4', label: '4' },
+    { id: '5+', label: '5' },
+  ].slice(0, answers.place === 'gym' ? 4 : answers.place === 'home_none' ? 2 : 3)
+  if (q.key === 'goal') return [
+    { id: 'fat_loss', label: 'Bajar grasa' }, { id: 'muscle', label: 'Ganar músculo' },
+    { id: 'both', label: 'Bajar grasa y ganar músculo' }, { id: 'strength', label: 'Ganar fuerza' },
+  ]
+  if (q.key === 'experience') return [
+    { id: 'never', label: 'Nunca he usado pesas' }, { id: 'cardio_only', label: 'Solo cardio, baile o clases' },
+    { id: 'under_6m', label: 'Menos de 6 meses' }, { id: '6m_2y', label: 'De 6 meses a 2 años' },
+    { id: 'over_2y', label: 'Más de 2 años' },
+  ]
+  return q.options
+}
 
 function toggleCondition(id: string, checked: boolean) {
   if (id === 'none') answers.conditions = checked ? ['none'] : []
@@ -13,14 +36,14 @@ function toggleCondition(id: string, checked: boolean) {
 </script>
 
 <template>
-  <form class="intake__form" @submit.prevent="onStepSubmit">
+  <form class="intake__form" novalidate @submit.prevent="onStepSubmit">
     <fieldset v-for="(q, qi) in questionGroup" :key="q.key" class="question">
       <legend>
         <span :ref="qi === 0 ? setHeading : undefined" tabindex="-1" class="question__title">{{ q.title }}</span>
-        <span class="question__hint">{{ q.hint }}</span>
+        <span v-if="!paidFlow || q.multiple" class="question__hint">{{ q.hint }}</span>
       </legend>
-      <div class="options">
-        <template v-for="o in q.options" :key="o.id">
+      <div class="options" :class="q.key">
+        <template v-for="o in choices(q)" :key="o.id">
           <input
             v-if="q.multiple"
             :id="`${q.key}-${o.id}`" type="checkbox" class="visually-hidden" :name="q.key" :value="o.id"
@@ -31,13 +54,15 @@ function toggleCondition(id: string, checked: boolean) {
             v-else
             :id="`${q.key}-${o.id}`" v-model="(answers as Record<string, unknown>)[q.key]" type="radio" class="visually-hidden"
             :name="q.key" :value="o.id" required
+            @change="q.key === 'place' && paidFlow ? answers.days = '' : undefined"
           />
           <label :for="`${q.key}-${o.id}`" class="option">{{ o.label }}</label>
         </template>
       </div>
     </fieldset>
 
-    <template v-if="step === 5">
+    <template v-if="questionGroup.some(q => q.key === 'conditions')">
+      <p v-if="paidFlow && (needsInjury || isPostpartum)">Scarlett revisará tu rutina antes de que empieces.</p>
       <div v-if="answers.conditions.includes('other')" class="field">
         <label for="f-other">¿Cuál?</label>
         <input id="f-other" v-model.trim="answers.otherCondition" name="otherCondition" required maxlength="300" />
@@ -54,11 +79,20 @@ function toggleCondition(id: string, checked: boolean) {
       </div>
     </template>
 
+    <details v-if="paidFlow && step === total">
+      <summary>Cuéntame un poco más (opcional)</summary>
+      <div v-for="q in [QUESTIONS[1]![0]!, QUESTIONS[5]![0]!]" :key="q.key" class="field">
+        <label :for="q.key">{{ q.title }}</label>
+        <select :id="q.key" v-model="(answers as Record<string, unknown>)[q.key]">
+          <option v-for="o in q.options" :key="o.id" :value="o.id">{{ o.label }}</option>
+        </select>
+      </div>
+    </details>
     <p v-if="error" class="intake__error" role="alert">{{ error }}</p>
     <div class="intake__actions">
-      <button type="button" class="ghost-link" @click="goTo(step - 1)">← Atrás</button>
+      <button type="button" class="ghost-link" :disabled="sending" @click="goTo(step - 1)">← Atrás</button>
       <button type="submit" class="solid-link" :disabled="sending">
-        {{ step < TOTAL ? 'Siguiente' : sending ? 'Guardando…' : paidFlow ? 'Enviar respuestas' : 'Ver mi plan' }} <span aria-hidden="true">→</span>
+        {{ step < total ? 'Continuar' : sending ? 'Guardando…' : paidFlow ? 'Crear mi rutina' : 'Ver mi plan' }} <span aria-hidden="true">→</span>
       </button>
     </div>
   </form>
