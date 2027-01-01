@@ -9,7 +9,7 @@ const { sale, deadlineLabel, afterLabel } = useHomePricing()
 
 const FAQS = computed(() => [
   { q: '¿Es un plan igual para todas?', a: 'No. Tu plan se arma según lo que respondas en el formulario: tu objetivo, tu experiencia, dónde y cuántos días entrenas, y cualquier lesión o condición de salud.' },
-  { q: '¿Cuándo completo el cuestionario?', a: 'Después de confirmar tu pago. Te enviamos el acceso al correo de la compra. Entra con ese correo en Mi asesoría y responde las 7 preguntas.' },
+  { q: '¿Cuándo completo el cuestionario?', a: 'Después de confirmar tu pago. Te enviamos el acceso al correo de la compra. Entra con ese correo en Mi asesoría y completa el cuestionario.' },
   { q: '¿Qué necesito para entrenar en casa?', a: 'Necesitas mancuernas. Con ellas puedes seguir tu rutina de fuerza en casa. Si vas al gimnasio, puedes usar pesas y máquinas.' },
   { q: '¿Y si tengo una lesión o una condición de salud?', a: 'La marcas en el formulario y Scarlett la revisa antes de enviarte tu plan. En embarazo o postparto se pide la autorización de tu médico.' },
   ...(sale.value ? [
