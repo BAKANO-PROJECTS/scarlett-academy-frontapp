@@ -4,7 +4,7 @@
  */
 import { computed, onScopeDispose, ref } from 'vue'
 import { coachingService } from '@/services/coachingService'
-import { MONTHS, type PlanId } from '@/config/coaching'
+import { COACHING_LAUNCH, COACHING_START, MONTHS, type PlanId } from '@/config/coaching'
 
 const prices = ref<Record<PlanId, number>>({ monthly: 37, quarterly: 97, semester: 177, annual: 297 })
 const regular = ref<Record<PlanId, number>>({ monthly: 37, quarterly: 111, semester: 246, annual: 397 })
@@ -18,20 +18,30 @@ let checkedAt = 0
 // Una misma consulta para todas las secciones, también en pestañas abiertas al cierre.
 let subscribers = 0
 let refreshTimer: number | undefined
+const launchTime = Date.parse(COACHING_LAUNCH)
+const launched = ref(Date.now() >= launchTime)
+const startLabel = computed(() => launched.value ? 'hoy' : 'el ' + COACHING_START)
 function crossedDeadline() {
   const end = Date.parse(presale.value.deadline)
   return presale.value.active && checkedAt < end && end <= Date.now()
 }
 function scheduleRefresh() {
   window.clearTimeout(refreshTimer)
+  launched.value = Date.now() >= launchTime
   if (!subscribers || !presale.value.active || status.value !== 'ready') return
   const remaining = Date.parse(presale.value.deadline) - Date.now()
+  const untilLaunch = launchTime - Date.now()
+  if (untilLaunch > 0 && untilLaunch < remaining && untilLaunch <= 2_000_000_000) {
+    refreshTimer = window.setTimeout(scheduleRefresh, untilLaunch + 1)
+    return
+  }
   // Si el reloj local está adelantado, el servidor sigue decidiendo cuándo termina.
   const delay = remaining > 0 ? Math.min(remaining + 1, 2_000_000_000) : 60_000
   refreshTimer = window.setTimeout(() => loadPrices(), delay)
 }
 function resume() {
   if (document.hidden) return
+  launched.value = Date.now() >= launchTime
   if (crossedDeadline() || status.value === 'error') loadPrices()
   else if (Date.now() - checkedAt > 60_000) loadPrices(true)
 }
@@ -89,5 +99,5 @@ export function usePresale() {
   const saveVsMonthly = computed(() => regular.value.monthly * 12 - prices.value.annual)
   const presaleOnly = computed(() => presale.value.active && presale.value.onlyPresale)
 
-  return { status, reload, recheck, prices, regular, available, bonusDays, presale, isPresale, perMonth, deadline, deadlineLabel, afterLabel, saveVsAnnual, saveVsMonthly, presaleOnly, money }
+  return { status, reload, recheck, prices, regular, available, bonusDays, presale, isPresale, perMonth, deadline, deadlineLabel, afterLabel, saveVsAnnual, saveVsMonthly, presaleOnly, money, launched, startLabel }
 }
