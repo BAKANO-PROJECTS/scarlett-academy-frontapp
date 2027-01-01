@@ -28,6 +28,8 @@ const elapsed = ref(0)
 const ended = ref(false)
 const fallback = ref(false)
 const failed = ref(false)
+const ready = ref(false)
+const playing = ref(false)
 const origin = 'https://iframe.mediadelivery.net'
 const fullTime = computed(() => Math.floor(duration.value / 60) + ':' + String(duration.value % 60).padStart(2, '0'))
 let timeout: number | undefined
@@ -35,6 +37,8 @@ let disposed = false
 
 async function open() {
   ended.value = false
+  ready.value = false
+  playing.value = false
   failed.value = false
   fallback.value = false
   elapsed.value = 0
@@ -55,6 +59,8 @@ function useFallback() {
   if (disposed) return
   stream.value = ''
   fallback.value = true
+  ready.value = true
+  playing.value = false
 }
 
 function finish() {
@@ -65,6 +71,19 @@ function finish() {
   nextTick(() => replay.value?.focus({ preventScroll: true }))
 }
 
+function playWithSound() {
+  if (video.value) {
+    video.value.muted = false
+    void video.value.play().catch(() => { playing.value = false })
+    return
+  }
+  const player = frame.value?.contentWindow
+  if (!player) return
+  for (const method of ['unmute', 'play']) {
+    player.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method }), origin)
+  }
+}
+
 function receive(event: MessageEvent) {
   if (event.source !== frame.value?.contentWindow || event.origin !== origin) return
   let message = event.data
@@ -73,18 +92,22 @@ function receive(event: MessageEvent) {
   }
   if (message?.event === 'ready') {
     window.clearTimeout(timeout)
-    for (const name of ['timeupdate', 'ended', 'error']) {
+    ready.value = true
+    for (const name of ['play', 'timeupdate', 'ended', 'error']) {
       frame.value?.contentWindow?.postMessage(JSON.stringify({
         context: 'player.js', version: '0.0.11', method: 'addEventListener', value: name, listener: name,
       }), origin)
     }
   }
+  if (message?.event === 'play') playing.value = true
   if (message?.event === 'timeupdate' && Number.isFinite(message.value?.seconds)) {
+    playing.value = true
     elapsed.value = Math.min(20, message.value.seconds)
     if (elapsed.value >= 20) finish()
   }
   if (message?.event === 'ended') finish()
   if (message?.event === 'error' && !message.value?.code) useFallback()
+  if (message?.event === 'error' && message.value?.code === 5) playing.value = false
 }
 
 function buy() {
@@ -119,10 +142,14 @@ onBeforeUnmount(() => {
         <iframe v-if="stream" ref="frame" :src="stream" :title="'Scarlett demuestra ' + first.exercise"
           allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"
           @error="useFallback" />
-        <video ref="video" v-else-if="fallback && !ended && !failed" :src="'/rutina/' + first.clip + '.mp4'"
-          :aria-label="'Scarlett demuestra ' + first.exercise" playsinline muted autoplay controls
+        <video ref="video" v-else-if="fallback && !ended && !failed" :src="'/rutina/' + first.clip + '.mp4?v=voz'"
+          :aria-label="'Scarlett demuestra ' + first.exercise" playsinline controls preload="metadata" @play="playing = true"
           controlslist="nodownload" @timeupdate="elapsed = video?.currentTime ?? 0"
           @ended="finish" @error="failed = true" />
+        <button v-if="!playing && !ended && !failed" class="listen" :disabled="!ready" @click="playWithSound">
+          <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+          {{ ready ? 'Escuchar a Scarlett' : 'Preparando la clase…' }}
+        </button>
         <Transition name="reveal">
           <div v-if="ended" class="invitation">
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -203,6 +230,20 @@ h2 { font-size: clamp(1.55rem, 2.6vw, 2.2rem); }
   overflow: hidden;
   box-shadow: 0 10px 22px rgba($letts-cacao,.12);
   > img, iframe, video, .invitation, .retry { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+}
+.listen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 94%;
+  padding: .75rem 1.2rem;
+  color: $letts-cacao;
+  background: $letts-piel;
+  border-radius: 2rem;
+  box-shadow: 0 5px 20px rgba($letts-cacao,.24);
+  i { margin-right: .35rem; }
 }
 .invitation, .retry {
   background: rgba($letts-cacao,.91);
