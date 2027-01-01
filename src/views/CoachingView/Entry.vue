@@ -25,7 +25,7 @@ const returning = computed(() => {
     <PlanCheckout v-if="plan" :key="plan" :plan="plan" />
     <OriginalFlow v-else-if="returning" />
     <div v-else class="selector">
-      <h1 class="visually-hidden">Asesorías online con Scarlett Córdova</h1>
+      <h1 class="visually-hidden">Planes de entrenamiento de Lett’s by Scarlett Córdova</h1>
       <PlanChoices />
     </div>
   </div>
