@@ -13,7 +13,7 @@ const { available, bonusDays, isPresale, deadlineLabel, afterLabel, prices, regu
     <div class="plans__list">
       <article v-for="p in PLAN_COPY" :key="p.id" class="plan" :class="{ 'plan--vip': p.id === 'annual', 'plan--off': !available[p.id] }">
         <p class="plan__tag">{{ p.tagline }}</p>
-        <h3>{{ p.name }}</h3>
+        <h3>{{ p.brand }}</h3>
         <p v-if="isPresale(p.id)" class="plan__badge">Precio de preventa · hasta el {{ deadlineLabel }}</p>
         <p class="plan__price"><s v-if="isPresale(p.id) && !bonusDays[p.id]">{{ money(regular[p.id]) }}</s> {{ money(prices[p.id]) }} <small>{{ p.period }}</small></p>
         <p class="plan__month">
@@ -23,7 +23,7 @@ const { available, bonusDays, isPresale, deadlineLabel, afterLabel, prices, regu
         <p class="plan__for">{{ p.forWho }}</p>
         <ul><li v-for="item in p.includes" :key="item">{{ item }}</li></ul>
         <p v-if="!available[p.id]" class="plan__locked">Precio normal · se abre después de la preventa</p>
-        <button v-if="available[p.id]" type="button" class="plan__cta" @click="startWith(p.id)">Quiero el {{ p.name }}</button>
+        <button v-if="available[p.id]" type="button" class="plan__cta" @click="startWith(p.id)">Elegir {{ p.brand }}</button>
         <button v-else type="button" class="plan__cta plan__cta--off" disabled>Disponible desde el {{ afterLabel }}</button>
       </article>
     </div>
