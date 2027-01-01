@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { legalMeta, offerMeta } from './src/config/offerMeta'
+import { accountMeta, legalMeta, offerMeta } from './src/config/offerMeta'
 
 export default defineConfig({
   plugins: [vue({
@@ -14,12 +14,12 @@ export default defineConfig({
       const index = bundle['index.html']
       if (index?.type !== 'asset') this.error('No se generó index.html')
       const template = String(index.source)
-      for (const [route, { title, description }] of Object.entries({ ...offerMeta, ...legalMeta })) {
+      for (const [route, { title, description }] of Object.entries({ ...offerMeta, ...legalMeta, ...accountMeta })) {
         const url = 'https://scarlettcordova.com/' + (route === 'preventa' ? '' : route)
-        const page = Object.hasOwn(legalMeta, route)
+        const page = Object.hasOwn(legalMeta, route) || Object.hasOwn(accountMeta, route)
           ? template
               .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
-              .replace(/^[ \t]*<noscript>[\s\S]*?<\/noscript>/m, '<noscript><main><h1></h1><p>Activa JavaScript para leer el texto completo.</p></main></noscript>')
+              .replace(/^[ \t]*<noscript>[\s\S]*?<\/noscript>/m, '<noscript><main><h1></h1></main></noscript>')
           : template
         const html = page
           .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
