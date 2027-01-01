@@ -63,7 +63,7 @@ function choose(id: PlanId) {
         <button class="next" type="submit">Continuar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         <small>Usa datos de prueba. Esta vista no guarda ni envía tus respuestas.</small>
       </form>
-      <div class="portrait"><CoachPortrait /></div>
+      <div class="portrait-panel"><CoachPortrait /></div>
     </section>
     <form v-else-if="page === 'profile'" class="step" @submit.prevent="show('session')">
       <h1 ref="heading" tabindex="-1">Tu primera sesión</h1>
@@ -134,8 +134,8 @@ fieldset { border: none; min-width: 0; }
     cursor: pointer; overflow: hidden; font-size: clamp(.91rem, 1.5vw, 1.06rem); font-weight: 700;
     transition: border-color .18s, background-color .18s;
   }
-  img { width: 100%; height: clamp(130px, 38vw, 220px); object-fit: cover; object-position: 50% 32%; }
-  label:first-child img { object-position: 50% 55%; }
+  img { width: 100%; height: clamp(130px, 38vw, 220px); object-fit: cover; object-position: 50% 9%; }
+  label:first-child img { object-position: 50% 42%; }
   span { padding: .85rem; line-height: 1.35; }
   input { position: absolute; top: .8rem; right: .8rem; width: 23px; height: 23px; accent-color: $letts-cacao; }
   label:has(:checked) { border-color: $letts-cacao; background: $letts-cacao; color: #fff9f6; }
@@ -158,13 +158,14 @@ legend { font-weight: 750; font-size: 1.1rem; margin: .8rem 0; }
 .step p { margin: 1rem 0; }
 li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid $letts-rubor; }
 li strong { flex-shrink: 0; }
-.portrait { display: none; }
+.portrait-panel { display: none; }
 @media (min-width: 900px) {
   .intro { display: flex; align-items: stretch; gap: clamp(2rem, 5vw, 5rem); }
   .intro form { flex: 1 1 60%; min-width: 0; }
-  .portrait { position: relative; display: block; flex: 1 1 40%; overflow: hidden; background: $letts-cacao; border-radius: 2rem; }
-  .portrait :deep(.photo) { width: 100%; right: 0; mask-image: none; }
-  .portrait :deep(.controls) { display: none; }
+  .portrait-panel { position: relative; display: block; flex: 1 1 40%; overflow: hidden; background: $letts-cacao; border-radius: 2rem; }
+  .portrait-panel :deep(.photo) { width: 100%; right: 0; mask-image: none; }
+  .portrait-panel :deep(.photo img) { mask-image: none; }
+  .portrait-panel :deep(.controls) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .places label { transition: none; }
