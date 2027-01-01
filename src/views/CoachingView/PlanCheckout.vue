@@ -91,7 +91,7 @@ async function pay() {
         <BrandWordmark dark size="sm" />
       </div>
       <div class="heading">
-        <h1>{{ choice.name }}</h1>
+        <h1>{{ choice.brand }}</h1>
         <strong v-if="status === 'ready' && available[plan]" id="subscription-price"><small v-if="isPresale(plan)">Preventa</small>{{ price }} USD {{ EVERY[plan] }}</strong>
       </div>
       <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">
@@ -106,7 +106,7 @@ async function pay() {
         <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
         <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
         <p v-if="box.bonusDays">Tu primer mes incluye 7 días extra.</p>
-        <p>Cancela cuando quieras en Mi cuenta → Pagos.</p>
+        <p>Visa o Mastercard · Cancela cuando quieras en Mi cuenta → Pagos.</p>
         <PayphoneBox :config="box" />
         <button @click="box = undefined; renew = false">Corregir mis datos</button>
       </div>
