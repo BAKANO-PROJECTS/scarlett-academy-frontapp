@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /** Paso final: plan recomendado, cupón, las dos casillas de consentimiento y el pago. */
 import { computed, ref } from 'vue'
-import { EVERY, PLAN_COPY, COACHING_START } from '@/config/coaching'
+import { EVERY, PLAN_COPY } from '@/config/coaching'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 import { TOTAL, useCoachingIntake } from '../useCoachingIntake'
 
 const {
-  basics, suggestedPlan, status, reload, presaleOnly, deadlineLabel, afterLabel, prices, regular, money,
+  basics, suggestedPlan, status, reload, presaleOnly, deadlineLabel, afterLabel, prices, regular, money, startLabel, launched,
   coupon, couponUntil, bonusDays, isPresale, hasCoupon, finalPrice, available, plan, box, acceptedTerms, acceptedRecurring, trialAvailable, trial,
   error, resumed, sending, selectedPlanCopy, setHeading, goTo, preparePayment,
 } = useCoachingIntake()
@@ -34,7 +34,7 @@ const trialEnd = computed(() => {
       <div v-if="presaleOnly" class="only" role="note">
         <p class="only__tag">Solo por preventa · hasta el {{ deadlineLabel }}</p>
         <p>El precio especial termina a las 23:59, hora de Ecuador continental. Desde el {{ afterLabel }} se aplican los precios normales a las nuevas compras.</p>
-        <p>Empezamos el {{ COACHING_START }}.<template v-if="bonusDays[plan]"> Si compras antes, tu primera renovación será el 18 de febrero.</template></p>
+        <p>Empezamos {{ startLabel }}.<template v-if="bonusDays[plan] && !launched"> Tu primera renovación será el 18 de febrero.</template></p>
       </div>
       <div v-if="coupon && !presaleOnly" class="coupon" role="note">
         <p class="coupon__tag">Tu cupón · {{ coupon.percent }}% de descuento</p>
