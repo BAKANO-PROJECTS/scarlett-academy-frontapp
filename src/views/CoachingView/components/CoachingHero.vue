@@ -16,8 +16,8 @@ const { presalePlans, bonusDays, deadlineLabel, afterLabel, prices, regular, mon
       <a href="#formulario" class="pill" @click.prevent="startWith()">Empezar ahora <span aria-hidden="true">↘</span></a>
       <p v-for="p in presalePlans" :key="p.id" class="hero__presale">
         <strong>Preventa hasta el {{ deadlineLabel }}</strong>
-        <template v-if="bonusDays[p.id]">{{ p.name }} por {{ money(prices[p.id]) }} con una semana extra en tu primer mes.</template>
-        <template v-else>{{ p.name }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} se aplica el precio normal.</template>
+        <template v-if="bonusDays[p.id]">{{ p.brand }} por {{ money(prices[p.id]) }} con una semana extra en tu primer mes.</template>
+        <template v-else>{{ p.brand }} a {{ money(prices[p.id]) }} en lugar de <s>{{ money(regular[p.id]) }}</s>. Desde el {{ afterLabel }} se aplica el precio normal.</template>
       </p>
     </div>
     <figure class="hero__photo">
