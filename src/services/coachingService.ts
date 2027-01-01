@@ -19,7 +19,7 @@ export interface MyCoaching {
     paidAt: string | null
     reviewed: boolean
     createdAt: string
-    answers: { goal: string; place: string; days: string }
+    answers: { goal: string; place: string; days: string; daysPerWeek?: 2 | 3 }
   } | null
 }
 export interface Coupon { code: string; percent: number; validUntil: string }
@@ -42,6 +42,7 @@ export interface IntakeAnswers {
   experience: string
   place: string
   days: string
+  daysPerWeek?: 2 | 3
   conditions: string[]
   otherCondition?: string
   injuryDescription?: string
