@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { PlanId } from '@/config/coaching'
 import { useOffers } from '@/views/Presale/useOffers'
+import PaymentTrust from '@/components/presale/PaymentTrust.vue'
 
 const props = defineProps<{ previous: PlanId }>()
 const emit = defineEmits<{ close: [] }>()
@@ -45,12 +46,17 @@ onBeforeUnmount(() => dialog.value?.close())
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
       <p class="name">{{ offer.benefit }} · {{ offer.name }}</p>
-      <h2 id="alternative-title">{{ offer.id === 'monthly' ? 'Empieza con un mes' : 'Paga menos al mes' }}</h2>
-      <p class="price"><strong>{{ money(prices[offer.id]) }} USD</strong> por {{ offer.duration }}</p>
-      <p v-if="offer.id === 'quarterly'">{{ perMonth(offer.id) }} al mes</p>
-      <p v-else-if="bonusDays[offer.id]">+ {{ bonusDays[offer.id] }} días extra</p>
-      <p class="detail">{{ offer.detail }}</p>
+      <h2 id="alternative-title">{{ offer.id === 'monthly' ? '¿Empezamos con un mes?' : '¿Entrenamos 3 meses?' }}</h2>
+      <p class="detail">{{ offer.id === 'quarterly' ? 'Te preparo tu rutina y la ajusto cada mes.' : 'Te guío en cada ejercicio desde el primer día.' }}</p>
+      <div class="summary">
+        <p class="price"><strong>{{ money(prices[offer.id]) }} USD</strong> por {{ offer.duration }}</p>
+        <p v-if="offer.id === 'quarterly'">
+          Un solo pago · <strong>{{ perMonth(offer.id) }} al mes</strong><template v-if="previous === 'monthly'"> en vez de {{ money(prices.monthly) }}</template>
+        </p>
+        <p v-else-if="bonusDays[offer.id]">{{ bonusDays[offer.id] }} días extra de regalo</p>
+      </div>
       <RouterLink class="choose" :to="checkout(offer.id)" @click="track(offer.id)">Elegir {{ offer.benefit }}</RouterLink>
+      <PaymentTrust />
       <button type="button" class="skip" @click="dialog?.close()">Volver a los planes</button>
     </div>
   </dialog>
@@ -59,7 +65,7 @@ onBeforeUnmount(() => dialog.value?.close())
 <style scoped lang="scss">
 .alternative {
   margin: auto;
-  width: min(92vw, 425px);
+  width: min(91vw, 410px);
   max-height: 90dvh;
   border: 0;
   border-radius: 26px;
@@ -67,19 +73,26 @@ onBeforeUnmount(() => dialog.value?.close())
   color: $letts-cacao;
   box-shadow: 0 18px 80px rgba($letts-cacao, .22);
   overscroll-behavior: contain;
-  &::backdrop { background: rgba($letts-cacao, .44); }
+  &::backdrop { background: rgba($letts-cacao, .46); backdrop-filter: blur(4px); }
 }
-.panel { position: relative; padding: 2rem 1.4rem 1rem; text-align: center; }
-.name { font-size: .86rem; color: $letts-canela; font-weight: 700; }
-.close { position: absolute; inset: .6rem .6rem auto auto; width: 44px; height: 44px; border-radius: 50%; }
-h2 { margin: 1rem auto; font: 800 clamp(1.65rem, 6vw, 2rem)/1.1 $font-sans; letter-spacing: -.045em; }
-.price { font-size: 1rem; }
-.price strong { font-size: 1.4rem; }
-.detail { margin: .85rem auto 1.3rem; max-width: 33ch; font-size: .92rem; }
+.panel { position: relative; padding: 1.6rem 1.15rem .75rem; text-align: center; }
+.name { padding-inline: 2.25rem; font-size: .84rem; color: $letts-canela; font-weight: 700; }
+.close { position: absolute; inset: .55rem .55rem auto auto; width: 44px; height: 44px; border-radius: 50%; }
+h2 { margin: .8rem auto .5rem; font: 800 clamp(1.55rem, 6vw, 1.85rem)/1.12 $font-sans; letter-spacing: -.045em; text-wrap: balance; }
+.detail { margin: auto; max-width: 31ch; font-size: .92rem; text-wrap: balance; }
+.summary { margin: 1rem 0; padding: .85rem .5rem; background: $letts-piel; border-radius: 16px; font-size: .84rem; line-height: 1.45; }
+.price { font-size: .95rem; }
+.price strong { font-size: 1.38rem; letter-spacing: -.03em; }
+.payment-trust { margin-top: .85rem; }
 .choose, .skip { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; font-weight: 700; border-radius: 2rem; }
 .choose { background: $letts-cacao; color: white; }
-.skip { margin-top: .45rem; font-size: .9rem; }
+.skip { margin-top: .3rem; font-size: .9rem; color: $letts-canela; }
+.close:hover, .skip:hover { background: rgba($letts-cacao, .06); }
 :focus-visible { outline: 2px solid $letts-canela; outline-offset: 3px; }
+@media (min-width: 480px) {
+  .panel { padding: 1.85rem 1.6rem .95rem; }
+  .summary { margin-block: 1.25rem; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .alternative[open] { animation: letts-enter .3s var(--letts-ease); }
   .alternative[open]::backdrop { animation: dim .25s ease; }
