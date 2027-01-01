@@ -61,17 +61,18 @@ function onSubmit(event: Event) {
 
 <template>
   <form class="intake__form" novalidate @submit.prevent="onSubmit">
-    <h2 id="intake-title" :ref="setHeading" tabindex="-1">Tus datos</h2>
+    <h2 id="intake-title" :ref="setHeading" tabindex="-1">{{ paidFlow ? '¡Hola, ' + basics.name.split(' ')[0] + '!' : 'Tus datos' }}</h2>
+    <p v-if="paidFlow">Vamos a armar tu rutina. Empecemos con tus datos para seguir tu progreso.</p>
     <div class="hp" aria-hidden="true">
       <label for="website">No llenar</label>
       <input id="website" v-model="website" name="website" tabindex="-1" autocomplete="off" />
     </div>
     <div class="grid">
-    <div class="field">
+    <div v-if="!paidFlow" class="field">
       <label for="f-name">Nombre completo</label>
       <input id="f-name" :readonly="paidFlow" v-model.trim="basics.name" name="name" autocomplete="name" required maxlength="120" enterkeyhint="next" />
     </div>
-    <div class="field">
+    <div v-if="!paidFlow" class="field">
       <label for="f-email">Correo</label>
       <input id="f-email" :readonly="paidFlow" v-model.trim="basics.email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required enterkeyhint="next" aria-describedby="f-email-hint" @blur="onEmailBlur" @input="emailHint = null" />
       <p v-if="emailHint" class="email-hint" role="status">¿Quisiste decir <strong>{{ emailHint }}</strong>? <button type="button" @click="useEmailHint">Usar este</button></p>
@@ -80,20 +81,20 @@ function onSubmit(event: Event) {
     <div class="field-row span-2">
       <div class="field">
         <label for="f-age">Edad</label>
-        <input id="f-age" v-model.number="basics.age" name="age" type="text" inputmode="numeric" pattern="\d{2}" required enterkeyhint="next" />
+        <input id="f-age" v-model.number="basics.age" name="age" type="text" inputmode="numeric" pattern="1[4-9]|[2-9]\d" placeholder="28" title="Entre 14 y 99 años" required enterkeyhint="next" />
       </div>
       <div class="field">
         <label for="f-height">Estatura (cm)</label>
-        <input id="f-height" v-model.number="basics.heightCm" name="height" type="text" inputmode="numeric" pattern="\d{3}" required enterkeyhint="next" />
+        <input id="f-height" v-model.number="basics.heightCm" name="height" type="text" inputmode="numeric" pattern="1[2-9]\d|2[0-2]\d|230" placeholder="165" title="Entre 120 y 230 cm" required enterkeyhint="next" />
       </div>
       <div class="field">
-        <label for="f-weight">Peso actual (kg)</label>
-        <input id="f-weight" v-model="basics.weightKg" name="weight" type="text" inputmode="decimal" pattern="\d{2,3}([.,]\d)?" required enterkeyhint="next" />
+        <label for="f-weight">Peso (kg)</label>
+        <input id="f-weight" v-model="basics.weightKg" name="weight" type="text" inputmode="decimal" pattern="([3-9]\d|1\d\d|2[0-4]\d)([.,]\d)?|250([.,]0)?" placeholder="62,5" title="Entre 30 y 250 kg" required enterkeyhint="next" />
       </div>
     </div>
     <div class="field span-2">
         <label for="f-country">{{ paidFlow ? 'País de tu WhatsApp' : 'País' }}</label>
-        <div class="flags" role="group" aria-label="Países más elegidos">
+        <div v-if="!paidFlow" class="flags" role="group" aria-label="Países más elegidos">
           <button v-for="c in QUICK_COUNTRIES" :key="c.code" type="button" class="flags__btn" :class="{ 'is-on': countryCode === c.code && !otherCountry }" :aria-pressed="countryCode === c.code && !otherCountry" @click="countryCode = c.code; otherCountry = false">
             <span class="flags__flag" aria-hidden="true">{{ c.flag }}</span><span>{{ c.name }}</span>
           </button>
@@ -101,7 +102,7 @@ function onSubmit(event: Event) {
             <span class="flags__flag" aria-hidden="true">🌎</span><span>{{ showCountrySelect && !isQuickCountry ? country.name : 'Otro país' }}</span>
           </button>
         </div>
-        <select v-show="showCountrySelect" id="f-country" v-model="countryCode" class="country" name="country" autocomplete="country" required>
+        <select v-show="paidFlow || showCountrySelect" id="f-country" v-model="countryCode" class="country" name="country" autocomplete="country" required>
           <button type="button" class="country__button"><selectedcontent></selectedcontent></button>
           <option v-for="c in COUNTRIES" :key="c.code" :value="c.code" class="country__option">
             <span class="country__flag" aria-hidden="true">{{ c.flag }}</span>
@@ -126,7 +127,7 @@ function onSubmit(event: Event) {
     </div>
     </div>
     <div class="intake__actions">
-      <button type="submit" class="solid-link">Siguiente <span aria-hidden="true">→</span></button>
+      <button type="submit" class="solid-link">Continuar <span aria-hidden="true">→</span></button>
     </div>
   </form>
 </template>
