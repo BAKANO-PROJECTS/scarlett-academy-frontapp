@@ -7,6 +7,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useStudentPreview } from '@/components/dashboard/studentPreview'
+import ExerciseVideo from '@/components/coaching/ExerciseVideo.vue'
 import { trainingService, dayTitle, type LoggedSet, type TrainingData } from '@/services/trainingService'
 
 const route = useRoute()
@@ -126,7 +127,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
     <section v-else-if="plan.status === 'review'" class="card center">
       <span class="badge" aria-hidden="true">✦</span>
       <h1 class="title">Scarlett está revisando tu plan</h1>
-      <p>Por lo que marcaste en tu formulario, lo revisa antes de que empieces. Te avisamos por WhatsApp y correo cuando esté listo.</p>
+      <p>Consulta el estado de tu rutina en Mi asesoría.</p>
     </section>
 
     <template v-else-if="day">
@@ -142,6 +143,8 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
       <section v-if="idx === -1" class="card">
         <h2 class="sub">Antes de empezar</h2>
         <p><strong>Calentamiento:</strong> 5 minutos de movimiento suave y 1–2 series ligeras del primer ejercicio.</p>
+        <ExerciseVideo v-for="key in data?.mobility" :key="key" :video-key="key"
+          :label="key === 'movilidad-superior' ? 'Movilidad de tren superior' : 'Movilidad de tren inferior'" />
         <p><strong>RIR {{ weekInfo?.rir }}:</strong> termina cada serie sintiendo que podías hacer {{ weekInfo?.rir }} repeticiones más con buena técnica.</p>
         <p v-if="plan.coachNote" class="ex__coach"><strong>Scarlett:</strong> {{ plan.coachNote }}</p>
         <ol class="list">
@@ -154,6 +157,7 @@ const totalSets = computed(() => exercises.value.reduce((n, e) => n + e.dose.set
       <section v-else-if="ex" :key="ex.id" class="card ex">
         <p class="kicker kicker--dark">Ejercicio {{ idx + 1 }} de {{ exercises.length }}</p>
         <h2 class="ex__name">{{ ex.name }}</h2>
+        <ExerciseVideo v-if="data?.videos?.[ex.name]" :video-key="data.videos[ex.name]!" :label="'Ver técnica · ' + ex.name" />
         <p class="ex__dose">{{ ex.doseLabel }} · descanso {{ ex.big ? '2–3 min' : '1–2 min' }}</p>
         <p v-if="ex.note" class="ex__note">{{ ex.note }}</p>
         <p v-if="ex.coachNote" class="ex__coach"><strong>Scarlett:</strong> {{ ex.coachNote }}</p>
