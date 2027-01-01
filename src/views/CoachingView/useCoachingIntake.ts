@@ -233,19 +233,15 @@ function createIntake(paidFlow = false) {
     }
   }
 
-  /** Las casillas llegan desde el paso del plan para enfocar la que falte. */
-  async function preparePayment(boxes: { terms: HTMLInputElement | null; recurring: HTMLInputElement | null }) {
+  async function preparePayment(termsBox: HTMLInputElement | null) {
     if (!intakeId.value || sending.value || presaleState.status.value !== 'ready') return
     if (!acceptedTerms.value) {
       error.value = 'Acepta los términos y condiciones para continuar.'
-      boxes.terms?.focus()
+      termsBox?.focus()
       return
     }
-    if (!acceptedRecurring.value) {
-      error.value = 'Autoriza la renovación automática para continuar.'
-      boxes.recurring?.focus()
-      return
-    }
+    // La pulsación autoriza solo la oferta que se muestra junto al botón.
+    acceptedRecurring.value = true
     sending.value = true
     error.value = ''
     box.value = null
@@ -262,7 +258,7 @@ function createIntake(paidFlow = false) {
         return
       }
       const { data } = await coachingService.checkout(intakeId.value, chosen, acceptedPrice, acceptedTerms.value, acceptedRecurring.value, coupon.value?.code, trial.value)
-      if (!acceptedRecurring.value || chosen !== plan.value || data.data.amount !== Math.round((trial.value ? 1 : acceptedPrice) * 100)) throw new Error('La oferta cambió. Revisa el importe antes de volver a pagar.')
+      if (!acceptedTerms.value || !acceptedRecurring.value || chosen !== plan.value || data.data.amount !== Math.round((trial.value ? 1 : acceptedPrice) * 100)) throw new Error('La oferta cambió. Revisa el importe antes de volver a pagar.')
       box.value = data.data
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignorar */ }
       openCheckout(data.data.metaCheckoutId, chosen, data.data.displayAmount)
@@ -286,7 +282,7 @@ function createIntake(paidFlow = false) {
 
   return {
     ...presaleState, ...pricing, paidFlow, completed,
-    flowOpen, acceptedTerms, acceptedRecurring, trialAvailable, trial, resumed, coupon, basics, answers, website,
+    flowOpen, acceptedTerms, trialAvailable, trial, resumed, coupon, basics, answers, website,
     countryCode, country, phoneRaw, phoneTouched, otherCountry, emailHint,
     step, intakeId, suggestedPlan, plan, box, sending, error, stepHeading, formSection, setHeading, setFormSection,
     total, questionGroup, needsInjury, isPostpartum, selectedPlanCopy, started, leaving,
