@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
               <i class="fa-solid fa-check" aria-hidden="true"></i>
               <span v-if="returning" class="letts-change"><strong>Pagas {{ money(prices.monthly) }} hoy.</strong> Empezamos {{ startLabel }}.</span>
               <span v-else-if="bonusDays[selected.id]" class="letts-change"><strong>{{ offerLine }}.</strong> Pagas hoy y empiezas {{ startLabel }}.</span>
-              <span v-else :key="selected.id" class="letts-change"><strong>{{ selected.duration }} · {{ perMonth(selected.id) }} al mes.</strong> {{ selected.detail }}</span>
+              <span v-else :key="selected.id" class="letts-change"><strong>{{ selected.duration }} · {{ perMonth(selected.id) }} al mes.</strong> {{ selected.shortDetail }}</span>
             </p>
             <RouterLink :to="checkout(selected.id)" class="action buy" @click="track(selected.id)">
               <span :key="selected.id" class="letts-change">{{ purchaseLabel }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
         </details>
         <details>
           <summary @click="smoothToggle">¿Qué es Lett’S y cómo entreno?</summary>
-          <p>Lett’S es mi plataforma de entrenamiento personalizado. Tú eliges qué entrenar, cuándo y dónde. {{ trainingFormat }} Te preparo tu rutina y tu guía nutricional. También tienes acceso a la comunidad privada de mujeres poderosas.</p>
+          <p>Lett’S es mi plataforma de entrenamiento personalizado. Tú eliges qué entrenar, cuándo y dónde. {{ trainingFormat }} Te preparo tu rutina y tu guía nutricional. También tienes acceso a mi comunidad privada de mujeres poderosas en Telegram.</p>
         </details>
         <details>
           <summary @click="smoothToggle">¿Cómo cambia mi rutina?</summary>

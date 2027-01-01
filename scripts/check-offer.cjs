@@ -112,6 +112,8 @@ async function check(browser, base, width, sale) {
     for (const { id, price, regularPrice } of visible) {
       const card = await link(id).locator('..').innerText()
       assert(card.includes('$' + price) && card.includes('$' + regularPrice))
+      assert.match(card, /Te preparo tu rutina y tu guía nutricional/)
+      assert.match(card, /Telegram/)
       if (id === 'monthly') {
         assert.equal(card.includes('semana extra'), sale)
         assert.doesNotMatch(card, /ahorras \$0/i)

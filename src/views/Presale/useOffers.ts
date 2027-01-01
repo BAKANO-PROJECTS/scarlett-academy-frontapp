@@ -6,9 +6,15 @@ import { recordSelection } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 
 const details: Record<Exclude<PlanId, 'semester'>, string> = {
-  quarterly: 'Ajustamos tu rutina cada mes según tus avances.',
-  annual: 'Videollamada grupal mensual, una individual cada 2 meses y contacto directo con Scarlett. Todo el contenido desde el día 1.',
-  monthly: 'Videos guiados con series, repeticiones y descansos. Desbloquea contenido mes a mes.',
+  quarterly: 'Te preparo tu rutina y tu guía nutricional. No estás sola en el proceso. Te acompaña mi comunidad privada de mujeres en Telegram y cada mes ajustamos tu rutina según tus avances.',
+  annual: 'Te preparo tu rutina y tu guía nutricional. Entrena con mi comunidad en Telegram y accede a todos los videos desde el primer día. Tenemos una videollamada grupal cada mes, 6 sesiones a solas al año y contacto directo conmigo.',
+  monthly: 'Te preparo tu rutina y tu guía nutricional. Entrena a tu ritmo con mis videos y comparte tus avances con mi comunidad en Telegram. Cada mes desbloqueas contenido nuevo.',
+}
+
+const shortDetails = {
+  quarterly: 'Ajustamos tu rutina cada mes.',
+  annual: 'Videollamada grupal mensual y 6 sesiones a solas conmigo.',
+  monthly: 'Desbloquea contenido mes a mes.',
 }
 
 const choices = SALE_PLANS.map(({ id, name, brand }) => ({
@@ -17,6 +23,7 @@ const choices = SALE_PLANS.map(({ id, name, brand }) => ({
   benefit: brand,
   name,
   detail: details[id],
+  shortDetail: shortDetails[id],
 }))
 
 export function useOffers() {
