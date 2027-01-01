@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { accessDate } from '@/config/coaching'
+import { accessDate, PLAN_COPY } from '@/config/coaching'
 import { paymentService, type Renewal } from '@/services/paymentService'
 import { usePricing } from '@/composables/usePricing'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -55,11 +55,8 @@ const currentPlan = computed(() => {
 const planLabel = computed(() => {
   if (userStore.foundingMember) return 'Miembro Fundadora'
   if (currentPlan.value === 'reto') return `Reto ${accessMonths.value} meses`
-  if (currentPlan.value === 'annual') return 'Plan Anual VIP'
-  if (currentPlan.value === 'semester') return 'Plan Semestral'
-  if (currentPlan.value === 'quarterly') return 'Plan Trimestral'
-  if (currentPlan.value === 'monthly') return 'Plan Mensual'
-  return 'Sin plan activo'
+  const plan = PLAN_COPY.find(item => item.id === currentPlan.value)
+  return plan ? 'Plan ' + plan.brand : 'Sin plan activo'
 })
 
 const pendingPayments = computed(() =>

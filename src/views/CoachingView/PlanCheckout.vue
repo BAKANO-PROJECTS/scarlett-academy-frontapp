@@ -3,7 +3,7 @@ import { openCheckout } from '@/services/academyMeta'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { EVERY, MONTHS, PLAN_COPY, trainingBenefits, trainingFormat, type PlanId } from '@/config/coaching'
+import { EVERY, MONTHS, PLAN_COPY, trainingFormat, type PlanId } from '@/config/coaching'
 import { campaignOrigin, registeredVisit } from '@/composables/useConversion'
 import { usePresale } from '@/composables/usePresale'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -134,10 +134,8 @@ async function pay() {
           </div>
           <button v-if="correction" class="letts-change" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
           <p id="email-info">
-            <strong>{{ trainingBenefits }}</strong> {{ trainingFormat }}
-            <template v-if="plan === 'annual'">
-              Videollamada grupal mensual con Scarlett y una individual cada 2 meses.
-            </template>
+            <strong>{{ choice.tagline }}</strong><br>
+            {{ choice.includes.join(' · ') }}. {{ trainingFormat }}
             Completa tu cuestionario después de pagar.
           </p>
           <div class="pair location">

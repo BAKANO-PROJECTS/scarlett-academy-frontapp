@@ -39,7 +39,7 @@ onMounted(() => {
       <section>
         <h2>2. Qué incluye la asesoría</h2>
         <p>
-          Lett’S es un servicio digital de entrenamiento personalizado. Con tus respuestas al formulario de ingreso y una evaluación inicial, Scarlett y su equipo preparan tu plan por fases. Entrenas con videos pregrabados. No hay clases en vivo. Todos los planes incluyen una guía nutricional y acceso a la comunidad privada de mujeres. Reina VIP incluye una videollamada grupal mensual con Scarlett y una individual cada dos meses. Los beneficios de cada plan (mensual, trimestral o anual) son los que se muestran en la página de asesorías al momento de la compra.
+          Lett’S es un servicio digital de entrenamiento personalizado. Con tus respuestas al formulario de ingreso y una evaluación inicial, Scarlett y su equipo preparan tu plan por fases. Entrenas con videos pregrabados. No hay clases en vivo. Todos los planes incluyen una guía nutricional. Reina y Reina VIP incluyen acceso a la comunidad privada en Telegram. Reina VIP incluye una videollamada grupal mensual con Scarlett y una individual cada dos meses. Los beneficios de cada plan (mensual, trimestral o anual) son los que se muestran en la página de asesorías al momento de la compra.
         </p>
         <p>
           El acceso es personal e intransferible, dura el tiempo del plan comprado y se entrega al correo registrado. Los resultados dependen de cada persona: de su constancia, su alimentación, su descanso y su condición de partida. No se garantiza un resultado específico de peso, medidas o apariencia.
