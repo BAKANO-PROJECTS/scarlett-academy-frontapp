@@ -36,14 +36,14 @@ const asideSm = scarlett('editorial', { w: 700, h: 950, crop: 'fill', gravity: '
       />
       <div class="auth__aside-veil" />
       <blockquote class="auth__quote">
-        Fuerza <em>con ciencia.</em>
+        Pesas <em>sin miedo.</em>
       </blockquote>
     </aside>
 
     <div class="auth__main">
       <div class="auth__card">
         <RouterLink :to="{ name: 'home' }" class="auth__brand">
-          <BrandWordmark size="sm" />
+          <BrandWordmark dark size="sm" />
         </RouterLink>
 
         <h1 ref="heading" class="auth__title" tabindex="-1">{{ title }}</h1>
@@ -85,16 +85,15 @@ $display: 'Montserrat', $font-sans;
   width: 100%; max-width: 460px; background: $lpb-paper; color: $ink; border-radius: 28px;
   padding: 1.75rem 1.25rem 2rem; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .6);
 }
-.auth__brand { --wordmark-accent: #{$lpb-amber}; display: inline-flex; margin-bottom: 1.5rem; color: $ink; }
+.auth__brand { display: inline-flex; margin-bottom: 1.5rem; color: $ink; }
 .auth__title {
-  font-family: $display; font-weight: 900; text-transform: uppercase; letter-spacing: -.03em; line-height: 1;
+  font-family: $font-sans; font-weight: 800; letter-spacing: -.055em; line-height: 1;
   font-size: clamp(1.8rem, 7vw, 2.4rem); margin: 0 0 .6rem; color: $ink; text-wrap: balance;
 }
 .auth__subtitle { margin: 0 0 1.75rem; max-width: 42ch; color: rgba($ink, .72); line-height: 1.6; }
 .auth--compact .auth__title {
-  font-family: $font-display;
-  text-transform: none;
-  font-weight: 600;
+  font-family: $font-sans;
+  font-weight: 800;
   outline: none;
   line-height: 1.1;
 }
