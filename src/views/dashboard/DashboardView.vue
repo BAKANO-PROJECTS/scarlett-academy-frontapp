@@ -36,8 +36,9 @@ const firstName = computed(() => data.value?.name?.split(/\s+/)[0] ?? '')
 const intake = computed(() => data.value?.intake ?? null)
 const paid = computed(() => intake.value?.status === 'paid')
 const planName = computed(() => {
-  if (data.value?.pendingIntake) return PLAN_COPY.find(plan => plan.id === data.value?.welcome?.plan)?.name
-  return paid.value ? intake.value?.plan : null
+  if (data.value?.pendingIntake) return PLAN_COPY.find(plan => plan.id === data.value?.welcome?.plan)?.brand
+  if (!paid.value) return null
+  return PLAN_COPY.find(plan => plan.name === intake.value?.plan)?.brand ?? intake.value?.plan
 })
 const beforeLaunch = computed(() => !preview && (paid.value || data.value?.pendingIntake) && Date.now() < Date.parse(COACHING_LAUNCH))
 const accessHelp = 'mailto:team@scarlettcordova.com?subject=Consulta%20sobre%20la%20vigencia%20de%20mi%20asesor%C3%ADa'
@@ -47,7 +48,7 @@ const activeAccess = computed(() => Boolean(data.value?.accessUntil && new Date(
 const steps = computed(() => {
   const timeline = [
   { title: 'Formulario recibido', text: intake.value?.createdAt ? `Lo llenaste el ${accessDate(intake.value.createdAt)}.` : '', done: Boolean(intake.value) },
-  { title: paid.value ? 'Pago confirmado' : 'Pago pendiente', text: intake.value?.paidAt ? `Asesoría ${intake.value.plan}, el ${accessDate(intake.value.paidAt)}.` : 'Elige tu plan para empezar.', done: paid.value },
+  { title: paid.value ? 'Pago confirmado' : 'Pago pendiente', text: intake.value?.paidAt ? `Asesoría ${planName.value}, el ${accessDate(intake.value.paidAt)}.` : 'Elige tu plan para empezar.', done: paid.value },
   { title: 'Scarlett revisa tus respuestas', text: intake.value?.reviewed ? 'Ya las revisó.' : 'Lee tu formulario antes de armar tu plan.', done: Boolean(intake.value?.reviewed) },
   { title: 'Fase 1', text: training.value?.plan?.status === 'active' ? 'Ya puedes consultar tus primeras 4 semanas en Mi plan.' : 'Te avisaremos por WhatsApp y correo cuando esté lista.', done: training.value?.plan?.status === 'active' },
   ]
