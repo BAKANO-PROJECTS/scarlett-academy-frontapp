@@ -13,7 +13,7 @@ const { prices, bonusDays, deadlineLabel, afterLabel, first, sale, money, startL
     <div class="hero__copy">
       <p class="kicker">Lett’s by Scarlett Córdova</p>
       <h1 id="hero-title" class="display">Entrena con Scarlett. <span>A tu ritmo.</span></h1>
-      <p v-if="prices.quarterly" class="hero__price">Impulso · {{ money(prices.quarterly) }} por 3 meses</p>
+      <p v-if="prices.quarterly" class="hero__price">Reina · {{ money(prices.quarterly) }} por 3 meses</p>
       <p class="hero__lead">Tu rutina con pesas, <strong>paso a paso</strong>. Entrena con mancuernas en casa o con pesas y máquinas en el gimnasio.</p>
       <div class="hero__actions">
         <RouterLink :to="{ name: 'coaching' }" class="pill">Quiero mi asesoría <span aria-hidden="true">↘</span></RouterLink>
