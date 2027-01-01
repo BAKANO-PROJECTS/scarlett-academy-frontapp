@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import { useOffers } from './useOffers'
 
-defineProps<{ hideGuide?: boolean }>()
 const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track, isPresale, money, perMonth, deadlineLabel, afterLabel, year, launched } = useOffers()
 </script>
 
@@ -17,8 +15,8 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
       <p v-else class="cutoff">Precios regulares. Elige cuánto tiempo quieres entrenar conmigo.</p>
       <div class="options letts-change">
         <article v-for="plan in plans" :key="plan.id" :class="{ best: plan.id === 'quarterly' }">
-          <p class="category">{{ plan.benefit }}</p>
-          <h3>{{ plan.duration }}</h3>
+          <p class="category">{{ plan.name }} · {{ plan.duration }}</p>
+          <h3>{{ plan.benefit }}</h3>
           <p class="total">{{ money(prices[plan.id]) }} <small>USD</small></p>
           <p v-if="bonusDays[plan.id]" class="next"><strong>1 semana extra de regalo</strong></p>
           <p v-else-if="isPresale(plan.id)" class="next">Ahorras <strong>{{ money(regular[plan.id] - prices[plan.id]) }}</strong> · Regular {{ money(regular[plan.id]) }}</p>
@@ -32,8 +30,7 @@ const { status, reload, prices, regular, bonusDays, plans, sale, checkout, track
           </RouterLink>
         </article>
       </div>
-      <p class="fine"><strong>Puedes cancelar la renovación cuando quieras.</strong> Conservas el acceso hasta el final del período pagado. Pagas hoy el período completo con PayPhone y el plan se renueva automáticamente por el mismo importe.</p>
-      <PresaleReminder v-if="!hideGuide" />
+      <p class="fine">Renovación automática · <strong>Cancela cuando quieras.</strong></p>
     </template>
     <div v-else-if="status === 'loading'" class="options" role="status" aria-label="Consultando los planes">
       <div v-for="n in 3" :key="n" class="placeholder"></div>
@@ -80,7 +77,7 @@ article {
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   article:is(:hover, :focus-within) { translate: 0 -3px; box-shadow: 0 10px 25px rgba($letts-cacao, .09); }
 }
-.category { font: 700 .78rem/1.2 $font-mono; text-transform: uppercase; letter-spacing: .09em; color: var(--deep); }
+.category { font: 700 .76rem/1.35 $font-sans; text-transform: uppercase; letter-spacing: .045em; color: var(--deep); }
 .total { font: 800 clamp(2.75rem, 4vw, 3.5rem)/1 $font-sans; letter-spacing: -.065em; }
 .total small { font-size: .9rem; letter-spacing: 0; }
 .next, .monthly { font-size: .9rem; line-height: 1.5; }
