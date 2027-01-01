@@ -8,18 +8,17 @@ const stopped = reactive(new Set<string>())
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { PlanId } from '@/config/coaching'
 import { coachingService } from '@/services/coachingService'
 import { useRoute } from 'vue-router'
 import { getAngle } from '@/views/Presale/angles'
 import { recordGuide } from '@/composables/useConversion'
 
-const props = defineProps<{ plan?: PlanId; email?: string; placement?: 'hero' | 'sample' }>()
+const props = defineProps<{ placement?: 'hero' | 'sample' }>()
 const route = useRoute()
 const section = props.placement === 'sample' ? 'guia-plan' : 'guia'
 const inputId = props.placement === 'sample' ? 'presale-email-plan' : 'presale-email'
 const address = ref('')
-const email = computed(() => (props.email ?? address.value).trim().toLowerCase())
+const email = computed(() => address.value.trim().toLowerCase())
 const sending = computed(() => pending.has(email.value))
 const saved = computed(() => accepted.has(email.value))
 const canceled = computed(() => stopped.has(email.value))
@@ -33,14 +32,14 @@ async function request() {
   const submitted = email.value
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submitted) || submitted.length > 150) {
     error.value = 'Escribe un correo válido.'
-    document.getElementById(props.plan ? 'vip-email' : inputId)?.focus()
+    document.getElementById(inputId)?.focus()
     return
   }
   error.value = ''
   pending.add(submitted)
   try {
     const focus = route.query.enfoque
-    const { data } = await coachingService.requestReminders(submitted, props.plan,
+    const { data } = await coachingService.requestReminders(submitted, undefined,
       typeof focus === 'string' && getAngle(focus) ? focus : undefined)
     if (!data.data.accepted) throw new Error()
     accepted.set(submitted, data.data.withdrawalToken)
@@ -72,14 +71,12 @@ async function cancel() {
 </script>
 
 <template>
-  <component :is="plan ? 'div' : 'form'" :id="section" class="reminder"
-    :class="{ 'on-cover': placement === 'hero', compact: plan }" @submit.prevent="request">
+  <form :id="section" class="reminder" :class="{ 'on-cover': placement === 'hero' }" @submit.prevent="request">
     <div v-if="!saved && !canceled" class="fields">
-      <input v-if="!plan" :id="inputId" v-model.trim="address" type="email" autocomplete="email"
+      <input :id="inputId" v-model.trim="address" type="email" autocomplete="email"
         aria-label="Tu correo electrónico" placeholder="Tu correo electrónico" maxlength="150"
         :disabled="sending" required @focus.once="recordGuide('guideOpened')" @input.once="recordGuide('guideStarted')" />
-      <button class="send" :type="plan ? 'button' : 'submit'" :disabled="sending"
-        :aria-describedby="section + '-info'" @click="plan && request()">
+      <button class="send" type="submit" :disabled="sending" :aria-describedby="section + '-info'">
         {{ sending ? 'Enviando…' : 'Recibir correos de Scarlett' }}
       </button>
     </div>
@@ -93,7 +90,7 @@ async function cancel() {
     </p>
     <button v-if="saved && accepted.get(email)" type="button" :disabled="sending" @click="cancel">Cancelar avisos</button>
     <p v-if="error" class="letts-change" role="alert">{{ error }}</p>
-  </component>
+  </form>
 </template>
 
 <style scoped lang="scss">
@@ -131,10 +128,6 @@ button {
   .info { color: $letts-piel; }
   :focus-visible { outline-color: $letts-piel; }
   [role=alert] { color: #ffd9d9; }
-}
-.compact {
-  margin: 0; padding: 0; border: 0; font-size: .82rem;
-  button { background: transparent; }
 }
 [role=alert] { color: #8d2828; }
 [role=status]:not(:empty), [role=alert] { margin-top: .45rem; }
