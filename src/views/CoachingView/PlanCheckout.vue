@@ -13,7 +13,7 @@ import BrandWordmark from '@/components/ui/BrandWordmark.vue'
 import PresaleReminder from '@/components/presale/PresaleReminder.vue'
 import PayphoneBox from '@/components/presale/PayphoneBox.vue'
 
-const { prices, regular, status, reload, available, bonusDays, money, isPresale, deadlineLabel, afterLabel } = usePresale()
+const { prices, regular, status, reload, available, bonusDays, money, isPresale, deadlineLabel, afterLabel, launched, startLabel } = usePresale()
 const route = useRoute()
 const selection = computed(() => ({
   name: 'coaching',
@@ -97,8 +97,8 @@ async function pay() {
       </div>
       <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">
         <strong>Preventa hasta el {{ deadlineLabel }} · 23:59 en Ecuador</strong>
-        <span v-if="bonusDays[plan]">7 días extra · Si compras antes del 11 de enero, renuevas el 18 de febrero.</span>
-        <span v-else>Empezamos el 11 de enero · Precio normal desde el {{ afterLabel }} · {{ money(regular[plan]) }}</span>
+        <span v-if="bonusDays[plan]">7 días extra · {{ launched ? 'Empezamos hoy.' : 'Primera renovación el 18 de febrero.' }}</span>
+        <span v-else>Empezamos {{ startLabel }} · Precio normal desde el {{ afterLabel }} · {{ money(regular[plan]) }}</span>
       </p>
       <div v-if="status === 'loading'" role="status" aria-label="Verificando precio" class="placeholder"></div>
       <p v-else-if="status === 'error'" role="alert">No se pudo verificar el precio. <button @click="reload">Volver a intentar</button></p>
@@ -106,7 +106,7 @@ async function pay() {
       <div v-else-if="box" class="payment">
         <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
         <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
-        <p v-if="box.bonusDays">Tu primer mes cuenta desde el 11 de enero e incluye 7 días extra.</p>
+        <p v-if="box.bonusDays">Tu primer mes incluye 7 días extra.</p>
         <p>Cancela cuando quieras en Mi cuenta → Pagos.</p>
         <PayphoneBox :config="box" />
         <button @click="box = undefined; renew = false">Corregir mis datos</button>
