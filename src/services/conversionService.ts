@@ -24,6 +24,7 @@ export type ConversionReport = {
   stats: Record<Variant, Counts>
   layouts?: Record<OfferLayout, Counts>
   checkouts?: {
+    payerName?: string
     createdAt: string
     plan: PlanId
     amount: number

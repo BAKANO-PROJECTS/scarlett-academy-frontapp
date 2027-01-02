@@ -56,11 +56,12 @@ onMounted(refresh)
         <p v-if="report.checkouts === null" role="alert">No se pudieron consultar los intentos. Vuelve a actualizar.</p>
         <p v-else-if="!report.checkouts.length">Todavía no hay intentos registrados en este período.</p>
         <div v-for="(payment, index) in report.checkouts" :key="index" class="row">
-          <h3>{{ time.format(new Date(payment.createdAt)) }}
+          <h3>{{ payment.payerName || 'Nombre no registrado' }}
+            <time :datetime="payment.createdAt">{{ time.format(new Date(payment.createdAt)) }}</time>
             <small>{{ payment.channel && payment.creative ? payment.channel + ' · ' + payment.creative : 'Sin atribución' }}</small>
           </h3>
           <dl>
-            <div><dt>Plan</dt><dd>{{ PLAN_COPY.find(p => p.id === payment.plan)?.name ?? payment.plan }}</dd></div>
+            <div><dt>Plan</dt><dd>{{ PLAN_COPY.find(p => p.id === payment.plan)?.brand ?? payment.plan }}</dd></div>
             <div><dt>Importe</dt><dd>{{ money.format(payment.amount) }}</dd></div>
             <div><dt>Estado</dt><dd>{{ states[payment.status] }}</dd></div>
           </dl>
@@ -156,7 +157,8 @@ button {
 .stage { line-height: 1.5; }
 .stage strong { display: inline-block; margin-right: .4rem; }
 .row { border-top: 1px solid rgba($lpb-cafe, .15); padding-top: .75rem; }
-h3 { flex: 1 1 11rem; font-size: .94rem; }
+h3 { flex: 1 1 13rem; font-size: .94rem; }
+time { display: block; margin-top: .2rem; font-size: .83rem; color: $lpb-muted; font-weight: 500; }
 small { display: block; width: fit-content; padding: .1rem .55rem; margin-top: .25rem; background: $lpb-aqua-soft; border-radius: 1rem; }
 dl { flex: 4 1 36rem; align-items: flex-start; }
 dl div { flex: 1 1 6.25rem; }
