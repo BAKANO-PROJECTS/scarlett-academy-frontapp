@@ -109,6 +109,7 @@ async function check(browser, base, width, sale) {
     await alternative.waitFor({ state: 'hidden' })
     await link('annual').waitFor()
     await settled()
+    await page.evaluate(() => document.fonts.ready)
     await page.locator('.hero .compare').click()
     await page.waitForFunction(() => Math.abs(document.querySelector('#precios').getBoundingClientRect().top) < 12)
     for (const { id, price, regularPrice } of visible) {
@@ -123,9 +124,14 @@ async function check(browser, base, width, sale) {
         assert.equal(card.includes('semana extra'), sale)
         assert.doesNotMatch(card, /ahorras \$0/i)
       }
-      await link(id).scrollIntoViewIfNeeded()
-      const before = await page.evaluate(() => scrollY)
+      // Playwright puede desplazar la página de nuevo al hacer clic. Medir justo
+      // antes de que el router guarde la posición de la lista en el historial.
+      await link(id).evaluate(node => {
+        node.addEventListener('click', () => { window.positionBeforeCheckout = scrollY }, { capture: true, once: true })
+      })
       await link(id).click()
+      const before = await page.evaluate(() => window.positionBeforeCheckout)
+      assert.ok(Number.isFinite(before))
       await page.locator('#vip-name').waitFor()
       await settled()
       assert.equal(await page.evaluate(() => scrollY), 0)
@@ -159,6 +165,7 @@ async function check(browser, base, width, sale) {
       await page.goBack({ waitUntil: 'domcontentloaded' })
       await link('annual').waitFor()
       await settled()
+      await page.evaluate(() => document.fonts.ready)
       await page.waitForFunction(y => Math.abs(scrollY - y) < 3, before)
     }
     // La selección y el formulario comparten la ruta /asesorias.
