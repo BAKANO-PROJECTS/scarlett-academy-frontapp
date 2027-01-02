@@ -85,7 +85,7 @@ const trialEnd = computed(() => {
       <div v-if="!box" class="intake__actions">
         <button v-if="!resumed" type="button" class="ghost-link" @click="goTo(TOTAL)">← Atrás</button>
         <button type="button" class="solid-link" :disabled="sending" aria-describedby="f-charge" @click="pay">
-          {{ sending ? 'Abriendo pago…' : trial ? 'Empezar mis 7 días gratis' : 'Quiero mejorar mi vida' }}
+          {{ sending ? 'Abriendo pago…' : trial ? 'Empezar mis 7 días gratis' : 'Continuar a PayPhone · ' + money(finalPrice(plan)) }}
         </button>
       </div>
       <PaymentTrust />

@@ -18,6 +18,7 @@ async function check(browser, optOut, plan = 'annual', layout, width = 390, crea
   const api = []
   const visits = []
   let checkout
+  let checkoutCount = 0
   const headers = { 'access-control-allow-origin': site, 'access-control-allow-headers': 'content-type' }
   // Solo en la página local interceptada, simular una visita real para comprobar la atribución.
   await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { value: false }))
@@ -28,6 +29,14 @@ async function check(browser, optOut, plan = 'annual', layout, width = 390, crea
     if (origin === site && req.method() === 'GET') {
       const path = resolve(dist, pathname === '/' ? 'index.html' : pathname.slice(1))
       if (path.startsWith(dist + sep)) return route.fulfill({ path })
+    }
+    if (origin === 'https://cdn.payphonetodoesposible.com' && pathname.endsWith('payphone-payment-box.js')) {
+      return route.fulfill({ headers, contentType: 'application/javascript', body: `
+        window.PPaymentButtonBox = class {
+          constructor(config) { this.config = config }
+          render(target) { document.getElementById(target).dataset.method = this.config.defaultMethod }
+        }
+      ` })
     }
     if (req.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 })
     if (pathname === '/api/coaching/plans') return route.fulfill({ headers, json: { data: {
@@ -42,6 +51,7 @@ async function check(browser, optOut, plan = 'annual', layout, width = 390, crea
       return route.fulfill({ headers, json: { data: { variant: 'control', layout } } })
     }
     if (pathname === '/api/coaching/checkout') {
+      checkoutCount++
       checkout = req.postDataJSON()
       return route.fulfill({ headers, json: { data: {
         environment: 'prod', amount: selected.price * 100, displayAmount: selected.price, accessMonths: selected.months,
@@ -76,6 +86,8 @@ async function check(browser, optOut, plan = 'annual', layout, width = 390, crea
   assert.equal(checkout, undefined)
   await page.locator('#vip-checkout .submit').click()
   await page.locator('.payment h2').waitFor()
+  await page.locator('.payphone-box__container[data-method="card"]').waitFor()
+  assert.equal(checkoutCount, 1)
   assert.equal(checkout.acceptedRecurring, true)
   assert.equal(checkout.acceptedTerms, true)
   assert.equal(checkout.checkoutFollowUp, true)
@@ -111,6 +123,7 @@ async function main() {
   try {
     await check(browser, false)
     await check(browser, true)
+    await check(browser, false, 'monthly', undefined, 390, 'SC29')
     await check(browser, false, 'monthly')
     await check(browser, true, 'monthly')
     for (const layout of ['sample', 'offer']) {
