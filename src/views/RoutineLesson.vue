@@ -155,7 +155,10 @@ onBeforeUnmount(() => {
           <div v-if="ended" class="invitation">
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
             <h2>¿Entrenamos juntas?</h2>
-            <button class="action" @click="emit('plans')">Entrar a Lett’s y elegir plan</button>
+            <button v-if="offer" class="action" @click="buy">
+              Desbloquear con {{ offer.benefit }} · {{ money(prices[offer.id]) }}
+            </button>
+            <button v-else class="action" @click="emit('plans')">Ver planes y precios</button>
             <button ref="replay" class="repeat" @click="open">Volver a ver los 20 segundos</button>
           </div>
         </Transition>
@@ -192,21 +195,21 @@ onBeforeUnmount(() => {
     <aside class="offer">
       <h2>Continúa en <em>Lett’s.</em></h2>
       <p>Desbloquea la clase completa, sigue tu plan de 4 semanas y registra tus cargas con Scarlett.</p>
-      <LettsBenefits :plan="offer ? offer.id : undefined" />
-      <p class="details">Únete a más de 300 mujeres que han cambiado su vida con Scarlett.</p>
-      <template v-if="ended && offer">
+      <template v-if="offer">
         <div class="price">
           <strong>{{ money(prices[offer.id]) }}</strong> USD {{ offer.id === 'monthly' ? 'al mes' : 'cada 3 meses' }}
         </div>
         <p v-if="bonusDays[offer.id]">Tu primer mes incluye 7 días extra.</p>
         <button class="action" @click="buy">
-          Comprar {{ offer.benefit }}
+          Elegir {{ offer.benefit }}
           <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </button>
       </template>
-      <button :class="ended && offer ? 'more' : 'action'" @click="emit('plans')">
-        {{ ended && offer ? 'Ver otros planes' : 'Ver planes y precios' }}
+      <button :class="offer ? 'more' : 'action'" @click="emit('plans')">
+        {{ offer ? 'Ver otros planes' : 'Ver planes y precios' }}
       </button>
+      <LettsBenefits :plan="offer ? offer.id : undefined" />
+      <p class="details">Únete a más de 300 mujeres que han cambiado su vida con Scarlett.</p>
     </aside>
   </div>
 </template>

@@ -58,7 +58,6 @@ onBeforeUnmount(() => dialog.value?.close())
       <RouterLink class="choose" :to="checkout(offer.id)" @click="track(offer.id)">Elegir {{ offer.benefit }}</RouterLink>
       <PaymentTrust />
       <button type="button" class="skip" @click="dialog?.close()">
-        No quiero cambiar mi vida
         <span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a los planes</span>
       </button>
     </div>

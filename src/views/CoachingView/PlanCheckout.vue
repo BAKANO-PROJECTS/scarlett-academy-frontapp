@@ -104,20 +104,24 @@ async function pay() {
       </div>
       <p v-if="status === 'ready' && available[plan] && isPresale(plan) && !box" class="deadline">
         <strong>Preventa hasta el {{ deadlineLabel }} · 23:59 en Ecuador</strong>
-        <span v-if="bonusDays[plan]">7 días extra · {{ launched ? 'Empezamos hoy.' : 'Primera renovación el 18 de febrero.' }}</span>
+        <span v-if="bonusDays[plan]">7 días extra de regalo · Empezamos {{ startLabel }}.</span>
         <span v-else>Empezamos {{ startLabel }} · Precio normal desde el {{ afterLabel }} · {{ money(regular[plan]) }}</span>
       </p>
       <div v-if="status === 'loading'" role="status" aria-label="Verificando precio" class="placeholder"></div>
       <p v-else-if="status === 'error'" role="alert">No se pudo verificar el precio. <button @click="reload">Volver a intentar</button></p>
       <p v-else-if="!available[plan]">Este plan no está disponible. <RouterLink to="/asesorias">Ver otros planes</RouterLink></p>
       <div v-else-if="box" class="payment">
-        <h2 ref="paymentTitle" tabindex="-1">Paga {{ price }} con PayPhone</h2>
-        <p>Tu cuenta quedará vinculada a <strong>{{ email }}</strong>. Ahí recibirás el acceso para completar tu cuestionario.</p>
-        <p v-if="box.bonusDays">Tu primer mes incluye 7 días extra.</p>
-        <p>Cancela cuando quieras en Mi cuenta → Pagos.</p>
-        <PaymentTrust />
+        <h2 ref="paymentTitle" tabindex="-1">Completa tu pago de {{ price }}</h2>
+        <p>Elige tarjeta o saldo PayPhone. Recibirás el acceso en <strong>{{ email }}</strong> al confirmar el pago.</p>
         <PayphoneBox :config="box" />
-        <button @click="box = undefined; authorized = false">Corregir mis datos</button>
+        <div class="payment-help">
+          <button type="button" @click="box = undefined; authorized = false">Corregir mis datos</button>
+          <a href="mailto:team@scarlettcordova.com?subject=Ayuda%20con%20mi%20pago%20en%20Lett%E2%80%99S">Necesito ayuda para pagar</a>
+        </div>
+        <p class="payment-terms">
+          <template v-if="box.bonusDays && !launched">Primera renovación el 18 de febrero. </template>
+          Renovación automática de {{ price }} {{ EVERY[plan] }}. Cancela cuando quieras en Mi cuenta → Pagos.
+        </p>
       </div>
       <form v-else id="vip-checkout" @submit.prevent="pay">
         <fieldset :disabled="sending">
@@ -134,9 +138,8 @@ async function pay() {
           </div>
           <button v-if="correction" class="letts-change" type="button" @click="email = correction">¿Usar {{ correction }}?</button>
           <p id="email-info">
-            <strong>{{ choice.tagline }}</strong><br>
-            {{ choice.includes.join(' · ') }}. {{ trainingFormat }}
-            Completa tu cuestionario después de pagar.
+            <strong>{{ choice.includes.join(' · ') }}</strong>
+            {{ trainingFormat }}
           </p>
           <div class="pair location">
             <div>
@@ -151,15 +154,20 @@ async function pay() {
             </div>
           </div>
           <label class="check"><input id="vip-terms" v-model="terms" type="checkbox" required /><span>Acepto los <RouterLink to="/terminos" target="_blank">términos y condiciones</RouterLink>.</span></label>
-          <p class="followup-note">Si queda pendiente, Scarlett podrá enviarte hasta 3 recordatorios diarios por correo durante 72 horas. Puedes darte de baja en cada mensaje.</p>
-          <p id="charge-info">Al continuar, autorizas el cobro de <strong>{{ price }} {{ EVERY[plan] }}</strong>.</p>
+          <p id="charge-info">
+            <strong>Pagas {{ price }} hoy.</strong> Al continuar, autorizas la renovación automática de {{ price }} {{ EVERY[plan] }}.
+            <template v-if="bonusDays[plan] && !launched"> Primera renovación el 18 de febrero.</template>
+          </p>
           <p v-if="error" role="alert" class="letts-change">{{ error }} <RouterLink to="/login">Entrar a mi cuenta</RouterLink></p>
-          <button class="submit" type="submit" aria-describedby="charge-info cancel-info">{{ sending ? 'Preparando pago…' : routine || fromAccount ? 'Pagar ' + price + ' con PayPhone' : 'Quiero mejorar mi vida' }}</button>
+          <button class="submit" type="submit" aria-describedby="charge-info cancel-info followup-info">
+            {{ sending ? 'Preparando pago…' : 'Continuar a PayPhone · ' + price }}
+            <i v-if="!sending" class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
           <div class="assurance">
             <PaymentTrust />
             <p id="cancel-info">Cancela cuando quieras.</p>
           </div>
-          <RouterLink v-if="!routine && !fromAccount" class="exit" :to="selection">No quiero cambiar mi vida</RouterLink>
+          <p id="followup-info" class="followup-note">Si el pago queda pendiente, recibirás hasta 3 recordatorios diarios por correo durante 72 horas. Puedes darte de baja en cada mensaje. <RouterLink to="/politicas-privacidad" target="_blank">Privacidad</RouterLink></p>
         </fieldset>
       </form>
       <p v-if="routine" class="login">¿Ya eres alumna? <RouterLink to="/login">Entrar a Lett’s</RouterLink></p>
@@ -206,23 +214,17 @@ input[type=checkbox] { flex: none; width: 21px; height: 21px; }
 .check { min-height: 44px; font-size: .86rem; align-items: center; cursor: pointer; }
 #charge-info { margin-top: -.55rem; font-size: .83rem; line-height: 1.45; }
 .login { text-align: center; margin-top: 1rem; }
-#email-info { font-size: .82rem; }
-#cancel-info, .exit { text-align: center; line-height: 1.45; }
+#email-info { font-size: .82rem; line-height: 1.45; }
+#email-info strong { display: block; }
+#cancel-info, .followup-note, .payment-terms { text-align: center; line-height: 1.45; }
+.payment-help { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.25rem; }
+.payment-help > * { display: inline-flex; align-items: center; min-height: 44px; font-size: .87rem; }
+.payment-terms { font-size: .84rem; color: $letts-canela; }
+.payment h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.035em; }
+.payment > p { overflow-wrap: anywhere; }
 .assurance { display: flex; flex-direction: column; gap: .45rem; }
 #cancel-info { font-size: .86rem; font-weight: 600; }
-.exit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50px;
-  border: 1px solid $letts-canela;
-  border-radius: 16px;
-  color: $letts-cacao;
-  font-size: 1rem;
-  font-weight: 700;
-}
-.exit:hover { background: rgba($letts-cacao, .06); }
-a:not(.back, .exit), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
+a:not(.back), button:not(.submit) { text-decoration: underline; text-underline-offset: .17em; font-weight: 700; }
 .submit { justify-content: center; font-weight: 700; padding: 1rem; background: $lpb-cafe; color: white; border-radius: 99px; min-height: 54px; }
 .submit:hover { background: $lpb-muted; }
 [role=alert] { color: #8d2828; }

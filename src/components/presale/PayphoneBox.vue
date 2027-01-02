@@ -97,6 +97,7 @@ async function renderBox() {
       reference: props.config.reference,
       responseUrl: props.config.responseUrl,
       lang: props.config.lang,
+      defaultMethod: 'card',
       timeZone: props.config.timeZone,
       email: props.config.email,
     })
@@ -128,8 +129,8 @@ onUnmounted(() => {
 <template>
   <div class="payphone-box">
     <div v-if="loading" class="payphone-box__loading">
-      <i class="fa-solid fa-circle-notch fa-spin" />
-      <span>Cargando pasarela de pago…</span>
+      <span role="status">Preparando el pago con PayPhone…</span>
+      <div class="payphone-box__skeleton" aria-hidden="true"></div>
     </div>
     <div v-else-if="error" class="payphone-box__error" role="alert">
       <i class="fa-solid fa-triangle-exclamation" />
@@ -166,6 +167,13 @@ onUnmounted(() => {
 .payphone-box__loading {
   color: $lpb-graphite;
   background: $lpb-cream;
+  flex-direction: column;
+}
+.payphone-box__skeleton {
+  width: 100%;
+  height: 16rem;
+  background: linear-gradient(transparent 10%, rgba($letts-cacao, .08) 10% 24%, transparent 24% 30%, rgba($letts-cacao, .08) 30% 44%, transparent 44% 50%, rgba($letts-cacao, .08) 50% 64%, transparent 64% 80%, rgba($letts-cacao, .14) 80% 96%, transparent 96%);
+  border-radius: 1rem;
 }
 
 .payphone-box__error {
